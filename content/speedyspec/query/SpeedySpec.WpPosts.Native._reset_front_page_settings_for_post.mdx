@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_reset_front_page_settings_for_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_reset_front_page_settings_for_post()](/speedyspec/query/_reset_front_page_settings_for_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L31-L34" hash="099a8c8d58d2ac84e851a1299904a0b66ba58a2e2c1664227def1d0c9ee905f3"/>
+
+It sends the `ResetFrontPageSettingsForPost` message through the handler bound under `SpeedySpec\WpPosts\ResetFrontPageSettingsForPostHandler`, after reading its arguments as WordPress does. `$post_id` crosses as the PHP value it is, which the use case reads as `get_post()` does. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L405-L411" hash="bfe5cae4318ad16947eb01b64e4e2a1b3c4ed1d874de08f482291bb29e523061"/> <Ev scenario="delete-front-page" area="posts-write"/> <Ev scenario="trash-front-page" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

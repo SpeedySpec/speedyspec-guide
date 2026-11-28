@@ -5,7 +5,7 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-The PHP twin of the `Comments` port: `default_comment_status()` (`get_default_comment_status()`, which `wp_insert_post()` asks for the comment and ping status of a post given none), and the comment trashing, untrashing, deleting and deferred counting the 5b writers call. Names cross as strings and ids as ints. <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L1-L9" hash="18a1837ade362cdee3ee70f5a992a88b70b3c0addf7414dd5ff20676510e88ef"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L82-L94" hash="dc9704801a33c20c2cae744783812e51de5cd7fb76179e7c46c8bcc38dbb7fb9"/> <Ev scenario="insert-defaults" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
+The PHP twin of the `Comments` port: `default_comment_status()` (`get_default_comment_status()`, which `wp_insert_post()` asks for the comment and ping status of a post given none), and the comment trashing (`wp_trash_post_comments()`), untrashing (`wp_untrash_post_comments()`), deleting (`wp_delete_post()`'s comment loop) and deferred counting (`wp_defer_comment_counting()`) that `wp_trash_post()`, `wp_untrash_post()` and `wp_delete_post()` call. Names cross as strings and ids as ints. <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L1-L9" hash="18a1837ade362cdee3ee70f5a992a88b70b3c0addf7414dd5ff20676510e88ef"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L82-L94" hash="dc9704801a33c20c2cae744783812e51de5cd7fb76179e7c46c8bcc38dbb7fb9"/> <Ev scenario="insert-defaults" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
 
 ## Override
 

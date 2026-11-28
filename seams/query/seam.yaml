@@ -25,17 +25,21 @@ mysql: true
 # wpdb (class-wpdb.php) is native: speedyspec-wp-db, its port in speedyspec-wp-db-contracts and its PHP facade, over
 # the data layer's engines. Post reading is native (phase 4 of the posts and meta port): 55 of post.php's functions,
 # the post type and post status registries, get_post() and the readers beside it, the counts and dates, the posts
-# caches and sanitize_post(). So are the first writers (phase 5a): wp_insert_post(), wp_update_post(),
-# wp_transition_post_status(), set_post_type() and the default callbacks _transition_post_status(),
-# _publish_post_hook(), _future_post_hook() and wp_check_post_hierarchy_for_loops(), 63 functions in all, through
-# speedyspec-wp-posts-php over the use cases (speedyspec-wp-posts) and the SQL repository (speedyspec-wp-posts-sql).
-# The rest of the seam (the other writers, the meta wrappers, WP_Query and its callers, comments, revisions, WP) is
-# still WordPress's PHP, so the seam is not ported.
+# caches and sanitize_post(). So are the writers (phase 5): wp_insert_post(), wp_update_post(),
+# wp_transition_post_status() and set_post_type() (5a); wp_delete_post(), wp_trash_post(), wp_untrash_post(),
+# wp_publish_post(), check_and_publish_future_post(), stick_post(), unstick_post(), add_ping() and
+# wp_delete_auto_drafts() (5b); and the default callbacks _transition_post_status(), _publish_post_hook(),
+# _future_post_hook(), wp_check_post_hierarchy_for_loops(), _reset_front_page_settings_for_post() and
+# _reset_privacy_policy_page_for_post(), 74 functions in all, through speedyspec-wp-posts-php over the use cases
+# (speedyspec-wp-posts) and the SQL repository (speedyspec-wp-posts-sql). The rest of the seam (the meta wrappers,
+# WP_Query and its callers, the attachment functions, comments, revisions, WP) is still WordPress's PHP, so the seam
+# is not ported.
 crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contracts, speedyspec-wp-posts, speedyspec-wp-posts-memory, speedyspec-wp-posts-sql, speedyspec-wp-posts-php, speedyspec-wp-posts-tests, speedyspec-wp-db-php, speedyspec-data, speedyspec-data-query, speedyspec-data-uow, speedyspec-data-translate, speedyspec-data-mysql, speedyspec-data-postgres, speedyspec-data-sqlite, speedyspec-data-memory, speedyspec-data-file, speedyspec-data-redb, speedyspec-data-valkey, speedyspec-data-counter, speedyspec-data-corpus, speedyspec-data-conformance]
 # Symbols whose file belongs to another seam, then SpeedySpec's wpdb API, then its post API: the natives post.php's
 # one-line functions call (and post_instance(), WP_Post::get_instance()'s swapped body), the PHP helpers beside them,
 # and the repository and taxonomy twins a PHP object implements; then phase 5a's writing natives, their PHP helpers,
-# the write methods of those twins, and the twins of the writers' other container ports.
+# the write methods of those twins, and the twins of the writers' other container ports; then phase 5b's writing
+# natives and the revisions port's twin.
 symbols:
   - "function:_truncate_post_slug"
   - "class:SpeedySpec\\WpDb\\Connection"
@@ -276,3 +280,17 @@ symbols:
   - "method:SpeedySpec\\WpPosts\\Users::current_user_can"
   - "method:SpeedySpec\\WpPosts\\Users::get_current_user_id"
   - "method:SpeedySpec\\WpPosts\\Users::is_user_logged_in"
+  - "function:SpeedySpec\\WpPosts\\Native\\stick_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\unstick_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_delete_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\_reset_front_page_settings_for_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\_reset_privacy_policy_page_for_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_trash_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_untrash_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_publish_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\check_and_publish_future_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\add_ping"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_delete_auto_drafts"
+  - "class:SpeedySpec\\WpPosts\\Revisions"
+  - "method:SpeedySpec\\WpPosts\\Revisions::delete_post_revision"
+  - "method:SpeedySpec\\WpPosts\\Revisions::save_post_revision"

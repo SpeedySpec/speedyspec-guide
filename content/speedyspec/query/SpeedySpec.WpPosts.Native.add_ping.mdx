@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\add_ping"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [add_ping()](/speedyspec/query/add_ping/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L76-L79" hash="b5df12a38f2ff7b123de6dc503656ee112d1878513e8507aad962fd136ec9e0e"/>
+
+It sends the `AddPing` message through the handler bound under `SpeedySpec\WpPosts\AddPingHandler`, after reading its arguments as WordPress does. `$post` is read as `get_post()` reads it, and `$uri` crosses as a copy. It answers the rows the update changed, or `false` for no post or a failed update; an argument `get_post()` reads as null answers `false` without sending the message. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L386-L398" hash="3934e89e3f88a1b556df7ac85907227289b46af990bc5b73988589af6b21b69c"/> <Ev scenario="ping-add" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

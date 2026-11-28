@@ -1,0 +1,16 @@
+---
+symbol: "function:add_ping"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `add_ping()` is a line of PHP over `SpeedySpec\WpPosts\Native\add_ping`, which dispatches the `AddPing` message to the handler bound at `SpeedySpec\WpPosts\AddPingHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L76-L79" hash="b5df12a38f2ff7b123de6dc503656ee112d1878513e8507aad962fd136ec9e0e"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L386-L398" hash="3934e89e3f88a1b556df7ac85907227289b46af990bc5b73988589af6b21b69c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L64" hash="5e4d427d7391df9569935ce00260a62f6ce1a1d794b2cbb0930f0c830dd316d3"/>
+
+No post is `false`. Otherwise `trim( $post->pinged )` is split at each whitespace byte (`preg_split( '/\s/' )`, empty pieces kept), the URI appended or an array of them merged in, joined with line feeds, passed through the `add_ping` filter, and written to `pinged` with one `UPDATE` (Repository), then `clean_post_cache()`. The answer is the rows the update changed, or `false` where `$wpdb->update` fails. <Ev source="ss:crates/speedyspec-wp-posts/src/write/pings.rs#L10-L75" hash="c554b12f70ad1c5fb34448bdfa304fcd352bfa333d8819fce211cdc5336376b2"/>
+
+An argument `get_post()` reads as null answers `false` without dispatching, and nothing is written. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/errors.rs#L461-L493" hash="f6578aecd0f34445763bb434911f2c48a28b860e8d0a9451b9a322ae9d8296a3"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite: a URI, an array of them, and a missing post; and the pinged URIs `get_to_ping()` then leaves out. <Ev scenario="ping-add" area="posts-write"/> <Ev scenario="ping-pinged-removed" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_ping_and_auto_draft_replays"/> <Ev test="speedyspec-wp-posts-tests::write::pings_are_added"/>
+
+No copied WordPress test calls it, so its proof is the recorded scenarios and the tests above.

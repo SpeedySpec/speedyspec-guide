@@ -1,0 +1,16 @@
+---
+symbol: "function:wp_publish_post"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `wp_publish_post()` is a line of PHP over `SpeedySpec\WpPosts\Native\wp_publish_post`, which dispatches the `WpPublishPost` message to the handler bound at `SpeedySpec\WpPosts\WpPublishPostHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L61-L64" hash="0106595447511219a6dbc699e05b47f16e7a42b5f3e7164e828bf3019dc7c655"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L352-L357" hash="bb3f325f5753d1447ed0ac43e3a4e972f8b4e5c15681c73ff87c26bcfb1d3f51"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L59" hash="a28968b2ff352184fbce8c781e96f2e198726770b49b9e4c4bb4f4194f9f8de3"/>
+
+No post, or a published one, does nothing. Otherwise `$post_before` is a fresh `get_post( $post->ID )`; `category` and each taxonomy with a default term give a post with no terms there `default_category` (or `default_term_{$taxonomy}`) when it is set, through the Taxonomy port; then one `UPDATE` of `post_status` (Repository), `clean_post_cache()`, `$post->post_status = 'publish'` on the object itself, [wp_transition_post_status()](/speedyspec/query/wp_transition_post_status/), `edit_post_{$post_type}`, `edit_post`, `save_post_{$post_type}`, `save_post`, `wp_insert_post` and `wp_after_insert_post`, all with the one object. `$post->ID` and `$post->post_type` are read from it at each hook, as PHP reads them. <Ev source="ss:crates/speedyspec-wp-posts/src/write/publish.rs#L20-L109" hash="25cd15e7ee2378e883f2fb6e508dde9c780b4a26123855d66647603df395cafe"/>
+
+An argument `get_post()` reads as null does nothing, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/errors.rs#L461-L493" hash="f6578aecd0f34445763bb434911f2c48a28b860e8d0a9451b9a322ae9d8296a3"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite, which compares the hooks, the rows and cron (`_publish_post_hook()` schedules `do_pings`): a draft, a future post published early, a published and a missing post, the GUID reset, and the pings a published post gets. <Ev scenario="publish-draft" area="posts-write"/> <Ev scenario="publish-future-early" area="posts-write"/> <Ev scenario="publish-already-and-missing" area="posts-write"/> <Ev scenario="transition-guid-reset" area="posts-write"/> <Ev scenario="ping-to-ping" area="posts-write"/> <Ev scenario="future-scheduled-then-published" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::publishing_replays"/> <Ev test="speedyspec-wp-posts-tests::write::publish_sets_the_status_on_the_given_object"/> <Ev test="speedyspec-wp-posts-tests::write::publish_assigns_the_default_category"/>
+
+WordPress's own `Tests_Post_wpPublishPost` tests (the default category and terms, a future date, content filtering), copied from 7.2-RC2, pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

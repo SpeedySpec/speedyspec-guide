@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_reset_privacy_policy_page_for_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_reset_privacy_policy_page_for_post()](/speedyspec/query/_reset_privacy_policy_page_for_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L36-L39" hash="fced96aa2f325735d28557c0a3d116a8a4212ae6c3b255a714b3e8e5126c33ae"/>
+
+It sends the `ResetPrivacyPolicyPageForPost` message through the handler bound under `SpeedySpec\WpPosts\ResetPrivacyPolicyPageForPostHandler`, after reading its arguments as WordPress does. WordPress declares `int $post_id`, and so does the facade, so PHP converts the argument to an int, or throws `TypeError`, before the native runs; the native reads it with `(int)`. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L413-L419" hash="9a0ab9bea6cb5fe5f773336a91e13816120076a0eb7beec107abc5e5efa618b2"/> <Ev scenario="delete-force" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

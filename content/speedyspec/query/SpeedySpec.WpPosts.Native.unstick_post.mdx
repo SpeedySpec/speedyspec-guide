@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\unstick_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [unstick_post()](/speedyspec/query/unstick_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L16-L19" hash="9d83594c1d0a2f3a73ed0a3a45958fcf19ed04af494a68172c1e7f10cf511a0f"/>
+
+It sends the `UnstickPost` message through the handler bound under `SpeedySpec\WpPosts\UnstickPostHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)`. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L376-L384" hash="90d52074bc91fc60b69b56b07dc181b4061bf76f3776761097000d3e38ccb854"/> <Ev scenario="sticky-unstick" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

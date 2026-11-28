@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_untrash_post"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `wp_untrash_post()` is a line of PHP over `SpeedySpec\WpPosts\Native\wp_untrash_post`, which dispatches the `WpUntrashPost` message to the handler bound at `SpeedySpec\WpPosts\WpUntrashPostHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L46-L49" hash="94972be15cfc418a5e1b610e725affb6f7808817e4eef4a572ca37d8e4fd7e69"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L345-L350" hash="0bf6cff047d4480228a281a8cf3f4cc44fb26cb4250731e89325a1025e7d48db"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L58" hash="70bd8c98423e9bbf6cb78e9ff8d20c41b1b44f40cb5c5eabab1737b6d2bec45d"/>
+
+No post is `null` and one not in the trash `false`. `pre_untrash_post` may answer instead, given the `_wp_trash_meta_status` meta as the previous status; then `untrash_post`, the new status (`draft`, or `inherit` for an attachment) through `wp_untrash_post_status`, the trash meta deleted, `wp_update_post()` with that status (a real call, which restores `_wp_desired_post_slug`), `false` when that answers 0, the comments through the Comments port, and `untrashed_post`. The actions and `wp_untrash_post_status` get the post's `ID`, as WordPress reassigns `$post_id = $post->ID` after reading the post. The answer is the post as it was read, the caller's own object when it passed one. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L97-L154" hash="601e5bdc1cca4c47353b762c1593b599189936c646d39be72dbbd5f2d5b4f630"/>
+
+An argument `get_post()` reads as null (`true`, an array, a string that isn't numeric, a negative id) answers `null` without dispatching, as WordPress's `return $post` does; a negative id doesn't fall back to the global `$post`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L345-L350" hash="0bf6cff047d4480228a281a8cf3f4cc44fb26cb4250731e89325a1025e7d48db"/> <Ev source="ss:crates/speedyspec-wp-posts-php/tests/errors.rs#L461-L493" hash="f6578aecd0f34445763bb434911f2c48a28b860e8d0a9451b9a322ae9d8296a3"/>
+
+WordPress's `wp_untrash_post_set_previous_status()`, a callback a site may add to `wp_untrash_post_status`, stays WordPress's PHP and runs through the native filter.
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite: the default status, the previous status through the filter, a post not in the trash, a slug taken meanwhile, and the round trip. <Ev scenario="untrash-default-status" area="posts-write"/> <Ev scenario="untrash-previous-status" area="posts-write"/> <Ev scenario="untrash-not-trashed" area="posts-write"/> <Ev scenario="trash-untrash-slug-taken" area="posts-write"/> <Ev scenario="trash-untrash-round-trip" area="posts-write"/> <Ev scenario="ms-switch-trash-delete" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::trash_and_untrash_replay"/> <Ev test="speedyspec-wp-posts-tests::write::trash_and_untrash_when_the_slug_is_taken"/> <Ev test="speedyspec-wp-posts-tests::write::pre_filters_short_circuit"/>
+
+WordPress's own `Tests_Post_WpUntrashPost` tests (`test_untrash_post` and the `pre_untrash_post`, `untrash_post` and `untrashed_post` hooks), copied from 7.2-RC2, pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

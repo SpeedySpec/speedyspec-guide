@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_delete_auto_drafts"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_delete_auto_drafts()](/speedyspec/query/wp_delete_auto_drafts/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L81-L84" hash="3f4414881c2feddab27481263294f8bc47de7e73c04953bb07a1cce004d92562"/>
+
+It sends the `WpDeleteAutoDrafts` message through the handler bound under `SpeedySpec\WpPosts\WpDeleteAutoDraftsHandler`, after reading its arguments as WordPress does. It takes no arguments and answers nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L400-L403" hash="73d2fa9b930e9c5039d499bba4f1441d11f7c37d61f86e161d7f651ba6d232c9"/> <Ev scenario="auto-drafts-cleanup" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

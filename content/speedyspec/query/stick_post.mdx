@@ -1,0 +1,18 @@
+---
+symbol: "function:stick_post"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `stick_post()` is a line of PHP over `SpeedySpec\WpPosts\Native\stick_post`, which dispatches the `StickPost` message to the handler bound at `SpeedySpec\WpPosts\StickPostHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L11-L14" hash="cf64ded695745fee12a4804a28636e8fd848131eb6248616dee698d1b7750435"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L366-L374" hash="cd46318ae14a34b5b461f64ea68ea360cf790f57e09cf1212f8eb097f14faff3"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L62" hash="4963ba69cca230fb45351d85dcdc613175a9ca28b66ac5cd34a52e92a61cc9b0"/>
+
+It reads `sticky_posts` through the options contracts: anything but an array is an empty list, an array is its unique ints (`array_unique( array_map( 'intval', … ) )`). A list without the id gains it and is written back with `array_values()`; `post_stuck` fires when `update_option()` wrote. <Ev source="ss:crates/speedyspec-wp-posts/src/write/sticky.rs#L13-L51" hash="aea23755317c2b8d5167ef9b9dd5860508e30d2a38bcfbf496dc31fd88746ff5"/>
+
+A `sticky_posts` that holds an object reaches the use case as that value (the options adapter carries PHP objects), so it is not an array and the list starts again, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts-php/src/hooks.rs#L12-L13" hash="3d7d2722249561ee9d8b7d2282b61a98273f9140b64485f6858f18e81fee493e"/> <Ev source="ss:crates/speedyspec-wp-posts-php/tests/errors.rs#L451-L460" hash="4e4efa6e20b6565e0593c448e7532ca8b348bf3cc58f3bf88cd3fa95ed3e31fe"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite, which compares the option and the hooks. <Ev scenario="sticky-stick" area="posts-write"/> <Ev scenario="sticky-insert" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_ping_and_auto_draft_replays"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_posts_follow_wordpress"/>
+
+An exception from `post_stuck` leaves the post stuck, as WordPress has written the option by then. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/errors.rs#L439-L450" hash="379a2e57288d5128f6d9012458e9308c87e75c6704d7b57aae0ccaf5cc8aa52a"/> <Ev test="speedyspec-wp-posts-php::errors::main"/>
+
+WordPress's own sticky tests in `Tests_Post` (the option update, duplicates, a deleted or unexpected `sticky_posts`), copied from 7.2-RC2, pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_publish_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_publish_post()](/speedyspec/query/wp_publish_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L61-L64" hash="0106595447511219a6dbc699e05b47f16e7a42b5f3e7164e828bf3019dc7c655"/>
+
+It sends the `WpPublishPost` message through the handler bound under `SpeedySpec\WpPosts\WpPublishPostHandler`, after reading its arguments as WordPress does. `$post` is read as `get_post()` reads it; an argument `get_post()` reads as null does nothing. It answers nothing, as WordPress's returns nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L352-L357" hash="bb3f325f5753d1447ed0ac43e3a4e972f8b4e5c15681c73ff87c26bcfb1d3f51"/> <Ev scenario="publish-draft" area="posts-write"/> <Ev scenario="publish-already-and-missing" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

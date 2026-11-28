@@ -34,7 +34,7 @@ The use case also replays over the memory repository in Rust, and its own tests 
 
 WordPress's own `Tests_Post_wpInsertPost`, `Tests_Post_wpAfterInsertPost`, `Tests_Post_Slashes`, `Tests_Post`, `Tests_Post_wpPublishPost` and `Tests_Post_WpDeletePost` tests, copied from 7.2-RC2 into `tests/php/wordpress/posts/write`, call it and pass against the port on a single site and on multisite (at least 213 tests in each run). The suite's factory makes every post through the native `wp_insert_post()`, so the other copied write tests (`Tests_Post_wpUniquePostSlug`, `Tests_Post_TruncatePostSlug`, `Tests_Taxonomy_UpdateTermCountOnTransitionPostStatus`, `Tests_Post_WpTrashPost`, `Tests_Post_WpUntrashPost`) reach it through their fixtures. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
 
-Each port to unported code is a container port PHP may rebind: users, taxonomy, comments, rewrite, uploads, revisions, `WP_Query`, the theme, the column charsets and cron. See [the architecture page](/speedyspec/architecture/query/). <Ev test="speedyspec-wp-posts-php::replacement::main"/> <Ev source="ss:crates/speedyspec-wp-posts-php/tests/replacement.rs#L146-L328" hash="f86b3220acef3a008f76c5a1459fcc0e75bd6d92ae89247f35cc1be0ea0ed70f"/>
+Each port to unported code is a container port PHP may rebind: users, taxonomy, comments, rewrite, uploads, `WP_Query`, the theme, the column charsets and cron. See [the architecture page](/speedyspec/architecture/query/). <Ev test="speedyspec-wp-posts-php::replacement::main"/> <Ev source="ss:crates/speedyspec-wp-posts-php/tests/replacement.rs#L146-L328" hash="f86b3220acef3a008f76c5a1459fcc0e75bd6d92ae89247f35cc1be0ea0ed70f"/>
 
 ## Differences
 

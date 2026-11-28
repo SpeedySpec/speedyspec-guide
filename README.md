@@ -310,6 +310,30 @@ runtime's private file; `runner/tests/copies.rs` fails when a re-pin changes it)
   not an array reports an empty `last_error`; a translation exception during `create_initial_post_types()` registers
   no type. The meta statement difference is gone with meta-contracts 0.4.0, so `compat/posts-read` records no break.
 
+## Post deleting, trashing and publishing, native (2026-11-28)
+
+speedyspec-server `057f3991` (the squash merge of PR #145, phase 5b of the posts and meta port) makes 11 more of
+`post.php`'s functions native, 74 in all: `wp_delete_post()`, `wp_trash_post()`, `wp_untrash_post()`,
+`wp_publish_post()`, `check_and_publish_future_post()`, `stick_post()`, `unstick_post()`, `add_ping()`,
+`wp_delete_auto_drafts()` and the default callbacks `_reset_front_page_settings_for_post()` and
+`_reset_privacy_policy_page_for_post()`. 5b changed no crate version, so speedyspec-platform stays at `f9af57c4`, and
+the runner needs no new wiring: it builds and its tests pass at the new pin, `runner/tests/copies.rs` included.
+
+- **Query stays an unported seam**, but every 5b function has a SpeedySpec page with its verdict, citing the
+  `compat/posts-write` scenarios (73 single site, 4 multisite, all replaying exactly, none filtered now) and the copied
+  `wpDeletePost.php`, `wpTrashPost.php`, `wpUntrashPost.php`, `wpPublishPost.php` and `post.php` sticky tests (at least
+  213 in each run). The 11 natives and the `SpeedySpec\WpPosts\Revisions` twin have pages and are listed in the seam.
+  The architecture page documents `PostWritesApi` implementing the whole `PostWrites` contract, `PostArg` and
+  `PostReturn`, the 11 new messages, the 5b use cases (Transaction Script), the eight default callbacks, the Revisions
+  port, the meta tables `wp_delete_post()` resolves, and `PhpValueOptions` (Decorator), with a `dyn PostWrites` example.
+- **Differences:** with an object argument, `wp_trash_post()` writes the trash meta for its `ID`, where WordPress's
+  `add_metadata()` refuses a non-numeric id and writes none, and with `EMPTY_TRASH_DAYS` 0 it deletes the object's own
+  post, where WordPress casts the object to 1 and deletes post 1; an argument that isn't an int (`'6'`, `6.0`, `null`,
+  `''`, `false`) reaches `wp_trash_post()`'s actions normalised (found by the guide, not recorded in the server, no
+  test); `_reset_front_page_settings_for_post()` with no post raises no warnings.
+- **Re-pin:** 191 citations moved with unchanged text and were re-pointed; 48 whose text changed were re-read and
+  re-hashed against a clean export of `057f3991`.
+
 ## The text, content and transport ports in the runtime (2026-11-28)
 
 speedyspec-server `5160bd66` (the squash merge of PR #146, after phase 5b's #145) makes every runtime worker declare
@@ -327,9 +351,8 @@ entries bound to `Rc::new(…)`.
   i18n, text, shortcode, theme, route, html (kses's syntax pieces), operation, ability, rest-api and xmlrpc. The 12
   members the native classes add (`WP_Rewrite`, `WP_Theme_JSON`, `WP_Ability`, `WP_REST_Server`) are listed in their
   seams.
-- **Phase 5b came with the pin:** the query pages now count 74 of `post.php`'s functions native, name the revisions
-  port (ten container ports), and no longer say the 5b writers are WordPress's PHP. The 5b functions have no SpeedySpec
-  pages of their own yet.
+- **Phase 5b is documented above;** this pin adds no post functions. The query pages that named the runtime's
+  `database.rs` lines are re-pointed.
 - **Citations:** 202 moved with unchanged text and were re-pointed; the rest were re-read against the new code and
   re-hashed, and the "not linked yet" claims they backed were rewritten.
 - **A gap the wiring shows:** the i18n port's uncommon paths still call WordPress's `get_translations_for_domain()`,

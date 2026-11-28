@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_untrash_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_untrash_post()](/speedyspec/query/wp_untrash_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L46-L49" hash="94972be15cfc418a5e1b610e725affb6f7808817e4eef4a572ca37d8e4fd7e69"/>
+
+It sends the `WpUntrashPost` message through the handler bound under `SpeedySpec\WpPosts\WpUntrashPostHandler`, after reading its arguments as WordPress does. `$post_id` is read as `get_post()` reads it; an argument `get_post()` reads as null answers `null` without sending the message. The answer is the restored post (the caller's own object when it passed one), `false` for a post not in the trash, or a `pre_untrash_post` callback's answer. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L345-L350" hash="0bf6cff047d4480228a281a8cf3f4cc44fb26cb4250731e89325a1025e7d48db"/> <Ev scenario="untrash-default-status" area="posts-write"/> <Ev scenario="untrash-not-trashed" area="posts-write"/> <Ev scenario="ms-switch-trash-delete" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
