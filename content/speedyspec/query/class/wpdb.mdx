@@ -27,7 +27,7 @@ WordPress's own database tests (`db.php`, `db/charset.php`, `db/realEscape.php` 
 - `$wpdb->dbh` is a `SpeedySpec\WpDb\Connection` object, not a `mysqli`: the connection belongs to the engine and lives for the worker. Code that passes it to `mysqli_*` functions fails. <Ev area="wp-db" break="dbh_is_not_mysqli"/>
 - The placeholder escape is removed before the `query` filter runs, as WordPress's priority-0 `remove_placeholder_escape` callback would, but no callback is registered: `has_filter( 'query' )` is false. <Ev area="wp-db" break="placeholder_escape_filter"/>
 - Every statement is parsed before it reaches the database. SQL the parser rejects still counts as a query and still prints its error, but the message is the parser's. A statement it can't parse never runs. <Ev area="wp-db" break="errors_syntax"/>
-- A `wp-content/db.php` drop-in is refused: the native class replaces it. <Ev test="speedyspec-wp-db-php::php::drop_in_refused"/> <Ev source="ss:crates/speedyspec-wp-db-php/src/lib.rs#L120-L129" hash="f8a33304e5a85a13f4ef03c15c42bb2f8bf3ecaef39e70d6a080d6a3b8aac147"/>
+- A `wp-content/db.php` drop-in is refused: the native class replaces it. <Ev test="speedyspec-wp-db-php::php::drop_in_refused"/> <Ev source="ss:crates/speedyspec-wp-db-php/src/lib.rs#L119-L128" hash="f8a33304e5a85a13f4ef03c15c42bb2f8bf3ecaef39e70d6a080d6a3b8aac147"/>
 - The declared public properties are PHP property hooks over the port, so `unset( $wpdb->show_errors )` throws `Error: Cannot unset hooked property`. Assign a value instead. <Ev source="ss:crates/speedyspec-wp-db-php/src/lib.rs#L1-L15" hash="d5b7dc5a9da17bb3e83c07dbf4b6ee97e96ea41c938c7295d6a4528fe8861fc0"/>
 
 ## Override

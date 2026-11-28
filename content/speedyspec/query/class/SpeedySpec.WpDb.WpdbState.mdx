@@ -11,4 +11,4 @@ Bound under `SpeedySpec\WpDb\WpdbState`, it replaces the worker's memory state f
 
 ## Limits
 
-The runtime worker doesn't yet declare this key as a port PHP may bind (it declares only the hook store), so a binding made from PHP is not used, and `wpdb` keeps its memory state. Today a Rust host binds the object, wrapped in `PhpWpdbState`, as the test does. Objects made with `new wpdb(...)` always keep their state in memory. <Ev source="ss:crates/speedyspec-wp-db-php/src/lib.rs#L77-L93" hash="3eb4cc0b90504bb6ebb686a2907f0e510533ee2d312188d724968118e3796e39"/>
+The runtime worker doesn't yet declare this key as a port PHP may bind (it declares only the hook store), so a binding made from PHP is not used, and `wpdb` keeps its memory state. Today a Rust host binds the object, wrapped in `PhpWpdbState`, as the test does. Objects made with `new wpdb(...)` always keep their state in memory. <Ev source="ss:crates/speedyspec-wp-db-php/src/lib.rs#L76-L92" hash="3eb4cc0b90504bb6ebb686a2907f0e510533ee2d312188d724968118e3796e39"/>
