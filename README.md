@@ -326,8 +326,10 @@ the runner needs no new wiring: it builds and its tests pass at the new pin, `ru
   The architecture page documents `PostWritesApi` implementing the whole `PostWrites` contract, `PostArg` and
   `PostReturn`, the 11 new messages, the 5b use cases (Transaction Script), the eight default callbacks, the Revisions
   port, the meta tables `wp_delete_post()` resolves, and `PhpValueOptions` (Decorator), with a `dyn PostWrites` example.
-- **Differences:** `wp_trash_post()` hands an object argument's `ID`, not the object, to the trash meta, the update and
-  the comments (documented in the server); a numeric string id reaches `wp_trash_post()`'s actions as an int (found by
-  the guide, not recorded in the server); `_reset_front_page_settings_for_post()` with no post raises no warnings.
+- **Differences:** with an object argument, `wp_trash_post()` writes the trash meta for its `ID`, where WordPress's
+  `add_metadata()` refuses a non-numeric id and writes none, and with `EMPTY_TRASH_DAYS` 0 it deletes the object's own
+  post, where WordPress casts the object to 1 and deletes post 1; an argument that isn't an int (`'6'`, `6.0`, `null`,
+  `''`, `false`) reaches `wp_trash_post()`'s actions normalised (found by the guide, not recorded in the server, no
+  test); `_reset_front_page_settings_for_post()` with no post raises no warnings.
 - **Re-pin:** 191 citations moved with unchanged text and were re-pointed; 48 whose text changed were re-read and
   re-hashed against a clean export of `057f3991`.
