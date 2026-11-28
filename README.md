@@ -67,7 +67,7 @@ bun run runner:build
 The runtime side boots every native area the runtime worker boots (`runner/src/sides.rs`; `tests/areas.rs` fails
 when they differ). As in the worker, the database areas (wpdb, object cache, options, cron) boot only when the
 environment names a database with the worker's variables: `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` and
-`TABLE_PREFIX`. Run `bun run guide reflect` with them set, or `inventory-runtime.json` leaves that API out. Booting
+`TABLE_PREFIX`. Run `bun run guide reflect` with them set, or `inventory-runtime.json` leaves that API out. CI's examples job sets them for its MySQL service. Booting
 only connects (`SELECT 1`); it creates no tables. Media reads always fail in the runner: it has no media-probe
 children.
 

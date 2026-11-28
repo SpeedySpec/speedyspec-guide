@@ -54,6 +54,14 @@ jobs:
       # The runner is built for musl, in a container (scripts/linux-runner.sh), and runs here fully static.
       GUIDE_RUNNER: ${{ github.workspace }}/runner/target/x86_64-unknown-linux-musl/release/speedyspec-guide-examples
       GUIDE_MYSQL_URL: mysql://root:password@127.0.0.1:3306/guide_examples
+      # The runtime worker's database variables, so the runtime side boots the database areas (wpdb, object cache,
+      # meta, posts, options, cron, rewrite) as a worker with a database does, and `reflect` records their API.
+      # Without them the inventory leaves those areas out and validate fails SeamSymbolsExist for their seams.
+      DB_NAME: guide_examples
+      DB_USER: root
+      DB_PASSWORD: password
+      DB_HOST: 127.0.0.1:3306
+      TABLE_PREFIX: wp_
     steps:
       - uses: actions/checkout@v4
 
