@@ -1,0 +1,22 @@
+---
+symbol: "function:_reset_front_page_settings_for_post"
+verdict: works-with-differences
+differences:
+  - summary: "Called with no post, it unsticks id 0 as WordPress does, but without the two PHP warnings WordPress raises reading `$post->post_type` and `$post->ID` of `null`."
+---
+
+## Behaviour
+
+Native: `post.php`'s `_reset_front_page_settings_for_post()` is a line of PHP over `SpeedySpec\WpPosts\Native\_reset_front_page_settings_for_post`, which dispatches the `ResetFrontPageSettingsForPost` message to the handler bound at `SpeedySpec\WpPosts\ResetFrontPageSettingsForPostHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L31-L34" hash="099a8c8d58d2ac84e851a1299904a0b66ba58a2e2c1664227def1d0c9ee905f3"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L405-L411" hash="bfe5cae4318ad16947eb01b64e4e2a1b3c4ed1d874de08f482291bb29e523061"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L66-L67" hash="43e27cab3c147e14bf24079101b33dc8ec5f562e9d852af9250ed14cacd24808"/> default-filters.php still adds it by name to `before_delete_post` and `wp_trash_post`, at priority 10 with 1 argument.
+
+It reads the post as `get_post()` does. For a page that is the front page, `show_on_front` becomes `posts` and `page_on_front` 0; for the posts page, `page_for_posts` becomes 0; the options go through the options contracts. Then the post is unstuck through the native [unstick_post()](/speedyspec/query/unstick_post/). <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L177-L201" hash="535b96d8b0a4c59d1e2b8af7b91614220c717bdef9b697011a476ab4f5f4e5e1"/>
+
+A Rust host without WordPress's PHP registers it on both hooks itself, by name. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L11-L13" hash="ea9b376efc68cb85c3e0a19d8c113db302f2797212610ea279c9345ab13b8c11"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L428-L459" hash="7a856ece4f8c2b0b4f5521d0fad295264d89c101a914a9e8f8842bf7583f7ec6"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite, which runs it on every delete and trash and compares the options: deleting and trashing the front page, and trashing a sticky post. <Ev scenario="delete-front-page" area="posts-write"/> <Ev scenario="trash-front-page" area="posts-write"/> <Ev scenario="trash-with-comments" area="posts-write"/> <Ev scenario="delete-force" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::trashing_resets_the_front_page_and_unsticks"/>
+
+WordPress's own `Tests_Post_WpDeletePost` and `Tests_Post_WpTrashPost` tests run it on every delete and trash, and pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Differences
+
+- **No post.** WordPress reads `$post->post_type` and `$post->ID` of `null`, each a PHP warning, and unsticks id 0. Here it unsticks id 0 with no warning. WordPress's own callers always pass a post that exists, so only a direct call sees this. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L181-L189" hash="5086b8e85bcee255ca616c9e77a78746deda9cf9c76c5ee82f5007cbc5e2ef86"/>

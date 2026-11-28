@@ -1,0 +1,16 @@
+---
+symbol: "function:unstick_post"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `unstick_post()` is a line of PHP over `SpeedySpec\WpPosts\Native\unstick_post`, which dispatches the `UnstickPost` message to the handler bound at `SpeedySpec\WpPosts\UnstickPostHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L16-L19" hash="9d83594c1d0a2f3a73ed0a3a45958fcf19ed04af494a68172c1e7f10cf511a0f"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L376-L384" hash="90d52074bc91fc60b69b56b07dc181b4061bf76f3776761097000d3e38ccb854"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L63" hash="9602e82e7617e47eab2c4ef7298622438c5d535528b52cde053af166b69c1cfb"/>
+
+It does nothing when `sticky_posts` isn't an array or lacks the id. Otherwise the option's unique ints without the id are written back as a list, and `post_unstuck` fires when `update_option()` wrote. <Ev source="ss:crates/speedyspec-wp-posts/src/write/sticky.rs#L53-L68" hash="8c1235195225d91029aaf1220be2f3beb0756c43ca58b892c384ba4cc99e11ac"/>
+
+[_reset_front_page_settings_for_post()](/speedyspec/query/_reset_front_page_settings_for_post/) calls it on every delete and trash.
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite. <Ev scenario="sticky-unstick" area="posts-write"/> <Ev scenario="trash-with-comments" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_ping_and_auto_draft_replays"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_posts_follow_wordpress"/> <Ev test="speedyspec-wp-posts-tests::write::trashing_resets_the_front_page_and_unsticks"/>
+
+WordPress's own `Tests_Post` unstick tests (the option update, duplicates, a post that isn't sticky), copied from 7.2-RC2, pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

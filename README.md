@@ -309,3 +309,25 @@ runtime's private file; `runner/tests/copies.rs` fails when a re-pin changes it)
 - **Differences:** a non-integer `wp_insert_post_parent` answer is cast to int; an update whose filtered `$data` is
   not an array reports an empty `last_error`; a translation exception during `create_initial_post_types()` registers
   no type. The meta statement difference is gone with meta-contracts 0.4.0, so `compat/posts-read` records no break.
+
+## Post deleting, trashing and publishing, native (2026-11-28)
+
+speedyspec-server `057f3991` (the squash merge of PR #145, phase 5b of the posts and meta port) makes 11 more of
+`post.php`'s functions native, 74 in all: `wp_delete_post()`, `wp_trash_post()`, `wp_untrash_post()`,
+`wp_publish_post()`, `check_and_publish_future_post()`, `stick_post()`, `unstick_post()`, `add_ping()`,
+`wp_delete_auto_drafts()` and the default callbacks `_reset_front_page_settings_for_post()` and
+`_reset_privacy_policy_page_for_post()`. 5b changed no crate version, so speedyspec-platform stays at `f9af57c4`, and
+the runner needs no new wiring: it builds and its tests pass at the new pin, `runner/tests/copies.rs` included.
+
+- **Query stays an unported seam**, but every 5b function has a SpeedySpec page with its verdict, citing the
+  `compat/posts-write` scenarios (73 single site, 4 multisite, all replaying exactly, none filtered now) and the copied
+  `wpDeletePost.php`, `wpTrashPost.php`, `wpUntrashPost.php`, `wpPublishPost.php` and `post.php` sticky tests (at least
+  213 in each run). The 11 natives and the `SpeedySpec\WpPosts\Revisions` twin have pages and are listed in the seam.
+  The architecture page documents `PostWritesApi` implementing the whole `PostWrites` contract, `PostArg` and
+  `PostReturn`, the 11 new messages, the 5b use cases (Transaction Script), the eight default callbacks, the Revisions
+  port, the meta tables `wp_delete_post()` resolves, and `PhpValueOptions` (Decorator), with a `dyn PostWrites` example.
+- **Differences:** `wp_trash_post()` hands an object argument's `ID`, not the object, to the trash meta, the update and
+  the comments (documented in the server); a numeric string id reaches `wp_trash_post()`'s actions as an int (found by
+  the guide, not recorded in the server); `_reset_front_page_settings_for_post()` with no post raises no warnings.
+- **Re-pin:** 191 citations moved with unchanged text and were re-pointed; 48 whose text changed were re-read and
+  re-hashed against a clean export of `057f3991`.

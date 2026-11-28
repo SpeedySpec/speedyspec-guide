@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Served by WordPress's PHP; the Rust code below is not wired. Phases 4 and 5a of the posts and meta port made 63 of `post.php`'s functions native, the registries, post reading and the first writers, but not this one, which the release keeps in `post.php`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L14-L84" hash="15e4700faff81aa8c9b034cb34c2c038a2bac08fb0de928036549fb69d6ba78d"/>
+Served by WordPress's PHP; the Rust code below is not wired. Phases 4 and 5 of the posts and meta port made 74 of `post.php`'s functions native, the registries, post reading and the writers, but not this one, which the release keeps in `post.php`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L14-L97" hash="69457f1d801502474c815acfc4b73313c9ac66f07e37c98ff6fd05b09c006c4e"/>
 
 ## The Rust rule
 

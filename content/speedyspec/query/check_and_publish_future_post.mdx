@@ -1,0 +1,16 @@
+---
+symbol: "function:check_and_publish_future_post"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `check_and_publish_future_post()` is a line of PHP over `SpeedySpec\WpPosts\Native\check_and_publish_future_post`, which dispatches the `CheckAndPublishFuturePost` message to the handler bound at `SpeedySpec\WpPosts\CheckAndPublishFuturePostHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L66-L69" hash="d1b437941e12684fef8f2001927fe0ed031383cc766ce5c875e975fdcfbbc3ea"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L359-L364" hash="c98430087b0432dfb25f4a7eac0d40b22e2cac3ba166596e51d5bee4198cd4ea"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L60-L61" hash="885f91c6f6df20a26fc8686f1454c131c4e8a2c346555aa5c81d3f701e1da524"/> default-filters.php still adds it to `publish_future_post` by name, at priority 10 with 1 argument.
+
+No post, or one that isn't `future`, does nothing. A post whose `strtotime( $post->post_date_gmt . ' GMT' )` is still ahead of `time()` has `publish_future_post` cleared and scheduled again at that time, through the Scheduling port (the Rust cron core in the worker); any other is published by id through [wp_publish_post()](/speedyspec/query/wp_publish_post/). A date `strtotime()` can't read is `false`, which PHP's `false > time()` treats as not ahead, so that post is published. <Ev source="ss:crates/speedyspec-wp-posts/src/write/publish.rs#L111-L138" hash="65ffd99b4143fa0d7aa581fbf79b4052ead0800248b70c76b17f93734fc67977"/>
+
+A Rust host without WordPress's PHP registers it on `publish_future_post` itself, by name; its callback reads a raw `WP_Post` as that object and anything else by its `(int)`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L10" hash="0c36f27dc1c32fbebcf5fda0d3137fce69afb483aa4a3057f1f3d532753e896a"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L391-L399" hash="60c52c021042644346fafd3387bf40c0353b2e6c926a579b7e6012c23684980c"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite, which compares cron after each step: a future post scheduled and then published, one checked too early, the hook publishing it, and one moved back to draft. <Ev scenario="future-scheduled-then-published" area="posts-write"/> <Ev scenario="future-too-early" area="posts-write"/> <Ev scenario="future-hook-publishes" area="posts-write"/> <Ev scenario="future-back-to-draft" area="posts-write"/> <Ev scenario="ms-switch-future" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::publishing_replays"/> <Ev test="speedyspec-wp-posts-tests::write::future_post_is_scheduled_and_published"/>
+
+WordPress's own `Tests_Post_wpPublishPost` and `Tests_Post_WpDeletePost` (`test_delete_future_post_cron`) tests schedule future posts and pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,20 @@
+---
+symbol: "function:_reset_privacy_policy_page_for_post"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `_reset_privacy_policy_page_for_post()` is a line of PHP over `SpeedySpec\WpPosts\Native\_reset_privacy_policy_page_for_post`, which dispatches the `ResetPrivacyPolicyPageForPost` message to the handler bound at `SpeedySpec\WpPosts\ResetPrivacyPolicyPageForPostHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L36-L39" hash="fced96aa2f325735d28557c0a3d116a8a4212ae6c3b255a714b3e8e5126c33ae"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L413-L419" hash="9a0ab9bea6cb5fe5f773336a91e13816120076a0eb7beec107abc5e5efa618b2"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L68-L69" hash="f7ecebb0ce6fb47b3e30a44f895355d4d74a97fde83098c0a5a489afaac80f0e"/> default-filters.php still adds it by name to `before_delete_post`, at priority 10 with 1 argument.
+
+A page whose id is `wp_page_for_privacy_policy` sets that option to 0, through the options contracts. The type is `get_post_type( $post_id )`: the global `$post` for 0, nothing below it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L203-L217" hash="48aa3ea37c741d55dc4ebd5791ce03ce6a4a7936efb54de2c490298da60f416d"/>
+
+A Rust host without WordPress's PHP registers it on `before_delete_post` itself, by name. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L12" hash="95dc960c6249f9bec493ec5515f70737d3441840c3538e31ea84aaeb16bd5ddb"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L440-L453" hash="2a35acd2eaa59c0d705abfc4c2e3e81cc45034191c0159c82699f186b192c94e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite, which runs it on every delete. <Ev scenario="delete-force" area="posts-write"/> <Ev scenario="delete-front-page" area="posts-write"/> <Ev scenario="delete-hierarchical-book" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
+
+WordPress's own `Tests_Post_WpDeletePost` tests run it on every delete and pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Limits
+
+- No recorded scenario deletes the privacy policy page, so the write itself is proven by reading the code against WordPress's, not by a recording.

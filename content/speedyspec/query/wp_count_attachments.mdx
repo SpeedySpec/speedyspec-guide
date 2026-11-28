@@ -15,7 +15,7 @@ WordPress's own `Tests_Post_wpCountAttachments` tests, copied from 7.2-RC2, call
 
 ## Differences
 
-- **Objects in hook arguments are copies.** The use cases carry PHP values, and `PhpValueHooks` makes them PHP values on the way into a hook, so a callback gets an equal object of the same class, not the one WordPress would hand it. An object a callback returns crosses back as it is (a `stdClass` as an equal copy). Meta has the same limit. <Ev source="ss:crates/speedyspec-wp-posts-php/src/hooks.rs#L1-L12" hash="7b8ef1e169180452a8fca24ae7ada72bff898f2dbf6d0efc07fc98d66d328069"/> <Ev test="speedyspec-wp-posts-php::errors::main"/>
+- **Objects in hook arguments are copies.** The use cases carry PHP values, and `PhpValueHooks` makes them PHP values on the way into a hook, so a callback gets an equal object of the same class, not the one WordPress would hand it. An object a callback returns crosses back as it is (a `stdClass` as an equal copy). Meta has the same limit. <Ev source="ss:crates/speedyspec-wp-posts-php/src/hooks.rs#L1-L10" hash="3cd2bd720922d6aa7bc6261ed8037c27a95cd614acbacee90aea2e58fbfc7cc7"/> <Ev test="speedyspec-wp-posts-php::errors::main"/>
 
 ## Known breaks and open cases
 

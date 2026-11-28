@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_trash_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_trash_post()](/speedyspec/query/wp_trash_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L41-L44" hash="093d2d255d066e2bb44f4289ba30aac894d2b3d4a552100a1869981d0f827dee"/>
+
+It sends the `WpTrashPost` message through the handler bound under `SpeedySpec\WpPosts\WpTrashPostHandler`, after reading its arguments as WordPress does. `$post_id` is read as `get_post()` reads it: empty is the global `$post`, an object is itself, a numeric value is `(int)` it. Anything else is no post, and it answers as WordPress does without sending the message: `null`, or, without `EMPTY_TRASH_DAYS`, `wp_delete_post( $post_id, true )`. The answer is the trashed post (the caller's own object when it passed one), `false`, `null`, or a `pre_trash_post` callback's answer. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L319-L343" hash="911cc7340343b76549efcf6f98d48081f42f452bd9820ef5e543071df0470c78"/> <Ev scenario="trash-with-comments" area="posts-write"/> <Ev scenario="trash-already-trashed" area="posts-write"/> <Ev scenario="ms-switch-trash-delete" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\stick_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [stick_post()](/speedyspec/query/stick_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L11-L14" hash="cf64ded695745fee12a4804a28636e8fd848131eb6248616dee698d1b7750435"/>
+
+It sends the `StickPost` message through the handler bound under `SpeedySpec\WpPosts\StickPostHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)`. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L366-L374" hash="cd46318ae14a34b5b461f64ea68ea360cf790f57e09cf1212f8eb097f14faff3"/> <Ev scenario="sticky-stick" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\check_and_publish_future_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [check_and_publish_future_post()](/speedyspec/query/check_and_publish_future_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L66-L69" hash="d1b437941e12684fef8f2001927fe0ed031383cc766ce5c875e975fdcfbbc3ea"/>
+
+It sends the `CheckAndPublishFuturePost` message through the handler bound under `SpeedySpec\WpPosts\CheckAndPublishFuturePostHandler`, after reading its arguments as WordPress does. `$post` is read as `get_post()` reads it; an argument `get_post()` reads as null does nothing. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L359-L364" hash="c98430087b0432dfb25f4a7eac0d40b22e2cac3ba166596e51d5bee4198cd4ea"/> <Ev scenario="future-too-early" area="posts-write"/> <Ev scenario="future-scheduled-then-published" area="posts-write"/> <Ev scenario="ms-switch-future" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

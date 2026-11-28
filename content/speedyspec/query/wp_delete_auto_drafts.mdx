@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_delete_auto_drafts"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: `post.php`'s `wp_delete_auto_drafts()` is a line of PHP over `SpeedySpec\WpPosts\Native\wp_delete_auto_drafts`, which dispatches the `WpDeleteAutoDrafts` message to the handler bound at `SpeedySpec\WpPosts\WpDeleteAutoDraftsHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L81-L84" hash="3f4414881c2feddab27481263294f8bc47de7e73c04953bb07a1cce004d92562"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L400-L403" hash="73d2fa9b930e9c5039d499bba4f1441d11f7c37d61f86e161d7f651ba6d232c9"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L65" hash="6cd49387a1c9c3a95c1195370a9324379df63d7b251694b61e1053943641c1fa"/> default-filters.php still adds it to `wp_scheduled_auto_draft_delete` by name.
+
+It lists the auto-drafts more than a week old with WordPress's one `SELECT` (`post_status = 'auto-draft' AND DATE_SUB( NOW(), INTERVAL 7 DAY ) > post_date`, through the repository), then force-deletes each through the native [wp_delete_post()](/speedyspec/query/wp_delete_post/), in that order. What each delete answers is ignored, as WordPress ignores it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/drafts.rs#L1-L17" hash="f866494e1b19d6f6b1db11064ce42647dffb098335cc032c20346b7d879216d0"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-write` replay, single site and multisite: old auto-drafts deleted and recent ones kept. <Ev scenario="auto-drafts-cleanup" area="posts-write"/> <Ev scenario="auto-drafts-insert" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_ping_and_auto_draft_replays"/> <Ev test="speedyspec-wp-posts-tests::write::old_auto_drafts_are_deleted"/>
+
+No copied WordPress test calls it, so its proof is the recorded scenarios and the tests above.

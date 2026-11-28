@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_delete_post"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_delete_post()](/speedyspec/query/wp_delete_post/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L26-L29" hash="aebc5c937f29de2bc06e043fd2805e0ee54a81b260dcceb544e95369e68d97af"/>
+
+It sends the `WpDeletePost` message through the handler bound under `SpeedySpec\WpPosts\WpDeletePostHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)` and `$force_delete` by PHP truth. The answer is the deleted post, the very `WP_Post` its hooks received, or what WordPress answers instead: `false` for an id below 1 or a row that wasn't deleted, `null` for no row, a `pre_delete_post` callback's answer, or what `wp_trash_post()` or `wp_delete_attachment()` returned. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L311-L317" hash="d9268ddc1a438f3f36fa1069b3f04f0857fb149e64a7adfb2e99f885c5d793c7"/> <Ev scenario="delete-force" area="posts-write"/> <Ev scenario="delete-missing" area="posts-write"/> <Ev scenario="ms-switch-trash-delete" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
