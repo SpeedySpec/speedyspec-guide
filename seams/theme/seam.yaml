@@ -38,3 +38,10 @@ symbols:
   - "constant:HEADER_IMAGE_WIDTH"
   - "constant:HEADER_TEXTCOLOR"
   - "constant:NO_HEADER_TEXT"
+  # Members the runtime's native class adds to WordPress's (RuntimeMembersListed).
+  - "method:WP_Theme_JSON::speedyspec_from_handle"
+  - "method:WP_Theme_JSON::speedyspec_handle"
+  - "method:WP_Theme_JSON::__clone"
+  - "method:WP_Theme_JSON::__destruct"
+  - "method:WP_Theme_JSON::__serialize"
+  - "method:WP_Theme_JSON::__unserialize"

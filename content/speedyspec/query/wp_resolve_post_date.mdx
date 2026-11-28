@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Served by WordPress's PHP when PHP calls it: the release keeps it in `post.php`. The native [wp_insert_post()](/speedyspec/query/wp_insert_post/) runs the Rust rule below in its place, with its `wp_checkdate` filter, through the PHP clock adapter (`current_time()`, `get_date_from_gmt()`, PHP's own), and the `compat/posts-write` date scenarios replay exactly through it. <Ev scenario="insert-date-future" area="posts-write"/> <Ev scenario="insert-date-drafts" area="posts-write"/> <Ev scenario="update-date-edit-date" area="posts-write"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L14-L84" hash="15e4700faff81aa8c9b034cb34c2c038a2bac08fb0de928036549fb69d6ba78d"/>
+Served by WordPress's PHP when PHP calls it: the release keeps it in `post.php`. The native [wp_insert_post()](/speedyspec/query/wp_insert_post/) runs the Rust rule below in its place, with its `wp_checkdate` filter, through the PHP clock adapter (`current_time()`, `get_date_from_gmt()`, PHP's own), and the `compat/posts-write` date scenarios replay exactly through it. <Ev scenario="insert-date-future" area="posts-write"/> <Ev scenario="insert-date-drafts" area="posts-write"/> <Ev scenario="update-date-edit-date" area="posts-write"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L14-L97" hash="69457f1d801502474c815acfc4b73313c9ac66f07e37c98ff6fd05b09c006c4e"/>
 
 ## The Rust rule
 

@@ -7,7 +7,7 @@ differences:
 
 ## Behaviour
 
-Native: `post.php`'s `update_post_parent_caches()` is a line of PHP over `SpeedySpec\WpPosts\Native\update_post_parent_caches`, which dispatches the `UpdatePostParentCaches` message to the handler bound at `SpeedySpec\WpPosts\UpdatePostParentCachesHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L150-L153" hash="0bd4c0866500eb098350d20b89dd162eceadf8f7824a5590277ba524e3b1fd7a"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/cache.rs#L399-L402" hash="2f1cff24e83f5daf00461f2145c5f2bbec86b38f59c84c509a665af0f856f175"/>
+Native: `post.php`'s `update_post_parent_caches()` is a line of PHP over `SpeedySpec\WpPosts\Native\update_post_parent_caches`, which dispatches the `UpdatePostParentCaches` message to the handler bound at `SpeedySpec\WpPosts\UpdatePostParentCachesHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L150-L153" hash="0bd4c0866500eb098350d20b89dd162eceadf8f7824a5590277ba524e3b1fd7a"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/cache.rs#L417-L420" hash="2f1cff24e83f5daf00461f2145c5f2bbec86b38f59c84c509a665af0f856f175"/>
 
 It plucks each post's `post_parent`, drops zeros and duplicates, and primes those parents with `_prime_post_caches( $ids, false )`: rows and meta, no terms. <Ev scenario="cache-update-parent-caches" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::compat::main"/> <Ev test="speedyspec-wp-posts-tests::read::update_post_parent_caches_replays_recording"/>
 
@@ -17,4 +17,4 @@ The `update_meta_cache()` statement it triggers is WordPress's own text, `SELECT
 
 ## Differences
 
-- **A negative parent.** The use case takes `Post` entities, whose parent is a `PostId`, so the PHP function reads a negative `post_parent` as its absolute value. WordPress keeps it until `_prime_post_caches()`. No recorded scenario or WordPress test has one. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L855-L875" hash="bfdb06739eefe8603ec8daeed76ee1ba17aa99ea384ffd9a7014f797c8a2c8b5"/>
+- **A negative parent.** The use case takes `Post` entities, whose parent is a `PostId`, so the PHP function reads a negative `post_parent` as its absolute value. WordPress keeps it until `_prime_post_caches()`. No recorded scenario or WordPress test has one. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L876-L896" hash="bfdb06739eefe8603ec8daeed76ee1ba17aa99ea384ffd9a7014f797c8a2c8b5"/>

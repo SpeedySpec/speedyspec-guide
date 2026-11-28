@@ -1,7 +1,7 @@
 ---
 ---
 
-The port is built and tested in speedyspec-server, but the runtime worker doesn't link it yet. This page describes its Rust API. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L64" hash="231bae58e9343bfaeb1437942e3e9abec83d74f26950e69cd975383ea827e678"/>
+Every runtime worker declares the port: the runtime builds `RewriteArea` in its `ports.rs`, over the options contracts when the worker has a database. This page describes its Rust API. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L99-L109" hash="6fa38327f291e804a4ba3daba749acbadfba16ad190c03dea7c7ca76343036a2"/> <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L345-L353" hash="e223c0ec4cdae4ffa090f8f6dab7cfa105668b1c38c6e51be64d7e3530201398"/>
 
 ## The crates
 

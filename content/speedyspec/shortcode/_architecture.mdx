@@ -1,17 +1,17 @@
 ---
 ---
 
-The Shortcode API is ported to Rust in speedyspec-server, but the runtime worker doesn't link these crates yet, so nothing below runs in a SpeedySpec request today. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L64" hash="231bae58e9343bfaeb1437942e3e9abec83d74f26950e69cd975383ea827e678"/>
+Every runtime worker declares the Shortcode API: the runtime builds `ShortcodeArea` in its `ports.rs`, over kses's API. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L38-L52" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/>
 
 ## The crates
 
 - **`speedyspec-wp-shortcode-contracts`** holds the plain values (`TagName`, `TagSet`, `ParsedAtts`, `ShortcodeMatch`), the ports and strategy traits, and WordPress's pattern strings (`get_shortcode_regex()`, `get_shortcode_atts_regex()`), which plugins and `wptexturize()` rely on byte for byte. <Ev source="ss:crates/speedyspec-wp-shortcode-contracts/src/lib.rs#L5-L13" hash="cba235c1e8863031f563c0ba944859681ea0bc195ca0002a252a318b0254e13b"/>
-- **`speedyspec-wp-shortcode`** holds `ShortcodeApi`, one method per function in `shortcodes.php`, the scanners and attribute parsers, `MemoryRegistry`, `HookApiFilters`, `NoFilters` and the use-case messages. It has no PHP. <Ev source="ss:crates/speedyspec-wp-shortcode/src/api.rs#L13-L30" hash="0ab0143fba5300af0107b50b9da3eb588e8ee68c8edf9e887bfd451c84c6a26b"/>
+- **`speedyspec-wp-shortcode`** holds `ShortcodeApi`, one method per function in `shortcodes.php`, the scanners and attribute parsers, `MemoryRegistry`, `HookApiFilters`, `NoFilters` and the use-case messages. It has no PHP. <Ev source="ss:crates/speedyspec-wp-shortcode/src/api.rs#L14-L31" hash="0ab0143fba5300af0107b50b9da3eb588e8ee68c8edf9e887bfd451c84c6a26b"/>
 - **`speedyspec-wp-shortcode-php`** holds `ShortcodeArea`: the PHP functions as one-line shims over native functions, `PhpGlobalRegistry` over `$shortcode_tags`, `PhpShortcodeHandler` for PHP callables, and adapters onto `wp_html_split()`'s Rust port, the kses port and WordPress's `_doing_it_wrong()`. <Ev source="ss:crates/speedyspec-wp-shortcode-php/src/lib.rs#L1-L13" hash="30b54a35b663887df1ce94a5f858834971f5cd2e253e3479bae49dd22363f217"/>
 
 ## The contracts
 
-`ShortcodeApi` works only through the ports in `ShortcodeDeps`: <Ev source="ss:crates/speedyspec-wp-shortcode/src/api.rs#L13-L23" hash="0c7ed35e1f4539f6a3cd2bf281946e94326bb5c135a3d35d58d4f40d72c2241a"/>
+`ShortcodeApi` works only through the ports in `ShortcodeDeps`: <Ev source="ss:crates/speedyspec-wp-shortcode/src/api.rs#L14-L24" hash="0c7ed35e1f4539f6a3cd2bf281946e94326bb5c135a3d35d58d4f40d72c2241a"/>
 
 - `ShortcodeRegistry`, which is `$shortcode_tags`. `ShortcodeTagNames` is its read-only view, the one `wpautop()`, `shortcode_unautop()` and `wptexturize()` need. <Ev source="ss:crates/speedyspec-wp-shortcode-contracts/src/ports.rs#L33-L57" hash="b2e37f52d5772b8e7ee5393500c94be2e33d6abbeacd224fdf65f8099e070d5e"/>
 - `ShortcodeHandler`, one tag's callback. <Ev source="ss:crates/speedyspec-wp-shortcode-contracts/src/ports.rs#L7-L31" hash="9b3c72b84b04794deda200dad7f2e4b60a175f602a0a0d2fbd869096d9beb3b6"/>
@@ -20,17 +20,17 @@ The Shortcode API is ported to Rust in speedyspec-server, but the runtime worker
 
 ## The use cases
 
-Every function is a message on `speedyspec-cqrs`'s buses: three commands (`AddShortcode`, `RemoveShortcode`, `RemoveAllShortcodes`) and thirteen queries (`DoShortcode`, `ShortcodeAtts`, `StripShortcodes` and the rest). Each is bound in the container under `SpeedySpec\WpShortcode\<Message>Handler`, with `ShortcodeApi` as the handler. <Ev source="ss:crates/speedyspec-wp-shortcode/src/messages.rs#L53-L91" hash="cff0289072b9145027410a9d655533ad0eae90f97e802270c70c365ebc589fa3"/> <Ev test="speedyspec-wp-shortcode::filters::messages_dispatch"/>
+Every function is a message on `speedyspec-cqrs`'s buses: three commands (`AddShortcode`, `RemoveShortcode`, `RemoveAllShortcodes`) and thirteen queries (`DoShortcode`, `ShortcodeAtts`, `StripShortcodes` and the rest). Each is bound in the container under `SpeedySpec\WpShortcode\<Message>Handler`, with `ShortcodeApi` as the handler. <Ev source="ss:crates/speedyspec-wp-shortcode/src/messages.rs#L57-L95" hash="cff0289072b9145027410a9d655533ad0eae90f97e802270c70c365ebc589fa3"/> <Ev test="speedyspec-wp-shortcode::filters::messages_dispatch"/>
 
 ## The adapters
 
 - **Registry:** `PhpGlobalRegistry` keeps the `$shortcode_tags` global itself, so code that reads or swaps the array sees the same thing WordPress shows. `MemoryRegistry` is for Rust-only use. <Ev test="speedyspec-wp-shortcode-php::php::case_global_is_registry"/> <Ev test="speedyspec-wp-shortcode-php::php::case_embed_swap"/>
-- **Handlers:** a PHP callable runs through `PhpShortcodeHandler`. A Rust handler is declared as a native PHP function with `ShortcodeArea::register_rust_handler()`, so `$shortcode_tags` holds its name as it would in WordPress. <Ev source="ss:crates/speedyspec-wp-shortcode-php/src/lib.rs#L95-L102" hash="213d4abf937e7d8c1767643649cb52a013c67c88c6e7e1859da6167f4472842d"/> <Ev test="speedyspec-wp-shortcode-php::php::case_rust_handler_name"/>
+- **Handlers:** a PHP callable runs through `PhpShortcodeHandler`. A Rust handler is declared as a native PHP function with `ShortcodeArea::register_rust_handler()`, so `$shortcode_tags` holds its name as it would in WordPress. <Ev source="ss:crates/speedyspec-wp-shortcode-php/src/lib.rs#L114-L124" hash="6776008d1b5c411bfb47493a54922122e68f7c8ebc936bbdfda960653b50a33d"/> <Ev test="speedyspec-wp-shortcode-php::php::case_rust_handler_name"/>
 - **Filters:** `HookApiFilters` over the Rust Hook API; `NoFilters` when nothing listens.
 - **HTML and kses:** `RustHtmlSplitter` and `RustKsesAttributes`, so `wp_html_split()` is never a PHP call. <Ev test="speedyspec-wp-shortcode-php::php::case_html_split_is_rust"/>
 - **Notices and string conversion** still go to WordPress's PHP (`legacy`). <Ev test="speedyspec-wp-shortcode-php::php::case_doing_it_wrong"/>
 
-`ShortcodeArea::new()` wires these together; `with_strategies()` takes another scanner and parser. <Ev source="ss:crates/speedyspec-wp-shortcode-php/src/lib.rs#L65-L93" hash="4b03bdff6a3b9f8d2cfd606b9c4cb88300a6213018a3b909ce8a02c6e40848be"/> To replace one use case, bind its handler key again, from Rust or from PHP through the container.
+`ShortcodeArea::new()` wires these together; `with_strategies()` takes another scanner and parser. <Ev source="ss:crates/speedyspec-wp-shortcode-php/src/lib.rs#L74-L112" hash="f94fec204f60551fd306a23db0783240f5b78149d3780824c34cf1514713b8d5"/> To replace one use case, bind its handler key again, from Rust or from PHP through the container.
 
 ## Patterns
 
@@ -63,4 +63,3 @@ fn expand_excerpt(container: Rc<Container>, excerpt: &[u8]) -> Vec<u8> {
 
 - **What must pass:** the crates' own tests; the recorded scenarios in `compat/shortcode`, replayed by `speedyspec-wp-shortcode-php`'s `compat` test through every scanner and parser; and WordPress's shortcode tests, run by its `wordpress` test. <Ev test="speedyspec-wp-shortcode-php::wordpress::wordpress_shortcode_tests_pass"/>
 - **Recording a new scenario:** add it to `compat/shortcode/scenarios.json` and run `cargo run -p speedyspec-compat -- record shortcode --wordpress 7.2-RC2` (the pin in `compat/wordpress.json`); a difference the port can't match goes in `breaks.json` with its reason.
-- **Linking it into the runtime** means adding the area to the worker and preparing WordPress's files so its `shortcodes.php` doesn't declare the functions twice. <Ev source="ss:crates/speedyspec-wp-theme-json/README.md#L101-L103" hash="67bfdcd9955266fb5c1444fca27ae3b3eb8ecb89145ed55ca3509428bd7e493d"/>

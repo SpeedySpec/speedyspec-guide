@@ -104,6 +104,23 @@ speedyspec-wp-object-cache-php = { path = "server/crates/speedyspec-wp-object-ca
 speedyspec-wp-meta-php = { path = "server/crates/speedyspec-wp-meta-php" }
 speedyspec-wp-posts-php = { path = "server/crates/speedyspec-wp-posts-php" }
 speedyspec-wp-options-php = { path = "server/crates/speedyspec-wp-options-php" }
+# The text, content and transport ports (ports.rs), declared by every worker.
+speedyspec-wp-utf8-php = { path = "server/crates/speedyspec-wp-utf8-php" }
+speedyspec-wp-token-map-php = { path = "server/crates/speedyspec-wp-token-map-php" }
+speedyspec-wp-i18n-php = { path = "server/crates/speedyspec-wp-i18n-php" }
+speedyspec-wp-kses-php = { path = "server/crates/speedyspec-wp-kses-php" }
+speedyspec-wp-text-php = { path = "server/crates/speedyspec-wp-text-php" }
+speedyspec-wp-shortcode-php = { path = "server/crates/speedyspec-wp-shortcode-php" }
+speedyspec-wp-theme-json-php = { path = "server/crates/speedyspec-wp-theme-json-php" }
+speedyspec-wp-rewrite = { path = "server/crates/speedyspec-wp-rewrite" }
+speedyspec-wp-rewrite-php = { path = "server/crates/speedyspec-wp-rewrite-php" }
+speedyspec-wp-options-contracts.workspace = true
+speedyspec-operation-contracts.workspace = true
+speedyspec-operation-php = { path = "server/crates/speedyspec-operation-php" }
+speedyspec-transport = { path = "server/crates/speedyspec-transport" }
+speedyspec-abilities-php = { path = "server/crates/speedyspec-abilities-php" }
+speedyspec-rest-php = { path = "server/crates/speedyspec-rest-php" }
+speedyspec-xmlrpc-php = { path = "server/crates/speedyspec-xmlrpc-php" }
 
 [dev-dependencies]
 tempfile = "3"

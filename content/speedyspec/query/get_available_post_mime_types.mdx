@@ -17,5 +17,5 @@ WordPress's own `Tests_Post_GetAvailablePostMimeTypes` tests, copied from 7.2-RC
 
 ## Limits
 
-- **Not run:** WordPress's `test_should_return_expected_post_mime_types` is left out of the PHPUnit runs, because `create_upload_object()` uploads files, and media isn't loaded. Untested, not different. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L117-L130" hash="92092cc2d4ed9a318be0dc7dae809abdb10df48fb8fe8b2a91cbdc3770a67e5f"/>
+- **Not run:** WordPress's `test_should_return_expected_post_mime_types` is left out of the PHPUnit runs, because `create_upload_object()` uploads files, and media isn't loaded. Untested, not different. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L120-L133" hash="92092cc2d4ed9a318be0dc7dae809abdb10df48fb8fe8b2a91cbdc3770a67e5f"/>
 - `MemoryPostRepository`, the in-memory adapter, builds the mime clause by the same rule, trimming items as PHP's `trim()` does. <Ev source="ss:crates/speedyspec-wp-posts-memory/src/lib.rs#L1-L5" hash="4da557478296c6c525b3d3d1ee27edea888be55d3b76287a4a1fca385c07c808"/>
