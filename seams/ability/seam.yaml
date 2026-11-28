@@ -45,3 +45,6 @@ wordpress:
   - wp-includes/general-template.php
   - wp-includes/abilities.php
 setup: setup.php
+# Members the runtime's native class adds to WordPress's (RuntimeMembersListed).
+symbols:
+  - "method:WP_Ability::speedyspec_step"

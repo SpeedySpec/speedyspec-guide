@@ -1,7 +1,7 @@
 ---
 ---
 
-Not native yet. speedyspec-server has the Shortcode API in Rust, but the runtime worker doesn't link it: its dependency list names no shortcode crate. PHP on SpeedySpec still gets WordPress's own `shortcodes.php`. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L64" hash="231bae58e9343bfaeb1437942e3e9abec83d74f26950e69cd975383ea827e678"/> <Ev source="ss:crates/speedyspec-wp-theme-json/README.md#L101-L103" hash="67bfdcd9955266fb5c1444fca27ae3b3eb8ecb89145ed55ca3509428bd7e493d"/>
+Native: every runtime worker declares the Shortcode API, over the native kses. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L38-L52" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/>
 
 ## What the port covers
 

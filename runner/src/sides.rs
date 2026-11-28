@@ -3,7 +3,8 @@
 //! The runtime side boots the native areas `speedyspec-php-runtime/src/worker.rs` boots, built the same way, in the
 //! same order. Both sides boot the request-scoped `SpeedySpec\\Hooks\\Hook` registry (`RequestHooksArea`, copied in
 //! `request_hooks.rs` because the worker's is private), because PHP always registers that class. The worker's
-//! `NextWakeArea` and `boot_database` are private too: `wake.rs` and `database.rs` are copies. `tests/areas.rs` fails
+//! `NextWakeArea`, `boot_database` and the port areas are private too: `wake.rs`, `database.rs` and `ports.rs` are
+//! copies. `tests/areas.rs` fails
 //! when the worker boots an area, or builds or wires one, differently from this file.
 
 use std::rc::Rc;
@@ -147,6 +148,15 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         }
         None => None,
     };
+    // Without a database, the rewrite API reads its options through PHP's get_option().
+    if database.is_none() {
+        areas.push(Rc::new(crate::ports::rewrite_area(
+            &container, &hook_api, None,
+        )));
+    }
+    // The text, content and transport ports: WordPress never runs in the runtime, so every worker declares them.
+    areas.extend(crate::ports::text_areas(&container, &hook_api));
+    areas.extend(crate::ports::transport_areas(&container));
     areas.push(Rc::new(crypto));
     areas.push(Rc::new(password));
     areas.push(Rc::new(text_diff));
@@ -173,14 +183,14 @@ pub fn prepare(
             code.push_str(&format!(" require ABSPATH . {};", quote(file)));
         }
     }
-    if side == Side::WordPress {
-        if let Some(setup) = &example.setup {
-            code.push_str(&format!(
-                " define('GUIDE_MULTISITE', {}); require {};",
-                example.multisite,
-                quote(&setup.display().to_string())
-            ));
-        }
+    if side == Side::WordPress
+        && let Some(setup) = &example.setup
+    {
+        code.push_str(&format!(
+            " define('GUIDE_MULTISITE', {}); require {};",
+            example.multisite,
+            quote(&setup.display().to_string())
+        ));
     }
     php.eval("speedyspec://guide/setup", &code)
         .map(|_| ())

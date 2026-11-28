@@ -3,7 +3,8 @@
 //!
 //! The worker's areas are its area list (`let mut areas: Vec<Rc<dyn NativeArea>> = vec![…]`), then each
 //! `areas.push(Rc::new(…))`, and each `areas.extend(x)` where `x` came from a function in the worker's modules that
-//! builds an area list of its own (`boot_database` in `database.rs`). Only the worker's text up to `Php::boot(` is
+//! builds an area list of its own (`boot_database` in `database.rs`), or is a call of a function in those modules that
+//! returns `Vec<Rc<dyn NativeArea>>` as a final `vec![…]` (`ports::text_areas` in `ports.rs`). Only the worker's text up to `Php::boot(` is
 //! read: that is where the areas are fixed.
 //!
 //! For each area type, the runner must name the type, make the same builder calls on it
@@ -148,6 +149,10 @@ fn extended_types(
         problems.push(format!("unrecognised area extension: areas.extend({arg})"));
         Vec::new()
     };
+    if let Some(list) = returned_list_of_call(files, arg) {
+        let (body, list) = list;
+        return entry_types(body, files, list, problems);
+    }
     if identifier(arg) != arg || arg.is_empty() {
         return unreadable(problems);
     }
@@ -213,6 +218,42 @@ fn functions(text: &str) -> Vec<(&str, &str)> {
     out
 }
 
+/// For `arg` a call `path::name(…)`: the body of `fn name(…) -> Vec<Rc<dyn NativeArea>>` in `files`, and the contents of
+/// the `vec![…]` that body ends with.
+fn returned_list_of_call<'a>(files: &[&'a str], arg: &str) -> Option<(&'a str, &'a str)> {
+    let (segments, after) = path(arg);
+    let name = *segments.last()?;
+    let open = after.strip_prefix('(')?;
+    if close_of(open, '(', ')')? + 1 != open.len() {
+        return None;
+    }
+    for file in files {
+        let needle = format!("fn {name}(");
+        let Some(at) = file.find(&needle) else {
+            continue;
+        };
+        let Some(brace) = file[at..].find('{') else {
+            continue;
+        };
+        let signature = &file[at..at + brace];
+        if !signature
+            .replace(char::is_whitespace, "")
+            .contains("->Vec<Rc<dynNativeArea>>")
+        {
+            continue;
+        }
+        let (_, body) = functions(&file[at..]).into_iter().next()?;
+        let trimmed = body.trim_end();
+        let start = trimmed.rfind("vec![")? + "vec![".len();
+        let close = close_of(&trimmed[start..], '[', ']')?;
+        if start + close + 1 != trimmed.len() {
+            return None;
+        }
+        return Some((body, &trimmed[start..start + close]));
+    }
+    None
+}
+
 /// The position of the last call `name(` in `text` (a whole identifier, not a definition).
 fn last_call(text: &str, name: &str) -> Option<usize> {
     let needle = format!("{name}(");
@@ -229,18 +270,30 @@ fn last_call(text: &str, name: &str) -> Option<usize> {
 }
 
 /// The area type an entry names: `Rc::new(Type(…))`, `Rc::new(path::Type(…))`, `Rc::new(Type::new(…))`,
-/// `Rc::new(var)` with `var` bound to one of those or to a call of a function returning the type, or
-/// `…::twins_area()`.
+/// `Rc::new(var)` with `var` bound to one of those or to a call of a function returning the type, a variable bound to
+/// `Rc::new(…)` of one of those, or `…::twins_area()`.
 fn area_type(text: &str, files: &[&str], entry: &str) -> Option<String> {
     if entry == "twins_area()" || entry.ends_with("::twins_area()") {
         return Some("twins_area".to_string());
     }
-    let inner = entry.strip_prefix("Rc::new(")?.strip_suffix(')')?;
-    expr_type(text, files, inner, 0)
+    if let Some(inner) = entry
+        .strip_prefix("Rc::new(")
+        .and_then(|e| e.strip_suffix(')'))
+    {
+        return expr_type(text, files, inner, 0);
+    }
+    // A variable bound to `Rc::new(…)`.
+    if identifier(entry) != entry || entry.is_empty() {
+        return None;
+    }
+    let pattern = format!("let {entry} = Rc::new(");
+    let at = text.find(&pattern)? + pattern.len();
+    let close = close_of(&text[at..], '(', ')')?;
+    expr_type(text, files, &text[at..at + close], 0)
 }
 
-/// The type an expression makes: a tuple-struct or `Type::f(…)` call, a call of a function returning a plain type,
-/// or a variable bound to one of those.
+/// The type an expression makes: a unit struct, a tuple-struct or `Type::f(…)` call, a call of a function returning a
+/// plain type, or a variable bound to one of those.
 fn expr_type(text: &str, files: &[&str], expr: &str, depth: u8) -> Option<String> {
     if depth > 4 {
         return None;
@@ -256,6 +309,10 @@ fn expr_type(text: &str, files: &[&str], expr: &str, depth: u8) -> Option<String
             return Some(segments[segments.len() - 2].to_string());
         }
         return files.iter().find_map(|f| return_type(f, last));
+    }
+    // A unit struct: `Type` or `path::Type`.
+    if after.is_empty() && starts_upper(last) {
+        return Some(last.to_string());
     }
     if after.is_empty() && segments.len() == 1 {
         let pattern = format!("let {last} = ");
