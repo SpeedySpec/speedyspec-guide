@@ -62,3 +62,9 @@ wordpress:
   - wp-includes/script-loader.php
   - wp-includes/speculative-loading.php
 setup: setup.php
+# Members the runtime's native class adds to WordPress's (RuntimeMembersListed).
+symbols:
+  - "method:WP_Rewrite::__speedyspec_vars"
+  - "method:WP_Rewrite::__speedyspec_shapes"
+  - "method:WP_Rewrite::__speedyspec_rules"
+  - "method:WP_Rewrite::__speedyspec_assign"

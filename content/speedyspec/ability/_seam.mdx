@@ -1,7 +1,7 @@
 ---
 ---
 
-Not in the runtime yet. SpeedySpec has ported part of the Abilities API to Rust, as the Abilities transport of the [unified operation API](/speedyspec/operation/), but the runtime worker doesn't link these crates, so PHP still gets WordPress's own `abilities-api.php` and `WP_Ability`. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L64" hash="231bae58e9343bfaeb1437942e3e9abec83d74f26950e69cd975383ea827e678"/>
+Native: every runtime worker declares the part of the Abilities API ported to Rust, the Abilities transport of the [unified operation API](/speedyspec/operation/). <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L63-L96" hash="d9692c47a43a965388ed9b2d4d26e6b40812c927341953c5c7bfd5fded7c2e22"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/>
 
 What the port covers:
 

@@ -333,3 +333,27 @@ the runner needs no new wiring: it builds and its tests pass at the new pin, `ru
   test); `_reset_front_page_settings_for_post()` with no post raises no warnings.
 - **Re-pin:** 191 citations moved with unchanged text and were re-pointed; 48 whose text changed were re-read and
   re-hashed against a clean export of `057f3991`.
+
+## The text, content and transport ports in the runtime (2026-11-28)
+
+speedyspec-server `5160bd66` (the squash merge of PR #146, after phase 5b's #145) makes every runtime worker declare
+the 12 port areas that were built but not booted: UTF-8, `WP_Token_Map`, i18n, kses, the formatting text functions,
+shortcodes, theme.json and rewrite, and the operation API with its Abilities, REST and XML-RPC transports. WordPress
+never runs in the runtime, so each area is the only declaration of its names. The runner boots them as the worker does
+(`runner/src/ports.rs`, a copy of the runtime's private file, checked by `runner/tests/copies.rs`); `areas_check`
+now reads an inline `areas.extend(ports::f(…))` whose function returns its `vec![…]`, unit-struct areas, and list
+entries bound to `Rc::new(…)`.
+
+- **Runtime inventory:** 1,830 symbols (932 before). In `conversion.json`, 730 symbols are in the runtime and 5 are
+  ported but not reachable from PHP (protected members of `WP_Token_Map`, `WP_Translation_File_PHP` and
+  `WP_Translations`, and `DOING_CRON`).
+- **The seams stay unported** (`ported: false`), like Query, but their pages now say what every worker declares:
+  i18n, text, shortcode, theme, route, html (kses's syntax pieces), operation, ability, rest-api and xmlrpc. The 12
+  members the native classes add (`WP_Rewrite`, `WP_Theme_JSON`, `WP_Ability`, `WP_REST_Server`) are listed in their
+  seams.
+- **Phase 5b is documented above;** this pin adds no post functions. The query pages that named the runtime's
+  `database.rs` lines are re-pointed.
+- **Citations:** 202 moved with unchanged text and were re-pointed; the rest were re-read against the new code and
+  re-hashed, and the "not linked yet" claims they backed were rewritten.
+- **A gap the wiring shows:** the i18n port's uncommon paths still call WordPress's `get_translations_for_domain()`,
+  which no port declares, so `__()` with nothing loaded for a domain fails in a worker that doesn't supply it.

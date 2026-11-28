@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Served by WordPress's PHP: the runtime worker doesn't link the rewrite port. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L64" hash="231bae58e9343bfaeb1437942e3e9abec83d74f26950e69cd975383ea827e678"/>
+Native: every runtime worker declares the rewrite port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L99-L109" hash="6fa38327f291e804a4ba3daba749acbadfba16ad190c03dea7c7ca76343036a2"/>
 
 ## The Rust rule
 

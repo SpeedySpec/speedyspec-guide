@@ -243,13 +243,78 @@ fn the_runtime_side_boots_every_worker_area() {
         }
     }
     let modules: Vec<&str> = modules.iter().map(String::as_str).collect();
-    let runner: Vec<String> = ["sides.rs", "database.rs", "wake.rs", "request_hooks.rs"]
-        .iter()
-        .map(|f| std::fs::read_to_string(root.join("src").join(f)).unwrap())
-        .collect();
+    let runner: Vec<String> = [
+        "sides.rs",
+        "database.rs",
+        "ports.rs",
+        "wake.rs",
+        "request_hooks.rs",
+    ]
+    .iter()
+    .map(|f| std::fs::read_to_string(root.join("src").join(f)).unwrap())
+    .collect();
     let runner: Vec<&str> = runner.iter().map(String::as_str).collect();
     assert_eq!(
         missing_areas(&worker, &modules, &runner),
         Vec::<String>::new()
+    );
+}
+
+/// A worker module's function that returns its areas as a final `vec![…]`: unit structs, `Rc::new(var)` and a
+/// variable bound to `Rc::new(…)`.
+const PORTS: &str = r#"
+    pub fn text_areas(container: &Rc<Container>, hooks: &Rc<WpHookApi>) -> Vec<Rc<dyn NativeArea>> {
+        let kses = KsesArea::new(container.clone(), hooks.clone());
+        let text = TextArea::new(container.clone(), hooks.clone(), kses.api());
+        let operations = Rc::new(OperationArea::new(container.clone()));
+        vec![Rc::new(Utf8Area), Rc::new(kses), Rc::new(text), operations]
+    }
+"#;
+
+fn with_ports(after: &str) -> String {
+    worker(
+        BASE,
+        "",
+        &format!("areas.extend(crate::ports::text_areas(&container, &hook_api));\n{after}"),
+    )
+}
+
+#[test]
+fn an_inline_area_list_call_is_read() {
+    assert_eq!(
+        missing_areas(
+            &with_ports(""),
+            &[DATABASE_OK, PORTS],
+            &[SIDES_OK, DATABASE_OK, PORTS]
+        ),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn an_area_in_an_inline_list_the_runner_lacks_is_a_failure() {
+    let runner = PORTS
+        .replace(", operations]", "]")
+        .replace("Rc::new(Utf8Area), ", "");
+    let runner = runner.replace(
+        "let operations = Rc::new(OperationArea::new(container.clone()));",
+        "",
+    );
+    assert_eq!(
+        missing_areas(
+            &with_ports(""),
+            &[DATABASE_OK, PORTS],
+            &[SIDES_OK, DATABASE_OK, &runner]
+        ),
+        vec!["OperationArea".to_string(), "Utf8Area".to_string()]
+    );
+    let runner = PORTS.replace("kses.api()", "Rc::new(Kses)");
+    assert_eq!(
+        missing_areas(
+            &with_ports(""),
+            &[DATABASE_OK, PORTS],
+            &[SIDES_OK, DATABASE_OK, &runner]
+        ),
+        vec!["KsesArea.api".to_string()]
     );
 }

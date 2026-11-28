@@ -1,7 +1,7 @@
 ---
 ---
 
-Phase 3 of the posts and meta port: WordPress's metadata API in Rust, wired into PHP. The runtime worker builds `MetaArea` with its database areas, after the object cache and before options, so a request with a database runs the native `add_metadata()`, `get_metadata()` and the rest of `meta.php`. <Ev source="ss:crates/speedyspec-php-runtime/src/database.rs#L80-L104" hash="b775bc0d6c56dc89ea735fd9a06079630bf1039cb13dc9541f48ea4d6f80eeab"/> `get_meta_sql()` is the one function of `meta.php` still served by WordPress's PHP. <Ev source="ss:crates/speedyspec-wp-meta-php/src/release.rs#L9-L35" hash="49282cb5f2d6e38a0e4fc94b36d3b99bac60d8c7aec6fe5c5336da8d60926e96"/>
+Phase 3 of the posts and meta port: WordPress's metadata API in Rust, wired into PHP. The runtime worker builds `MetaArea` with its database areas, after the object cache and before options, so a request with a database runs the native `add_metadata()`, `get_metadata()` and the rest of `meta.php`. <Ev source="ss:crates/speedyspec-php-runtime/src/database.rs#L80-L107" hash="a0bf68bf2fb189a593d51ef1fb0f7ff26fb022ede5a1605f47844243d5c28696"/> `get_meta_sql()` is the one function of `meta.php` still served by WordPress's PHP. <Ev source="ss:crates/speedyspec-wp-meta-php/src/release.rs#L9-L35" hash="49282cb5f2d6e38a0e4fc94b36d3b99bac60d8c7aec6fe5c5336da8d60926e96"/>
 
 ## The crates
 

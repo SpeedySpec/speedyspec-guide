@@ -1,7 +1,7 @@
 ---
 ---
 
-Not native yet. SpeedySpec has an XML-RPC transport in Rust (`speedyspec-xmlrpc`, `speedyspec-xmlrpc-contracts`, `speedyspec-xmlrpc-php`), but the runtime worker doesn't link it, so PHP code on SpeedySpec still gets WordPress's own `wp_xmlrpc_server` and IXR classes. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L64" hash="231bae58e9343bfaeb1437942e3e9abec83d74f26950e69cd975383ea827e678"/> How the port is built is on [the architecture page](/speedyspec/architecture/xmlrpc/).
+Native: every runtime worker declares SpeedySpec's XML-RPC transport (`speedyspec-xmlrpc`, `speedyspec-xmlrpc-contracts`, `speedyspec-xmlrpc-php`), so `wp_xmlrpc_server` is the port's shim. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L63-L96" hash="d9692c47a43a965388ed9b2d4d26e6b40812c927341953c5c7bfd5fded7c2e22"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/> How the port is built is on [the architecture page](/speedyspec/architecture/xmlrpc/).
 
 ## What the port covers
 

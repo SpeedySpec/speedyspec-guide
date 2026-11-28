@@ -73,3 +73,6 @@ wordpress:
   - wp-includes/version.php
 setup: setup.php
 mysql: true
+# Members the runtime's native class adds to WordPress's (RuntimeMembersListed).
+symbols:
+  - "method:WP_REST_Server::speedyspecLegacyRoutes"

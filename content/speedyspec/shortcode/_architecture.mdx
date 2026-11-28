@@ -1,7 +1,7 @@
 ---
 ---
 
-The Shortcode API is ported to Rust in speedyspec-server, but the runtime worker doesn't link these crates yet, so nothing below runs in a SpeedySpec request today. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L64" hash="231bae58e9343bfaeb1437942e3e9abec83d74f26950e69cd975383ea827e678"/>
+Every runtime worker declares the Shortcode API: the runtime builds `ShortcodeArea` in its `ports.rs`, over kses's API. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L38-L52" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/>
 
 ## The crates
 
@@ -63,4 +63,3 @@ fn expand_excerpt(container: Rc<Container>, excerpt: &[u8]) -> Vec<u8> {
 
 - **What must pass:** the crates' own tests; the recorded scenarios in `compat/shortcode`, replayed by `speedyspec-wp-shortcode-php`'s `compat` test through every scanner and parser; and WordPress's shortcode tests, run by its `wordpress` test. <Ev test="speedyspec-wp-shortcode-php::wordpress::wordpress_shortcode_tests_pass"/>
 - **Recording a new scenario:** add it to `compat/shortcode/scenarios.json` and run `cargo run -p speedyspec-compat -- record shortcode --wordpress 7.2-RC2` (the pin in `compat/wordpress.json`); a difference the port can't match goes in `breaks.json` with its reason.
-- **Linking it into the runtime** means adding the area to the worker and preparing WordPress's files so its `shortcodes.php` doesn't declare the functions twice. <Ev source="ss:crates/speedyspec-wp-theme-json/README.md#L101-L103" hash="67bfdcd9955266fb5c1444fca27ae3b3eb8ecb89145ed55ca3509428bd7e493d"/>

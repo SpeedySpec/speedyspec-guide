@@ -23,3 +23,23 @@ fn scheduling_matches_the_runtime() {
         "runner/src/scheduling.rs no longer matches the pinned runtime's; copy it again"
     );
 }
+
+/// `runner/src/ports.rs` is the runtime's `ports.rs` after a five-line header naming it a copy.
+#[test]
+fn ports_match_the_runtime() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let copy = fs::read_to_string(root.join("src/ports.rs")).unwrap();
+    let upstream =
+        fs::read_to_string(root.join("server/crates/speedyspec-php-runtime/src/ports.rs")).unwrap();
+    let header: Vec<&str> = copy.lines().take(5).collect();
+    assert!(
+        header[0].starts_with("//! A copy of speedyspec-php-runtime's `ports.rs`")
+            && header[3] == "//! Upstream's description follows.",
+        "the copy's header changed: {header:?}"
+    );
+    let body: String = copy.split_inclusive('\n').skip(5).collect();
+    assert_eq!(
+        body, upstream,
+        "runner/src/ports.rs no longer matches the pinned runtime's; copy it again"
+    );
+}
