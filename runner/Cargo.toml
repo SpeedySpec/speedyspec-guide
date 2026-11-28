@@ -124,3 +124,9 @@ speedyspec-xmlrpc-php = { path = "server/crates/speedyspec-xmlrpc-php" }
 
 [dev-dependencies]
 tempfile = "3"
+
+# The text port's patterns run on PCRE2 built with every symbol renamed, as in speedyspec-server's own workspace, so it
+# links beside the static PHP's PCRE2 (server/vendor/pcre2-sys/README.md). Without it the Linux link fails with
+# duplicate symbols, and PHP's preg_* functions read the other build's tables.
+[patch.crates-io]
+pcre2-sys = { path = "server/vendor/pcre2-sys" }
