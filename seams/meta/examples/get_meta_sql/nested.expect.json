@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => 'LEFT JOIN <prefix>postmeta ON ( <prefix>posts.ID = <prefix>postmeta.post_id ) LEFT JOIN <prefix>postmeta AS mt1 ON ( <prefix>posts.ID = mt1.post_id ) LEFT JOIN <prefix>postmeta AS mt2 ON ( <prefix>posts.ID = mt2.post_id AND mt2.meta_key = \\'size\\' )',\n  1 => 'AND ( ( <prefix>postmeta.meta_key = \\'color\\' AND <prefix>postmeta.meta_value = \\'red\\' ) AND ( ( mt1.meta_key = \\'size\\' AND CAST(mt1.meta_value AS SIGNED) > \\'3\\' ) OR mt2.post_id IS NULL ) ) /* guide */',\n)",
+ "error": null
+}

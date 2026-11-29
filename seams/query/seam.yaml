@@ -31,15 +31,18 @@ mysql: true
 # wp_delete_auto_drafts() (5b); and the default callbacks _transition_post_status(), _publish_post_hook(),
 # _future_post_hook(), wp_check_post_hierarchy_for_loops(), _reset_front_page_settings_for_post() and
 # _reset_privacy_policy_page_for_post(), 74 functions in all, through speedyspec-wp-posts-php over the use cases
-# (speedyspec-wp-posts) and the SQL repository (speedyspec-wp-posts-sql). The rest of the seam (the meta wrappers,
-# WP_Query and its callers, the attachment functions, comments, revisions, WP) is still WordPress's PHP, so the seam
-# is not ported.
-crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contracts, speedyspec-wp-posts, speedyspec-wp-posts-memory, speedyspec-wp-posts-sql, speedyspec-wp-posts-php, speedyspec-wp-posts-tests, speedyspec-wp-db-php, speedyspec-data, speedyspec-data-query, speedyspec-data-uow, speedyspec-data-translate, speedyspec-data-mysql, speedyspec-data-postgres, speedyspec-data-sqlite, speedyspec-data-memory, speedyspec-data-file, speedyspec-data-redb, speedyspec-data-valkey, speedyspec-data-counter, speedyspec-data-corpus, speedyspec-data-conformance]
+# (speedyspec-wp-posts) and the SQL repository (speedyspec-wp-posts-sql). The meta and date queries are native too
+# (phase 1 of the WP_Query port): WP_Meta_Query and WP_Date_Query, declared by speedyspec-wp-query-php over the Rust
+# rules in speedyspec-wp-query, which implement speedyspec-wp-query-contracts. The rest of the seam (the meta
+# wrappers, WP_Query and its callers, the attachment functions, comments, revisions, WP) is still WordPress's PHP, so
+# the seam is not ported.
+crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contracts, speedyspec-wp-query-contracts, speedyspec-wp-query, speedyspec-wp-query-php, speedyspec-wp-posts, speedyspec-wp-posts-memory, speedyspec-wp-posts-sql, speedyspec-wp-posts-php, speedyspec-wp-posts-tests, speedyspec-wp-db-php, speedyspec-data, speedyspec-data-query, speedyspec-data-uow, speedyspec-data-translate, speedyspec-data-mysql, speedyspec-data-postgres, speedyspec-data-sqlite, speedyspec-data-memory, speedyspec-data-file, speedyspec-data-redb, speedyspec-data-valkey, speedyspec-data-counter, speedyspec-data-corpus, speedyspec-data-conformance]
 # Symbols whose file belongs to another seam, then SpeedySpec's wpdb API, then its post API: the natives post.php's
 # one-line functions call (and post_instance(), WP_Post::get_instance()'s swapped body), the PHP helpers beside them,
 # and the repository and taxonomy twins a PHP object implements; then phase 5a's writing natives, their PHP helpers,
 # the write methods of those twins, and the twins of the writers' other container ports; then phase 5b's writing
-# natives and the revisions port's twin.
+# natives and the revisions port's twin; then phase 5's list helpers for the registries; then the WP_Query port's
+# phase 1: the natives WP_Meta_Query's and WP_Date_Query's one-line methods call, and the PHP helpers beside them.
 symbols:
   - "function:_truncate_post_slug"
   - "class:SpeedySpec\\WpDb\\Connection"
@@ -294,3 +297,38 @@ symbols:
   - "class:SpeedySpec\\WpPosts\\Revisions"
   - "method:SpeedySpec\\WpPosts\\Revisions::delete_post_revision"
   - "method:SpeedySpec\\WpPosts\\Revisions::save_post_revision"
+  - "function:SpeedySpec\\WpPosts\\Php\\list_fields"
+  - "function:SpeedySpec\\WpPosts\\Php\\list_names"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_construct"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_sanitize_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_sanitize_relation"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_is_first_order_clause"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_parse_query_vars"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_get_cast_for_type"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_get_sql"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_get_sql_clauses"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_get_sql_for_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_get_sql_for_clause"
+  - "function:SpeedySpec\\WpQuery\\Native\\meta_find_compatible_table_alias"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_construct"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_sanitize_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_is_first_order_clause"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_get_compare"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_validate_date_values"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_validate_column"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_get_sql"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_get_sql_clauses"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_get_sql_for_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_get_sql_for_subquery"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_get_sql_for_clause"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_build_value"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_build_mysql_datetime"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_build_time_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\date_sanitize_relation"
+  - "function:SpeedySpec\\WpQuery\\Php\\read"
+  - "function:SpeedySpec\\WpQuery\\Php\\write"
+  - "function:SpeedySpec\\WpQuery\\Php\\call"
+  - "function:SpeedySpec\\WpQuery\\Php\\call_by_reference"
+  - "function:SpeedySpec\\WpQuery\\Php\\meta_table"
+  - "function:SpeedySpec\\WpQuery\\Php\\to_string"
+  - "function:SpeedySpec\\WpQuery\\Php\\date_in_zone"

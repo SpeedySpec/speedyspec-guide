@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\date_in_zone"
+verdict: new-in-speedyspec
+---
+
+A helper the native query classes call in PHP; not for plugins. It parses a date as `build_mysql_datetime()` does, with `date_create()` in the given time zone, formatted `Y-m-d H:i:s`, or `false`. A zone `new DateTimeZone()` rejects throws its exception. It backs the `DateParser` port's PHP adapter, `PhpDateParser`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L434-L443" hash="0d306d8d1f659cfd93a49ace4ad2961398ccc5f6747d8b07318f18e269ba4fb6"/> <Ev scenario="timezone-chicago" area="date-query"/> <Ev scenario="before-after-string-formats" area="date-query"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

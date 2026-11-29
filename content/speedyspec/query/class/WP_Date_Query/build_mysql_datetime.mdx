@@ -1,0 +1,20 @@
+---
+symbol: "method:WP_Date_Query::build_mysql_datetime"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the class (`Array to string conversion`, `Undefined array key`, null to a string function, a float with a fraction passed to `mktime()`) are not raised; the coerced values, the SQL and the `_doing_it_wrong()` notices are the same."
+  - summary: "An array key that is not valid UTF-8 is a `TypeError` (`… cannot be passed to Rust: an array key is not valid UTF-8`), where WordPress keeps the bytes as the key (and `sanitize_query()` renumbers it)."
+  - summary: "A `Stringable` date's `__toString()` runs at most twice in `build_mysql_datetime()`, where WordPress runs it up to five times (once per `preg_match()` and once for `date_create()`); the string, the date and the SQL are the same."
+---
+
+Native: SpeedySpec declares `WP_Date_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\date_build_mysql_datetime`](/speedyspec/query/speedyspec.wpquery.native.date_build_mysql_datetime/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L297-L300" hash="ec9daacd74913b77e8f67dc27788faf6c453d8fd5fd4a72f94abd0692979a582"/>
+
+A `Y-m-d H:i:s` datetime. A string in one of the `Y` … `Y-m-d H:i` forms, or an array, is completed part by part: each part `absint()`ed, a missing year the site's current one, the rest the start of the range, or its end with `$default_to_max` (the last day of the month as `mktime()` normalizes it). Any other string goes to PHP's own `date_create()` in the site's time zone (`wp_timezone_string()`, read through the options API), through the `DateParser` port, and is the epoch when that fails. <Ev source="ss:crates/speedyspec-wp-query/src/date/values.rs#L134-L141" hash="f7d01d0057d565070fdedc3c6650ea36fe22ad07050c0dbed93251e9a175e101"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/date-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Date_Query` tests. <Ev scenario="build-mysql-datetime-strings" area="date-query"/> <Ev scenario="build-mysql-datetime-arrays" area="date-query"/> <Ev scenario="timezone-chicago" area="date-query"/> <Ev scenario="timezone-offsets" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::date::timezone_from_gmt_offset"/> <Ev test="speedyspec-wp-query::date::a_bad_timezone_throws_as_date_time_zone_does"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method (an array interpolated, an undefined key, null to an internal string function, a float with a fraction passed to `mktime()`), the native coerces exactly as PHP does, so the SQL, the state, the answers and the `_doing_it_wrong()` notices are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="date-query:engine-warnings-and-deprecations" area="date-query"/>
+- **Array keys that are not UTF-8.** A query array, or a property such as `queries`, with a string key that is not valid UTF-8 is an error: a `TypeError` when the key arrives as an argument, or the call layer's `the result cannot reach Rust` when the native reads it from a property. WordPress keeps the bytes, and `sanitize_query()` renumbers such a key. Values are bytes, so a latin1 date string, time zone or compare reaches `date_create()` and the SQL unchanged. <Ev break="date-query:non-utf8-array-keys" area="date-query"/>
+- **`__toString()` calls.** `build_mysql_datetime()` given a `Stringable` object converts it in each of its four `preg_match()` calls until one matches, and once more for `date_create()`: up to five calls. Here it is converted once for the four patterns and once more for `date_create()` when none matches. The string, and so the date and the SQL, are the same; only a `__toString()` with side effects could tell. <Ev break="date-query:stringable-to-string-calls" area="date-query"/>

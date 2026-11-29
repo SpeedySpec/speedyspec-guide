@@ -1,0 +1,16 @@
+---
+symbol: "method:WP_Date_Query::is_first_order_clause"
+verdict: works-with-differences
+differences:
+  - summary: "An array key that is not valid UTF-8 is a `TypeError` (`… cannot be passed to Rust: an array key is not valid UTF-8`), where WordPress keeps the bytes as the key (and `sanitize_query()` renumbers it)."
+---
+
+Native: SpeedySpec declares `WP_Date_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\date_is_first_order_clause`](/speedyspec/query/speedyspec.wpquery.native.date_is_first_order_clause/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L247-L250" hash="30a64873d46ff98906683dd9aabb66b5d01c0ace725bc7670182d53eab9df5fa"/>
+
+Whether any key of the query is one of `time_keys` (`array_intersect()` compares them as strings), with `array_keys()`'s `TypeError` for a query that is not an array and `array_intersect()`'s for `time_keys` that are not. <Ev source="ss:crates/speedyspec-wp-query/src/date/mod.rs#L196-L202" hash="db64294659716e2e334666b1197d340af6249503696d779df613fa5d7ed16fde"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/date-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Date_Query` tests. <Ev scenario="named-and-mixed-keys" area="date-query"/> <Ev scenario="relations-and-nesting" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **Array keys that are not UTF-8.** A query array, or a property such as `queries`, with a string key that is not valid UTF-8 is an error: a `TypeError` when the key arrives as an argument, or the call layer's `the result cannot reach Rust` when the native reads it from a property. WordPress keeps the bytes, and `sanitize_query()` renumbers such a key. Values are bytes, so a latin1 date string, time zone or compare reaches `date_create()` and the SQL unchanged. <Ev break="date-query:non-utf8-array-keys" area="date-query"/>

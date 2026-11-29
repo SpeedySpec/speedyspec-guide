@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `get_post_type_labels()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_type_labels`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L64-L67" hash="cc7f95ae0d6ae183e2caaca76cb58720a31883bc6a97c729700b96daf97c626a"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L848-L868" hash="363a7da500fdc4fc1d02453b18560681d5a5b1871b1a048d122009f38e18de36"/>
+Native: `post.php`'s `get_post_type_labels()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_type_labels`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L64-L67" hash="cc7f95ae0d6ae183e2caaca76cb58720a31883bc6a97c729700b96daf97c626a"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L883-L903" hash="363a7da500fdc4fc1d02453b18560681d5a5b1871b1a048d122009f38e18de36"/>
 
 It is phase 2's rule, then the `post_type_labels_{$post_type}` filter with the labels as a `stdClass`, cast back with `(array)`. <Ev scenario="types-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-tests::filters::a_labels_filter_changes_a_label_and_keeps_the_defaults"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

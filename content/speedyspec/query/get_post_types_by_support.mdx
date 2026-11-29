@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `get_post_types_by_support()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_types_by_support`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L94-L97" hash="5521779a5465e9a2a42437aff992df2f3e46ed14997b2dff19195f60ee5bcd1c"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L710-L733" hash="290269693218c4332836f1166de67f6fa44a53fa7a745376749f6ffcc706e814"/>
+Native: `post.php`'s `get_post_types_by_support()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_types_by_support`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L94-L97" hash="5521779a5465e9a2a42437aff992df2f3e46ed14997b2dff19195f60ee5bcd1c"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L745-L768" hash="290269693218c4332836f1166de67f6fa44a53fa7a745376749f6ffcc706e814"/>
 
 It converts the features as PHP keys arrays, then runs phase 2's rule over the live global. <Ev scenario="types-supports" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

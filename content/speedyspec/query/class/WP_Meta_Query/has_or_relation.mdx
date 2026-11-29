@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Meta_Query::has_or_relation"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Meta_Query` at the start of every request; this method's body is WordPress's own line. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L168-L171" hash="d3c6ba874e4fa10e1dc4ee1d73bbbc518561e6925058dad77d1d9f01f38bd64d"/>
+
+WordPress's own body, `return $this->has_or_relation;`, as it is (a non-bool a plugin assigned stays as it is).
+
+**Verified against WordPress 7.2-RC2** by the `compat/meta-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="relations" area="meta-query"/> <Ev scenario="relation-sanitize" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Meta_Query::get_clauses"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Meta_Query` at the start of every request; this method's body is WordPress's own line. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L153-L156" hash="3204c741520c1da7e2a684766b244c9ca1c48154a264ff8ebeb93b51921365b5"/>
+
+WordPress's own body, `return $this->clauses;`: it only reads the property, and a native would copy `clauses` and lose the references `get_sql_for_clause()` keeps in it.
+
+**Verified against WordPress 7.2-RC2** by the `compat/meta-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="named-clauses" area="meta-query"/> <Ev scenario="clause-keys-and-casts" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

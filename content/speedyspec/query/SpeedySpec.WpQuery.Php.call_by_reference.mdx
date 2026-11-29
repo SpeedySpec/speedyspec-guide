@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\call_by_reference"
+verdict: new-in-speedyspec
+---
+
+A helper the native query classes call in PHP; not for plugins. It calls a query object's method that takes its first argument by reference (`get_sql_for_query()`, `get_sql_for_clause()`), and answers the method's answer with the argument as the method left it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L384-L396" hash="6097914506e9a5c9bc20a03b2b71ef3a6d6f594bd134bee15ddc93079948d2b6"/> <Ev scenario="alias-sharing" area="meta-query"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

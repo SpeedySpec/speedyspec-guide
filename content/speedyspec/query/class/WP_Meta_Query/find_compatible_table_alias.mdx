@@ -1,0 +1,20 @@
+---
+symbol: "method:WP_Meta_Query::find_compatible_table_alias"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the class (`Array to string conversion`, `Undefined array key`, null passed to a string function) are not raised; the value PHP coerces, and so the SQL and the state, are the same."
+  - summary: "An array key that is not valid UTF-8 (a latin1 `caf\\xE9` naming a clause) is a `TypeError` (`… cannot be passed to Rust: an array key is not valid UTF-8`), where WordPress keeps the bytes as the key."
+  - summary: "An override of `get_sql_for_clause()` that calls `parent::get_sql_for_clause()` for a clause with its own preset alias may not match that alias: the parent query's own slot holds the clause as it was before normalization."
+---
+
+Native: SpeedySpec declares `WP_Meta_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\meta_find_compatible_table_alias`](/speedyspec/query/speedyspec.wpquery.native.meta_find_compatible_table_alias/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L158-L161" hash="7bfd423bf000f72ce099603f6751a18654732603057e1585bd322853be13a044"/>
+
+A first-order sibling's alias the clause may share, else `false`: under `OR` when both compares are positive (`=`, `IN`, `BETWEEN`, `LIKE`, `REGEXP`, `RLIKE` and the comparisons), under `AND` when both are `!=`, `NOT IN` or `NOT LIKE` on the same key; then through the `meta_query_find_compatible_table_alias` filter, which gets the object as `$this` with its state written to it. <Ev source="ss:crates/speedyspec-wp-query/src/meta/mod.rs#L181-L190" hash="67dfa7b3d30873a7bc51d244a085bef9f6eebd0577691bc8c995f3b3d5393c4f"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/meta-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="alias-sharing" area="meta-query"/> <Ev scenario="filter-compatible-alias" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::meta::filters_fire_in_order"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method (an array interpolated into the SQL, an undefined key read, null passed to an internal string function), the native coerces the value exactly as PHP does and carries on with it, so the SQL, the state and the answers are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. A native function cannot raise PHP's engine diagnostics from inside a method body. <Ev break="meta-query:engine-warnings-and-deprecations" area="meta-query"/>
+- **Array keys that are not UTF-8.** A query, clause or parent array, or a property such as `queries`, with a string key that is not valid UTF-8 is an error: a `TypeError` naming the native function and the argument when the key arrives as one, or the call layer's `the result cannot reach Rust` when the native reads it from a property. WordPress keeps the bytes as the key. The platform's PHP-to-Rust value carries string keys as UTF-8; values are bytes, so a latin1 meta `key` or `value` reaches the SQL unchanged. <Ev break="meta-query:non-utf8-array-keys" area="meta-query"/>
+- **The parent's own slot.** A subclass whose `get_sql_for_clause()` override calls `parent::get_sql_for_clause()` for a clause that arrives with its own alias: in WordPress the parent query's slot is a reference to the clause, so `find_compatible_table_alias()` sees it normalized and may match the clause's own alias. Here the parent arrives as a copy holding the clause before normalization. Clauses without a preset alias, every query WordPress builds, are not affected. <Ev break="meta-query:parent-slot-before-normalization" area="meta-query"/>

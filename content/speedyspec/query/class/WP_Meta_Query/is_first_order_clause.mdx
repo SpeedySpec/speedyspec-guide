@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Meta_Query::is_first_order_clause"
+verdict: works-as-wordpress
+---
+
+Native: SpeedySpec declares `WP_Meta_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\meta_is_first_order_clause`](/speedyspec/query/speedyspec.wpquery.native.meta_is_first_order_clause/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L98-L101" hash="6f79d91836114b6ead41cb32787baa9b70913bf64a97327dc65d180e878be227"/>
+
+A clause with a `key` or a `value` that is not null. <Ev source="ss:crates/speedyspec-wp-query/src/meta/mod.rs#L213-L214" hash="b08b43defe4585f132a1bf9e34691b147520e8ee6e1a0edbf349841716e50e2f"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/meta-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="nested-three-deep" area="meta-query"/> <Ev scenario="empty-groups" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

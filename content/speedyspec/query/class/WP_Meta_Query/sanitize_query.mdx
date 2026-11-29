@@ -1,0 +1,18 @@
+---
+symbol: "method:WP_Meta_Query::sanitize_query"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the class (`Array to string conversion`, `Undefined array key`, null passed to a string function) are not raised; the value PHP coerces, and so the SQL and the state, are the same."
+  - summary: "An array key that is not valid UTF-8 (a latin1 `caf\\xE9` naming a clause) is a `TypeError` (`… cannot be passed to Rust: an array key is not valid UTF-8`), where WordPress keeps the bytes as the key."
+---
+
+Native: SpeedySpec declares `WP_Meta_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\meta_sanitize_query`](/speedyspec/query/speedyspec.wpquery.native.meta_sanitize_query/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L88-L91" hash="7e4336fb1b0c7bd99a49c4db99435cf0295c73057d0b885569ee8d0da286402a"/>
+
+Empty groups and non-array items are dropped, an empty `value` array is unset (a clause left without `key` or `value` is then sanitized as a nested query, as 7.2-RC2 does), a first-order clause's own `relation` is sanitized, and every non-empty level gets a `relation`. An `OR` anywhere sets `has_or_relation`. <Ev source="ss:crates/speedyspec-wp-query/src/meta/sanitize.rs#L30-L39" hash="7df5d701177dccdbafb60bd3acbd03b2241b6dfed7f5c9274d1ec8d634f34c9a"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/meta-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="empty-groups" area="meta-query"/> <Ev scenario="relations" area="meta-query"/> <Ev scenario="nested-three-deep" area="meta-query"/> <Ev scenario="relation-sanitize" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::meta::relations_are_sanitized_as_wordpress_7_2_does"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method (an array interpolated into the SQL, an undefined key read, null passed to an internal string function), the native coerces the value exactly as PHP does and carries on with it, so the SQL, the state and the answers are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. A native function cannot raise PHP's engine diagnostics from inside a method body. <Ev break="meta-query:engine-warnings-and-deprecations" area="meta-query"/>
+- **Array keys that are not UTF-8.** A query, clause or parent array, or a property such as `queries`, with a string key that is not valid UTF-8 is an error: a `TypeError` naming the native function and the argument when the key arrives as one, or the call layer's `the result cannot reach Rust` when the native reads it from a property. WordPress keeps the bytes as the key. The platform's PHP-to-Rust value carries string keys as UTF-8; values are bytes, so a latin1 meta `key` or `value` reaches the SQL unchanged. <Ev break="meta-query:non-utf8-array-keys" area="meta-query"/>
