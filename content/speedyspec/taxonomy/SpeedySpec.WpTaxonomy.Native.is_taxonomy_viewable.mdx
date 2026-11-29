@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\is_taxonomy_viewable"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [is_taxonomy_viewable()](/speedyspec/taxonomy/is_taxonomy_viewable/) to reach the native taxonomy registry; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L361-L364" hash="f186b20180f8455a5fea3e6be4c49f2405d45b9009759abe8062952a3db937f0"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L560-L568" hash="2595cac07560e19dd8014ad2f88b098f33d166c49edb9e5fdc5ba0e6afc99ec8"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

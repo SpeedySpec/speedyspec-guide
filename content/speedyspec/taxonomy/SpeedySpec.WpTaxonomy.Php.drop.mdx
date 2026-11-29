@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Php\\drop"
+verdict: new-in-speedyspec
+---
+
+A helper the native taxonomy functions call in PHP; not for plugins. It unsets `$wp_taxonomies[ $taxonomy ]`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L38-L41" hash="fc21dec12676a09d310800581c4f012bf875b8ea24472142f13604ddd095988b"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Php\\add_query_var"
+verdict: new-in-speedyspec
+---
+
+A helper the native taxonomy functions call in PHP; not for plugins. It calls `$wp->add_query_var()` when there is a `$wp`, as `add_rewrite_rules()` does. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L170-L176" hash="93afe46e1ec0eb3b031e780b5d0a92787148a702a270d5dcae38ea7a4c2c33e3"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>

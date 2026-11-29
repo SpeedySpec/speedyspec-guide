@@ -1,0 +1,12 @@
+---
+symbol: "function:is_taxonomy_viewable"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `is_taxonomy_viewable()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\is_taxonomy_viewable`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L361-L364" hash="f186b20180f8455a5fea3e6be4c49f2405d45b9009759abe8062952a3db937f0"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L560-L568" hash="2595cac07560e19dd8014ad2f88b098f33d166c49edb9e5fdc5ba0e6afc99ec8"/>
+
+For a scalar, `false` when the taxonomy does not exist, otherwise its `publicly_queryable` property; for an object, the object's own `publicly_queryable`, as WordPress reads it. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/reader.rs#L72-L76" hash="892ec997cb54c60ecf41844a97d0614e1bb00aed3f9652f2bb40662d75701c65"/> <Ev scenario="lists" area="taxonomy-registry"/> <Ev scenario="mutations-seen" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::reads_and_initial_match_wordpress"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

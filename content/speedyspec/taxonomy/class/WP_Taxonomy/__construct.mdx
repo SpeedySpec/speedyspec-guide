@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Taxonomy::__construct"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Taxonomy` at the start of every request; this method is one line over `SpeedySpec\WpTaxonomy\Native\taxonomy_construct`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L257-L260" hash="fad7828f1e2032b9d4a20e9cc9bcfc4e32ad9024d0700abfcb2af05776b614d6"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L193-L201" hash="26fe8ff03d8c8d3e1babd8a17117408fbb7f51ffecec7810ea5b7bcda95c2ce1"/>
+
+Sets `name` and calls `$this->set_props( $object_type, $args )`, so a subclass's `set_props()` runs. <Ev scenario="set-props-shapes" area="taxonomy-registry"/> <Ev scenario="args-as-object" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Php\\make"
+verdict: new-in-speedyspec
+---
+
+A helper the native taxonomy functions call in PHP; not for plugins. It makes `new WP_Taxonomy( $taxonomy, $object_type, $args )`, so a subclass's constructor and `set_props()` run. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L157-L160" hash="ca4f3be0e418877da6b4db2199710198aeba36684a6e20e7b84facb1e997b97b"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>

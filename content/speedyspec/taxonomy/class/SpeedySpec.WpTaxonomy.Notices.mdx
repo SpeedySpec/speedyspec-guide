@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpTaxonomy\\Notices"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the contracts' `Notices` port: `doing_it_wrong( $function, $message, $version )`. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/port_twins.rs#L48-L56" hash="a19a6225b395f3f9b61e485b26082ed3150b1b9f6c3edf041087caa3074885f2"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpTaxonomy\Notices` (the contracts' `NOTICES`) in the container. The default binding is `PhpNotices`, over WordPress's `_doing_it_wrong()`. The natives resolve the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/lib.rs#L155-L166" hash="1c38b7f76d1338c7430570b237276262f13b01ff3155066a88ccd12072eb8d69"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

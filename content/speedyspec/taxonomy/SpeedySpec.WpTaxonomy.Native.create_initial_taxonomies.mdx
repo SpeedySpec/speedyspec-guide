@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\create_initial_taxonomies"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [create_initial_taxonomies()](/speedyspec/taxonomy/create_initial_taxonomies/) to reach the native taxonomy registry; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L306-L309" hash="f8e759665d7dc9ec125f5af94c96345dd6fb6e4590472c13aec426460880d6b2"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L381-L447" hash="346bf9cdeade9beeb8ca06daf4b248aaf989da1604e0e4587d2da70f5ff74b74"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

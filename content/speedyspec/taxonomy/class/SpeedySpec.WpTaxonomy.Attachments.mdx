@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpTaxonomy\\Attachments"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the contracts' `Attachments` port: `attachment_taxonomies( $attachment, $output )`, for `get_object_taxonomies()` of an attachment. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/port_twins.rs#L102-L105" hash="9fe98b498991d82c621501e94412a1afd3c93f40f8ab89949a34185dcf939457"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpTaxonomy\Attachments` (the contracts' `ATTACHMENTS`) in the container. The default binding is `PhpAttachments`, over WordPress's `get_attachment_taxonomies()`. The natives resolve the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/lib.rs#L155-L166" hash="1c38b7f76d1338c7430570b237276262f13b01ff3155066a88ccd12072eb8d69"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

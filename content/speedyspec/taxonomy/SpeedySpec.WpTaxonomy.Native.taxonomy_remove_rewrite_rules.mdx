@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\taxonomy_remove_rewrite_rules"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Taxonomy::remove_rewrite_rules()](/speedyspec/taxonomy/class/wp_taxonomy/) to reach the native taxonomy registry; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L272-L275" hash="4191026414414736f0434fd5e784974aa3c84f482508ade482ec11c3c84df832"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L293-L312" hash="c8024cd5d79a92a97f9110ce7a9f4a3a2ddf8dcca90467279b53632aa4eb2442"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:register_taxonomy_for_object_type"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `register_taxonomy_for_object_type()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\register_taxonomy_for_object_type`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L351-L354" hash="f152a2f56d97077698812e39f007dbcb125b43ecfb281cc04b9b745faaaba3a1"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L727-L745" hash="9bb060273c200259119ea52f606aac2f29b8854fa8fc14c5ec96a7f78760b773"/>
+
+`false` unless the taxonomy is registered and `get_post_type_object()` knows the post type; otherwise it adds the type to the taxonomy's `object_type` once (an existing entry is kept, and a second call still answers `true`), fires `registered_taxonomy_for_object_type` and returns `true`. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/object_type.rs#L31-L49" hash="6743c0193a2a9f3e866a0f2d3cd98dd84d9c4ee06d7d4bd5249bc8a680804467"/> <Ev scenario="for-object-type" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::registry::for_object_type_needs_a_post_type"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

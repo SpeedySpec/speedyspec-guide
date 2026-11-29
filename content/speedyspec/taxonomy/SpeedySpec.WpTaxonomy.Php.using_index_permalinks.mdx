@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Php\\using_index_permalinks"
+verdict: new-in-speedyspec
+---
+
+A helper the native taxonomy functions call in PHP; not for plugins. It answers `$wp_rewrite->using_index_permalinks()`, or `false` without a `$wp_rewrite`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L186-L190" hash="87dc52c1d8222fa272f9396643cf9822434f21c0c59b028c1f5de1b68d94f87a"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>

@@ -1,0 +1,20 @@
+---
+symbol: "class:WP_Taxonomy"
+verdict: works-with-differences
+differences:
+  - summary: "A `taxonomy_labels_{$taxonomy}` callback added for a name with some non-ASCII characters (`'é'` repeated) is not run: the hooks store's key for a hook fired from Rust does not match the key PHP's `add_filter()` stored for such names. Every other hook runs, and the stored object is WordPress's."
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port. SpeedySpec declares WordPress 7.2-RC2's `WP_Taxonomy` at the start of every request, from `speedyspec-wp-taxonomy-php`'s `taxonomy-registry.php`, with WordPress's 29 properties, their defaults and visibility, the protected static `$default_labels`, `final` and `#[AllowDynamicProperties]`; the prepared release's `class-wp-taxonomy.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L224-L304" hash="0fe571143a12dc528a596a24f39ff60e2f2b499846f39884c8c9e5931c8eae10"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/lib.rs#L4-L9" hash="8cd61fcf7c376f43ec6171fb4982437200a29ad3285aae45a88dc0886137f57b"/> <Ev test="speedyspec-wp-taxonomy-php::release::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>
+
+Each method is one line calling a native function under `SpeedySpec\WpTaxonomy\Native\` with `$this` first, except the two that only touch the static cache: `reset_default_labels()` is WordPress's own body, and `get_default_labels()` is the cache check and then the native's labels stored in it, so a plugin's reset is seen. The native reads the object's properties into a plain `TaxonomyState`, runs WordPress's body in Rust (`speedyspec-wp-taxonomy`), and writes the result back to the object. <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev scenario="set-props-shapes" area="taxonomy-registry"/> <Ev scenario="labels" area="taxonomy-registry"/> <Ev scenario="unregister" area="taxonomy-registry"/> <Ev scenario="change-locale-rebuilds" area="taxonomy-registry"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::register_steps_leave_wordpress_object"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>
+
+For Rust callers the registry is bound at `SpeedySpec\WpTaxonomy\Taxonomies` (the contracts' `TAXONOMIES`); see the [architecture](/speedyspec/architecture/taxonomy/).
+
+## Differences
+
+- **Hook names that are not ASCII.** A `taxonomy_labels_{$taxonomy}` callback added for a name with some non-ASCII characters (`'é'` repeated) is not run: the hooks store's key for a hook fired from Rust does not match the key PHP's `add_filter()` stored for such names. Every other hook runs, and the stored object is WordPress's. <Ev break="names" step="4" area="taxonomy-registry"/> <Ev break="names" step="5" area="taxonomy-registry"/>

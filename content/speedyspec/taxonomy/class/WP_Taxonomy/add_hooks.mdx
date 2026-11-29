@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Taxonomy::add_hooks"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Taxonomy` at the start of every request; this method is one line over `SpeedySpec\WpTaxonomy\Native\taxonomy_add_hooks`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L277-L280" hash="3350cae5c0b8676bc2b91ccbc69f5010700b2f05492dcb4d226c327196009d44"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L322-L331" hash="f1cb91d3727c927430342cea626376725d36b0a4007b41b857b36123bc13b5ea"/>
+
+Adds `_wp_ajax_add_hierarchical_term()` on `wp_ajax_add-{$name}`, as WordPress does. <Ev scenario="unregister" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

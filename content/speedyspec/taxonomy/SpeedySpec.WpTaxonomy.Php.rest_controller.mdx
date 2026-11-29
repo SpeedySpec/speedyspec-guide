@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Php\\rest_controller"
+verdict: new-in-speedyspec
+---
+
+A helper the native taxonomy functions call in PHP; not for plugins. It runs `get_rest_controller()`'s steps after its class choice: the class checks, then the controller made once and cached on the object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L193-L208" hash="b21c4c86bbdee236ba5a40306794cdd0e10c9426c82808d33fb995c697780f87"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>

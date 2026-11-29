@@ -388,3 +388,28 @@ moved to `speedyspec-wp-query-php`, breaking a dev-dependency cycle) and #150 (t
   on both sides (the runtime side sets the table prefix, as `wp-settings.php` would).
 - **Re-pin:** 84 citations moved with unchanged text and were re-pointed; the 19 whose text changed were re-read and
   re-cited, or rewritten where the claim changed (`get_meta_sql()` in the meta seam), against clean exports of both pins.
+
+## The taxonomy registry, native (2026-11-29)
+
+speedyspec-server `bd5d107c` brings in #156 (phase 1 of the taxonomy port: `WP_Taxonomy` and taxonomy.php's twelve
+registry functions native), #157 (the wpdb statement filter kept away from `all` callbacks), #158 (a retired server
+generation stops reading the shared QUIC socket), #155 (`cargo fmt`) and the #151 release. The guide pins speedyspec-platform at `d0ae09c8`, the release with
+speedyspec-wp-taxonomy-contracts 0.1.0. The runner boots `TaxonomyArea` last among the database areas and runs its
+container ports, as the worker does.
+
+- **Taxonomy stays an unported seam**, but `WP_Taxonomy`, its nine methods and the twelve functions have SpeedySpec
+  pages with verdicts, citing the `compat/taxonomy-registry` replay through the natives (246 steps single site, 7
+  multisite), the Rust rules' replay of the same recording, and WordPress's copied `Tests_Taxonomy`, `Tests_WP_Taxonomy`,
+  `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (77 tests). Their WordPress pages cite
+  the recorded scenarios. The 20 natives, the 25 PHP helpers and the ten port twins are listed in the seam and have
+  pages. The architecture page documents the contracts, the rules, `TaxonomyReader`, `TaxonomyRegistry` and the PHP
+  area, with the patterns as built (Registry, Strategy, Facade, Adapter, Proxy, Data Mapper, Observer).
+- **Differences:** the one documented break, a `taxonomy_labels_{$taxonomy}` callback for some non-ASCII names not
+  running (steps 4 and 5 of `names`), is a recorded difference of `register_taxonomy()`, `get_taxonomy_labels()` and
+  `WP_Taxonomy`.
+- **Not yet in a seam:** empty.
+- **Examples:** the taxonomy seam is unported, so its examples, `register_taxonomy()`, `get_taxonomies()` and
+  `get_object_taxonomies()` among them, run on WordPress only.
+- **Re-pin:** 40 citations moved with unchanged text and were re-pointed; the 21 whose text changed (the runtime's
+  manifest and database areas gaining taxonomy, the release's version bumps, and `cargo fmt`'s rewrapping) were re-read
+  and re-cited, and the query contracts' version claim now says the server uses 0.1.0 while 0.1.1 adds the parse state.

@@ -1,0 +1,14 @@
+---
+symbol: "function:get_object_taxonomies"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `get_object_taxonomies()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\get_object_taxonomies`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L316-L319" hash="61fb145a038e738dd18529602f454f40b8d9ca680e2e9f32b3dc6a8b090badda"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L496-L524" hash="a20aba15240836e605878941a804ffe4fd3820624df53a0f9c12843eba63139e"/>
+
+It answers the taxonomies registered for a post type, a list of them, or a post object's `post_type`, comparing each `object_type` entry as a string, as WordPress's `array_intersect()` does. A post object whose type is `attachment` goes to `get_attachment_taxonomies()` through the `Attachments` port, as WordPress does. `'names'` answers a list of names; any other output the registered objects, keyed by name. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/object_type.rs#L11-L27" hash="f52992733a192be900752d28625e7ea8b669ecb3980676188c56ed9b62c0cee2"/> <Ev scenario="object-taxonomies" area="taxonomy-registry"/> <Ev scenario="mutations-seen" area="taxonomy-registry"/> <Ev scenario="ms-register" area="taxonomy-registry"/>
+
+During a request PHP's `$wp_taxonomies` is authoritative: the registry source reads it live, so a plugin's change to a registered `WP_Taxonomy` object, or to the global, is what the next read sees. The registry has no handler to rebind in the container; change a registration with WordPress's own hooks (`register_taxonomy_args`, `registered_taxonomy`).
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::reads_and_initial_match_wordpress"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

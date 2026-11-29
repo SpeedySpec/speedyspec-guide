@@ -1,0 +1,18 @@
+---
+symbol: "function:get_taxonomy_labels"
+verdict: works-with-differences
+differences:
+  - summary: "A `taxonomy_labels_{$taxonomy}` callback added for a name with some non-ASCII characters (`'é'` repeated) is not run: the hooks store's key for a hook fired from Rust does not match the key PHP's `add_filter()` stored for such names. Every other hook runs, and the stored object is WordPress's."
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `get_taxonomy_labels()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\get_taxonomy_labels`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L346-L349" hash="0e0fe7bbc92eb70378437fafeb62b78a7ec63f087755dfebd1ca4bf1721574b9"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L676-L715" hash="34f7eb7e15513d96b3443cdc129bf873c0ae98283d1fcf07449af47c01625427"/>
+
+It fills the taxonomy's labels from `WP_Taxonomy::get_default_labels()` (the hierarchical or flat column), with WordPress's fallbacks (the legacy `helps` and `no_tagcloud` properties for `separate_items_with_commas` and `not_found`, `menu_name` from `name`, and `template_name` from `singular_name` as `%s Archives`), writes them to the object's `labels` as an object (so the argument changes, as in WordPress), then runs `taxonomy_labels_{$taxonomy}` and merges what the filter answers with the defaults, as WordPress does with an array, an object or a scalar answer. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/labels.rs#L176-L215" hash="0a98ef83c8b7132498ad7ed14e7a5d9cad8dced5de54967c8da1e9de11300611"/> <Ev source="ss:crates/speedyspec-wp-taxonomy/src/labels.rs#L244-L249" hash="7be3445e18afe137dd9cb9ec0b414b79604672a06e82460cb444c4bc899a2a0e"/> <Ev scenario="labels" area="taxonomy-registry"/> <Ev scenario="labels-filtered-partial" area="taxonomy-registry"/> <Ev scenario="labels-filtered-object" area="taxonomy-registry"/> <Ev scenario="labels-filtered-scalar" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::register_steps_leave_wordpress_object"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>
+
+## Differences
+
+- **Hook names that are not ASCII.** A `taxonomy_labels_{$taxonomy}` callback added for a name with some non-ASCII characters (`'é'` repeated) is not run: the hooks store's key for a hook fired from Rust does not match the key PHP's `add_filter()` stored for such names. Every other hook runs, and the stored object is WordPress's. <Ev break="names" step="4" area="taxonomy-registry"/> <Ev break="names" step="5" area="taxonomy-registry"/>

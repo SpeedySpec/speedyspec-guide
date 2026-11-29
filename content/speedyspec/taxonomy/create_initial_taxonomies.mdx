@@ -1,0 +1,18 @@
+---
+symbol: "function:create_initial_taxonomies"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `create_initial_taxonomies()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\create_initial_taxonomies`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L306-L309" hash="f8e759665d7dc9ec125f5af94c96345dd6fb6e4590472c13aec426460880d6b2"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L381-L447" hash="346bf9cdeade9beeb8ca06daf4b248aaf989da1604e0e4587d2da70f5ff74b74"/>
+
+It resets `WP_Taxonomy`'s default labels, then registers WordPress's eight built-in taxonomies (`category`, `post_tag`, `nav_menu`, `link_category`, `post_format`, `wp_theme`, `wp_template_part_area`, `wp_pattern_category`) through `register_taxonomy()`, in WordPress's order and with its arguments, so every registration hook a plugin added runs as in WordPress. After `init` the rewrite slugs come from the `category_base` and `tag_base` options and the `post_format_rewrite_base` filter, read in WordPress's order and as many times; before it, the taxonomies have no rewrite. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/initial.rs#L83-L323" hash="45c739b1e0204c5c1631a6435610d5d83dc503f62dad5ae61e2b06bed824f2e2"/> <Ev scenario="initial" area="taxonomy-registry"/> <Ev scenario="initial-format-base" area="taxonomy-registry"/> <Ev scenario="change-locale-rebuilds" area="taxonomy-registry"/> <Ev scenario="ms-initial" area="taxonomy-registry"/>
+
+A worker runs neither `wp-settings.php` nor `default-filters.php`, so the area does their part: it calls `create_initial_taxonomies()` when each request starts, and adds it on `init` at priority 0 and on `change_locale`, as `default-filters.php` does. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/lib.rs#L186-L204" hash="436e91f3121328ae7995f19607e8dc4158fe76d82a638589fc745d2c71946f22"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::reads_and_initial_match_wordpress"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>
+
+## Limits
+
+- `wp_theme`, `wp_template_part_area` and `wp_pattern_category` are registered with WordPress's arguments; the code that uses them (themes, template parts, patterns) is not ported.

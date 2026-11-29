@@ -1,0 +1,62 @@
+---
+---
+
+The taxonomy registry is native (phase 1 of the taxonomy port): `WP_Taxonomy` and taxonomy.php's twelve registry functions. Terms, term meta, `WP_Term`, `WP_Term_Query` and `WP_Tax_Query` are still WordPress's PHP. This page covers the three crates of phase 1 and how they fit.
+
+## The crates
+
+- **`speedyspec-wp-taxonomy-contracts`** (in speedyspec-platform, published to crates.io): the domain's types and ports, with nothing behind them, so an implementation can be replaced partly or wholly.
+- **`speedyspec-wp-taxonomy`**: WordPress's registry rules in Rust, as pure functions over plain values, and the Rust registry.
+- **`speedyspec-wp-taxonomy-php`**: the PHP area, `TaxonomyArea`: the class and functions, the natives, the adapters to PHP and the port twins.
+
+Dependencies point inward: the PHP area depends on the rules and the contracts, the rules on the contracts, and the contracts on neither.
+
+## The contracts
+
+- **`TaxonomyName`**: a taxonomy's name as bytes, with its PHP array key (`key()`, `from_key()`), since `'123'` is the int key `123`. <Ev source="ss:crates/speedyspec-wp-taxonomy-contracts/src/names.rs#L13" hash="f763daae21a817802ed8bbd25cba26dc90e3d99dee4361018176254d64985c2e"/>
+- **`TaxonomyState`**: a registered taxonomy as a plain struct, one `PhpValue` per property of WordPress's 29 (`PROPERTIES`) and its dynamic ones; it knows nothing about where it is stored. `TaxonomyObject` pairs it with its name. <Ev source="ss:crates/speedyspec-wp-taxonomy-contracts/src/state.rs#L9-L39" hash="fda73197cd861f1b18d65c897f3a12e9b4f8e79ea08e33eed31d5dca15fd8aef"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-contracts/src/state.rs#L261-L266" hash="71081f104a3dfb39ec03f346bff5ba86d6bf042cd53273002f5abbb176238ee7"/>
+- **`Taxonomies`**: the registry source (`taxonomy`, `taxonomies`, `exists`, `field`, `fields`), with `fields()` reading only the named properties of every taxonomy in one call. <Ev source="ss:crates/speedyspec-wp-taxonomy-contracts/src/source.rs#L17-L36" hash="c8bb1ef5d319340fc5cb75154593ade20d0402cdfe9055dd0d15092d124a910f"/>
+- **The outbound ports** to unported code: `Translator`, `Formatting`, `Notices`, `RequestContext`, `Rewrite`, `RestControllers`, `ThemeSupports`, `DefaultTerms`, `Attachments`, each with its container key (`SpeedySpec\WpTaxonomy\<Name>`). <Ev source="ss:crates/speedyspec-wp-taxonomy-contracts/src/keys.rs#L4" hash="6444661ee26221f6ac38f139148539dfca14a606387e403ce66a197a0f52a3ef"/>
+- **`TaxonomyError`** (a port failed, or a value PHP could not hand over) and **`TermError`** (WordPress's `WP_Error` codes: `taxonomy_length_invalid`, `invalid_taxonomy`). <Ev source="ss:crates/speedyspec-wp-taxonomy-contracts/src/error.rs#L51-L58" hash="3f77f9cd234a200c955ce26ebca538eadcdd8227e9b92501f84108b360cedd2f"/>
+- **`conformance::taxonomies_suite`**: the checks every `Taxonomies` source passes, so the PHP-globals source and the Rust registry answer alike. <Ev source="ss:crates/speedyspec-wp-taxonomy-contracts/src/conformance.rs#L30-L165" hash="fe4f91d1cfe6896a21c8528d45823f0d2bd5869fabd7240cb20b5063acd5d5e8"/>
+
+## The rules
+
+`speedyspec-wp-taxonomy` holds WordPress 7.2-RC2's bodies as pure functions that fire no hook: the caller runs each filter between them, in WordPress's order. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/lib.rs#L1-L4" hash="3eff478e29a34e41baf8a6908a167898cf4cdcfb83b65bd075f709451add078a"/>
+
+- `check_name()` (the 32-byte check), `resolve` (`set_props()`' argument resolution), `labels` (the default labels, `_get_custom_object_labels()`, `get_taxonomy_labels()` before and after its filter), `rewrite` (the calls `add_rewrite_rules()` and `remove_rewrite_rules()` make, as values) and the REST controller choice.
+- `initial_calls()`: `create_initial_taxonomies()`' eight registrations, as values. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/initial.rs#L83-L323" hash="45c739b1e0204c5c1631a6435610d5d83dc503f62dad5ae61e2b06bed824f2e2"/>
+- `list` (`wp_filter_object_list()`' filter) and `object_type` (`get_object_taxonomies()`' match and the object type changes).
+- **`TaxonomyReader`** (Facade): the reads, `list()`, `object_taxonomies()`, `exists()`, `is_hierarchical()` and `is_viewable()`, over any `Taxonomies` source. They answer names; the PHP natives answer the live objects for them. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/reader.rs#L12-L14" hash="beca99e296b15f2e090d8a9cdb84a9ec54ab41f5d41bce8059eb8062bd9fa9dd"/>
+- **`TaxonomyRegistry`** (Registry): the Rust registry, the source of a native path with no PHP. It passes the conformance suite. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/registry.rs#L37-L39" hash="572d2ee8b14874c572351779bfe04095446884e937cbfdb0fe5da29c10ee7347"/> <Ev test="speedyspec-wp-taxonomy::registry::conformance"/>
+
+The rules replay the recording on their own, with no PHP. <Ev test="speedyspec-wp-taxonomy::recorded::register_steps_leave_wordpress_object"/> <Ev test="speedyspec-wp-taxonomy::recorded::reads_and_initial_match_wordpress"/>
+
+## The PHP area
+
+- **The class and functions** (Facade): `taxonomy-registry.php`, evaluated at the start of every request, declares `WP_Taxonomy` and the twelve functions, each a line over a native under `SpeedySpec\WpTaxonomy\Native\`, and the private helpers under `SpeedySpec\WpTaxonomy\Php\` the natives read and write the global and its objects through. <Ev test="speedyspec-wp-taxonomy-php::release::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>
+- **The natives** read an object's properties into a `TaxonomyState` and write the rules' answer back (Data Mapper), fire WordPress's hooks through the Hook API (Observer), and run each in `guarded()`, which rethrows the first exception a callback or port parked, as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L772-L789" hash="ef254596fffe92713a7e5b2f3ae0a4a06e9d155b1fbcf9ab86fb8d8bebcdd4bd"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>
+- **`PhpTaxonomies`** (Adapter): `$wp_taxonomies` as a `Taxonomies` source, bound at `TAXONOMIES`. It passes the same conformance suite as the Rust registry, so the two are interchangeable (Strategy). <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>
+- **The PHP adapters** (Adapter): `PhpTranslator`, `PhpFormatting`, `PhpNotices`, `PhpRequestContext`, `PhpRewrite`, `PhpRestControllers`, `PhpThemeSupports`, `PhpDefaultTerms` and `PhpAttachments`, each over WordPress's own function, bound at its port's key.
+- **`Resolved`** (Proxy): every port is resolved from the container on every call, so a binding made for the request applies.
+- **The port twins** (Adapter, Bridge): `#[php_port]` declares each port as a PHP interface, and `PhpBound` makes a PHP object implementing one the Rust port. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/port_twins.rs#L1-L2" hash="7f0507ceeadebf34075232a2c3aec679665f228f97cdedb0be245e8cb6b60695"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/>
+
+## Patterns
+
+- **Registry**: `TaxonomyRegistry`, and `$wp_taxonomies` behind `PhpTaxonomies`.
+- **Strategy**: the registry source; the reads take any `Taxonomies`, and the conformance suite holds both sources to one behaviour.
+- **Facade**: `TaxonomyReader` over a source; the PHP class and functions over the natives.
+- **Adapter**: `PhpTaxonomies`, the nine port adapters, and `PhpBound` for a PHP binding.
+- **Proxy**: `Resolved`, resolving each port per call.
+- **Data Mapper**: an object's properties to and from `TaxonomyState`; the state knows nothing of PHP.
+- **Observer**: WordPress's hooks, fired by the natives where WordPress fires them.
+
+## A runtime feature calling it
+
+Rust code should read the registry through the `Taxonomies` port bound at `SpeedySpec\WpTaxonomy\Taxonomies`, with `TaxonomyReader` over it for the reads, rather than through `$wp_taxonomies`; during a request the binding is `PhpTaxonomies`, so what it sees is the live global. The rewrite API is the first caller outside the area: its own taxonomy adapter still calls `get_taxonomies( array( 'publicly_queryable' => true ), 'objects' )`, which is now native, so it answers what the native registry holds. <Ev test="speedyspec-wp-taxonomy-php::consumers::main"/>
+
+## How to change this
+
+- A rule: change its function in `speedyspec-wp-taxonomy`, re-record `compat/taxonomy-registry` from WordPress if the behaviour is WordPress's, and run the replays and WordPress's tests.
+- A port: change its trait in the contracts (a platform release), its twin and adapter in the PHP area, and its conformance where it has one.
+- A registration's data: use WordPress's hooks (`register_taxonomy_args`, `registered_taxonomy`); the registry has no handler to rebind.
