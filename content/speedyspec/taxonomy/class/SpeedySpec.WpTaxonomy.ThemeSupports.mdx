@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpTaxonomy\\ThemeSupports"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the contracts' `ThemeSupports` port: `current_theme_supports( $feature )`, which `post_format`'s registration reads. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/port_twins.rs#L84-L87" hash="78e3bcdee169a4852ed85bbbdd870541ecf01073c856f452e66b4537badd4f2f"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpTaxonomy\ThemeSupports` (the contracts' `THEME_SUPPORTS`) in the container. The default binding is `PhpThemeSupports`, over WordPress's `current_theme_supports()`. The natives resolve the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/lib.rs#L155-L166" hash="1c38b7f76d1338c7430570b237276262f13b01ff3155066a88ccd12072eb8d69"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

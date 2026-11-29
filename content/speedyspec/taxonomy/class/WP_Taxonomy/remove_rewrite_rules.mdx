@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Taxonomy::remove_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Taxonomy` at the start of every request; this method is one line over `SpeedySpec\WpTaxonomy\Native\taxonomy_remove_rewrite_rules`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L272-L275" hash="4191026414414736f0434fd5e784974aa3c84f482508ade482ec11c3c84df832"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L293-L312" hash="c8024cd5d79a92a97f9110ce7a9f4a3a2ddf8dcca90467279b53632aa4eb2442"/>
+
+Through the `Rewrite` port, removes the query variable when it is not `false` (the default adapter calls `$wp->remove_query_var()`), and the rewrite tag and permastruct when the rewrite is not `false`. <Ev scenario="unregister" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

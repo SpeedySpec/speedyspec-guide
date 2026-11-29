@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\taxonomy_exists"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [taxonomy_exists()](/speedyspec/taxonomy/taxonomy_exists/) to reach the native taxonomy registry; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L326-L329" hash="a5601abaf1bea42d24c902fc631bff54538000797fe5aae95bdbd56390029c58"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L543-L546" hash="5946af15cbaba1895d0760055fc11689bcbbbfb58f924be41580d25ac76589ed"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:get_taxonomies"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `get_taxonomies()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\get_taxonomies`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L311-L314" hash="643e1bfe2bd71236cafdfb8966a40ff72e75ddf0073be9f417b171e12cc9ef15"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L475-L493" hash="47cf43e84c181db892e771c4a980e5ae23fe4b76decdbe978461ff9cf2062026"/>
+
+It filters the registry with `wp_filter_object_list()`'s rule: an argument matches when the taxonomy has the property (`isset()`) and it is loosely equal, by PHP 8's `==`, to the wanted value; empty arguments match every taxonomy whatever the operator, and an unknown operator matches none. Only the compared properties are read for the whole list, in one call. With `'names'` the answer is each taxonomy's `name`, keyed by its key; with any other output it is the registered objects themselves, so `$all['category'] === $GLOBALS['wp_taxonomies']['category']`. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/list.rs#L33-L59" hash="fc6318a7f4c2e929f0e78def1a3f7f4b807e5bd281e1372d3560efdc2c5660af"/> <Ev scenario="lists" area="taxonomy-registry"/> <Ev scenario="mutations-seen" area="taxonomy-registry"/> <Ev scenario="reregistration-keeps-position" area="taxonomy-registry"/> <Ev scenario="ms-register" area="taxonomy-registry"/>
+
+During a request PHP's `$wp_taxonomies` is authoritative: the registry source reads it live, so a plugin's change to a registered `WP_Taxonomy` object, or to the global, is what the next read sees. The registry has no handler to rebind in the container; change a registration with WordPress's own hooks (`register_taxonomy_args`, `registered_taxonomy`).
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::reads_and_initial_match_wordpress"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

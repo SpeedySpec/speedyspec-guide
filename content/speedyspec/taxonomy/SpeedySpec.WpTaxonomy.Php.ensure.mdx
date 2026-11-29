@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Php\\ensure"
+verdict: new-in-speedyspec
+---
+
+A helper the native taxonomy functions call in PHP; not for plugins. It makes `$wp_taxonomies` an array when it is not one, as `register_taxonomy()` does. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L9-L14" hash="bf6853601a46eff64755e99fd0916ed31f8b5ae380fdc3b0f2a7364b203bfbd4"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>

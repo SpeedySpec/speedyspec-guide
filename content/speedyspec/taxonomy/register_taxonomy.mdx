@@ -1,0 +1,20 @@
+---
+symbol: "function:register_taxonomy"
+verdict: works-with-differences
+differences:
+  - summary: "A `taxonomy_labels_{$taxonomy}` callback added for a name with some non-ASCII characters (`'é'` repeated) is not run: the hooks store's key for a hook fired from Rust does not match the key PHP's `add_filter()` stored for such names. Every other hook runs, and the stored object is WordPress's."
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `register_taxonomy()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\register_taxonomy`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L336-L339" hash="72ca61105b3d287284c0841a28434ddd9002e6d72daef0e914357d14398ed012"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L571-L651" hash="fdb4807320cf15e4985e6800c3b79e7aa097fa65134b00fc6b702ef267c76317"/>
+
+It makes `$wp_taxonomies` an array if it is not one, parses the arguments with `wp_parse_args()`, and checks the name: an empty name or one longer than 32 bytes is `_doing_it_wrong()` and a `taxonomy_length_invalid` `WP_Error`, and a name PHP cannot use as a key is PHP's `TypeError`. It then builds `new WP_Taxonomy( $taxonomy, $object_type, $args )` (so `register_taxonomy_args` runs in `set_props()`), adds its rewrite rules, stores it, adds its hooks, creates its `default_term` (through the `DefaultTerms` port, and `default_term_{$name}`), and fires `registered_taxonomy` and `registered_taxonomy_{$taxonomy}` with the object's properties. Re-registering a name keeps its position. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/key.rs#L16-L33" hash="2510806614351134ecfe2fed68b67cabeee5e78d6216c8e23c69ba71bae5da77"/> <Ev scenario="names" area="taxonomy-registry"/> <Ev scenario="name-array-is-a-type-error" area="taxonomy-registry"/> <Ev scenario="reregistration-keeps-position" area="taxonomy-registry"/> <Ev scenario="set-props-shapes" area="taxonomy-registry"/> <Ev scenario="set-props-shapes-in-context" area="taxonomy-registry"/> <Ev scenario="object-types-in-args" area="taxonomy-registry"/> <Ev scenario="args-as-object" area="taxonomy-registry"/> <Ev scenario="args-filtered" area="taxonomy-registry"/> <Ev scenario="default-term" area="taxonomy-registry"/> <Ev scenario="ms-register" area="taxonomy-registry"/>
+
+An exception a callback throws (from `register_taxonomy_args`, `registered_taxonomy`, or a port a plugin bound) leaves the function where WordPress's would leave it and reaches the caller as the same object. <Ev scenario="args-filter-throws" area="taxonomy-registry"/> <Ev scenario="registered-action-throws" area="taxonomy-registry"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::register_steps_leave_wordpress_object"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>
+
+## Differences
+
+- **Hook names that are not ASCII.** A `taxonomy_labels_{$taxonomy}` callback added for a name with some non-ASCII characters (`'é'` repeated) is not run: the hooks store's key for a hook fired from Rust does not match the key PHP's `add_filter()` stored for such names. Every other hook runs, and the stored object is WordPress's. <Ev break="names" step="4" area="taxonomy-registry"/> <Ev break="names" step="5" area="taxonomy-registry"/>

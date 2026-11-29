@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Php\\parse_str"
+verdict: new-in-speedyspec
+---
+
+A helper the native taxonomy functions call in PHP; not for plugins. It runs PHP's `parse_str()`, as `wp_parse_str()` does. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L163-L167" hash="280b8b76c27de49953576daab88ec02825fca89f98bd3303d4022db01c8d33c1"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/>

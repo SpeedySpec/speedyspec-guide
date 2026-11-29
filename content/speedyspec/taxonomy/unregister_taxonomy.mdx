@@ -1,0 +1,12 @@
+---
+symbol: "function:unregister_taxonomy"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `unregister_taxonomy()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\unregister_taxonomy`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L341-L344" hash="ea514fd38e3e21e21cd7b145696630db0a325ae95952e186e8f6f81ad2f9b7c8"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L654-L673" hash="b222e90b9b42a6c8e12833d32bef73d0ccb5c31d0de375dc2167e8698c8f1ed9"/>
+
+An `invalid_taxonomy` `WP_Error` for a taxonomy that does not exist, or for a built-in one (`Unregistering a built-in taxonomy is not allowed.`); otherwise it removes the taxonomy's rewrite rules and hooks, unsets it from `$wp_taxonomies`, fires `unregistered_taxonomy` and returns `true`. Without a global `$wp`, `remove_rewrite_rules()` fails with PHP's `Call to a member function remove_query_var() on null`, as in WordPress. <Ev scenario="unregister" area="taxonomy-registry"/> <Ev scenario="initial-then-unregister-builtin" area="taxonomy-registry"/> <Ev scenario="ms-register" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::register_steps_leave_wordpress_object"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

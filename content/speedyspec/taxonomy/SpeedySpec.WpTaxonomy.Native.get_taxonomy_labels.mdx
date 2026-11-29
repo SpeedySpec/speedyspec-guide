@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\get_taxonomy_labels"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_taxonomy_labels()](/speedyspec/taxonomy/get_taxonomy_labels/) to reach the native taxonomy registry; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L346-L349" hash="0e0fe7bbc92eb70378437fafeb62b78a7ec63f087755dfebd1ca4bf1721574b9"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L676-L715" hash="34f7eb7e15513d96b3443cdc129bf873c0ae98283d1fcf07449af47c01625427"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

@@ -23,6 +23,7 @@ use speedyspec_wp_meta_php::MetaArea;
 use speedyspec_wp_password_php::PasswordArea;
 use speedyspec_wp_posts_php::PostsArea;
 use speedyspec_wp_query_php::QueryArea;
+use speedyspec_wp_taxonomy_php::TaxonomyArea;
 use speedyspec_wp_text_diff_php::TextDiffArea;
 
 use crate::Side;
@@ -125,9 +126,9 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         .bindings(Vec::new());
     let hook_api = hooks.api();
     let media = media_area(hook_api.clone(), &container);
-    let container_area = QueryArea::ports(PostsArea::ports(MetaArea::ports(
+    let container_area = TaxonomyArea::ports(QueryArea::ports(PostsArea::ports(MetaArea::ports(
         media.ports(TextDiffArea::ports(PasswordArea::ports(container_area))),
-    )));
+    ))));
     let next_wake = NextWake::new();
     let crypto = CryptoArea::new(hook_api.clone(), sodium);
     let password = password_area(hook_api.clone(), &container, sodium);

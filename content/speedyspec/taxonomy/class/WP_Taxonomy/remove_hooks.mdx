@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Taxonomy::remove_hooks"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Taxonomy` at the start of every request; this method is one line over `SpeedySpec\WpTaxonomy\Native\taxonomy_remove_hooks`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L282-L285" hash="886fb639f8687a609480033088810f8202cae6842339076f1a9d97fec547392e"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L334-L343" hash="c69caf62b63d9fa48155183fbd6d5061974273b0e6a65f8590fee397503ea1b8"/>
+
+Removes the `wp_ajax_add-{$name}` filter. <Ev scenario="unregister" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

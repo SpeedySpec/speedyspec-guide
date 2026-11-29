@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\unregister_taxonomy"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [unregister_taxonomy()](/speedyspec/taxonomy/unregister_taxonomy/) to reach the native taxonomy registry; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L341-L344" hash="ea514fd38e3e21e21cd7b145696630db0a325ae95952e186e8f6f81ad2f9b7c8"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L654-L673" hash="b222e90b9b42a6c8e12833d32bef73d0ccb5c31d0de375dc2167e8698c8f1ed9"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

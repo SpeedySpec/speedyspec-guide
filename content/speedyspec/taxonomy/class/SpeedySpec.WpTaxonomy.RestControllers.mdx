@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpTaxonomy\\RestControllers"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the contracts' `RestControllers` port: `controller( $taxonomy, $class )`, the controller `get_rest_controller()` makes. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/port_twins.rs#L79-L82" hash="5335f228d15fb1f676b41d0fa2b3232655bce5ceba2b247c7164edbb304e01fd"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpTaxonomy\RestControllers` (the contracts' `REST_CONTROLLERS`) in the container. The default binding is `PhpRestControllers`, over the shim's `rest_controller()` helper. The natives resolve the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/lib.rs#L155-L166" hash="1c38b7f76d1338c7430570b237276262f13b01ff3155066a88ccd12072eb8d69"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

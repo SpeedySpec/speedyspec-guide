@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\taxonomy_get_rest_controller"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Taxonomy::get_rest_controller()](/speedyspec/taxonomy/class/wp_taxonomy/) to reach the native taxonomy registry; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L287-L290" hash="4b0ef04600e3952d493c4f9c9a108cb807c39bea746df2974159240409b20bf9"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L346-L353" hash="f65500404374d73da9bd3c5989bf65222adaede526d3d2bea56fe116a64bc251"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

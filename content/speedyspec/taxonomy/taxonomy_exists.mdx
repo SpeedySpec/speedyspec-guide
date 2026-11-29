@@ -1,0 +1,12 @@
+---
+symbol: "function:taxonomy_exists"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `taxonomy_exists()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\taxonomy_exists`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L326-L329" hash="a5601abaf1bea42d24c902fc631bff54538000797fe5aae95bdbd56390029c58"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L543-L546" hash="5946af15cbaba1895d0760055fc11689bcbbbfb58f924be41580d25ac76589ed"/>
+
+`isset( $wp_taxonomies[ $taxonomy ] )` for a string, and `false` for anything else, as WordPress's `is_string()` check gives. Lookup is by PHP's array key, so `'123'` names the taxonomy registered as `123`, and the case of the name matters. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/reader.rs#L45-L50" hash="942348be1e931516349d1812a174f662fe996db69e6fcebb8d8db4a3bbe64c07"/> <Ev scenario="names" area="taxonomy-registry"/> <Ev scenario="lists" area="taxonomy-registry"/> <Ev scenario="args-filter-throws" area="taxonomy-registry"/> <Ev scenario="registered-action-throws" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::reads_and_initial_match_wordpress"/> <Ev test="speedyspec-wp-taxonomy::registry::exists_requires_a_string"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

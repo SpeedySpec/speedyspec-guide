@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpTaxonomy\\Taxonomies"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the contracts' `Taxonomies` port: the registry source: `taxonomy()` answers a taxonomy's object (or `null`/`false`), `taxonomies()` every object by name. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/port_twins.rs#L30-L34" hash="8f912f0cd9c1ef0c10bc797a3397b90e0d678d993d2d007a227a4b41744577ec"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpTaxonomy\Taxonomies` (the contracts' `TAXONOMIES`) in the container. The default binding is `PhpTaxonomies`, over PHP's `$wp_taxonomies`, read live. The natives resolve the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/lib.rs#L155-L166" hash="1c38b7f76d1338c7430570b237276262f13b01ff3155066a88ccd12072eb8d69"/> <Ev test="speedyspec-wp-taxonomy-php::replacement::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

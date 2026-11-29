@@ -1,0 +1,12 @@
+---
+symbol: "function:is_taxonomy_hierarchical"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `is_taxonomy_hierarchical()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\is_taxonomy_hierarchical`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L331-L334" hash="b5418c6503dd81b91e85a4dd3a904be19cdf68a657f5c075382baf11ca27de07"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L549-L557" hash="7a33e2aec82539d8bc9696e98d1cb2d9dbf2630ba017972d6ef008231e813fdd"/>
+
+`false` for a taxonomy that does not exist, otherwise the taxonomy's `hierarchical` property as it is set, unchanged, as WordPress returns it. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/reader.rs#L64-L68" hash="3112da3e6e1638c9250205dcb549089f0870feede21890ca3f4ee83b4fd97364"/> <Ev scenario="lists" area="taxonomy-registry"/> <Ev scenario="mutations-seen" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::recorded::reads_and_initial_match_wordpress"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

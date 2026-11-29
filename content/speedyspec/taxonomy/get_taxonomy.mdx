@@ -1,0 +1,14 @@
+---
+symbol: "function:get_taxonomy"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `get_taxonomy()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\get_taxonomy`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L321-L324" hash="7b74654c20544eaea4a919c6baf250137d83319d38bd536772dd51c27db1aaa3"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L533-L540" hash="32149fe2f1834f962dd48ef52d126f47f159f6cdcfe38a64a22fac480a9d58c6"/>
+
+`false` when `taxonomy_exists()` is false, otherwise the registered `WP_Taxonomy` object itself (`get_taxonomy( 'nav_menu' ) === $GLOBALS['wp_taxonomies']['nav_menu']`), so a property a plugin changed on it is seen. <Ev scenario="lists" area="taxonomy-registry"/> <Ev scenario="mutations-seen" area="taxonomy-registry"/>
+
+During a request PHP's `$wp_taxonomies` is authoritative: the registry source reads it live, so a plugin's change to a registered `WP_Taxonomy` object, or to the global, is what the next read sees. The registry has no handler to rebind in the container; change a registration with WordPress's own hooks (`register_taxonomy_args`, `registered_taxonomy`).
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

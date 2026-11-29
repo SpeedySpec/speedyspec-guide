@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\taxonomy_set_props"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Taxonomy::set_props()](/speedyspec/taxonomy/class/wp_taxonomy/) to reach the native taxonomy registry; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L262-L265" hash="ae1e1ac7627e1a8771380fe1fc895ff58132bed9691d7f82603ecfdeb742566e"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L218-L267" hash="2b392034f9952da1070234be034d5335cc430afac4b8457e0318e3a2c7ad58c9"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

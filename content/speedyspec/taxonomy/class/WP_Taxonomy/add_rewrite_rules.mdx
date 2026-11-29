@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Taxonomy::add_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Taxonomy` at the start of every request; this method is one line over `SpeedySpec\WpTaxonomy\Native\taxonomy_add_rewrite_rules`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L267-L270" hash="73442e62a626c89547b398513608b53a311c24789cd6bb96e8d89b1e01d5eaff"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L270-L290" hash="a95ab928532e961e9d0acfee44ade63182d2e50f5f9113da90aa46a18b02675e"/>
+
+Through the `Rewrite` port, adds the query variable when it is not `false` (the default adapter calls `$wp->add_query_var()` when there is a `$wp`), and the rewrite tag and permastruct when the rewrite is not `false` and the request is in the admin or permalinks are on, as WordPress does. <Ev scenario="set-props-shapes-in-context" area="taxonomy-registry"/> <Ev scenario="initial" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

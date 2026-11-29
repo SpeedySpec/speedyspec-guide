@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Taxonomy::set_props"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Taxonomy` at the start of every request; this method is one line over `SpeedySpec\WpTaxonomy\Native\taxonomy_set_props`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L262-L265" hash="ae1e1ac7627e1a8771380fe1fc895ff58132bed9691d7f82603ecfdeb742566e"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L218-L267" hash="2b392034f9952da1070234be034d5335cc430afac4b8457e0318e3a2c7ad58c9"/>
+
+Runs `register_taxonomy_args`, merges the arguments with WordPress's defaults, resolves `publicly_queryable`, `show_ui` and the rest from each other, the rewrite, the query variable, the REST settings, the capabilities and the meta box callbacks, then assigns every property and its labels (`get_taxonomy_labels()`), as WordPress's `set_props()` does. <Ev scenario="set-props-shapes" area="taxonomy-registry"/> <Ev scenario="set-props-shapes-in-context" area="taxonomy-registry"/> <Ev scenario="object-types-in-args" area="taxonomy-registry"/> <Ev scenario="args-filtered" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

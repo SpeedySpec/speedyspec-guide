@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpTaxonomy\\Native\\is_taxonomy_hierarchical"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [is_taxonomy_hierarchical()](/speedyspec/taxonomy/is_taxonomy_hierarchical/) to reach the native taxonomy registry; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L331-L334" hash="b5418c6503dd81b91e85a4dd3a904be19cdf68a657f5c075382baf11ca27de07"/>
+
+It works on PHP's `$wp_taxonomies` and its objects through the shim's helpers and runs the Rust rules; an exception a callback or port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L549-L557" hash="7a33e2aec82539d8bc9696e98d1cb2d9dbf2630ba017972d6ef008231e813fdd"/> <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::errors::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:unregister_taxonomy_for_object_type"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the taxonomy port: taxonomy.php's `unregister_taxonomy_for_object_type()` is a line of PHP over `SpeedySpec\WpTaxonomy\Native\unregister_taxonomy_for_object_type`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L356-L359" hash="e2ed34878950423bbcd8b6a79ad743904ad9e3324579caef794a9f2f9375f7ad"/> <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/native.rs#L748-L768" hash="def3c41240e832d3b291464fa2d1d3d5574af5b7c3812546d82e724263ca5258"/>
+
+`false` unless the taxonomy is registered, the post type is known and the taxonomy lists it; otherwise it removes that entry, keeping the other keys as `unset()` does (so `array( 1 => 'page' )` can remain), fires `unregistered_taxonomy_for_object_type` and returns `true`. <Ev source="ss:crates/speedyspec-wp-taxonomy/src/object_type.rs#L53-L61" hash="7e0fd7d1e8278e948b13aa6f8900346c062f9eea7d03776f1beece1eab1fb862"/> <Ev scenario="for-object-type" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy::registry::remove_missing_type_is_false"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>

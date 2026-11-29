@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Taxonomy::reset_default_labels"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Taxonomy` at the start of every request; this method's body is WordPress's own line, `self::$default_labels = array();`. <Ev source="ss:crates/speedyspec-wp-taxonomy-php/src/taxonomy-registry.php#L300-L303" hash="b96ae7304a491c4bc58884b0c4862aa1828411acd0058bb4e56b47da1851e5e7"/>
+
+`create_initial_taxonomies()` calls it first, so `change_locale` rebuilds the labels in the new locale. <Ev scenario="change-locale-rebuilds" area="taxonomy-registry"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/taxonomy-registry` replay through the natives (246 steps on a single site, 7 on multisite), and by WordPress's own `Tests_Taxonomy`, `Tests_WP_Taxonomy`, `Tests_Taxonomy_GetObjectTaxonomies` and `Tests_Taxonomy_IsTaxonomyViewable` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-taxonomy-php::compat::main"/> <Ev test="speedyspec-wp-taxonomy-php::registry::main"/> <Ev test="speedyspec-wp-taxonomy-php::wordpress::main"/>
