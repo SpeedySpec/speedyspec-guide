@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\write"
+verdict: new-in-speedyspec
+---
+
+A helper the native query classes call in PHP; not for plugins. It writes properties, and single entries of array properties, as the declaring class would. An array property is written entry by entry, so the entries left alone keep the references WordPress stored in them (`get_sql_for_clause()` keeps each clause by reference). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L342-L360" hash="c882c36e3b1433f9802377f8442b6de6dc088a299d5fe28894c6b44c832b2247"/> <Ev scenario="alias-sharing" area="meta-query"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\to_string"
+verdict: new-in-speedyspec
+---
+
+A helper the native query classes call in PHP; not for plugins. It converts a `Stringable` object to a string through `__toString()`, and answers null for any other value without throwing, so the native raises the error PHP raises at its own call site. It backs the `ObjectStrings` port's PHP adapter, `PhpObjectStrings`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L419-L426" hash="651f5f813108e45627d15ae70a23c61be4c2a342419b0857acc72df075b0b330"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

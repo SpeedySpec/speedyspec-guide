@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\date_is_first_order_clause"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's [`WP_Date_Query::is_first_order_clause()`](/speedyspec/query/class/wp_date_query/#is_first_order_clause) to reach the native query rules; not for plugins. Call the method instead. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L247-L250" hash="30a64873d46ff98906683dd9aabb66b5d01c0ace725bc7670182d53eab9df5fa"/>
+
+It reads the object's properties and answers whether any key of the value is one of the object's `time_keys`, with `array_keys()`'s and `array_intersect()`'s `TypeError`s for what is not an array. <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L392-L399" hash="33c7d16d0d449be09bef60792049bbd228be20fdc6ed5333c27429ae6d092dac"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L201-L225" hash="ac1b5d67540e6dec7bb0eea8d5c41f63cb0a7038b4f98152cae260fef146ea19"/> A PHP exception a callback, port or override threw is rethrown as the same object; WordPress's `TypeError`s keep PHP's message. <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L89-L100" hash="34146c9a3fc068e82a440b00d4d719c6b2c60924d64d65ff5368d3b01aa633e0"/>
+
+**Verified against WordPress 7.2-RC2** through this native by the `compat/date-query` replay, single site and multisite, and by WordPress's own `WP_Date_Query` tests. <Ev scenario="each-unit" area="date-query"/> <Ev scenario="relations-and-nesting" area="date-query"/> <Ev scenario="before-after-combined" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

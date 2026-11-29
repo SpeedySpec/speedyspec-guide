@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `remove_post_type_support()` is a line of PHP over `SpeedySpec\WpPosts\Native\remove_post_type_support`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L79-L82" hash="5fd14c478f959934db4cc5a2948540998d82442d70d8e44648b456780c9c6bd8"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L697-L700" hash="90a3d48ad04aac303627638f671e853931b5202364a89086dc4714267f53aab3"/>
+Native: `post.php`'s `remove_post_type_support()` is a line of PHP over `SpeedySpec\WpPosts\Native\remove_post_type_support`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L79-L82" hash="5fd14c478f959934db4cc5a2948540998d82442d70d8e44648b456780c9c6bd8"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L732-L735" hash="90a3d48ad04aac303627638f671e853931b5202364a89086dc4714267f53aab3"/>
 
 It unsets the feature in the live `$_wp_post_type_features`. <Ev scenario="types-supports" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

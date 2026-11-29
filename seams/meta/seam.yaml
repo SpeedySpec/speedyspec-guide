@@ -111,10 +111,11 @@ dependencies:
   class:WP_Error:
     state: php
     cite: { source: "ss:crates/speedyspec-wp-meta-php/src/lazyloader.php#L70-L73", hash: "3f268f9fbf8a804586532ad289ee01bea8b0fde00eccf7450cc2b0a8b292f082" }
-  # Only get_meta_sql() uses it, and get_meta_sql() stays WordPress's PHP.
+  # Only get_meta_sql() uses it. Its shim body is WordPress's one statement over the native WP_Meta_Query, which the
+  # query area declares beside the meta area (WP_Query port, phase 1).
   class:WP_Meta_Query:
-    state: php
-    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/release.rs#L9-L10", hash: "7abfe15425f59212735070a8107ed756ba290bc96c8ca900ea0a3d5a8262bb99" }
+    state: rust
+    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L134-L137", hash: "6c42b0221e82b558de7cea2eb242973fe99418ec9f8a0da1e42273f3c9cf43fb" }
   # The lazy loader class translates its error message with WordPress's __().
   function:__:
     state: php
@@ -142,17 +143,17 @@ dependencies:
   # The ObjectSubtypes port's PHP adapter answers get_object_subtype()'s switch with WordPress's functions.
   function:get_comment:
     state: port
-    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L146-L162", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
+    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L151-L167", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
   function:get_post_type:
     state: port
-    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L146-L162", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
+    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L151-L167", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
   function:get_term:
     state: port
-    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L146-L162", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
+    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L151-L167", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
   # The adapter asks get_userdata(), which is get_user_by( 'id' ).
   function:get_user_by:
     state: port
-    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L146-L162", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
+    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/meta.php#L151-L167", hash: "dbc4f9437080421b07d3b09e243d4dfc0037b72d61350f132e1bde1480dee653" }
   # The Sites port's PHP adapter, for the blog subtype.
   function:get_site:
     state: port
@@ -220,4 +221,4 @@ dependencies:
   # Native wpdb, through the Wpdb port; PhpTableNames also reads a table a plugin sets as a dynamic property.
   global:wpdb:
     state: rust
-    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/lib.rs#L92-L94", hash: "35d54f9e7764994aaf2be78ac74f6263f3e87740678164382001b770afbedf47" }
+    cite: { source: "ss:crates/speedyspec-wp-meta-php/src/lib.rs#L97-L99", hash: "35d54f9e7764994aaf2be78ac74f6263f3e87740678164382001b770afbedf47" }

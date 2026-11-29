@@ -1,0 +1,20 @@
+---
+symbol: "method:WP_Date_Query::get_sql_for_clause"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the class (`Array to string conversion`, `Undefined array key`, null to a string function, a float with a fraction passed to `mktime()`) are not raised; the coerced values, the SQL and the `_doing_it_wrong()` notices are the same."
+  - summary: "An array key that is not valid UTF-8 is a `TypeError` (`… cannot be passed to Rust: an array key is not valid UTF-8`), where WordPress keeps the bytes as the key (and `sanitize_query()` renumbers it)."
+  - summary: "A `Stringable` date's `__toString()` runs at most twice in `build_mysql_datetime()`, where WordPress runs it up to five times (once per `preg_match()` and once for `date_create()`); the string, the date and the SQL are the same."
+---
+
+Native: SpeedySpec declares `WP_Date_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\date_get_sql_for_clause`](/speedyspec/query/speedyspec.wpquery.native.date_get_sql_for_clause/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L287-L290" hash="80c3497fab488a333a54eea245231a112e365d1985ff7e617bc88bd6f6f72c72"/>
+
+The clause's `WHERE` parts. Its column is its own (`esc_sql()`, then `validate_column()`) or the query's, its compare its own or the query's. `after` and `before` become prepared comparisons with the date `build_mysql_datetime()` makes; each unit (`YEAR()`, `MONTH()`, `WEEK()` with `_wp_mysql_week()` and `start_of_week`, `DAYOFYEAR()`, `DAYOFMONTH()`, `DAYOFWEEK()`, `WEEKDAY() + 1`) is the first of its keys whose value builds; `hour`, `minute` and `second` are one time comparison. <Ev source="ss:crates/speedyspec-wp-query/src/date/sql.rs#L132-L143" hash="6118d7285a72c4357df6462891e36d3cd2c75e6b3b7bed02c35272c1fb88ca88"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/date-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Date_Query` tests. <Ev scenario="each-unit" area="date-query"/> <Ev scenario="week-vs-w" area="date-query"/> <Ev scenario="start-of-week" area="date-query"/> <Ev scenario="before-after-arrays-after" area="date-query"/> <Ev scenario="time-combinations" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method (an array interpolated, an undefined key, null to an internal string function, a float with a fraction passed to `mktime()`), the native coerces exactly as PHP does, so the SQL, the state, the answers and the `_doing_it_wrong()` notices are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="date-query:engine-warnings-and-deprecations" area="date-query"/>
+- **Array keys that are not UTF-8.** A query array, or a property such as `queries`, with a string key that is not valid UTF-8 is an error: a `TypeError` when the key arrives as an argument, or the call layer's `the result cannot reach Rust` when the native reads it from a property. WordPress keeps the bytes, and `sanitize_query()` renumbers such a key. Values are bytes, so a latin1 date string, time zone or compare reaches `date_create()` and the SQL unchanged. <Ev break="date-query:non-utf8-array-keys" area="date-query"/>
+- **`__toString()` calls.** `build_mysql_datetime()` given a `Stringable` object converts it in each of its four `preg_match()` calls until one matches, and once more for `date_create()`: up to five calls. Here it is converted once for the four patterns and once more for `date_create()` when none matches. The string, and so the date and the SQL, are the same; only a `__toString()` with side effects could tell. <Ev break="date-query:stringable-to-string-calls" area="date-query"/>

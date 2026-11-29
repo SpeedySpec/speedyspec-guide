@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `post_type_supports()` is a line of PHP over `SpeedySpec\WpPosts\Native\post_type_supports`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L89-L92" hash="2a6281012bebb5e167642800b0d5c70b5a1cf5894bdcaf9bdb148b5fa83619c6"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L676-L687" hash="1f9d71a96aa286fc31f0d999f5b6d18de133a665f3276de16bc67e768393f5db"/>
+Native: `post.php`'s `post_type_supports()` is a line of PHP over `SpeedySpec\WpPosts\Native\post_type_supports`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L89-L92" hash="2a6281012bebb5e167642800b0d5c70b5a1cf5894bdcaf9bdb148b5fa83619c6"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L711-L722" hash="1f9d71a96aa286fc31f0d999f5b6d18de133a665f3276de16bc67e768393f5db"/>
 
 It reads the live `$_wp_post_type_features`. <Ev scenario="types-supports" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

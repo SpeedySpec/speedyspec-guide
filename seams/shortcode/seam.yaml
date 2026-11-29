@@ -29,3 +29,25 @@ roles:
   internals: [function:get_shortcode_regex, function:get_shortcode_atts_regex, function:do_shortcodes_in_html_tags, function:unescape_invalid_shortcodes, function:_filter_do_shortcode_context]
   state: [global:shortcode_tags]
   filters: [filter:pre_do_shortcode_tag, filter:do_shortcode_tag, "filter:shortcode_atts_{$shortcode}", filter:strip_shortcodes_tagnames]
+symbols:
+  # The runtime's own API from this seam's crates, which every worker declares (speedyspec-server #146): the
+  # natives and PHP helpers its PHP calls, and the classes it declares.
+  - "function:SpeedySpec\\WpShortcode\\Native\\add_shortcode"
+  - "function:SpeedySpec\\WpShortcode\\Native\\remove_shortcode"
+  - "function:SpeedySpec\\WpShortcode\\Native\\remove_all_shortcodes"
+  - "function:SpeedySpec\\WpShortcode\\Native\\shortcode_exists"
+  - "function:SpeedySpec\\WpShortcode\\Native\\has_shortcode"
+  - "function:SpeedySpec\\WpShortcode\\Native\\get_shortcode_tags_in_content"
+  - "function:SpeedySpec\\WpShortcode\\Native\\do_shortcode"
+  - "function:SpeedySpec\\WpShortcode\\Native\\get_shortcode_regex"
+  - "function:SpeedySpec\\WpShortcode\\Native\\do_shortcode_tag"
+  - "function:SpeedySpec\\WpShortcode\\Native\\do_shortcodes_in_html_tags"
+  - "function:SpeedySpec\\WpShortcode\\Native\\unescape_invalid_shortcodes"
+  - "function:SpeedySpec\\WpShortcode\\Native\\shortcode_parse_atts"
+  - "function:SpeedySpec\\WpShortcode\\Native\\shortcode_atts"
+  - "function:SpeedySpec\\WpShortcode\\Native\\strip_shortcodes"
+  - "function:SpeedySpec\\WpShortcode\\Native\\strip_shortcode_tag"
+  - "function:SpeedySpec\\WpShortcode\\Support\\set_tag"
+  - "function:SpeedySpec\\WpShortcode\\Support\\unset_tag"
+  - "function:SpeedySpec\\WpShortcode\\Support\\clear_tags"
+  - "function:SpeedySpec\\WpShortcode\\Support\\read_missing_key"

@@ -1,8 +1,26 @@
 ---
 symbol: "function:get_meta_sql"
-verdict: works-as-wordpress
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside `WP_Meta_Query` (`Array to string conversion`, `Undefined array key`, null passed to a string function) are not raised; the SQL is the same."
+  - summary: "A meta query with an array key that is not valid UTF-8 is a `TypeError` (`… cannot be passed to Rust: an array key is not valid UTF-8`), where WordPress keeps the bytes as the key."
 ---
 
 ## Behaviour
 
-**Not yet ported.** WordPress's own `get_meta_sql()` runs on SpeedySpec, so the verdict is WordPress's behaviour by construction, not a port's. SpeedySpec's prepared release keeps it in `meta.php` beside the native functions, because it builds a `WP_Meta_Query`, whose port comes with `WP_Query`'s. <Ev source="ss:crates/speedyspec-wp-meta-php/src/release.rs#L9-L10" hash="7abfe15425f59212735070a8107ed756ba290bc96c8ca900ea0a3d5a8262bb99"/> <Ev test="speedyspec-wp-meta-php::release::strips_exactly_the_ported_functions"/>
+Native since phase 1 of the WP_Query port. The meta area declares all 24 of `meta.php`'s functions, `get_meta_sql()` last, and the prepared release's `meta.php` keeps none of them. <Ev source="ss:crates/speedyspec-wp-meta-php/src/release.rs#L9-L35" hash="d4a9b0f1eaa602af8be808e5f7ea8eb43715d2c6e326025dfbffdbbad5111863"/> <Ev test="speedyspec-wp-meta-php::release::strips_exactly_the_ported_functions"/>
+
+Unlike the other 23, its body is not a call to a native function: it is WordPress's own single statement, `( new WP_Meta_Query( $meta_query ) )->get_sql( $type, $primary_table, $primary_id_column, $context )`, over the native [`WP_Meta_Query`](/speedyspec/query/class/wp_meta_query/), which the query area declares beside the meta area. The class's filters (`get_meta_sql`, `meta_query_find_compatible_table_alias`) need that object, so no native function stands between them. <Ev source="ss:crates/speedyspec-wp-meta-php/src/meta.php#L134-L137" hash="6c42b0221e82b558de7cea2eb242973fe99418ec9f8a0da1e42273f3c9cf43fb"/> <Ev source="ss:crates/speedyspec-wp-meta-php/src/lib.rs#L8-L11" hash="36d2108fbc7e080ac190756d86da14f33dfbbf6602bbed94f64140face370bcc"/>
+
+So it is `false` for a type with no meta table, and otherwise the `JOIN` and `WHERE` of the clauses through the `get_meta_sql` filter, exactly as [`WP_Meta_Query::get_sql()`](/speedyspec/query/class/wp_meta_query/#get_sql) gives them. <Ev example="meta/get_meta_sql/nested"/> <Ev example="meta/get_meta_sql/no-table"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/meta-query` scenarios that call `get_meta_sql()` (single site and multisite), replayed through the shim with the meta and query areas booted together; every step equals the recording in all but PHP's own warnings. WordPress's own `Tests_Meta_Query` and `Tests_Query_MetaQuery` pass against the native class. <Ev scenario="get-meta-sql" area="meta-query"/> <Ev scenario="filter-get-meta-sql" area="meta-query"/> <Ev scenario="filter-compatible-alias" area="meta-query"/> <Ev scenario="ms-meta-types" area="meta-query"/> <Ev test="speedyspec-wp-query-php::get_meta_sql::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+The replay is in `speedyspec-wp-query-php`, not the meta crate, so the two crates' test dependencies make no cycle. <Ev source="ss:crates/speedyspec-wp-query-php/tests/get_meta_sql.rs#L1-L7" hash="81ed16462f654da183ed2023f4f6fb65ce290c8bd1eaadc08a0e87a12b9f1f00"/>
+
+## Differences
+
+The differences are `WP_Meta_Query`'s; the [class page](/speedyspec/query/class/wp_meta_query/) lists all of them. Two reach `get_meta_sql()` itself:
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside the class, the native coerces the value exactly as PHP does, so the SQL is the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="meta-query:engine-warnings-and-deprecations" area="meta-query"/>
+- **Array keys that are not UTF-8.** A meta query with a string key that is not valid UTF-8 (a clause named `"caf\xE9"`) is a `TypeError` from the native constructor, where WordPress keeps the bytes as the key. A latin1 meta `key` or `value` reaches the SQL unchanged. <Ev break="meta-query:non-utf8-array-keys" area="meta-query"/>

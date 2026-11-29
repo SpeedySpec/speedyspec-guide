@@ -357,3 +357,34 @@ entries bound to `Rc::new(…)`.
   re-hashed, and the "not linked yet" claims they backed were rewritten.
 - **A gap the wiring shows:** the i18n port's uncommon paths still call WordPress's `get_translations_for_domain()`,
   which no port declares, so `__()` with nothing loaded for a domain fails in a worker that doesn't supply it.
+
+## The meta and date queries, native (2026-11-29)
+
+speedyspec-server `573cbb13` brings in #148 (phase 1 of the WP_Query port: `WP_Meta_Query`, `WP_Date_Query` and
+`get_meta_sql()` native), #147 (a faster `get_post_types()` and `get_post_stati()`), #149 (the `get_meta_sql()` replay
+moved to `speedyspec-wp-query-php`, breaking a dev-dependency cycle) and #150 (the options compare-and-swap without
+`MD5()`). The guide pins speedyspec-platform at `50e3b0d6`, with speedyspec-wp-query-contracts 0.1.0. The runner boots
+`QueryArea` with the database areas and runs its container ports, as the worker does.
+
+- **Query stays an unported seam**, but `WP_Meta_Query` and `WP_Date_Query` and each of their 28 methods have a
+  SpeedySpec page with its verdict, citing the `compat/meta-query` (375 steps single site, 10 multisite) and
+  `compat/date-query` (745 and 84) replays through the natives and WordPress's copied `Tests_Meta_Query`,
+  `Tests_Query_MetaQuery`, `Tests_Query_DateQuery` and `Tests_Query_Date` (159 tests). The 26 natives, the 7 PHP helpers
+  and #147's two list helpers are listed in the seam. The architecture page documents the contracts (the two states,
+  `ClauseSql`, `MetaQueries` and `DateQueries`, the five ports, `QueryError`, the keys and the conformance suites), the
+  rules (`MetaQueryApi`, `DateQueryApi`, `WpdbMetaTables`, `wp_timezone_string`, the `*_with`/`MetaQueryThis`/
+  `DateQueryThis` override seam) and the PHP area, with the patterns as built (Query Object, Composite, Interpreter,
+  Template Method, Adapter, Facade, Data Mapper, Decorator, Proxy, Observer).
+- **Meta:** `get_meta_sql()` is native (WordPress's own statement over the native class), so all 24 of `meta.php`'s
+  functions are SpeedySpec's, and `WP_Meta_Query` is a `rust` dependency. Two of its examples run on both sides.
+- **Differences:** every documented break in `compat/meta-query/breaks.json` and `compat/date-query/breaks.json` is a
+  recorded difference: no engine warnings, array keys must be UTF-8, `ArrayAccess` answers, three by-reference cases of
+  `WP_Meta_Query`, the date query WordPress never finishes, and a `Stringable` date's `__toString()` calls.
+- **Options:** the compare-and-swap compares the stored bytes (`CAST(… AS BINARY) = X'…'`) and refuses with
+  `OptionsError::Db`, never 0 rows; the pages that said MySQL 8.4 was needed for `MD5()` no longer do.
+- **Not yet in a seam:** empty again. The 478 runtime symbols #146's port areas declared are listed in the seams that
+  own their crates (i18n, text, shortcode, theme, route, operation, ability, rest-api, xmlrpc).
+- **Examples:** the query seam is unported, so its examples run on WordPress only; `get_meta_sql()`'s new examples run
+  on both sides (the runtime side sets the table prefix, as `wp-settings.php` would).
+- **Re-pin:** 84 citations moved with unchanged text and were re-pointed; the 19 whose text changed were re-read and
+  re-cited, or rewritten where the claim changed (`get_meta_sql()` in the meta seam), against clean exports of both pins.

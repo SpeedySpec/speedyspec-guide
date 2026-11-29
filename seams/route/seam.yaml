@@ -68,3 +68,13 @@ symbols:
   - "method:WP_Rewrite::__speedyspec_shapes"
   - "method:WP_Rewrite::__speedyspec_rules"
   - "method:WP_Rewrite::__speedyspec_assign"
+  # The runtime's own API from this seam's crates, which every worker declares (speedyspec-server #146): the
+  # natives and PHP helpers its PHP calls, and the classes it declares.
+  - "function:speedyspec_rewrite_match"
+  - "function:SpeedySpec\\WpRewrite\\Native\\call"
+  - "function:SpeedySpec\\WpRewrite\\Native\\matches_map"
+  - "function:speedyspec_rewrite_match_php"
+  - "class:SpeedySpec\\Routing\\RouteTableStore"
+  - "method:SpeedySpec\\Routing\\RouteTableStore::get"
+  - "method:SpeedySpec\\Routing\\RouteTableStore::put"
+  - "method:SpeedySpec\\Routing\\RouteTableStore::forget"

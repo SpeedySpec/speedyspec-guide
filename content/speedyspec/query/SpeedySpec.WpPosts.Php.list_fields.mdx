@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\list_fields"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. `get_post_types()` and `get_post_stati()` filter their registry as `wp_filter_object_list()` does, and this helper reads, in one call for the whole list, the fields of each entry the filter compares: an object's non-null public properties (`get_object_vars()`), an array's entries, none for anything else, as `[name, value]` pairs in the entry's order. Only the compared fields cross into Rust, not every property of every entry. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L229-L253" hash="6e7f33dd324a1d9b47f197b2c3168be783528bec4d85db455c4b39d38cbcc9ca"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L549-L576" hash="8abf6abb745ea9698e8763bb1e07b4b553fe1a91973ee0ad0e94e1806514de3a"/>
+
+Each operator (`and`, `or`, `not`) and output answers what WordPress's own `wp_filter_object_list()` gives on the same list, including array entries, null and dynamic properties, field values that are not scalars, and integer keys. <Ev scenario="types-core" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

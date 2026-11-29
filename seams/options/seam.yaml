@@ -139,7 +139,7 @@ dependencies:
   # The repository builds its statements with the query builder; esc_sql() is never called.
   function:esc_sql:
     state: rust
-    cite: { source: "ss:crates/speedyspec-wp-options-sql/src/repository.rs#L188-L199", hash: "39f33a9c8535e5221cca4070d23de092098f533fe33546784410256e797549d4" }
+    cite: { source: "ss:crates/speedyspec-wp-options-sql/src/repository.rs#L200-L211", hash: "39f33a9c8535e5221cca4070d23de092098f533fe33546784410256e797549d4" }
   function:get_current_network_id:
     state: port
     cite: { source: "ss:crates/speedyspec-wp-options-php/src/adapters.rs#L106-L108", hash: "9242368f7facab8969d1761e1c1a3afc6b60e13d7bf24f97a09ba1c602b12208" }

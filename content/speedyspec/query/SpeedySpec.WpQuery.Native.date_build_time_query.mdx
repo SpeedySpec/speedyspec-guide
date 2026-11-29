@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\date_build_time_query"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's [`WP_Date_Query::build_time_query()`](/speedyspec/query/class/wp_date_query/#build_time_query) to reach the native query rules; not for plugins. Call the method instead. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L302-L305" hash="9c8e25d109aee382b42b071c2923dbe5cee6aac7e729ff26c37363006310c27b"/>
+
+It reads the object's properties (the protected ones too) into a `DateQueryState`, runs `build_time_query()`'s body (`DateQueryApi::build_time_query_with`), with `$this->build_value()` as a step: the `HOUR()`, `MINUTE()`, `SECOND()` or `DATE_FORMAT()` comparison, or `false`. Then it writes back only what changed, also when the body threw. For exactly `WP_Date_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L494-L502" hash="3c3c5a2d4f32e4ecf272975bf3e69e4679a635fba39b7cc600618cd2369c9bc9"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L201-L225" hash="ac1b5d67540e6dec7bb0eea8d5c41f63cb0a7038b4f98152cae260fef146ea19"/> A PHP exception a callback, port or override threw is rethrown as the same object; WordPress's `TypeError`s keep PHP's message. <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L89-L100" hash="34146c9a3fc068e82a440b00d4d719c6b2c60924d64d65ff5368d3b01aa633e0"/>
+
+**Verified against WordPress 7.2-RC2** through this native by the `compat/date-query` replay, single site and multisite, and by WordPress's own `WP_Date_Query` tests. <Ev scenario="build-time-query" area="date-query"/> <Ev scenario="time-combinations" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

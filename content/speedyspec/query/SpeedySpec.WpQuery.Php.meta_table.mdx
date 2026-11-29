@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\meta_table"
+verdict: new-in-speedyspec
+---
+
+A helper the native query classes call in PHP; not for plugins. It answers `_get_meta_table()`'s question from `$wpdb->{$type}meta`, where plugins register their own meta tables: the property, or `false` when it is empty. It backs the `MetaTables` port's PHP adapter, `PhpMetaTables`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L403-L412" hash="e6e12937d0e971cb254160e327d2f37430c900ea37495f0c1d9760acb51b8876"/> <Ev test="speedyspec-wp-query::meta::meta_tables_are_wpdbs_properties"/> <Ev scenario="meta-types" area="meta-query"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

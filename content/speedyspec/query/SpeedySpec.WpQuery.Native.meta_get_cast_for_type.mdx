@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\meta_get_cast_for_type"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's [`WP_Meta_Query::get_cast_for_type()`](/speedyspec/query/class/wp_meta_query/#get_cast_for_type) to reach the native query rules; not for plugins. Call the method instead. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L108-L111" hash="5f0824154f9a855c2597c58956d4e6c0b8f7fe6cf00b7b9832c2ad832ebf5f01"/>
+
+It answers the SQL `CAST` type for a `type` value (`CHAR` for an unknown one), with WordPress's `TypeError` for a non-empty array. It reads no property. <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L293-L297" hash="6b2b833afddd823a89cd0d3db0f07a0b860b2a9b9aa3885bda0e10ebf9f2d61b"/> A PHP exception a callback, port or override threw is rethrown as the same object; WordPress's `TypeError`s keep PHP's message. <Ev source="ss:crates/speedyspec-wp-query-php/src/native.rs#L89-L100" hash="34146c9a3fc068e82a440b00d4d719c6b2c60924d64d65ff5368d3b01aa633e0"/>
+
+**Verified against WordPress 7.2-RC2** through this native by the `compat/meta-query` replay, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="type-casts" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

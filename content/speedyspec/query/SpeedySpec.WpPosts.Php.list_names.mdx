@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\list_names"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. With the `names` output, `get_post_types()` and `get_post_stati()` pluck each kept entry's `name` as `WP_List_Util::pluck( 'name' )` does, and this helper reads every name in one call: `[true, name]` for an object (null when it has no such public property) or an array (null when it has no such key), `[false]` for anything else, which the native reports as `pluck()` does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L255-L279" hash="cdca87b20d503dfff1623ee9a42c2eb7c7686b2cb41b522f3457f31b1deab8a1"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L669-L683" hash="acddf619d6db2accc39f4992e1228e3e055681c56448835b8551d8e05ec3765b"/>
+
+The answers match WordPress's own `wp_filter_object_list()` with `'name'` as its field on the same lists. <Ev scenario="types-core" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

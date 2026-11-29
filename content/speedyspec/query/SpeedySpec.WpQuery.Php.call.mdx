@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\call"
+verdict: new-in-speedyspec
+---
+
+A helper the native query classes call in PHP; not for plugins. It calls a query object's method from its declaring class, so a protected method, or a subclass's override of it, runs where WordPress calls `$this->method()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L370-L374" hash="deabaf5046f91cfcfaa8168cab0228867a55ad72a34bf7ad05dcd35ee45b47e8"/> <Ev scenario="alias-sharing" area="meta-query"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

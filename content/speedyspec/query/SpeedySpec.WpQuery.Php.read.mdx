@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\read"
+verdict: new-in-speedyspec
+---
+
+A helper the native query classes call in PHP; not for plugins. It reads a query object's class and its properties as the declaring class sees them, protected ones included, so a native can build the Rust state from the object as it stands. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L325-L329" hash="3342bccd3f06a1fec094501590458f7d92ab8449fb73d10256bac5169d6ee45a"/> <Ev scenario="alias-sharing" area="meta-query"/> <Ev test="speedyspec-wp-query-php::classes::main"/> <Ev test="speedyspec-wp-query-php::compat::main"/>
