@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_get_queried_object"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::get_queried_object()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->get_queried_object()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L1-L7" hash="1421702597feac5aac6dcc289d1d995d73b76c6925d11bbd0140601e88ac135f"/>
+
+It answers the cached `queried_object` while `isset()` holds for it, so an explicit null recomputes it. Otherwise it finds the term, post type, posts page, post or user the query is for through the `Terms`, `PostObjects` and `Users` ports, and sets `queried_object_id` beside it. Each `$this->get()` and the read of `$this->tax_query->queried_terms` go through the object. <Ev source="ss:crates/speedyspec-wp-query/src/parse/mod.rs#L308-L318" hash="0fe478e58d95a208ffd828f1f7dac271f94797ebab6fb289888679c2d026ce57"/>
+
+Like every parse native, it reads the object's properties in `WP_Query`'s scope (private and unset ones included) into a `QueryState`, runs the method's body (`QueryParserApi::get_queried_object_with`), and writes back only what changed, also when the body threw. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L361-L367" hash="b7c577381c78980a2976c254c3898ea0815684452c4fa4f319e2d89f65b7f01c"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L113-L150" hash="cc6e9461def00da67b3f0f4225e365eabb310da5bf1a1aee3261607a67e6d02c"/>
+
+**Verified against WordPress 7.2-RC2** through this native, on objects of stock WordPress's own `WP_Query` and of a subclass, by the `compat/query-parse` replay (1,488 steps, every one equal but for PHP's own warnings). <Ev scenario="queried-object-terms" area="query-parse"/> <Ev scenario="queried-object-authors" area="query-parse"/> <Ev scenario="queried-object-cache" area="query-parse"/> <Ev scenario="override-get_queried_object" area="query-parse"/> <Ev test="speedyspec-wp-query::queried::queried_object_matches_recording"/> <Ev test="speedyspec-wp-query::queried::explicit_null_recomputes"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

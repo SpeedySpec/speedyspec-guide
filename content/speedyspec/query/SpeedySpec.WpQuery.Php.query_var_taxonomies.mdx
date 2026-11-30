@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_var_taxonomies"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers the registered taxonomies as `parse_tax_query()` reads them, in registration order: the registry key, `query_var`, and whether `rewrite['hierarchical']` is set. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L823-L831" hash="5b470b1d3c3d90117f5169d8278ab49b7a38abeba67446609d91c86e4347965a"/> <Ev scenario="tax-vars-custom" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

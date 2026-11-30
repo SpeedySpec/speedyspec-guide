@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_is_main_query"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers `$GLOBALS['wp_the_query'] === $query`, as `WP_Query::is_main_query()` reads it, for the `Request` port. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L772-L775" hash="aabc8f3978135133af418d1d161e63519588a9ce7b14efb78cb31427f3c41b8e"/> <Ev scenario="main-query" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

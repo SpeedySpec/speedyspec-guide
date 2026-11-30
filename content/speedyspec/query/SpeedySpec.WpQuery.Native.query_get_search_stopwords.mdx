@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_get_search_stopwords"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::get_search_stopwords()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->get_search_stopwords()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L1-L7" hash="1421702597feac5aac6dcc289d1d995d73b76c6925d11bbd0140601e88ac135f"/>
+
+It answers the cached `stopwords` property when it is set. Otherwise it translates the list with `_x()`, runs the `wp_search_stopwords` filter and stores the answer in the property. An array answer comes back as the property holds it. <Ev source="ss:crates/speedyspec-wp-query/src/parse/mod.rs#L224-L232" hash="e7e94294fec7c63c140c841e1de9cb49b0fe70e9d5d8210d5d1d2af94b173753"/>
+
+Like every parse native, it reads the object's properties in `WP_Query`'s scope (private and unset ones included) into a `QueryState`, runs the method's body (`QueryParserApi::get_search_stopwords_with`), and writes back only what changed, also when the body threw. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L282-L295" hash="d85976f6276800fc94efa88d8ee3dde924e9ef01e75da00e48a9bd0ed5fdabb3"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L113-L150" hash="cc6e9461def00da67b3f0f4225e365eabb310da5bf1a1aee3261607a67e6d02c"/>
+
+**Verified against WordPress 7.2-RC2** through this native, on objects of stock WordPress's own `WP_Query` and of a subclass, by the `compat/query-parse` replay (1,488 steps, every one equal but for PHP's own warnings). <Ev scenario="search-stopwords" area="query-parse"/> <Ev scenario="search-translated" area="query-parse"/> <Ev scenario="hooks-stopwords" area="query-parse"/> <Ev scenario="override-get_search_stopwords" area="query-parse"/> <Ev test="speedyspec-wp-query::search::stopwords_match_recording"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

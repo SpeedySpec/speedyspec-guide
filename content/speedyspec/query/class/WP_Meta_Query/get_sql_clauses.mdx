@@ -8,7 +8,7 @@ differences:
 
 Native: SpeedySpec declares `WP_Meta_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\meta_get_sql_clauses`](/speedyspec/query/speedyspec.wpquery.native.meta_get_sql_clauses/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L118-L121" hash="cd679b58be757ed229e1d7e2a2d509b3cd4f91c224472f16c27c9207013e9415"/>
 
-The walk over a copy of `queries` (WordPress walks it by reference, so the property stays as it is), with ` AND ` before a non-empty `where`; `array( 'join' => …, 'where' => … )`, or what an override answered. <Ev source="ss:crates/speedyspec-wp-query/src/meta/mod.rs#L114-L121" hash="952a52a18fcd1eb6a068cf9de623969cb00938d6e9e28e37f7bf1c52b8eab224"/>
+The walk over a copy of `queries` (WordPress walks it by reference, so the property stays as it is), with ` AND ` before a non-empty `where`; `array( 'join' => …, 'where' => … )`, or what an override answered. <Ev source="ss:crates/speedyspec-wp-query/src/meta/mod.rs#L84-L91" hash="952a52a18fcd1eb6a068cf9de623969cb00938d6e9e28e37f7bf1c52b8eab224"/>
 
 **Verified against WordPress 7.2-RC2** by the `compat/meta-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="relations" area="meta-query"/> <Ev scenario="nested-three-deep" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
 

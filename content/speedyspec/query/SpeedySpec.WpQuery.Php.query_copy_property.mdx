@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_copy_property"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It runs `$query->$to = $query->$from` in `WP_Query`'s scope, as `parse_query()` copies the vars into `$this->query`, so the copy shares the references `$from` holds. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L542-L546" hash="374fc82e6798af45518dd9028189fef2bf07dfdf0970215c7716c60251e36fe2"/> <Ev scenario="init-and-reparse" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
