@@ -1,7 +1,7 @@
 ---
 ---
 
-Native: every runtime worker declares the translation, UTF-8 and token map ports. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L38-L52" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/> The uncommon translation paths still call WordPress's `get_translations_for_domain()`, which no port declares yet. What follows is what the port covers, and its evidence.
+Native: every runtime worker declares the translation, UTF-8 and token map ports. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L41-L55" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/> The uncommon translation paths still call WordPress's `get_translations_for_domain()`, which no port declares yet. What follows is what the port covers, and its evidence.
 
 ## What the port covers
 

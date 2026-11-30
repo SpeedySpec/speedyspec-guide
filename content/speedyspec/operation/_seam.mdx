@@ -3,7 +3,7 @@
 
 SpeedySpec's unified operation API: an operation is declared once, one handler is bound to it, and every transport (REST, XML-RPC, Abilities) can expose it. It has no WordPress counterpart, so it appears only in the SpeedySpec API. See [its architecture](/speedyspec/architecture/operation/).
 
-Every runtime worker declares it: the runtime builds `OperationArea`, with WordPress's `user_can()` as the identity and the current blog as the site key, and the Abilities, REST and XML-RPC transports over it, their bindings kept for the worker's life. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L63-L96" hash="d9692c47a43a965388ed9b2d4d26e6b40812c927341953c5c7bfd5fded7c2e22"/>
+Every runtime worker declares it: the runtime builds `OperationArea`, with WordPress's `user_can()` as the identity and the current blog as the site key, and the Abilities, REST and XML-RPC transports over it, their bindings kept for the worker's life. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L65-L115" hash="e0ec0d72e5643d0aca9b79d0950ae2e7825c522a44bf4c4d338256505be8a744"/>
 
 What the crates' own tests show:
 

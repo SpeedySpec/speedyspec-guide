@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_set_property"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s run natives call in PHP; not for plugins. `$object->$name = $value`, in `WP_Query`'s scope for a `WP_Query` and from outside for any other object, with PHP's own `Error` where the property may not be written. It answers `ObjectValues::set_property()` for the run natives, as `get_posts()` writes the `id=>parent` rows' `ID` and `post_parent` (L3374-L3375). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L910-L926" hash="529cfb3f00594a08c664e81696c06fb08e3065dfbdac0c42c65e26c25c7f9742"/> <Ev scenario="fieldsClause-should_limit_fields_to_id_and_parent_subset" area="query-run"/> <Ev scenario="fieldsClause-odd_fields" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> <Ev test="speedyspec-wp-query-php::run_this::main"/>

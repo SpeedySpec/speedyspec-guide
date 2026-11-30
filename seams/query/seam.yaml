@@ -22,8 +22,8 @@ wordpress:
   - wp-includes/version.php
 setup: setup.php
 mysql: true
-# The parse natives run on a WP_Query object, and no worker declares the class until phase 4 of the WP_Query port, so
-# no example can call them; each has its page.
+# The parse and run natives run on a WP_Query object, and no worker declares the class until phase 4 of the WP_Query
+# port, so no example can call them; each has its page.
 unrunnable:
   - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_init"
     reason: "It needs a WP_Query, which is declared in phase 4."
@@ -61,6 +61,18 @@ unrunnable:
     reason: "It needs a WP_Query, which is declared in phase 4."
   - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_is_main_query"
     reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_get_posts"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_query"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_set_found_posts"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_generate_cache_key"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_lazyload_term_meta"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_lazyload_comment_meta"
+    reason: "It needs a WP_Query, which is declared in phase 4."
 # wpdb (class-wpdb.php) is native: speedyspec-wp-db, its port in speedyspec-wp-db-contracts and its PHP facade, over
 # the data layer's engines. Post reading is native (phase 4 of the posts and meta port): 55 of post.php's functions,
 # the post type and post status registries, get_post() and the readers beside it, the counts and dates, the posts
@@ -74,9 +86,10 @@ unrunnable:
 # (phase 1 of the WP_Query port): WP_Meta_Query and WP_Date_Query, declared by speedyspec-wp-query-php over the Rust
 # rules in speedyspec-wp-query, which implement speedyspec-wp-query-contracts. WP_Query's parsing is native too (phase
 # 2): parse_query() and everything it calls, get(), set() and get_queried_object() are Rust rules behind natives under
-# SpeedySpec\WpQuery\Native\query_*, but no worker declares the WP_Query class until phase 4, so WordPress's own class
-# still answers PHP. The rest of the seam (the meta wrappers, WP_Query and its callers, the attachment functions,
-# comments, revisions, WP) is still WordPress's PHP, so the seam is not ported.
+# SpeedySpec\WpQuery\Native\query_*. So is its running (phase 3): get_posts(), query(), set_found_posts(),
+# generate_cache_key() and the deprecated lazy-load methods. But no worker declares the WP_Query class until phase 4,
+# so WordPress's own class still answers PHP. The rest of the seam (the meta wrappers, WP_Query and its callers, the
+# attachment functions, comments, revisions, WP) is still WordPress's PHP, so the seam is not ported.
 crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contracts, speedyspec-wp-query-contracts, speedyspec-wp-query, speedyspec-wp-query-php, speedyspec-wp-posts, speedyspec-wp-posts-memory, speedyspec-wp-posts-sql, speedyspec-wp-posts-php, speedyspec-wp-posts-tests, speedyspec-wp-db-php, speedyspec-data, speedyspec-data-query, speedyspec-data-uow, speedyspec-data-translate, speedyspec-data-mysql, speedyspec-data-postgres, speedyspec-data-sqlite, speedyspec-data-memory, speedyspec-data-file, speedyspec-data-redb, speedyspec-data-valkey, speedyspec-data-counter, speedyspec-data-corpus, speedyspec-data-conformance]
 # Symbols whose file belongs to another seam, then SpeedySpec's wpdb API, then its post API: the natives post.php's
 # one-line functions call (and post_instance(), WP_Post::get_instance()'s swapped body), the PHP helpers beside them,
@@ -84,7 +97,8 @@ crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contr
 # the write methods of those twins, and the twins of the writers' other container ports; then phase 5b's writing
 # natives and the revisions port's twin; then phase 5's list helpers for the registries; then the WP_Query port's
 # phase 1: the natives WP_Meta_Query's and WP_Date_Query's one-line methods call, and the PHP helpers beside them;
-# then its phase 2: WP_Query's parse natives, their PHP helpers, and the twins of the TaxQuery, Terms and Users ports.
+# then its phase 2: WP_Query's parse natives, their PHP helpers, and the twins of the TaxQuery, Terms and Users ports;
+# then its phase 3: WP_Query's run natives, their PHP helpers, and the Comments port's twin.
 symbols:
   - "function:_truncate_post_slug"
   - "class:SpeedySpec\\WpDb\\Connection"
@@ -437,3 +451,27 @@ symbols:
   - "method:SpeedySpec\\WpQuery\\Users::get_user_by"
   - "method:SpeedySpec\\WpQuery\\Users::get_userdata"
   - "method:SpeedySpec\\WpQuery\\Users::is_user_logged_in"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_get_posts"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_set_found_posts"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_generate_cache_key"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_lazyload_term_meta"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_lazyload_comment_meta"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_count"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_text"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_posts_from"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_update_post_caches"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_set_property"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_call_with_property"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_new_meta_query"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_meta_sql"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_new_date_query"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_date_sql"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_feed_comments"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_placeholder_escape"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_remove_placeholder_escape"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_registry"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_new_query"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_cache_get"
+  - "class:SpeedySpec\\WpQuery\\Comments"
+  - "method:SpeedySpec\\WpQuery\\Comments::feed_comments"
