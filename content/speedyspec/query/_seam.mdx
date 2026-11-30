@@ -1,7 +1,7 @@
 ---
 ---
 
-Partly native. SpeedySpec answers four parts of this seam in Rust: `wpdb`, WordPress's database class (`class-wpdb.php`); post reading with the post type and post status registries; the post writers, from `wp_insert_post()` to `wp_delete_post()`, the trash, publishing, sticky posts and pings, together 74 of `post.php`'s 147 functions; and the meta and date queries, `WP_Meta_Query` and `WP_Date_Query`. `WP_Query`'s parsing is in Rust as well, behind natives the class will call once phase 4 declares it. The rest of the seam (the meta wrappers, the `WP_Query` class and its callers, the attachment functions, comments, revisions, `WP`) is not ported yet: PHP on SpeedySpec still gets WordPress's own code for it, running over the native `$wpdb` and the native post functions.
+Partly native. SpeedySpec answers four parts of this seam in Rust, and has a fifth ready: `wpdb`, WordPress's database class (`class-wpdb.php`); post reading with the post type and post status registries; the post writers, from `wp_insert_post()` to `wp_delete_post()`, the trash, publishing, sticky posts and pings, together 74 of `post.php`'s 147 functions; and the meta and date queries, `WP_Meta_Query` and `WP_Date_Query`. The fifth is `WP_Query`'s parsing, in Rust behind natives the class will call once phase 4 declares it. The rest of the seam (the meta wrappers, the `WP_Query` class and its callers, the attachment functions, comments, revisions, `WP`) is not ported yet: PHP on SpeedySpec still gets WordPress's own code for it, running over the native `$wpdb` and the native post functions.
 
 ## wpdb
 

@@ -144,6 +144,7 @@ export const DocumentedSeamCovered: Rule = {
     const seams = ctx.config.requireWordPressCoverage ?? [];
     const f: Failure[] = [];
     const passed = new Set((ctx.examples?.results ?? []).filter((r) => r.side === 'wordpress' && r.passed).map((r) => r.id.split('/').slice(0, 2).join('/')));
+    const wordpress = new Set(ctx.inventory.symbols.map((s) => s.id));
     for (const seam of seams) {
       const members = Object.entries(ctx.assignment.seamOf)
         .filter(([id, s]) => s === seam && !id.startsWith('method:'))
@@ -153,7 +154,9 @@ export const DocumentedSeamCovered: Rule = {
       // function, a SpeedySpec page for one of the runtime's own the seam lists (a native nothing can call yet).
       const declared = ctx.seams.find((s) => s.id === seam);
       const unrunnable = new Set((declared?.unrunnable ?? []).map((u) => u.symbol));
-      const runtimeListed = new Set((declared?.symbols ?? []).filter((id) => !members.includes(id)));
+      // The runtime's own symbols the seam lists; a WordPress symbol listed by id (another seam's file) is a member or
+      // another seam's, never the runtime's.
+      const runtimeListed = new Set((declared?.symbols ?? []).filter((id) => !wordpress.has(id) && !members.includes(id)));
       for (const symbol of [...unrunnable].sort()) {
         if (!symbol.startsWith('function:') || !(members.includes(symbol) || runtimeListed.has(symbol))) {
           f.push({ rule: this.id, where: `seams/${seam}/seam.yaml`, message: `lists ${symbol} as unrunnable, but it is not a function of the ${seam} seam` });

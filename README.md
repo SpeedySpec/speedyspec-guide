@@ -432,8 +432,8 @@ change, so the runner only takes the new contracts version.
   query vars) are on the natives' architecture section and the seam page.
 - **Architecture:** a "WP_Query's parse side" section documents the contracts (`QueryState`, `QueryFlags`,
   `QueryParser`, the ports, the keys, `query_parser_suite`), the rules, the natives, the adapters and twins, and the
-  patterns as built (Query Object, Template Method with `QueryThis` as the override seam, Composed Method, Parameter
-  Object, Null Object, Adapter, Bridge, Facade, Data Mapper, Decorator, Proxy, Observer).
+  patterns as built (Strategy with `QueryThis` as the override seam, Composed Method, Parameter Object, Null Object,
+  Adapter, Facade, Data Mapper, Decorator, Proxy, Observer).
 - **Not yet in a seam:** empty.
 - **Re-pin:** 74 citations moved with unchanged text and were re-pointed; the 42 whose text changed were re-read and
   re-cited, and the claims that changed (the contracts version, `speedyspec-wp-query`'s two utility dependencies, and
