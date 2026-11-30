@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_meta_clauses"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It calls `$meta_query->get_clauses()`, as `parse_orderby()` calls it on `$this->meta_query`: PHP's own `Error` for a value that is not an object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L681-L687" hash="ec650e088803a4b1907201c9b02eac6a19ea66f9e7bdf7768c441821c2e7c639"/> <Ev scenario="orderby-meta" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

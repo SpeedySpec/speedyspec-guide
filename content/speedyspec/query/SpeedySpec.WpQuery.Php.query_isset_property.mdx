@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_isset_property"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers `isset( $object->$name )` in `WP_Query`'s scope, with the property when it is set. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L703-L709" hash="27930af589c653e75e7bb39627bd5985027a97603bb8b4c104bc47c75ba698d5"/> <Ev scenario="queried-object-cache" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

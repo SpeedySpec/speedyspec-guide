@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_write"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It writes a `WP_Query`'s properties back in `WP_Query`'s scope, private ones included, on a subclass's object too. It unsets the ones that became unset and assigns the changed ones, then assigns or unsets single entries of array properties in place, so the references inside them stay as WordPress's own writes leave them. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L453-L466" hash="b03d1b2ec0e1862d4b66d047e8e5905f438ed8f21d0fd78d875ced7c7c3075cf"/> <Ev scenario="init-and-reparse" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

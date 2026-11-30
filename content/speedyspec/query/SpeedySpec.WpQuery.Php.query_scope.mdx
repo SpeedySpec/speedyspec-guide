@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_scope"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. The class whose scope the parse natives read and write `WP_Query`'s properties in, and walk the objects its methods walk: `WP_Query`, or null (the outside) where the class is not declared. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L444-L448" hash="5a36b43a0810de43b9ee3cfeec5e248b088e2974f65f6e04be0ebcc4845406c8"/> <Ev scenario="defaults" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

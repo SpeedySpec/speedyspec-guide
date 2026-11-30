@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_orderby"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::parse_orderby()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->parse_orderby()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L1-L7" hash="1421702597feac5aac6dcc289d1d995d73b76c6925d11bbd0140601e88ac135f"/>
+
+It answers the `ORDER BY` value for one `orderby` key as bytes, or `false` where WordPress returns `false`. It reads `$this->meta_query->get_clauses()` through the object. <Ev source="ss:crates/speedyspec-wp-query/src/parse/mod.rs#L245-L254" hash="003d42928ac61b897547568a7e95e37a372ebaf9569d14dcc276495282f4a1e8"/>
+
+Like every parse native, it reads the object's properties in `WP_Query`'s scope (private and unset ones included) into a `QueryState`, runs the method's body (`QueryParserApi::parse_orderby_with`), and writes back only what changed, also when the body threw. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L307-L314" hash="fb6ed4f45e48b088bae77bd1e4aaf6bcefda5caf13f39bb2529e5fcca2d517b1"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L113-L150" hash="cc6e9461def00da67b3f0f4225e365eabb310da5bf1a1aee3261607a67e6d02c"/>
+
+**Verified against WordPress 7.2-RC2** through this native, on objects of stock WordPress's own `WP_Query` and of a subclass, by the `compat/query-parse` replay (1,488 steps, every one equal but for PHP's own warnings). <Ev scenario="orderby-allowed-keys" area="query-parse"/> <Ev scenario="orderby-meta" area="query-parse"/> <Ev scenario="orderby-rand-and-unknown" area="query-parse"/> <Ev test="speedyspec-wp-query::search::orderby_matches_recording"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

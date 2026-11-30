@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_foreach"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers the key and item pairs `foreach` visits in an object, walked in `WP_Query`'s scope as its methods walk them. It is the `ObjectValues` port's `public_properties()` for a live object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L719-L725" hash="1204991610f7b5b28cebc6ab796bf02ad4fbb3899378d23f97a2b89ca180bb90"/> <Ev scenario="override-parse_search_terms" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

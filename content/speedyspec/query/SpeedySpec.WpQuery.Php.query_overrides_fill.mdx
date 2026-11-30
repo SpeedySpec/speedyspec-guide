@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_overrides_fill"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers whether the object's class overrides `WP_Query::fill_query_vars()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L606-L609" hash="fda580dd9f27ef608a8c25ce46cf08de5f51290b45bf856eac5ff0c958e015c7"/> <Ev scenario="override-fill_query_vars" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

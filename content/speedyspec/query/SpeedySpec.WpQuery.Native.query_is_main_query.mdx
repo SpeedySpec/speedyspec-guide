@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_is_main_query"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::is_main_query()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->is_main_query()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L1-L7" hash="1421702597feac5aac6dcc289d1d995d73b76c6925d11bbd0140601e88ac135f"/>
+
+It answers `$GLOBALS['wp_the_query'] === $this`, through the `Request` port. It reads no property, so it maps no state. <Ev source="ss:crates/speedyspec-wp-query/src/parse/mod.rs#L330-L333" hash="744467c453bdd9f9ece25bb2b26d1d4eba78ba1dfaf0e44f6914a6a7d161cc02"/>
+
+It does not read the object into a `QueryState`: the identity check is all of WordPress's body. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L377-L382" hash="f6b3ece7a599c2e062b17b63bfe84e6b7b1620c02255dc2e7765ed5dbacb9600"/>
+
+**Verified against WordPress 7.2-RC2** through this native, on objects of stock WordPress's own `WP_Query` and of a subclass, by the `compat/query-parse` replay (1,488 steps, every one equal but for PHP's own warnings). <Ev scenario="main-query" area="query-parse"/> <Ev scenario="override-is_main_query" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/> <Ev test="speedyspec-wp-query-php::query_this::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_new_tax_query"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It runs `new WP_Tax_Query( $tax_query )` and answers what the constructor left in it, or null where the class is not declared (the `TaxQuery` port's neutral answer). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L841-L846" hash="1172fc35ddd83b5164cc38b8ad84c91842b2ccb16ccc5d1f248d030748d15e6f"/> <Ev scenario="tax-vars-category-and-tag" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

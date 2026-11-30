@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_refill"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It runs `$query->query_vars = $query->fill_query_vars( $query->query_vars )` in `WP_Query`'s scope, as `parse_query()` fills the vars, for an object whose class overrides `fill_query_vars()`. The property then keeps exactly the references the override's answer holds. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L646-L651" hash="c13fcac4d4bd3a8b3b78f6c6182667ed01868ec3ad098f05b40753edabc360b6"/> <Ev scenario="override-fill_query_vars" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

@@ -149,11 +149,16 @@ export const DocumentedSeamCovered: Rule = {
         .filter(([id, s]) => s === seam && !id.startsWith('method:'))
         .map(([id]) => id)
         .sort();
-      // Functions no example can run (seam.yaml `unrunnable`) need a page only.
-      const unrunnable = new Set((ctx.seams.find((s) => s.id === seam)?.unrunnable ?? []).map((u) => u.symbol));
+      // Functions no example can run (seam.yaml `unrunnable`) need a page only: a WordPress page for a WordPress
+      // function, a SpeedySpec page for one of the runtime's own the seam lists (a native nothing can call yet).
+      const declared = ctx.seams.find((s) => s.id === seam);
+      const unrunnable = new Set((declared?.unrunnable ?? []).map((u) => u.symbol));
+      const runtimeListed = new Set((declared?.symbols ?? []).filter((id) => !members.includes(id)));
       for (const symbol of [...unrunnable].sort()) {
-        if (!symbol.startsWith('function:') || !members.includes(symbol)) {
+        if (!symbol.startsWith('function:') || !(members.includes(symbol) || runtimeListed.has(symbol))) {
           f.push({ rule: this.id, where: `seams/${seam}/seam.yaml`, message: `lists ${symbol} as unrunnable, but it is not a function of the ${seam} seam` });
+        } else if (runtimeListed.has(symbol) && !ctx.pages.some((p) => p.section === 'speedyspec' && p.symbol === symbol)) {
+          f.push({ rule: this.id, where: symbol, message: `the ${seam} seam is documented: ${symbol} needs a SpeedySpec page` });
         }
       }
       for (const id of members) {

@@ -410,6 +410,17 @@ describe('a documented seam', () => {
     ]);
   });
 
+  test('an_unrunnable_runtime_function_the_seam_lists_needs_a_speedyspec_page', async () => {
+    const native = 'function:SpeedySpec\\Native\\f';
+    const unrunnable = [{ symbol: native, reason: 'It needs a class no worker declares yet.' }];
+    const seams = [{ ...options, symbols: [native], unrunnable }];
+    expect(await covered({ seams, examples: ran(true) })).toEqual([
+      { rule: 'DocumentedSeamCovered', where: native, message: `the options seam is documented: ${native} needs a SpeedySpec page` },
+    ]);
+    const page = { ...pages, 'speedyspec/options/SpeedySpec.Native.f.mdx': `---\nsymbol: "${native.replaceAll('\\', '\\\\')}"\nverdict: new-in-speedyspec\n---\nx` };
+    expect(await covered({ seams, examples: ran(true), pages: (await ctx(page)).pages })).toEqual([]);
+  });
+
   test('a_failing_example_does_not_count', async () => {
     expect((await covered({ examples: ran(false) })).map((f) => f.where)).toEqual(['function:get_option']);
   });

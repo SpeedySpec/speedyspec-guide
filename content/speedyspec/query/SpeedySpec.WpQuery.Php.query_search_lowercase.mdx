@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_search_lowercase"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It lowercases a search term with `mb_strtolower()`, or `strtolower()` where that is not declared, as `WP_Query::parse_search_terms()` does. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L814-L818" hash="ed288a21d17d8da856338ebe9836001489c4b0e73eac958e57e4815f7008fe50"/> <Ev scenario="search-terms" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

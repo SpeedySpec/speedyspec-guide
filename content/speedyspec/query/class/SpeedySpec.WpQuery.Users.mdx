@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpQuery\\Users"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the `Users` port, the user functions `WP_Query::parse_search()` and `get_queried_object()` call, and phase 3's `get_posts()`: `is_user_logged_in()`, `get_current_user_id()`, `current_user_can( $capability, $args )` (the capability, then its arguments as a list), `get_user_by()` and `get_userdata()`. Values cross as PHP holds them, each method answering what the WordPress function it stands for answers. The interface is declared at the start of every request (`#[php_port]`), though no worker declares `WP_Query` yet: until phase 4 only the parse natives reach it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_twins.rs#L59-L67" hash="2ef62af3675b8b2f8267b8828eedfdcf8eac48aaacff52c47b91b2a680816e86"/> <Ev source="ss:crates/speedyspec-wp-query-contracts/src/unported.rs#L86-L106" hash="8afb2def5f3ac1c81384a0cace039532d9938d378c04cde46f72e409249fb322"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_twins.rs#L1-L18" hash="ce517f2c85d151eab551729dea9fcf364020a52a78bc1c279ac45a7da463bf80"/> <Ev scenario="search-logged-in" area="query-parse"/> <Ev scenario="queried-object-authors" area="query-parse"/> <Ev test="speedyspec-wp-query-php::twins::main"/> <Ev test="speedyspec-wp-query-php::fallbacks::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpQuery\Users` (the contracts' `USERS`) in the container. The default binding is `PhpUsers`, which calls WordPress's user functions; where one is not declared it answers nobody logged in: `false`, user `0`, no capability and no user. The parser resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; `QueryArea::ports` adapts a PHP object bound there to the Rust port (`PhpBoundQuery`). An exception the object throws is kept and rethrown by the native as the same object, and the request goes on. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_adapters.rs#L250-L294" hash="ae5e4d38e9547ab0eb70b780e62888c6965b68df75a9c13e688ef9be6daed1e3"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/lib.rs#L185-L236" hash="2387a054b7494e68bc3fcb367b3105e9ad475f5006b95f127b764220445c3d87"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/lib.rs#L320-L328" hash="d45a37f4443480773952fc625a1a880960ffb3a3b29bb24936efb6f8ff14e6fc"/> <Ev test="speedyspec-wp-query-php::twins::main"/>

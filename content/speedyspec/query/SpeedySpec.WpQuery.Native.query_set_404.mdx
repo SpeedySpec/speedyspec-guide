@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_set_404"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::set_404()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->set_404()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L1-L7" hash="1421702597feac5aac6dcc289d1d995d73b76c6925d11bbd0140601e88ac135f"/>
+
+It resets the flags, sets `is_404`, keeps `is_feed`, then fires the `set_404` action with the object. <Ev source="ss:crates/speedyspec-wp-query/src/parse/mod.rs#L261-L273" hash="f6e19adb7c6f6eaf2ad19d4620fc1ae5f1d8c7138b6bc40a4d03b56e77714ca8"/>
+
+Like every parse native, it reads the object's properties in `WP_Query`'s scope (private and unset ones included) into a `QueryState`, runs the method's body (`QueryParserApi::set_404_with`), and writes back only what changed, also when the body threw. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L325-L329" hash="66069b51c01e4fc23a9efc32158707cc8841cf2c1f8f208ac9c59a568d1709db"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L113-L150" hash="cc6e9461def00da67b3f0f4225e365eabb310da5bf1a1aee3261607a67e6d02c"/>
+
+**Verified against WordPress 7.2-RC2** through this native, on objects of stock WordPress's own `WP_Query` and of a subclass, by the `compat/query-parse` replay (1,488 steps, every one equal but for PHP's own warnings). <Ev scenario="hooks-set_404" area="query-parse"/> <Ev scenario="override-set_404" area="query-parse"/> <Ev scenario="errors" area="query-parse"/> <Ev test="speedyspec-wp-query::parse::get_set_404_match_recording"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

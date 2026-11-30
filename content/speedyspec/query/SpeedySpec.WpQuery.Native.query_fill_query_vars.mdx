@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_fill_query_vars"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::fill_query_vars()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->fill_query_vars()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L1-L7" hash="1421702597feac5aac6dcc289d1d995d73b76c6925d11bbd0140601e88ac135f"/>
+
+It fills every public query var WordPress knows that is missing or null with `''`, and the array ones with `array()`. It answers the caller's own array with the missing vars written into it, so the references inside that array stay. Given a by-reference accessor as its third argument, it fills the caller's variable in place too. <Ev source="ss:crates/speedyspec-wp-query/src/parse/mod.rs#L166-L174" hash="fe349ceee20c65607f5739ac9173c0dc23bb4f31d874a8594d3c379f09bedea2"/>
+
+Like every parse native, it reads the object's properties in `WP_Query`'s scope (private and unset ones included) into a `QueryState`, runs the method's body (`QueryParserApi::fill_query_vars_with`), and writes back only what changed, also when the body threw. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L204-L228" hash="b256df3b94b05b20d7f17e1c968198537b8d7443aa3660f87fc11079b4c569fb"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L113-L150" hash="cc6e9461def00da67b3f0f4225e365eabb310da5bf1a1aee3261607a67e6d02c"/>
+
+**Verified against WordPress 7.2-RC2** through this native, on objects of stock WordPress's own `WP_Query` and of a subclass, by the `compat/query-parse` replay (1,488 steps, every one equal but for PHP's own warnings). <Ev scenario="fill-get-set" area="query-parse"/> <Ev scenario="override-fill_query_vars" area="query-parse"/> <Ev test="speedyspec-wp-query::parse::fill_and_init_match_recording"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

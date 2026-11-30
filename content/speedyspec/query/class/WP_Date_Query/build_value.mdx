@@ -8,7 +8,7 @@ differences:
 
 Native: SpeedySpec declares `WP_Date_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\date_build_value`](/speedyspec/query/speedyspec.wpquery.native.date_build_value/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L292-L295" hash="a23ad2cc44ef8822eaca9f3d8187af50f6da16cae63619371cd2ca45e9e91591"/>
 
-The SQL for a value: a string for `IN` and `NOT IN` (a parenthesized list of ints) and `BETWEEN` and `NOT BETWEEN` (two ints with `AND`), an int otherwise, `false` where WordPress returns false. `switch` compares the compare loosely, as PHP's does. <Ev source="ss:crates/speedyspec-wp-query/src/date/mod.rs#L406-L411" hash="785a47115ccea0129568568b63dba34e1ee9f15abaf81028bb2eb0365d01aeff"/>
+The SQL for a value: a string for `IN` and `NOT IN` (a parenthesized list of ints) and `BETWEEN` and `NOT BETWEEN` (two ints with `AND`), an int otherwise, `false` where WordPress returns false. `switch` compares the compare loosely, as PHP's does. <Ev source="ss:crates/speedyspec-wp-query/src/date/mod.rs#L417-L422" hash="785a47115ccea0129568568b63dba34e1ee9f15abaf81028bb2eb0365d01aeff"/>
 
 **Verified against WordPress 7.2-RC2** by the `compat/date-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Date_Query` tests. <Ev scenario="build-value" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
 

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_tax_query_parts"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers a tax query object with its `queries`, `relation` and `queried_terms`, for an object a bound `TaxQuery` twin built. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L855-L860" hash="a4f7470e085a3f07fb89f1d243a1ff62fb36f73f25fd514224b4fb2c7b19f814"/> <Ev scenario="tax-vars-custom" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

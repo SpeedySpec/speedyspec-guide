@@ -9,7 +9,7 @@ differences:
 
 Native: SpeedySpec declares `WP_Date_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\date_sanitize_query`](/speedyspec/query/speedyspec.wpquery.native.date_sanitize_query/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L242-L245" hash="813bd660763eadd43c698e33fe93941dbfe49adbf97085cca707db46ac8d6aee"/>
 
-Every clause normalized: a nested query inherits its parent's `column` and `compare` when it has none, a missing `relation` is `AND`, and the relation goes through `$this->sanitize_relation()`. <Ev source="ss:crates/speedyspec-wp-query/src/date/mod.rs#L223-L236" hash="8c6f3911071340b0c7c0a1d5f1f44292e7c89c7fd9f2fb95096f7ff744780ca3"/>
+Every clause normalized: a nested query inherits its parent's `column` and `compare` when it has none, a missing `relation` is `AND`, and the relation goes through `$this->sanitize_relation()`. <Ev source="ss:crates/speedyspec-wp-query/src/date/mod.rs#L234-L247" hash="8c6f3911071340b0c7c0a1d5f1f44292e7c89c7fd9f2fb95096f7ff744780ca3"/>
 
 **Verified against WordPress 7.2-RC2** by the `compat/date-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Date_Query` tests. <Ev scenario="relations-and-nesting" area="date-query"/> <Ev scenario="named-and-mixed-keys" area="date-query"/> <Ev scenario="empty-and-odd-queries" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::date::runaway_is_detected_where_it_starts_and_deep_queries_pass"/>
 

@@ -22,6 +22,45 @@ wordpress:
   - wp-includes/version.php
 setup: setup.php
 mysql: true
+# The parse natives run on a WP_Query object, and no worker declares the class until phase 4 of the WP_Query port, so
+# no example can call them; each has its page.
+unrunnable:
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_init"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_init_query_flags"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_fill_query_vars"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_query_vars"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_query"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_tax_query"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_search"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_search_terms"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_get_search_stopwords"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_search_order"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_orderby"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_order"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_set_404"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_get"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_set"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_get_queried_object"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_get_queried_object_id"
+    reason: "It needs a WP_Query, which is declared in phase 4."
+  - symbol: "function:SpeedySpec\\WpQuery\\Native\\query_is_main_query"
+    reason: "It needs a WP_Query, which is declared in phase 4."
 # wpdb (class-wpdb.php) is native: speedyspec-wp-db, its port in speedyspec-wp-db-contracts and its PHP facade, over
 # the data layer's engines. Post reading is native (phase 4 of the posts and meta port): 55 of post.php's functions,
 # the post type and post status registries, get_post() and the readers beside it, the counts and dates, the posts
@@ -33,16 +72,19 @@ mysql: true
 # _reset_privacy_policy_page_for_post(), 74 functions in all, through speedyspec-wp-posts-php over the use cases
 # (speedyspec-wp-posts) and the SQL repository (speedyspec-wp-posts-sql). The meta and date queries are native too
 # (phase 1 of the WP_Query port): WP_Meta_Query and WP_Date_Query, declared by speedyspec-wp-query-php over the Rust
-# rules in speedyspec-wp-query, which implement speedyspec-wp-query-contracts. The rest of the seam (the meta
-# wrappers, WP_Query and its callers, the attachment functions, comments, revisions, WP) is still WordPress's PHP, so
-# the seam is not ported.
+# rules in speedyspec-wp-query, which implement speedyspec-wp-query-contracts. WP_Query's parsing is native too (phase
+# 2): parse_query() and everything it calls, get(), set() and get_queried_object() are Rust rules behind natives under
+# SpeedySpec\WpQuery\Native\query_*, but no worker declares the WP_Query class until phase 4, so WordPress's own class
+# still answers PHP. The rest of the seam (the meta wrappers, WP_Query and its callers, the attachment functions,
+# comments, revisions, WP) is still WordPress's PHP, so the seam is not ported.
 crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contracts, speedyspec-wp-query-contracts, speedyspec-wp-query, speedyspec-wp-query-php, speedyspec-wp-posts, speedyspec-wp-posts-memory, speedyspec-wp-posts-sql, speedyspec-wp-posts-php, speedyspec-wp-posts-tests, speedyspec-wp-db-php, speedyspec-data, speedyspec-data-query, speedyspec-data-uow, speedyspec-data-translate, speedyspec-data-mysql, speedyspec-data-postgres, speedyspec-data-sqlite, speedyspec-data-memory, speedyspec-data-file, speedyspec-data-redb, speedyspec-data-valkey, speedyspec-data-counter, speedyspec-data-corpus, speedyspec-data-conformance]
 # Symbols whose file belongs to another seam, then SpeedySpec's wpdb API, then its post API: the natives post.php's
 # one-line functions call (and post_instance(), WP_Post::get_instance()'s swapped body), the PHP helpers beside them,
 # and the repository and taxonomy twins a PHP object implements; then phase 5a's writing natives, their PHP helpers,
 # the write methods of those twins, and the twins of the writers' other container ports; then phase 5b's writing
 # natives and the revisions port's twin; then phase 5's list helpers for the registries; then the WP_Query port's
-# phase 1: the natives WP_Meta_Query's and WP_Date_Query's one-line methods call, and the PHP helpers beside them.
+# phase 1: the natives WP_Meta_Query's and WP_Date_Query's one-line methods call, and the PHP helpers beside them;
+# then its phase 2: WP_Query's parse natives, their PHP helpers, and the twins of the TaxQuery, Terms and Users ports.
 symbols:
   - "function:_truncate_post_slug"
   - "class:SpeedySpec\\WpDb\\Connection"
@@ -332,3 +374,66 @@ symbols:
   - "function:SpeedySpec\\WpQuery\\Php\\meta_table"
   - "function:SpeedySpec\\WpQuery\\Php\\to_string"
   - "function:SpeedySpec\\WpQuery\\Php\\date_in_zone"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_init"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_init_query_flags"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_fill_query_vars"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_query_vars"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_tax_query"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_search"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_search_terms"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_get_search_stopwords"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_search_order"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_orderby"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_parse_order"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_set_404"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_get"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_set"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_get_queried_object"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_get_queried_object_id"
+  - "function:SpeedySpec\\WpQuery\\Native\\query_is_main_query"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_scope"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_write"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_returns_reference"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_write_through"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_copy_property"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_argument_array"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_keep_argument"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_keep_value"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_overrides_fill"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_var_of"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_filled"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_refill"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_parse_tax_query_of_property"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_meta_clauses"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_property_of"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_isset_property"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_foreach"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_reset"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_array_cast"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_instance_of"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_is_main_query"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_get_param_is_empty"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_parse_args"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_search_lowercase"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_var_taxonomies"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_new_tax_query"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_tax_query_parts"
+  - "function:SpeedySpec\\WpQuery\\Php\\query_make_cat_compat"
+  - "class:SpeedySpec\\WpQuery\\TaxQuery"
+  - "method:SpeedySpec\\WpQuery\\TaxQuery::build"
+  - "method:SpeedySpec\\WpQuery\\TaxQuery::get_sql"
+  - "method:SpeedySpec\\WpQuery\\TaxQuery::query_var_taxonomies"
+  - "class:SpeedySpec\\WpQuery\\Terms"
+  - "method:SpeedySpec\\WpQuery\\Terms::get_term"
+  - "method:SpeedySpec\\WpQuery\\Terms::get_term_by"
+  - "method:SpeedySpec\\WpQuery\\Terms::make_cat_compat"
+  - "method:SpeedySpec\\WpQuery\\Terms::object_taxonomies"
+  - "method:SpeedySpec\\WpQuery\\Terms::sanitize_term_slug"
+  - "method:SpeedySpec\\WpQuery\\Terms::taxonomies_for_attachments"
+  - "class:SpeedySpec\\WpQuery\\Users"
+  - "method:SpeedySpec\\WpQuery\\Users::current_user_can"
+  - "method:SpeedySpec\\WpQuery\\Users::get_current_user_id"
+  - "method:SpeedySpec\\WpQuery\\Users::get_user_by"
+  - "method:SpeedySpec\\WpQuery\\Users::get_userdata"
+  - "method:SpeedySpec\\WpQuery\\Users::is_user_logged_in"

@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_parse_order"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::parse_order()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->parse_order()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L1-L7" hash="1421702597feac5aac6dcc289d1d995d73b76c6925d11bbd0140601e88ac135f"/>
+
+It answers `ASC` for a string that upper-cases to `ASC`, and `DESC` for anything else. <Ev source="ss:crates/speedyspec-wp-query/src/parse/mod.rs#L256-L259" hash="bf8aaed8dc74890750c10a8ae754f1e600893a3d36510a1abe1bcd7584868c7a"/>
+
+Like every parse native, it reads the object's properties in `WP_Query`'s scope (private and unset ones included) into a `QueryState`, runs the method's body (`QueryParserApi::parse_order_with`), and writes back only what changed, also when the body threw. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L316-L323" hash="d4c72cb121ec1a2297903aab322b995be784b67c32caf0f498c5c063e88564ed"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_native.rs#L113-L150" hash="cc6e9461def00da67b3f0f4225e365eabb310da5bf1a1aee3261607a67e6d02c"/>
+
+**Verified against WordPress 7.2-RC2** through this native, on objects of stock WordPress's own `WP_Query` and of a subclass, by the `compat/query-parse` replay (1,488 steps, every one equal but for PHP's own warnings). <Ev scenario="order" area="query-parse"/> <Ev test="speedyspec-wp-query::search::order_matches_recording"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

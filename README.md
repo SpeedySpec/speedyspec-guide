@@ -413,3 +413,28 @@ container ports, as the worker does.
 - **Re-pin:** 40 citations moved with unchanged text and were re-pointed; the 21 whose text changed (the runtime's
   manifest and database areas gaining taxonomy, the release's version bumps, and `cargo fmt`'s rewrapping) were re-read
   and re-cited, and the query contracts' version claim now says the server uses 0.1.0 while 0.1.1 adds the parse state.
+
+## WP_Query's parse side, native (2026-11-29)
+
+speedyspec-server `c63a7b41` brings in #160 (phase 2 of the WP_Query port: `parse_query()` and everything it calls,
+`get()`, `set()` and `get_queried_object()` in Rust, behind natives), #161 and the #154 and #159 releases. The guide
+pins speedyspec-platform at `a9e222c7`, the release with speedyspec-wp-query-contracts 0.2.0. The worker's boot did not
+change, so the runner only takes the new contracts version.
+
+- **`WP_Query` is still WordPress's:** no worker declares the class until phase 4, so its methods keep their WordPress
+  verdicts. The 18 `SpeedySpec\WpQuery\Native\query_*` natives, the 28 `SpeedySpec\WpQuery\Php\query_*` helpers and the
+  `TaxQuery`, `Terms` and `Users` twins (3 interfaces, 14 methods) are listed in the query seam and have pages, citing
+  the `compat/query-parse` replay through the natives (1,488 steps) and `compat/query-parse-rest` (20).
+- **Unrunnable natives:** the natives need a `WP_Query` no worker declares, so the query seam lists all 18 as
+  `unrunnable`. `DocumentedSeamCovered` now accepts a runtime function the seam lists there, and asks it for a
+  SpeedySpec page.
+- **Differences:** `compat/query-parse/breaks.json`'s three (non-UTF-8 array keys, no engine warnings, `ArrayAccess`
+  query vars) are on the natives' architecture section and the seam page.
+- **Architecture:** a "WP_Query's parse side" section documents the contracts (`QueryState`, `QueryFlags`,
+  `QueryParser`, the ports, the keys, `query_parser_suite`), the rules, the natives, the adapters and twins, and the
+  patterns as built (Query Object, Template Method with `QueryThis` as the override seam, Composed Method, Parameter
+  Object, Null Object, Adapter, Bridge, Facade, Data Mapper, Decorator, Proxy, Observer).
+- **Not yet in a seam:** empty.
+- **Re-pin:** 74 citations moved with unchanged text and were re-pointed; the 42 whose text changed were re-read and
+  re-cited, and the claims that changed (the contracts version, `speedyspec-wp-query`'s two utility dependencies, and
+  `QueryArea::ports` now adding twins) were rewritten.

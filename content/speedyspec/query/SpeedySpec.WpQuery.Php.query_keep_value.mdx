@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_keep_value"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It assigns `$query->query_vars[ $query_var ] = $value` in `WP_Query`'s scope, as `set()` assigns an array. The copy shares the references inside the caller's array, which `$value` is, or returns when it is the caller's accessor. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L589-L593" hash="f5e00a7f7b43e8c5e46205f9494c69cc82adc9284395d3dce5f1c7ff650b82a5"/> <Ev scenario="fill-get-set" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

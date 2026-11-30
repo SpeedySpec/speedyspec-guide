@@ -7,7 +7,7 @@ differences:
 
 Native: SpeedySpec declares `WP_Meta_Query` at the start of every request, and this method is a line of PHP over [`SpeedySpec\WpQuery\Native\meta_get_cast_for_type`](/speedyspec/query/speedyspec.wpquery.native.meta_get_cast_for_type/). <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L108-L111" hash="5f0824154f9a855c2597c58956d4e6c0b8f7fe6cf00b7b9832c2ad832ebf5f01"/>
 
-The SQL `CAST` type for a `type` value: `CHAR` for an empty or unknown one, `SIGNED` for `NUMERIC`, otherwise the upper-cased type (`DECIMAL` and `NUMERIC` with their precision), and WordPress's `TypeError` for a non-empty array. <Ev source="ss:crates/speedyspec-wp-query/src/meta/mod.rs#L203-L204" hash="999f5732314f3b35e9e7098fc37c54925a67716899f41c6d50354775ce84d1b8"/>
+The SQL `CAST` type for a `type` value: `CHAR` for an empty or unknown one, `SIGNED` for `NUMERIC`, otherwise the upper-cased type (`DECIMAL` and `NUMERIC` with their precision), and WordPress's `TypeError` for a non-empty array. <Ev source="ss:crates/speedyspec-wp-query/src/meta/mod.rs#L173-L174" hash="999f5732314f3b35e9e7098fc37c54925a67716899f41c6d50354775ce84d1b8"/>
 
 **Verified against WordPress 7.2-RC2** by the `compat/meta-query` replay through the natives, single site and multisite, and by WordPress's own `WP_Meta_Query` tests. <Ev scenario="type-casts" area="meta-query"/> <Ev scenario="every-type" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::meta::type_errors_carry_php_messages"/>
 

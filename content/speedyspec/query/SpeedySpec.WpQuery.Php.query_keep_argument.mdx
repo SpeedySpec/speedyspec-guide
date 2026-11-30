@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_keep_argument"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It assigns `$query->query = wp_parse_args( $argument )` and then `$query->query_vars = $query->query` in `WP_Query`'s scope, as `parse_query()` assigns an array or object argument. The copies share the references inside the caller's value, which `$argument` is, or returns when it is the caller's accessor. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L570-L575" hash="b11972aa629cfd0de67ba09cf542d9d12c92bdc9caf724e02809196bda9ea7c1"/> <Ev scenario="p-values" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

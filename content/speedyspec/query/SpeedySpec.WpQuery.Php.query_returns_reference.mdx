@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_returns_reference"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers whether a by-reference native's accessor returns the caller's variable by reference. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L504-L507" hash="e72387414e3cf961de92fa45c25110a7a8107f5eaf6acef348ca8f061e2e8a93"/> <Ev scenario="parse-tax-query-direct" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
