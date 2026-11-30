@@ -1,0 +1,29 @@
+---
+symbol: "function:register_admin_page"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's `register_admin_page()`, from its `wp-includes/admin/pages.php`, which WordPress 7.2-RC2 does not have. The admin area (`speedyspec-admin-php`) declares it natively in every worker, with the reference's arguments, checks, `_doing_it_wrong()` messages (version 7.3.0) and return values, over the page registry. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L1-L2" hash="60db1e788a625023c9da294493419268f0c03a335681ada41e3584a3af4a6f1f"/> <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L71-L99" hash="e3b27b2d6eaef0d7add37d1f4e7fa76b36a12f071239588f9674f40f000ed5d4"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+
+`register_admin_page( $path, $args )` registers a page of the detached admin at `$path`, relative to `wp-admin/` with any query string (`edit.php?post_type=page`); registering the same path again replaces the page, with no notice. It returns `true`, or raises `_doing_it_wrong()` and returns `false` when an argument is invalid: <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L71-L107" hash="1a99f058febda13dcb9c947d76d3cbbc2800954ef0606610fc27a1c0e71debbe"/> <Ev test="speedyspec-admin-php::php::main"/>
+
+- `$path` must be a non-empty string with no leading `/` and no whitespace, and `$args` an array;
+- `title`, `capability` and `component` are required strings, the component a contract id (`<namespace>/<name>`), and `module` is required unless the component starts with `core/`;
+- `menu` (`parent`, `label`, defaulting to the title, `icon`, `position`) must be an array, `menu_current` a non-empty string, `text_domains` (default `array( 'default' )`) and `script_translations` arrays of strings, and `parts` an array of contract ids;
+- a part may not be another page's component, and the component may not be another page's part; <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L163-L186" hash="dcff290328b42a96e648d63fd3b1fbe4704164cbcff3af382fa80feaf0f5612c"/>
+- `data_callback`, `capability_callback`, `screen_setup`, `screen_scripts` and `screen_render` must be callable; <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L187-L218" hash="26f8e1a85f932bb0e43ee56746d7f7c2aa49762fe9fdec793b5c16315d48336b"/>
+- `legacy_queries` maps query keys, without dots or whitespace, to a string or `null`. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L229-L255" hash="d2341abcdaccea3f168458a37381b387630a2ad064dcd27321873fc9dedfd088"/>
+
+A `data_callback` is kept as the page's data source and a `capability_callback` as its capability filter; a capability callback that fails grants nothing. <Ev source="ss:crates/speedyspec-admin-php/src/callables.rs#L49-L58" hash="fb4bb3c44ac1d459f966c80b0dae4cad180456fa193da8290c0fd2d8aa5a5806"/> <Ev test="speedyspec-admin-php::php::main"/>
+
+A registration lasts one request: the registry is emptied when the request ends. Nothing serves the pages yet; the admin API's `router` route, which reads them, is phase 2. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L249-L259" hash="5eca1d37b1c1e516449f598ed839a136175cdc663b9a7df773fdda570d23dd84"/> PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the reference's parameters. <Ev source="ss:crates/speedyspec-admin-php/stubs/speedyspec-admin.php#L1-L41" hash="df31bdd8bab43169ac67a6077e704ed4102fb5398ef30122bbde5d5733c0f03d"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+
+## Not done yet
+
+- The reference stores any string as the component; here a component that is not a contract id is refused, with the reference's message for a missing component, since it could never be served. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L152-L159" hash="7e4265d5973eb563989c6b8eee7850995d3d01b8927df70458caf282e8aec704"/>
+- `screen_setup`, `screen_scripts` and `screen_render` are checked and then not kept, and the page's `writes` are always empty. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L268-L283" hash="95759552d8b3c2fb040af24e962cbe22649fa7925a9e1e7fa51db1fc17ccb633"/>
+- A `data_callback` is called with an array (`route`, `method`, `url_params`, `query_params`, `body`), not a `WP_REST_Request`, and its answer becomes the page's data; a redirect answer has no meaning yet, since `wp_admin_redirect_target()` is not ported. <Ev source="ss:crates/speedyspec-admin-php/src/callables.rs#L13-L45" hash="e81159ad54a845b7d1929882ffb75e5f5afffd2d4facabe3e91cc1bb5b71c086"/>
+
+How the registry and the menu are built is on [the architecture page](/speedyspec/architecture/admin/).

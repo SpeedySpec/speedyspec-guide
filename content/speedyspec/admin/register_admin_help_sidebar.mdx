@@ -1,0 +1,14 @@
+---
+symbol: "function:register_admin_help_sidebar"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's `register_admin_help_sidebar()`, from its `wp-includes/admin/pages.php`, which WordPress 7.2-RC2 does not have. The admin area (`speedyspec-admin-php`) declares it natively in every worker, with the reference's arguments, checks, `_doing_it_wrong()` messages (version 7.3.0) and return values, over the page registry. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L1-L2" hash="60db1e788a625023c9da294493419268f0c03a335681ada41e3584a3af4a6f1f"/> <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L71-L99" hash="e3b27b2d6eaef0d7add37d1f4e7fa76b36a12f071239588f9674f40f000ed5d4"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+
+`register_admin_help_sidebar( string $path, string $content, string $context = 'site' ): void` sets the help sidebar of the page at `$path` in that context, replacing an earlier one, and maps a `network/` or `user/` path as `register_admin_help_tab()` does. An empty path or an unknown context raises `_doing_it_wrong()` and sets nothing. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L498-L517" hash="c5d7a6088d169f6b2925d1566a33e93a0911e1cf8cfff64e59791444169f6ce0"/> <Ev test="speedyspec-admin-php::php::main"/> <Ev test="speedyspec-admin::pages::help_sidebar_per_context"/>
+
+A registration lasts one request: the registry is emptied when the request ends. Nothing serves the pages yet; the admin API's `router` route, which reads them, is phase 2. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L249-L259" hash="5eca1d37b1c1e516449f598ed839a136175cdc663b9a7df773fdda570d23dd84"/> PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the reference's parameters. <Ev source="ss:crates/speedyspec-admin-php/stubs/speedyspec-admin.php#L1-L41" hash="df31bdd8bab43169ac67a6077e704ed4102fb5398ef30122bbde5d5733c0f03d"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+
+How the registry and the menu are built is on [the architecture page](/speedyspec/architecture/admin/).
