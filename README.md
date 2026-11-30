@@ -474,3 +474,26 @@ server doesn't use yet). The runner builds `AdminArea` and passes its route regi
   and the worker's boot gaining the admin area, `RestServer`'s serve order gaining native routes, and the query
   contracts at 0.2.1) were re-read and re-cited, and the query contracts' version claims now say the server uses 0.2.0
   while 0.2.1 adds the run side. #164 only added the CI check, so it moved no citation.
+
+## WP_Query's run side, native (2026-11-30)
+
+speedyspec-server `f8a98355` brings in #168 (phase 3 of the WP_Query port: `get_posts()`, `query()`,
+`set_found_posts()`, `generate_cache_key()` and the deprecated lazy-load methods in Rust, behind natives), with #162 to
+#166 and #169 (whose guide work is #35). The guide pins speedyspec-platform at `4fcf4092`, the release with
+speedyspec-wp-query-contracts 0.2.1. The runner takes the new contracts version.
+
+- **`WP_Query` is still WordPress's:** no worker declares the class until phase 4. The 6 run natives, the 16 new
+  `SpeedySpec\WpQuery\Php\query_*` helpers and the `Comments` twin are listed in the query seam and have pages, citing
+  the `compat/query-run` replay through the natives (338 scenarios, 875 steps). The natives are `unrunnable`, as phase
+  2's are.
+- **Differences:** `compat/query-run/breaks.json`'s four (no engine warnings, the options statements' text,
+  `ArrayAccess` posts, a null cache key) are on the run side's architecture section and the seam page.
+- **Architecture:** a "WP_Query's run side" section documents the contracts (`QueryRunner`, `Clauses`, the `Comments`
+  and `MenuItems` ports, the four ports `get_posts()` adds, the provided methods, the keys, `query_runner_suite`), the
+  rules, the natives and decision 4's boundaries, the adapters and the twin, and the patterns as built (Composed
+  Method, Strategy as the override seam, Parameter Object, Table Data Gateway, Gateway, Data Mapper, Null Object,
+  Adapter, Decorator, Facade, Observer).
+- **Not yet in a seam:** empty.
+- **Re-pin:** citations that moved with unchanged text were re-pointed; those whose text changed were re-read and
+  re-cited, and the claims that changed (the contracts version, `speedyspec-wp-query`'s contract dependencies, the
+  twins reached by the run natives) were rewritten.

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_placeholder_escape"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s run natives call in PHP; not for plugins. `$wpdb->placeholder_escape()`, or `''` where `$wpdb` has none, for `generate_cache_key()` (L5119). It answers `SqlText::placeholder_escape()` for the run natives. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L998-L1009" hash="6286e8364f4896c5a24d1c3fc0136b58a2f27c28b9c2f87aaca4646f02083a0b"/> <Ev scenario="cacheResults-generate_cache_key_placeholder" area="query-run"/> <Ev scenario="cacheResults-sql_placeholder_cache_key_tested" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> <Ev test="speedyspec-wp-query-php::fallbacks::main"/>

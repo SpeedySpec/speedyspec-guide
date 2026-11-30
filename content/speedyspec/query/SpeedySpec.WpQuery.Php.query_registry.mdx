@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_registry"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s run natives call in PHP; not for plugins. A registry's objects (`$wp_post_types`, `$wp_post_statuses`), read live: `[ key, get_object_vars( $object ) ]` for each object, or for the one under `$name`, and none while the registry is unset. `PhpPostTypes` and `PhpPostStatuses` read the registries through it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1024-L1050" hash="3ac39c93cf200036191126326505827056384d370003cc2432353f44528a718f"/> <Ev scenario="postStatus-any_should_not_include_statuses_where_exclude_from_search_is_true" area="query-run"/> <Ev scenario="results-post_type" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> <Ev test="speedyspec-wp-query-php::fallbacks::main"/>

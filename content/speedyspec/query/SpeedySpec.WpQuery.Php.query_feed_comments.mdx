@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_feed_comments"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s run natives call in PHP; not for plugins. `_prime_comment_caches( $comment_ids ); array_map( 'get_comment', $comment_ids )` (L2925-L2928, L3595-L3599), the comment feed's objects. `PhpComments`, the default of the [`Comments`](/speedyspec/query/class/speedyspec.wpquery.comments/) port, calls it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L987-L996" hash="c38e4f588c6e76e1e3603d6b4c07f9319d40be4b51de024397925e7a33bbc554"/> <Ev scenario="commentFeed-archive_comment_feed" area="query-run"/> <Ev scenario="commentFeed-single_comment_feed" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> <Ev test="speedyspec-wp-query-php::fallbacks::main"/>

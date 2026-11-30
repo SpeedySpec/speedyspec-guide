@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_lazyload_comment_meta"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::lazyload_comment_meta()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->lazyload_comment_meta()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/run_native.rs#L1-L20" hash="d282c745b8b6b8d846e2eebedfab149f7ae232a35c2aaf4e7b642c3dc7ba7e7f"/> <Ev test="speedyspec-php-runtime::database::query_run_natives_declared_without_wp_query"/>
+
+The method is deprecated since WordPress 4.5.0. It raises `_deprecated_function( 'WP_Query::lazyload_comment_meta', '4.5.0' )`, then answers `$check` unchanged. It reads and writes no property, so the native does not read the object's state. <Ev source="ss:crates/speedyspec-wp-query/src/run/mod.rs#L268-L282" hash="0f6b795ef27b5815c260797c369ecca0becc6be03b6940d79b6afaf72d48b7af"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/run_native.rs#L118-L130" hash="b2448d00b3a743820c6ca01c40dde47c039d26d7fb89cd6b01a89a530bd19d63"/>
+
+**Verified against WordPress 7.2-RC2** through the natives, on objects of stock WordPress's own `WP_Query` and of the corpus's subclass, by the `compat/query-run` replay (338 scenarios, 875 steps, every one equal in every field but PHP's own warnings: the request, every statement and its answer, the hooks with the state at each firing, the answer, the state, the query cache and the notices). <Ev scenario="deprecated-lazyload_comment_meta" area="query-run"/> <Ev test="speedyspec-wp-query::run::deprecated_methods_notice"/> <Ev test="speedyspec-wp-query-php::run::main"/>

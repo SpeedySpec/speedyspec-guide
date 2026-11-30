@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_lazyload_term_meta"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::lazyload_term_meta()`'s body in Rust, for the one-line method phase 4 of the WP_Query port gives `WP_Query`; not for plugins. No worker declares `WP_Query` yet, so nothing calls it in a request: `$query->lazyload_term_meta()` is still stock WordPress's method. <Ev source="ss:crates/speedyspec-wp-query-php/src/run_native.rs#L1-L20" hash="d282c745b8b6b8d846e2eebedfab149f7ae232a35c2aaf4e7b642c3dc7ba7e7f"/> <Ev test="speedyspec-php-runtime::database::query_run_natives_declared_without_wp_query"/>
+
+The method is deprecated since WordPress 4.5.0. It raises `_deprecated_function( 'WP_Query::lazyload_term_meta', '4.5.0' )`, then answers `$check` unchanged. It reads and writes no property, so the native does not read the object's state. <Ev source="ss:crates/speedyspec-wp-query/src/run/mod.rs#L253-L266" hash="2ea33e33d9062d649214f386cfaed57a182ac7af982dbea49c2d9be4ff51d8fd"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/run_native.rs#L103-L116" hash="c159755f2c792b15a97d5c39e83494e7d89f3bcf56a23a65ec0b3d4b1e6c144f"/>
+
+**Verified against WordPress 7.2-RC2** through the natives, on objects of stock WordPress's own `WP_Query` and of the corpus's subclass, by the `compat/query-run` replay (338 scenarios, 875 steps, every one equal in every field but PHP's own warnings: the request, every statement and its answer, the hooks with the state at each firing, the answer, the state, the query cache and the notices). <Ev scenario="deprecated-lazyload_term_meta" area="query-run"/> <Ev test="speedyspec-wp-query::run::deprecated_methods_notice"/> <Ev test="speedyspec-wp-query-php::run::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_count"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s run natives call in PHP; not for plugins. `count( $value )` of a `Countable` object, and null for any other object, so the run side raises PHP's own `TypeError` where WordPress counts a live object that is not `Countable`. It answers `ObjectValues::count_of()` for the run natives, for the `posts` a filter answers. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L875-L881" hash="7bc433b789cb97495908f815c6ef6507b8802cebdf78048f7840c69e7eaa4011"/> <Ev scenario="cacheResults-posts_pre_query_answers" area="query-run"/> <Ev scenario="hooks-the_posts" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> <Ev test="speedyspec-wp-query-php::run_this::main"/>

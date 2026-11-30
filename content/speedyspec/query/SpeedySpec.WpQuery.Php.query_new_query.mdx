@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_new_query"
+verdict: new-in-speedyspec
+---
+
+A helper `WP_Query`'s run natives call in PHP; not for plugins. `( new WP_Query() )->query( $args )`, or `array()` where `WP_Query` is not declared: the nested query that fetches the sticky posts not on the home page's first page. `PhpStickyPosts` calls it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1052-L1064" hash="0fd7ef5406d0f840a8128f029626c2cb7a123abae462f7444a9b1013e87e0be6"/> <Ev scenario="stickies-stickies_should_be_included_when_is_home_is_true" area="query-run"/> <Ev scenario="stickies-stickies_should_obey_post__not_in" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> <Ev test="speedyspec-wp-query-php::fallbacks::main"/>
