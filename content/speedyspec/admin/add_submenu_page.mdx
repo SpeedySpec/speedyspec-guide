@@ -1,0 +1,24 @@
+---
+symbol: "function:add_submenu_page"
+verdict: works-with-differences
+differences:
+  - summary: "Declared in every request of every app, the front end included; WordPress declares it only once wp-admin/includes/plugin.php is loaded."
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, and Reflection shows (mixed ...$args)."
+  - summary: "A worker never runs wp-admin/menu.php, so $menu, $submenu and $admin_page_hooks hold none of core's menus: under a core menu the hook name is admin_page_<slug>, where WordPress gives the menu's own prefix, such as tools_page_<slug>."
+---
+
+## Behaviour
+
+Native since phase 1 of the admin API: WordPress's `add_submenu_page()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+
+As WordPress's: both slugs go through `plugin_basename()`, and `$_wp_real_parent_file` maps the parent. A user without the capability gets `false`, with the page recorded in `$_wp_submenu_nopriv` and `$_wp_nopriv_pages`. A parent in `$menu` that the user may open and that has no submenu yet gets its own page as the first item. A position that is not numeric raises `_doing_it_wrong()` (5.3.0); a position inside the list inserts the item there (0 or less first) and renumbers the list, anything else appends it; the list is then sorted by key. The callback is added on the hook name, the hook name is marked in `$_registered_pages` (under `tools.php` the `edit.php` hook name too, for plugins that used `add_management_page()`), the parent is recorded in `$_parent_pages`, and the hook name is returned. <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L231-L318" hash="8ab5b8bff05d75314ff58fc4cbba012d9601fa6ee094c8eb74aea877b453ebaf"/>
+
+**Tested, not recorded:** `speedyspec-admin-php`'s PHP cases check the submenu item, the order and keys a position gives, the no-capability globals and the hook names, with small stand-ins for the WordPress functions it calls. No compat area records the menu functions, so nothing replays WordPress 7.2-RC2 against them yet. <Ev test="speedyspec-admin-php::php::main"/>
+
+## Differences
+
+- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'add_submenu_page' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L355-L356" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+- **One variadic parameter.** A native function takes `mixed ...$args`: a missing argument reads as `null` instead of raising `ArgumentCountError`, and Reflection shows no named parameters. The PHPStorm stub, `stubs/speedyspec-admin.php`, gives editors WordPress's parameters. <Ev source="ss:crates/speedyspec-php/src/native.rs#L67-L73" hash="3e0b844928139803308103ad6c6dc207a9888d74ce152b48b90eae7906c5bf63"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+- **No core menu.** A worker never runs `wp-admin/menu.php`, so `$menu`, `$submenu` and `$admin_page_hooks` hold only what plugins add. <Ev source="ss:crates/speedyspec-admin-php/src/classic_menu.rs#L269-L271" hash="680f40f77c7b01af1b52f6b8e8d80644a51c42b784725fe0ed48d6fab2e812f2"/> Under a core menu, such as `tools.php`, nothing names the parent's hook, so the hook name is `admin_page_<slug>`, where WordPress, after `menu.php`, gives `tools_page_<slug>`; and the parent's submenu starts empty, so a `$position` counts only what plugins added. <Ev source="wp:wp-admin/includes/menu.php#L51-L81" hash="25df7133a4c7c5f159fddcc8850f1dce12e89810ede22af35f816c4156ee8f2d"/> <Ev test="speedyspec-admin-php::php::main"/>
+
+WordPress's own behaviour is on [add_submenu_page()](/wordpress/admin/add_submenu_page/); how the area is built is on [the architecture page](/speedyspec/architecture/admin/).

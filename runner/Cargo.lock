@@ -2762,6 +2762,61 @@ dependencies = [
 ]
 
 [[package]]
+name = "speedyspec-admin"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "speedyspec-admin-contracts",
+ "speedyspec-container",
+ "speedyspec-operation",
+ "speedyspec-operation-contracts",
+ "speedyspec-rest-contracts",
+]
+
+[[package]]
+name = "speedyspec-admin-contracts"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b54bf7dde6d898f903d2974502db2d0aefc2a8a85dca4faeab06cb365770e022"
+dependencies = [
+ "speedyspec-operation-contracts",
+ "speedyspec-rest-contracts",
+]
+
+[[package]]
+name = "speedyspec-admin-php"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "speedyspec-admin",
+ "speedyspec-admin-contracts",
+ "speedyspec-compat",
+ "speedyspec-container",
+ "speedyspec-hooks",
+ "speedyspec-hooks-memory",
+ "speedyspec-operation-contracts",
+ "speedyspec-php",
+ "speedyspec-php-stubs",
+ "speedyspec-rest-contracts",
+ "speedyspec-wp-hooks-memory",
+ "speedyspec-wp-hooks-php",
+]
+
+[[package]]
+name = "speedyspec-admin-rest"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "speedyspec-admin",
+ "speedyspec-admin-contracts",
+ "speedyspec-operation-contracts",
+ "speedyspec-rest",
+ "speedyspec-rest-contracts",
+ "speedyspec-transport",
+ "speedyspec-transport-contracts",
+]
+
+[[package]]
 name = "speedyspec-cache"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3051,6 +3106,9 @@ dependencies = [
  "serde",
  "serde_json",
  "speedyspec-abilities-php",
+ "speedyspec-admin-contracts",
+ "speedyspec-admin-php",
+ "speedyspec-admin-rest",
  "speedyspec-container",
  "speedyspec-container-php",
  "speedyspec-data-mysql",
@@ -3063,6 +3121,7 @@ dependencies = [
  "speedyspec-php-ext",
  "speedyspec-rest-php",
  "speedyspec-transport",
+ "speedyspec-transport-contracts",
  "speedyspec-wp-cron",
  "speedyspec-wp-cron-contracts",
  "speedyspec-wp-cron-php",
@@ -3220,6 +3279,12 @@ checksum = "244c825b40f821546a67d9b58a053d22c6d85ed778e149673bb5ada2ed719a3d"
 dependencies = [
  "speedyspec-hooks",
 ]
+
+[[package]]
+name = "speedyspec-php-stubs"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbf7ddbd924fbf7e8583cbd52bcfd92bb16fd84df5b2ce38d6895e25be22c821"
 
 [[package]]
 name = "speedyspec-rest"
@@ -4387,7 +4452,7 @@ dependencies = [
 
 [[package]]
 name = "speedyspec-wp-taxonomy"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "indexmap",
@@ -4409,7 +4474,7 @@ dependencies = [
 
 [[package]]
 name = "speedyspec-wp-taxonomy-php"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "sha2 0.11.1",
