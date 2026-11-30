@@ -1,0 +1,24 @@
+---
+symbol: "function:get_plugin_page_hook"
+verdict: works-with-differences
+differences:
+  - summary: "Declared in every request of every app, the front end included; WordPress declares it only once wp-admin/includes/plugin.php is loaded."
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, and Reflection shows (mixed ...$args)."
+  - summary: "A worker never runs wp-admin/menu.php, so $menu, $submenu and $admin_page_hooks hold none of core's menus: under a core menu it looks for admin_page_<page>, where WordPress looks for the menu's own prefix."
+---
+
+## Behaviour
+
+Native since phase 1 of the admin API: WordPress's `get_plugin_page_hook()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+
+As WordPress's: `get_plugin_page_hookname()`'s name when `has_action()` finds a callback on it, else `null`. <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L401-L409" hash="dc7990f72713b0d8731cdec0168bdd59139a6d4a0bba462a04e2665dfb5afcbc"/> See [get_plugin_page_hookname()](/speedyspec/admin/get_plugin_page_hookname/).
+
+**Tested, not recorded:** `speedyspec-admin-php`'s PHP cases check a page whose hook has a callback and one that has none, with small stand-ins for the WordPress functions it calls. No compat area records the menu functions, so nothing replays WordPress 7.2-RC2 against them yet. <Ev test="speedyspec-admin-php::php::main"/>
+
+## Differences
+
+- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'get_plugin_page_hook' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L355-L356" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+- **One variadic parameter.** A native function takes `mixed ...$args`: a missing argument reads as `null` instead of raising `ArgumentCountError`, and Reflection shows no named parameters. The PHPStorm stub, `stubs/speedyspec-admin.php`, gives editors WordPress's parameters. <Ev source="ss:crates/speedyspec-php/src/native.rs#L67-L73" hash="3e0b844928139803308103ad6c6dc207a9888d74ce152b48b90eae7906c5bf63"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+- **No core menu.** A worker never runs `wp-admin/menu.php`, so `$menu`, `$submenu` and `$admin_page_hooks` hold only what plugins add. <Ev source="ss:crates/speedyspec-admin-php/src/classic_menu.rs#L269-L271" hash="680f40f77c7b01af1b52f6b8e8d80644a51c42b784725fe0ed48d6fab2e812f2"/> Under a core menu it asks for `admin_page_<page>`, the name `add_submenu_page()` gave the page there, where WordPress asks for the menu's prefix. <Ev test="speedyspec-admin-php::php::main"/>
+
+WordPress's own behaviour is on [get_plugin_page_hook()](/wordpress/admin/get_plugin_page_hook/); how the area is built is on [the architecture page](/speedyspec/architecture/admin/).

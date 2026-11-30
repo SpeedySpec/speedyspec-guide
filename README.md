@@ -439,12 +439,48 @@ change, so the runner only takes the new contracts version.
   re-cited, and the claims that changed (the contracts version, `speedyspec-wp-query`'s two utility dependencies, and
   `QueryArea::ports` now adding twins) were rewritten.
 
+## The admin API's foundation (2026-11-30)
+
+speedyspec-server `d95d5d13` brings in #169 (phase 1 of the admin API: `ss-admin-api/v1` in the PHP runtime), #162 and
+#165 (pinned build downloads), #163 (the cron fixture reads the clock once per scenario), #164 (`cargo fmt --check` in
+CI) and the #166 release. The guide pins speedyspec-platform at `4fcf4092`, the release with
+speedyspec-admin-contracts 0.1.0 and speedyspec-php-stubs 0.1.0 (and #41, speedyspec-wp-query-contracts 0.2.1, which the
+server doesn't use yet). The runner builds `AdminArea` and passes its route registry and the app role to
+`transport_areas()`, as the worker does (`runner/src/ports.rs` copied again).
+
+- **Admin stays an unported seam**, but `plugin.php`'s 19 menu functions (`add_menu_page()` to
+  `get_plugin_page_hookname()`) are native in every worker and have SpeedySpec pages. All 19 work with differences:
+  they are declared in every app, front end included; each takes one variadic parameter; and a worker never runs
+  `wp-admin/menu.php`, so `$menu`, `$submenu` and `$admin_page_hooks` hold only what plugins add (a page under a core
+  menu gets `admin_page_<slug>`). Their evidence is `speedyspec-admin-php`'s PHP cases (26), its release and stub
+  tests, and the runtime's `admin_api` tests (6); no compat area records them.
+- **SpeedySpec's own admin functions:** the detached admin's seven page functions (`register_admin_page()` to
+  `register_admin_help_sidebar()`), which WordPress 7.2-RC2 doesn't have, are listed in the admin seam and have
+  pages (new in SpeedySpec).
+- **Architecture:** a new admin architecture page documents the contracts, the registries, the menu builder and router,
+  the PHP area, the REST adapter (native routes, the capability check, operation-route binding, `backend`, the
+  `admin-api` role and the hidden namespace), the wiring, and the patterns as built (Ports and Adapters, Registry,
+  Composite, Adapter, Strategy). It also lists what is not done: no route serves a screen or reads the menu, so
+  `admin_menu` never fires; `wp_admin_redirect_target()` is not ported; a `data_callback` gets an array, not a
+  `WP_REST_Request`; the operation-route path waits for the settings routes; `GET /wp-json/ss-admin-api/v1` answers
+  `rest_no_route`. `speedyspec-admin-parity`'s inventory holds 88 reference routes, all pending. The REST architecture
+  page gains native routes, binding preparers and hidden namespaces.
+- **Runtime inventory:** 2,082 symbols (2,056 before): the 26 functions `AdminArea` declares. In `conversion.json`, 802
+  symbols are in the runtime (783 before).
+- **Not yet in a seam:** empty.
+- **Examples:** the admin seam is unported, so its examples run on WordPress only, and the seven SpeedySpec functions
+  have none.
+- **Re-pin:** 29 citations moved with unchanged text and were re-pointed; the 12 whose text changed (`transport_areas()`
+  and the worker's boot gaining the admin area, `RestServer`'s serve order gaining native routes, and the query
+  contracts at 0.2.1) were re-read and re-cited, and the query contracts' version claims now say the server uses 0.2.0
+  while 0.2.1 adds the run side. #164 only added the CI check, so it moved no citation.
+
 ## WP_Query's run side, native (2026-11-30)
 
 speedyspec-server `f8a98355` brings in #168 (phase 3 of the WP_Query port: `get_posts()`, `query()`,
 `set_found_posts()`, `generate_cache_key()` and the deprecated lazy-load methods in Rust, behind natives), with #162 to
-#166 and #169. The guide pins speedyspec-platform at `4fcf4092`, the release with speedyspec-wp-query-contracts 0.2.1.
-The runner takes the new contracts version.
+#166 and #169 (whose guide work is #35). The guide pins speedyspec-platform at `4fcf4092`, the release with
+speedyspec-wp-query-contracts 0.2.1. The runner takes the new contracts version.
 
 - **`WP_Query` is still WordPress's:** no worker declares the class until phase 4. The 6 run natives, the 16 new
   `SpeedySpec\WpQuery\Php\query_*` helpers and the `Comments` twin are listed in the query seam and have pages, citing

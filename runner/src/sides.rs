@@ -158,7 +158,20 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     }
     // The text, content and transport ports: WordPress never runs in the runtime, so every worker declares them.
     areas.extend(crate::ports::text_areas(&container, &hook_api));
-    areas.extend(crate::ports::transport_areas(&container));
+    // The admin route API: its PHP functions in every app, its routes served only by the admin API app, which the
+    // runner is when its environment says so, as the worker reads its own.
+    let admin = speedyspec_admin_php::AdminArea::new(container.clone());
+    admin.add_registrar(Rc::new(|_pages, routes| {
+        let _ = routes.register(speedyspec_admin_rest::backend_route());
+    }));
+    let env: Vec<(String, String)> = std::env::vars().collect();
+    let serves_admin = speedyspec_admin_rest::serves_admin(&env);
+    areas.extend(crate::ports::transport_areas(
+        &container,
+        admin.routes(),
+        serves_admin,
+    ));
+    areas.push(Rc::new(admin));
     areas.push(Rc::new(crypto));
     areas.push(Rc::new(password));
     areas.push(Rc::new(text_diff));

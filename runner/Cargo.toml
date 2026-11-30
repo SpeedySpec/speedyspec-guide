@@ -24,6 +24,7 @@ repository = "https://github.com/SpeedySpec/speedyspec-server"
 # version here is older than theirs.
 [workspace.dependencies]
 speedyspec-abilities-contracts = "0.2.0"
+speedyspec-admin-contracts = "0.1.0"
 speedyspec-cache = "0.3.0"
 speedyspec-compat = "0.11.0"
 speedyspec-container = "0.2.0"
@@ -40,6 +41,7 @@ speedyspec-php = "0.8.0"
 speedyspec-php-ext = "0.2.0"
 speedyspec-php-port-macros = "0.2.0"
 speedyspec-php-serialize = "0.3.0"
+speedyspec-php-stubs = "0.1.0"
 speedyspec-rest-contracts = "0.2.0"
 speedyspec-routing = "0.2.0"
 speedyspec-runtime-contract = "0.6.0"
@@ -124,6 +126,11 @@ speedyspec-wp-options-contracts.workspace = true
 speedyspec-operation-contracts.workspace = true
 speedyspec-operation-php = { path = "server/crates/speedyspec-operation-php" }
 speedyspec-transport = { path = "server/crates/speedyspec-transport" }
+speedyspec-transport-contracts.workspace = true
+# The admin route API (ss-admin-api/v1): its PHP functions in every worker, its routes in the admin API app only.
+speedyspec-admin-contracts.workspace = true
+speedyspec-admin-php = { path = "server/crates/speedyspec-admin-php" }
+speedyspec-admin-rest = { path = "server/crates/speedyspec-admin-rest" }
 speedyspec-abilities-php = { path = "server/crates/speedyspec-abilities-php" }
 speedyspec-rest-php = { path = "server/crates/speedyspec-rest-php" }
 speedyspec-xmlrpc-php = { path = "server/crates/speedyspec-xmlrpc-php" }
