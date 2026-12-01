@@ -2,6 +2,7 @@
 symbol: "function:get_posts"
 verdict: works-with-differences
 differences:
+  - summary: "Query vars a `pre_get_posts` or `parse_query` callback sets to a live `ArrayAccess` object (an `ArrayObject`) are PHP's `Cannot use object of type ArrayObject as array` `Error` at the query's first read."
   - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
 ---
 
@@ -15,4 +16,5 @@ Posts matching arguments through WP_Query, without paging or sticky posts, 5 by 
 
 ## Differences
 
+- **`ArrayAccess` query vars.** Where a callback sets the query's vars to a live `ArrayAccess` object, the rest of `parse_query()` and `get_posts()` reads them as a PHP value, so it is PHP's array `Error` at the first read; stock `get_posts()` over one throws too, a `TypeError` in `generate_cache_key()`. <Ev break="query-parse:array-access-parse-body" area="query-parse"/>
 - **By-reference callbacks.** `pre_get_posts` and `parse_query` are fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

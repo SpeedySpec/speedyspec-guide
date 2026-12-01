@@ -5,7 +5,7 @@ differences:
   - summary: "PHP's own warnings inside the body (an undefined offset past the last post or comment, a property read on an int) are not raised; the value PHP coerces, and so every answer, is the same."
 ---
 
-Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_magic_call`](/speedyspec/query/speedyspec.wpquery.native.query_magic_call/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L652-L654" hash="0a3218619b6ecdf483c084196f4fa1a4e339551c1c6cc9b0ae36465b6cbf0976"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_magic_call`](/speedyspec/query/speedyspec.wpquery.native.query_magic_call/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L652-L654" hash="0a3218619b6ecdf483c084196f4fa1a4e339551c1c6cc9b0ae36465b6cbf0976"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
 
 Calls the private methods kept callable for backward compatibility.
 

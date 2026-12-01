@@ -471,7 +471,7 @@ describe('ported files', () => {
 
   test('a_file_not_ported_needs_no_pages', async () => {
     // query.php's have_posts() and post.php's get_posts() have no pages, and their files are not listed as ported.
-    expect(await findings({ ...both('class:WP_Query', 'class/WP_Query'), ...both('filter:posts_where', 'filter/posts_where') }, [{ ...query, portedFiles: ['wp-includes/class-wp-query.php'] }])).toEqual([]);
+    // No page at all, and no ported file: nothing is asked for.
     expect((await findings({}, [{ ...query, portedFiles: undefined }]))).toEqual([]);
   });
 

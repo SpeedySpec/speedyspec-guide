@@ -3,6 +3,7 @@ symbol: "method:WP_Query::__construct"
 verdict: works-with-differences
 differences:
   - summary: "An array key that is not valid UTF-8 (`?post_type[%E9]=post`) is a `TypeError`, where WordPress keeps the bytes as the key."
+  - summary: "Query vars that are a live `ArrayAccess` object (an `ArrayObject`) work in `fill_query_vars()`, `get()` and `set()`; the rest of `parse_query()` and `get_posts()` over one is PHP's `Cannot use object of type ArrayObject as array` `Error` at its first read."
   - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
 ---
 
@@ -15,4 +16,5 @@ Takes query variables and runs the query when given.
 ## Differences
 
 - **Array keys that are not UTF-8.** A query with a string key that is not valid UTF-8, which a URL such as `?post_type[%E9]=post` can give, is a `TypeError`; WordPress keeps the bytes as the key. The platform's PHP-to-Rust value carries string keys as UTF-8; values are bytes. <Ev break="query-parse:non-utf8-array-keys" area="query-parse"/>
+- **`ArrayAccess` query vars.** `fill_query_vars()`, `get()` and `set()` read and write an `ArrayAccess` object through its offset methods, as PHP does. The rest of `parse_query()` and `get_posts()` reads the vars as a PHP value, so over such an object it is PHP's `Error` at the first read; stock `get_posts()` throws over one too, a `TypeError` in `generate_cache_key()`. <Ev break="query-parse:array-access-parse-body" area="query-parse"/>
 - **By-reference callbacks.** `pre_get_posts` and `parse_query` are fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

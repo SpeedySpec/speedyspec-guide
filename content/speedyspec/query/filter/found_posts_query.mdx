@@ -1,6 +1,12 @@
 ---
 symbol: "filter:found_posts_query"
-verdict: works-as-wordpress
+verdict: works-with-differences
+differences:
+  - summary: "A `found_posts_query` callback answering `''` does not get stock `wpdb::get_var('')`'s reuse of the previous statement's result (`last_result`): the native reads the empty statement's own answer, so `found_posts` can differ."
 ---
 
-Filters the SQL counting a query's matches, SELECT FOUND_ROWS(), with the query. Fired by the native `WP_Query::set_found_posts()` ([`SpeedySpec\WpQuery\Native\query_set_found_posts`](/speedyspec/query/speedyspec.wpquery.native.query_set_found_posts/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="hooks-found_posts_query" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/>
+Filters the SQL counting a query's matches, SELECT FOUND_ROWS(), with the query. Fired by the native `WP_Query::set_found_posts()` ([`SpeedySpec\WpQuery\Native\query_set_found_posts`](/speedyspec/query/speedyspec.wpquery.native.query_set_found_posts/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="hooks-found_posts_query" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> The statement a callback answers is run through `$wpdb->get_var()` and its value cast to an int, as RC2 does, but for one answer (see Differences).
+
+## Differences
+
+- **An empty `found_posts_query` answer.** Where a callback answers `''`, stock `wpdb::get_var( '' )` runs no statement and reads the result the last one left (`last_result`), so `found_posts` comes from the posts statement's first column. The native's `get_var()` cannot reach `last_result`: it reads the empty statement's own answer, so `found_posts` can differ. Reproducing it needs `last_result` in the wpdb contract, so the server parks it rather than recording a break. <Ev source="ss:crates/speedyspec-wp-query/src/run/execute.rs#L130-L145" hash="3712367372566304193178efe02aede4166304f2b00ce2541d80852c4a44a3e9"/> <Ev source="ss:crates/speedyspec-wp-query/src/run/found.rs#L32-L40" hash="5c2632b20fb9507579ffe51d85062c9c12f95d6c86a2a24d48a2c66cf09ff4fe"/> <Ev source="wp:wp-includes/class-wpdb.php#L3065-L3077" hash="956d9b72c53425838e65de564ddfdc9222b27cd7c98b1ca1420978bee56792a2"/>

@@ -1,6 +1,6 @@
 <?php
 // The query's own Loop, without the database: have_posts() is true while posts remain; at the end it fires loop_end
-// with the query and rewinds, so a second pass starts over. A query that ran with no posts fires loop_no_results.
+// with the query and rewinds, so a second pass starts over.
 function guide_count_loop_end( $query ) {
 	$query->guide_loop_ends = ( $query->guide_loop_ends ?? 0 ) + 1;
 }

@@ -5,7 +5,7 @@ differences:
   - summary: "PHP's own warnings inside the body (an undefined offset past the last post or comment, a property read on an int) are not raised; the value PHP coerces, and so every answer, is the same."
 ---
 
-Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_next_post`](/speedyspec/query/speedyspec.wpquery.native.query_next_post/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L596-L598" hash="878caf1724941de8327ff9e6a364bcc5d5bf9e12407e0a7fe723a76df5e8233f"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_next_post`](/speedyspec/query/speedyspec.wpquery.native.query_next_post/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L596-L598" hash="878caf1724941de8327ff9e6a364bcc5d5bf9e12407e0a7fe723a76df5e8233f"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
 
 Moves to the next post and gives it back.
 

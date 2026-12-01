@@ -3,7 +3,7 @@ symbol: "method:WP_Query::rewind_comments"
 verdict: works-as-wordpress
 ---
 
-Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_rewind_comments`](/speedyspec/query/speedyspec.wpquery.native.query_rewind_comments/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L624-L626" hash="7aca9f21a57515b2f3ff8861827d830400b76e323d520c2defb14747da137d86"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_rewind_comments`](/speedyspec/query/speedyspec.wpquery.native.query_rewind_comments/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L624-L626" hash="7aca9f21a57515b2f3ff8861827d830400b76e323d520c2defb14747da137d86"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
 
 Starts the comment loop over.
 

@@ -1,7 +1,6 @@
 <?php
 // is_page() asks the main query, $wp_query: here one set by hand for a page, without the database. A page is matched
-// by its ID, title or slug, each compared as a string; without a main query is_page() raises _doing_it_wrong() and
-// answers false.
+// by its ID, title or slug, each compared as a string.
 $page        = (object) array( 'ID' => 42, 'post_title' => 'About Us', 'post_name' => 'about' );
 $q           = new WP_Query();
 $q->is_page  = true;

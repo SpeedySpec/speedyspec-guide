@@ -3,7 +3,7 @@ symbol: "method:WP_Query::next_comment"
 verdict: works-as-wordpress
 ---
 
-Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_next_comment`](/speedyspec/query/speedyspec.wpquery.native.query_next_comment/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L612-L614" hash="7f0f78076e6fbd56eae3294d6c249a278f38073691401432daa12e035a74e34b"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_next_comment`](/speedyspec/query/speedyspec.wpquery.native.query_next_comment/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L612-L614" hash="7f0f78076e6fbd56eae3294d6c249a278f38073691401432daa12e035a74e34b"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
 
 Moves to the next comment and gives it back.
 

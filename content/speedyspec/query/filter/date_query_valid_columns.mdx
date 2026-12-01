@@ -3,4 +3,4 @@ symbol: "filter:date_query_valid_columns"
 verdict: works-as-wordpress
 ---
 
-Filters the columns a date query may use. Fired by the native `WP_Date_Query::validate_column()` ([`SpeedySpec\WpQuery\Native\date_validate_column`](/speedyspec/query/speedyspec.wpquery.native.date_validate_column/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="column-filtered-in" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/>
+Filters the columns a date query may use. Fired by the native `WP_Date_Query::validate_column()` ([`SpeedySpec\WpQuery\Native\date_validate_column`](/speedyspec/query/speedyspec.wpquery.native.date_validate_column/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev scenario="column-filtered-in" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/>
