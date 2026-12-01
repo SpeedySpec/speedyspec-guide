@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_old_slug_redirect"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `wp_old_slug_redirect()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`wp_old_slug_redirect()`](/speedyspec/query/wp_old_slug_redirect/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. It answers whether it called `wp_redirect()`: a native cannot end the request, so the function exits. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L194-L198" hash="9635ff0d38bdb6fda9311aa215102cf4167f784394772f7c9eb363faccf0aa7f"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L636-L640" hash="2492fa93be4565604919e25f68140f82414a0b9af96378e72e066ac72fc5ac08"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

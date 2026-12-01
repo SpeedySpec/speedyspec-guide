@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { exampleFolder } from '@speedyspec-guide/domain';
 import { SeamFiles } from '../../adapter-seam-files/src/index.ts';
 import { ExampleFiles } from '../src/index.ts';
 
@@ -46,5 +47,30 @@ describe('ExampleFiles', () => {
     const seams = await new SeamFiles(dir).all();
     expect(seams.find((s) => s.id === 'hooks')?.wordpress).toEqual(['wp-includes/plugin.php']);
     expect(seams.find((s) => s.id === 'options')?.wordpress).toEqual([]);
+  });
+
+  test('an_example_of_a_symbol_in_a_ported_file_may_run_on_the_runtime', async () => {
+    const portedDir = join(import.meta.dir, '..', '..', '..', 'tests', 'fixtures', 'examples-ported-files');
+    const files: Record<string, string> = {
+      [exampleFolder('method:WP_Query::have_posts')]: 'wp-includes/class-wp-query.php',
+      [exampleFolder('function:get_posts')]: 'wp-includes/post.php',
+    };
+    const { examples, problems } = await new ExampleFiles(portedDir, await new SeamFiles(portedDir).all(), (folder) => files[folder]).all();
+    expect(examples.map((e) => e.id)).toEqual(['query/class--WP_Query--have_posts/a']);
+    // get_posts() is in post.php, which is not ported; the_title has no known file.
+    expect(problems.map((p) => p.where.split('/examples/')[1] + ': ' + p.message)).toEqual([
+      "get_posts/a.expect.json: runs on runtime, but the query seam is not ported and its symbol is in none of the seam's ported_files",
+      "the_title/a.expect.json: runs on runtime, but the query seam is not ported and its symbol is in none of the seam's ported_files",
+    ]);
+    // Without the files of the symbols, an unported seam's examples never run on the runtime.
+    expect((await new ExampleFiles(portedDir, await new SeamFiles(portedDir).all()).all()).examples).toEqual([]);
+  });
+
+  test('example_folders_match_the_site', () => {
+    expect(exampleFolder('function:get_posts')).toBe('get_posts');
+    expect(exampleFolder('method:WP_Query::have_posts')).toBe('class--WP_Query--have_posts');
+    expect(exampleFolder('class:SpeedySpec\\Secrets\\Secret')).toBe('class--SpeedySpec.Secrets.Secret');
+    expect(exampleFolder('function:SpeedySpec\\Secrets\\get_secret')).toBe('SpeedySpec.Secrets.get_secret');
+    expect(exampleFolder('filter:option_{$option}')).toBe('filter--option_{option}');
   });
 });

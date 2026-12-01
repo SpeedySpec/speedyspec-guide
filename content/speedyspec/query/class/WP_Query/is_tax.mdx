@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_tax"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_is_tax`](/speedyspec/query/speedyspec.wpquery.native.query_is_tax/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L680-L682" hash="8dc39756be3df6ec9e182626f98f931cc8fa53370aaa786b148b90b630b80bd6"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for a custom taxonomy archive, optionally of a taxonomy and terms.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditional-is_tax" area="query-loop"/> <Ev scenario="conditional-is_tax_hierarchical" area="query-loop"/> <Ev scenario="conditional-is_tax_not" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

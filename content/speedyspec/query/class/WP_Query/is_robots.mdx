@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_robots"
+verdict: works-as-wordpress
+---
+
+Native: every database worker declares `WP_Query` at the start of every request, and this method is WordPress's own line. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L732-L734" hash="6e27f743ddf23fc9e3b733f9e846f39c742b116f230fff742d95ef51ff706a0d"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for robots.txt. WordPress's own one-line body, kept in the declared class (decision 2): it only reads the `is_robots` flag, and a native would map the object to read one property, where themes call it many times a page. The query.php function `is_robots()` answers it in Rust for an exact `WP_Query`.
+
+**Verified against WordPress 7.2-RC2** by WordPress's own query suites on the declared class, and by the `compat/query-functions` replay. <Ev scenario="fn-is_robots" area="query-functions"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::functions::main"/>

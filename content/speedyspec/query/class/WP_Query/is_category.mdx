@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_category"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_is_category`](/speedyspec/query/speedyspec.wpquery.native.query_is_category/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L672-L674" hash="a317a16bba4f42ae874a1ae9168a0198dd727e3baa6b06a03b37e477266c64ee"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for a category archive, optionally of given categories.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditional-is_category" area="query-loop"/> <Ev scenario="conditional-is_category_missing_object" area="query-loop"/> <Ev scenario="override-is_category-get_queried_object" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

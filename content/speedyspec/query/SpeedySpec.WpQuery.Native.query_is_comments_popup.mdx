@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_is_comments_popup"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::is_comments_popup()`'s body in Rust, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins: call `$query->is_comments_popup()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L684-L686" hash="c8ac92b399752e4e7b8a9219498842fbf6f0837a2289cc6d5d802995dee07564"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L250-L252" hash="db9e6799703b93d57baa918a58f5945964ed15aa7b72112b7f3b4c85817cbd82"/>
+
+It maps only the properties the body reads and writes (a field mask the rules list beside the body), runs WordPress's body (`QueryLoopApi::is_comments_popup_with`) with the object's `$this`, and writes back what changed, also when the body failed. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. A hook given `$this` sees the mapped properties as the body holds them and every other one as the object holds it. <Ev source="ss:crates/speedyspec-wp-query/src/conditionals/mod.rs#L419-L433" hash="07bc987b32b0f46d6849040a30fae7de21eb0edf99994aad99b6d36817120ff9"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L10" hash="71bec6eda948cfbf169b8f131b97191944aa1f9160c79f9ff940b7d188f1420e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class (185 scenarios, 433 steps, every field equal, the engine's own warnings under the subset rule), and by the Rust rules' replay of the same recording. <Ev scenario="conditional-is_comments_popup" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/> <Ev test="speedyspec-wp-query::cursor::conditionals_match_recording"/>

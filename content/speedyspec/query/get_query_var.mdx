@@ -1,0 +1,12 @@
+---
+symbol: "function:get_query_var"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `get_query_var()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\get_query_var`](/speedyspec/query/speedyspec.wpquery.native.get_query_var/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L18-L20" hash="4015aaa65621402dee887475a16198cc153a45d7cd8c9490274d323e9e012640"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+A variable of the main query, or a default when it isn't set. It runs `WP_Query::get()`'s body on `$wp_query`, with its whole read, as the phase-2 native does; with no query, PHP's `Error` for a method call on null, as in RC2. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L248-L274" hash="6b2533dbd89a77be76afd94e98f183e9937b6f9b93558fdc06f2f371cee0f0bc"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-get_query_var" area="query-functions"/> <Ev scenario="randomContentRedirect-post_type_archive_at_the_random_base_is_not_redirected-post_type_named_random" area="query-functions"/> <Ev scenario="randomContentRedirect-post_type_archive_at_the_random_base_is_not_redirected-archive_slug_random" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

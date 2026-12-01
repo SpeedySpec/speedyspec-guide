@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_unset_global"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `unset( $GLOBALS[ $name ] )`: `PhpGlobals::unset_global()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1209-L1215" hash="368974eb5ca8d6d6f218bd3367e7f8c9afeb8e7a68a6ed8c5e65e7b56110e598"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_adapters.rs#L78" hash="1780600305dd5e96d42c94670574e3bec25571377e6362168f019ad44dc9f34c"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

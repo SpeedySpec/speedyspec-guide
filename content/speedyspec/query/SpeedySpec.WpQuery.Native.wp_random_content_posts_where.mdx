@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_random_content_posts_where"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `wp_random_content_posts_where()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`wp_random_content_posts_where()`](/speedyspec/query/wp_random_content_posts_where/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L232-L234" hash="970d1c8adbd9d6decda24ac4896de1a0c32e7029911d7938f52f6b62023d7d6c"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L754-L760" hash="200e75e7a118231a4b669368f8c7a4276fcad715da4f4bb5baf027ae71e86a92"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

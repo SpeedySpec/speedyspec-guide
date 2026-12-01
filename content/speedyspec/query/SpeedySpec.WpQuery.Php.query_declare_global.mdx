@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_declare_global"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `global $name;` as a function's statement binds it: the global, created null where it is not set. query.php's natives read `$wp_query` through it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1149-L1161" hash="b37705c1779008a90ba111fd8610586cf60f6cb6c8ef6e16ec46cb07997d74a3"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L160" hash="292f566538447584c369507d8cacb524b3d894e04471529c9780231da0905bf8"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

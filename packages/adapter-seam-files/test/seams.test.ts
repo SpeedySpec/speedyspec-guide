@@ -53,6 +53,20 @@ describe('SeamFiles', () => {
     rmSync(dir, { recursive: true });
   });
 
+  test('ported_files_lists_the_wholly_native_files_of_an_unported_seam', async () => {
+    const dir = only('ported-files', 'a');
+    const [a, p] = await new SeamFiles(dir).all();
+    rmSync(dir, { recursive: true });
+    expect(a?.portedFiles).toBeUndefined();
+    expect(p).toMatchObject({ ported: false, portedFiles: ['p/native.php'] });
+  });
+
+  test('ported_files_is_refused_in_a_ported_seam', async () => {
+    const dir = only('ported-files-ported');
+    await expect(new SeamFiles(dir).all()).rejects.toThrow('ported-files-ported/seam.yaml: "ported_files" is for a seam that is not ported; every file of a ported seam is native');
+    rmSync(dir, { recursive: true });
+  });
+
   test('fork_fields_are_refused', async () => {
     const dir = only('forked');
     await expect(new SeamFiles(dir).all()).rejects.toThrow("forked/seam.yaml: forkPackages is no longer supported; list the seam's WordPress files");

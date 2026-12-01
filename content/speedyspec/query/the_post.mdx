@@ -1,0 +1,20 @@
+---
+symbol: "function:the_post"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings inside the body (an undefined offset past the last post or comment, a property read on an int) are not raised; the value PHP coerces, and so every answer, is the same."
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `the_post()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\the_post`](/speedyspec/query/speedyspec.wpquery.native.the_post/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L182-L184" hash="122508d5b1b9b966581b86a779ac9703f5cc85b6c20db5899ba634fb7b331a31"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Moves the main query's Loop to its next post and sets it up as the global post. With no `$wp_query` it answers nothing, as RC2 does; for an exact `WP_Query` it runs the method's body in Rust over the properties the method maps; any other value, a subclass included, goes through PHP's own dispatch, so an override runs and its answer is returned as is. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L547-L554" hash="dde6f1470263b04d34b9a773d9922708e18120c8f4108e9a54e2656479658cc3"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule) and the `compat/query-loop` replay, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-the_post" area="query-functions"/> <Ev scenario="fn-query_posts_and_reset" area="query-functions"/> <Ev scenario="thePost-the_loop_primes_the_post_cache" area="query-loop"/> <Ev scenario="postQuery-the_posts_filter" area="query-loop"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::loop::main"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns inside WordPress's body, the native coerces the value as PHP does and carries on with it, so the answer, the state and the globals are the same, but it raises no `E_WARNING`. <Ev break="query-loop:engine-warnings-and-deprecations" area="query-loop"/>
+- **By-reference callbacks.** `loop_start` and `the_post` are fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

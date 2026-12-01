@@ -1,0 +1,6 @@
+---
+symbol: "filter:old_slug_redirect_url"
+verdict: works-as-wordpress
+---
+
+Filters the URL an old slug redirects to. Fired by the native `wp_old_slug_redirect()` ([`SpeedySpec\WpQuery\Native\wp_old_slug_redirect`](/speedyspec/query/speedyspec.wpquery.native.wp_old_slug_redirect/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="oldSlugRedirect-old_slug_redirect" area="query-functions"/> <Ev scenario="oldSlugRedirect-old_slug_redirect_cache" area="query-functions"/> <Ev test="speedyspec-wp-query-php::functions::main"/>

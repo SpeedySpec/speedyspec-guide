@@ -1,0 +1,6 @@
+---
+symbol: "filter:posts_join_request"
+verdict: works-as-wordpress
+---
+
+Filters a post query's JOIN SQL a last time, for caching plugins, with the query. Fired by the native `WP_Query::get_posts()` ([`SpeedySpec\WpQuery\Native\query_get_posts`](/speedyspec/query/speedyspec.wpquery.native.query_get_posts/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="hooks-posts_join_request" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/>

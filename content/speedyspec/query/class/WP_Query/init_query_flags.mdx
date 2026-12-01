@@ -1,0 +1,16 @@
+---
+symbol: "method:WP_Query::init_query_flags"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the method (`Array to string conversion`, `Undefined array key`, null passed to a string function) are not raised; the value PHP coerces, and so every answer and the state, are the same."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_init_query_flags`](/speedyspec/query/speedyspec.wpquery.native.query_init_query_flags/), whose page describes the body (phase 2). It is private, so a subclass cannot override it, and WordPress's own body always runs. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L528-L530" hash="8c03f95791be746cc673089e56a3fb982134891da9fefeade00d41317671fd8a"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Sets every conditional flag back to false.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-parse` replay through the declared class and again through the natives on stock WordPress's own class, each with a subclass, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="init-and-reparse" area="query-parse"/> <Ev scenario="hooks-set_404" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method, the native coerces the value as PHP does and carries on with it, so every answer and the state are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="query-parse:engine-warnings-and-deprecations" area="query-parse"/>

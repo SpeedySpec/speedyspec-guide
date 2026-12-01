@@ -1,0 +1,16 @@
+---
+symbol: "method:WP_Query::reset_postdata"
+verdict: works-with-differences
+differences:
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_reset_postdata`](/speedyspec/query/speedyspec.wpquery.native.query_reset_postdata/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L796-L798" hash="870f853aa60f340cc25578df74121f66c8a6cbfa499d3af301e7ea011848e2a4"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Puts the global post back to the query's current post.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="loop-reset_postdata" area="query-loop"/> <Ev scenario="override-reset_postdata-setup_postdata" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **By-reference callbacks.** `the_post` is fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

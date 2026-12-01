@@ -1,0 +1,16 @@
+---
+symbol: "method:WP_Query::parse_orderby"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the method (`Array to string conversion`, `Undefined array key`, null passed to a string function) are not raised; the value PHP coerces, and so every answer and the state, are the same."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_parse_orderby`](/speedyspec/query/speedyspec.wpquery.native.query_parse_orderby/), whose page describes the body (phase 2). <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L568-L570" hash="4f2da08037b651d286b7bb39dc48bf5dce7e27df82d0b6b3816de2e0581d12ef"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Turns an orderby alias (date, title, meta_value, rand, post__in and the rest) into SQL, or false when it isn't allowed.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-parse` replay through the declared class and again through the natives on stock WordPress's own class, each with a subclass, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="orderby-allowed-keys" area="query-parse"/> <Ev scenario="orderby-meta" area="query-parse"/> <Ev scenario="orderby-rand-and-unknown" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method, the native coerces the value as PHP does and carries on with it, so every answer and the state are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="query-parse:engine-warnings-and-deprecations" area="query-parse"/>

@@ -1,0 +1,6 @@
+---
+symbol: "filter:get_meta_sql"
+verdict: works-as-wordpress
+---
+
+Filters a meta query's JOIN and WHERE SQL, with the clauses, type, table, column and context. Fired by the native `WP_Meta_Query::get_sql()` ([`SpeedySpec\WpQuery\Native\meta_get_sql`](/speedyspec/query/speedyspec.wpquery.native.meta_get_sql/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="filter-get-meta-sql" area="meta-query"/> <Ev scenario="filters-both" area="meta-query"/> <Ev scenario="hooks-get_meta_sql" area="query-run"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

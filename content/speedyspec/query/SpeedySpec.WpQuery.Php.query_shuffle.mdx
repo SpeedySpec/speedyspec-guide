@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_shuffle"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. PHP's own `shuffle()` of a list, over the Mersenne Twister state `mt_srand()` seeds: `PhpRandom::shuffle()`, for the random-content pool. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1232-L1242" hash="163bcf4518365bf27a3643520e3b6cc8ac3c9b48eb9996119890f2f53cede408"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_adapters.rs#L243" hash="1f62f3bfe4acb4a597a0620c83c144acc7bb845a5b2715195f9cbfb69d713c29"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

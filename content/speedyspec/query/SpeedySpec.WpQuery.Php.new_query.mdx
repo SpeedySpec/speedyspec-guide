@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\new_query"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `new WP_Query()`, as the native `PostQuery` (`NativePostQuery`, the `get_posts()` family's and posts-php's `POST_QUERY`) makes one. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1180-L1187" hash="7dcae73151fa70588fef5a3a5c7f1eb53828c6ae828ef5d3fa4ccf1a3cd00604"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/family_native.rs#L77" hash="b451923dd9eba60aec2649ec8d71fbd446ed43ea51e4447574122f6b26c03dad"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

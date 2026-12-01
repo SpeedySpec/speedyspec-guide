@@ -1,0 +1,6 @@
+---
+symbol: "global:currentmonth"
+verdict: works-as-wordpress
+---
+
+The current post's month, set by setup_postdata(). Written by the native `setup_postdata()` ([`query_setup_postdata`](/speedyspec/query/speedyspec.wpquery.native.query_setup_postdata/)) through the `Globals` port, whose PHP adapter, `PhpGlobals`, writes `$GLOBALS`, so a theme reads it as WordPress leaves it, at the same step. <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_adapters.rs#L56-L57" hash="efe5eeac70726365c90144fcd9b22b93ed00422a3c347d14ae9f35c4f65317a3"/> <Ev scenario="setupPostdata-currentmonth" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query::cursor::postdata_matches_recording"/>

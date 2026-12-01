@@ -3,4 +3,4 @@ symbol: "function:SpeedySpec\\WpQuery\\Php\\query_make_cat_compat"
 verdict: new-in-speedyspec
 ---
 
-A helper `WP_Query`'s parse natives call in PHP; not for plugins. It calls `_make_cat_compat( $term )`, which changes the term by reference, and answers the term after the call. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L865-L870" hash="9d17478f9c2a4db0d8c43feea7e7c9d8e445d2c860d3cca914c23a3138cbccaf"/> <Ev scenario="queried-object-terms" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It calls `_make_cat_compat( $term )`, which changes the term by reference, and answers the term after the call. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L878-L883" hash="9d17478f9c2a4db0d8c43feea7e7c9d8e445d2c860d3cca914c23a3138cbccaf"/> <Ev scenario="queried-object-terms" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

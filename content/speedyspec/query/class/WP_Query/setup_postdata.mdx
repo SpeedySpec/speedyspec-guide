@@ -1,0 +1,16 @@
+---
+symbol: "method:WP_Query::setup_postdata"
+verdict: works-with-differences
+differences:
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_setup_postdata`](/speedyspec/query/speedyspec.wpquery.native.query_setup_postdata/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L784-L786" hash="cb40a54d8407c1535e38b7354cd9f85879e0e18619f0f59041eeac9918b0d86f"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Sets up the template globals ($id, $authordata, $pages, $page, $numpages and the rest) for a post; fires the_post.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="setupPostdata-setup_postdata_with_the_content" area="query-loop"/> <Ev scenario="override-setup_postdata-generate_postdata" area="query-loop"/> <Ev scenario="postdata-queried_object_is_the_global" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **By-reference callbacks.** `the_post` is fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

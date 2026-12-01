@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\setup_postdata"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `setup_postdata()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`setup_postdata()`](/speedyspec/query/setup_postdata/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L262-L264" hash="91dc80ad7216c2cd16f219e022ab82f9ec3ab4d4d48e5caaa0e3a6152c5678cc"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L610-L612" hash="6b3c0cd82788caf5872d806a8374548c882cd7759d93330e6487d55f20168979"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

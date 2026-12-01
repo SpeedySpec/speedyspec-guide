@@ -10,6 +10,27 @@ export interface ExampleOutcome {
   error: string | null;
 }
 
+/**
+ * The folder a symbol's examples live in, under `seams/<seam>/examples/`: the symbol's page slug with `/` and `#` as
+ * `--` (`get_posts`, `class--WP_Query--have_posts`, `SpeedySpec.Secrets.get_secret`). The site's `exampleFolder()`
+ * gives the same names.
+ */
+export function exampleFolder(id: string): string {
+  const colon = id.indexOf(':');
+  const kind = id.slice(0, colon);
+  const name = id.slice(colon + 1);
+  const clean = (s: string) =>
+    s
+      .replace(/\{\$?([^}]*)\}/g, (_, inner: string) => `{${inner.replace(/[^A-Za-z0-9_]+/g, '-').replace(/^-+|-+$/g, '')}}`)
+      .replace(/[^A-Za-z0-9_.{}-]/g, '-');
+  if (kind === 'method') {
+    const at = name.lastIndexOf('::');
+    return `${exampleFolder(`class:${name.slice(0, at)}`)}--${clean(name.slice(at + 2))}`;
+  }
+  const slug = clean(name.replaceAll('\\', '.'));
+  return ['class', 'filter', 'action', 'global', 'constant'].includes(kind) ? `${kind}--${slug}` : slug;
+}
+
 /** An example file and what it must do. `id` is `<seam>/<symbol folder>/<name>`. */
 export interface Example {
   id: string;

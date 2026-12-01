@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_random_content_posts_where"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_random_content_posts_where()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_random_content_posts_where`](/speedyspec/query/speedyspec.wpquery.native.wp_random_content_posts_where/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L232-L234" hash="970d1c8adbd9d6decda24ac4896de1a0c32e7029911d7938f52f6b62023d7d6c"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Hooked to posts_where while a random request runs: adds the sample IDs condition. The clause filter, on a random-content query only. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L754-L760" hash="200e75e7a118231a4b669368f8c7a4276fcad715da4f4bb5baf027ae71e86a92"/> <Ev source="ss:crates/speedyspec-wp-query/src/random/clauses.rs#L1-L2" hash="61c021ae94af68d2a399957337de52c96fc9efc2d8c92d7d1f82f117ea01ad57"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_random_content_posts_where" area="query-functions"/> <Ev scenario="randomContentRedirect-random-admin" area="query-functions"/> <Ev scenario="randomContentRedirect-random-filters_on_a_random_query" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::random_content_matches_recording"/>

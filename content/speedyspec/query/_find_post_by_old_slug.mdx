@@ -1,0 +1,12 @@
+---
+symbol: "function:_find_post_by_old_slug"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `_find_post_by_old_slug()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\_find_post_by_old_slug`](/speedyspec/query/speedyspec.wpquery.native._find_post_by_old_slug/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L200-L202" hash="e830ed2f078a20de27b286d73b49ad77966cf9bab1d627964040a2b58967d125"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+The ID of a post of a type whose old slug is the queried name, or 0. The `_wp_old_slug` lookup's statement through `wpdb`, its answer cached in `post-queries` under the salted key RC2 builds. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L642-L650" hash="a4d28a3e9ef45d69388efa88a463b325ce0175b3bbb086e9911cb7bde08d726d"/> <Ev source="ss:crates/speedyspec-wp-query/src/redirect/old_slug.rs#L1-L2" hash="d13e94fa35331f9aa8b98fa2b16d8896399e1fb5e1f38b7921d3831b0d856b41"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-find_post_by_old_slug" area="query-functions"/> <Ev scenario="oldSlug-filters" area="query-functions"/> <Ev scenario="oldDate-arguments" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::old_slug_matches_recording"/>

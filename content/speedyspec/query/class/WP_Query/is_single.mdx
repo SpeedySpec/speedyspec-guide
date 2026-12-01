@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_single"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_is_single`](/speedyspec/query/speedyspec.wpquery.native.query_is_single/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L752-L754" hash="a5ea5abfc7751cc5759ecdda47353109f6a51fde837f59c1e775c55aafb602c6"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for a single post of a type other than page or attachment, optionally given ones.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditional-is_single" area="query-loop"/> <Ev scenario="conditional-is_single_hierarchical" area="query-loop"/> <Ev scenario="conditional-is_single_attachment" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

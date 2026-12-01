@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_request_method"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$_SERVER['REQUEST_METHOD']`, null where it is not a string, for `Request::request_method()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1075-L1083" hash="60fbb19f3f4be08f8e0ad70c1a0745dec5b0e23d569bdb2c233f708b085f92f3"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_adapters.rs#L488" hash="987bee8a4f9cd5eaf7de72cf5a650153ccc50060b66aa3d9c415a13a61726aa3"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

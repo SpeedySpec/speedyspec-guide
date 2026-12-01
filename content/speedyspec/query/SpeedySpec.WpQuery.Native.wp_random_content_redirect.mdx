@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_random_content_redirect"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `wp_random_content_redirect()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`wp_random_content_redirect()`](/speedyspec/query/wp_random_content_redirect/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. It answers whether it called `wp_redirect()`: a native cannot end the request, so the function exits. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L252-L256" hash="1446f24cd42093361d35c7bce0f2b6c5f66f8fadf9f550969fb9b4268c5109a0"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L798-L811" hash="635bf604cc31b1271790a5c0b7044247d62e8ff88af0da21dcba4e803490baaf"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

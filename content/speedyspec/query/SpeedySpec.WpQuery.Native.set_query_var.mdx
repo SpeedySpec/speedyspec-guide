@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\set_query_var"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `set_query_var()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`set_query_var()`](/speedyspec/query/set_query_var/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L30-L32" hash="c83ed5332c5bf074893c9384b33b1a37c16cf6cb965ceb0cd2bb64d79a5d3a21"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L312-L335" hash="0c22f2a6a4e0cb8d8aed361b891fcefe31eb01970affafb462a5d23ac9b08156"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

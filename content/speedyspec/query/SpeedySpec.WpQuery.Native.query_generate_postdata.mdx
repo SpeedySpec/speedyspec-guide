@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_generate_postdata"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::generate_postdata()`'s body in Rust, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins: call `$query->generate_postdata()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L788-L790" hash="916b4ccc9b34ab55bcf200cfaa23468dab67c2bac906c08d12e843113042b0db"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L166-L178" hash="217659da0d0b05531ee97826b7f5dff8f81bb9edf20ee7059548cb78192592b8"/>
+
+It maps only the properties the body reads and writes (a field mask the rules list beside the body), runs WordPress's body (`QueryLoopApi::generate_postdata_with`) with the object's `$this`, and writes back what changed, also when the body failed. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. A hook given `$this` sees the mapped properties as the body holds them and every other one as the object holds it. <Ev source="ss:crates/speedyspec-wp-query/src/cursor/postdata.rs#L180-L226" hash="aaed0fafb9a990d0be0d9a8ebc4e4184662027107e31485d8e8f504693b3ac21"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L10" hash="71bec6eda948cfbf169b8f131b97191944aa1f9160c79f9ff940b7d188f1420e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class (185 scenarios, 433 steps, every field equal, the engine's own warnings under the subset rule), and by the Rust rules' replay of the same recording. <Ev scenario="override-generate_postdata-get" area="query-loop"/> <Ev scenario="override-generate_postdata-get_queried_object_id" area="query-loop"/> <Ev scenario="override-generate_postdata-get_queried_object_id_parent" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/> <Ev test="speedyspec-wp-query::cursor::postdata_matches_recording"/>

@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_favicon"
+verdict: works-as-wordpress
+---
+
+Native: every database worker declares `WP_Query` at the start of every request, and this method is WordPress's own line. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L736-L738" hash="4b2a02f9e5336142fc22b8fb5091643774a3b1abe6093b20b37b5ac04b34a243"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for favicon.ico. WordPress's own one-line body, kept in the declared class (decision 2): it only reads the `is_favicon` flag, and a native would map the object to read one property, where themes call it many times a page. The query.php function `is_favicon()` answers it in Rust for an exact `WP_Query`.
+
+**Verified against WordPress 7.2-RC2** by WordPress's own query suites on the declared class, and by the `compat/query-functions` replay. <Ev scenario="fn-is_favicon" area="query-functions"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::functions::main"/>

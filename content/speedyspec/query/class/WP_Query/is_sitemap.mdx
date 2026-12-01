@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_sitemap"
+verdict: works-as-wordpress
+---
+
+Native: every database worker declares `WP_Query` at the start of every request, and this method is WordPress's own line. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L740-L742" hash="634397e34fcbd95e815cc2d6f481ac211a030ef334f2cd7fe197575aaad39d3c"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for an XML sitemap. WordPress's own one-line body, kept in the declared class (decision 2): it only reads the `is_sitemap` flag, and a native would map the object to read one property, where themes call it many times a page. The query.php function `is_sitemap()` answers it in Rust for an exact `WP_Query`.
+
+**Verified against WordPress 7.2-RC2** by WordPress's own query suites on the declared class, and by the `compat/query-functions` replay. <Ev scenario="fn-is_sitemap" area="query-functions"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::functions::main"/>

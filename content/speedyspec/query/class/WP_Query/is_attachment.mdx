@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_attachment"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_is_attachment`](/speedyspec/query/speedyspec.wpquery.native.query_is_attachment/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L664-L666" hash="75beed12d7368d9b5ff907074295f9406229dd7c956a2258aa98f5357e474ebb"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for an attachment page, optionally given ones.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditional-is_attachment" area="query-loop"/> <Ev scenario="conditional-is_attachment_missing_object" area="query-loop"/> <Ev scenario="conditional-is_attachment_not" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

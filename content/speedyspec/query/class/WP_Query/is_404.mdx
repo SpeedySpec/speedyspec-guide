@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_404"
+verdict: works-as-wordpress
+---
+
+Native: every database worker declares `WP_Query` at the start of every request, and this method is WordPress's own line. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L772-L774" hash="dbae84611b8e227f8cf39b4554cd03bf6c576c2cf99a85a867e771b1e0ca720c"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query found nothing and is a 404. WordPress's own one-line body, kept in the declared class (decision 2): it only reads the `is_404` flag, and a native would map the object to read one property, where themes call it many times a page. The query.php function `is_404()` answers it in Rust for an exact `WP_Query`.
+
+**Verified against WordPress 7.2-RC2** by WordPress's own query suites on the declared class, and by the `compat/query-functions` replay. <Ev scenario="fn-is_404" area="query-functions"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::functions::main"/>

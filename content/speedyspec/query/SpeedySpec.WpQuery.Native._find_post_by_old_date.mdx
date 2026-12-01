@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\_find_post_by_old_date"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `_find_post_by_old_date()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`_find_post_by_old_date()`](/speedyspec/query/_find_post_by_old_date/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L204-L206" hash="d35d0ca01094ed0ef82fdc0af7a0340a2d670da8cb7f6fdff9ca2a876a9f0702"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L652-L660" hash="2d1194f94255e252f86d4ed649c3c69776efac6dbf9b78e2afb7503608d098b4"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

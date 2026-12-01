@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\get_queried_object_id"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `get_queried_object_id()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`get_queried_object_id()`](/speedyspec/query/get_queried_object_id/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L26-L28" hash="64443adc838e94aeeed40266f1a2a080145de55807dfff89db338d7900eb7da4"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L293-L308" hash="304111392f76af930c47f0a23ba37cec99217a48c0e83c79e6adef0bb9154ada"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

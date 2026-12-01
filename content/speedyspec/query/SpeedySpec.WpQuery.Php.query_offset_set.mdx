@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_offset_set"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$object[ $key ] = $value`, PHP's own: an `ArrayAccess` object's `offsetSet()`, for `ObjectValues::offset_set()`, so `set()` writes an `ArrayAccess` query vars object as PHP does. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1114-L1122" hash="4aec0f070276abe4923485c6dbed46cf5cb9a50b59f1ba16c9eb0fba0d5d34e5"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_adapters.rs#L705" hash="aba699bf47d44a1a06bcf5fd63a17be6c13826df504338c3eacef45fae3b0775"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:generate_postdata"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `generate_postdata()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\generate_postdata`](/speedyspec/query/speedyspec.wpquery.native.generate_postdata/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L266-L268" hash="cabf4fcbf89a9ac1d377db0d44949ee69a0e324f2baf07246c15ff52e10015a9"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+The template globals setup_postdata() would set for a post, without setting them. `$wp_query->generate_postdata( $post )` where a query is set, in Rust over the method's mask for an exact `WP_Query`, through its `$this` for a subclass; with no query, `false`. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L614-L616" hash="a536389a1564f63cb78a6686e8658727e8a6538cc2d2a47a0b69b6f3e129d73a"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule) and the `compat/query-loop` replay, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-generate_postdata" area="query-functions"/> <Ev scenario="override-generate_postdata-get" area="query-loop"/> <Ev scenario="override-generate_postdata-get_queried_object_id" area="query-loop"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::loop::main"/>

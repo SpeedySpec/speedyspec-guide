@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::have_comments"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_have_comments`](/speedyspec/query/speedyspec.wpquery.native.query_have_comments/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L620-L622" hash="18794e07790b76c14ad8bdeb044314a1ccc7d1cec23747abce5ff218ff2dd256"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether more comments remain, rewinding at the end.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="override-have_comments-rewind_comments" area="query-loop"/> <Ev scenario="comments-zero" area="query-loop"/> <Ev scenario="comments-one" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

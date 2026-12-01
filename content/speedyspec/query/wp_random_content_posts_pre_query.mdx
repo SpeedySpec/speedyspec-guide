@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_random_content_posts_pre_query"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_random_content_posts_pre_query()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_random_content_posts_pre_query`](/speedyspec/query/speedyspec.wpquery.native.wp_random_content_posts_pre_query/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L248-L250" hash="a1540aeb097630b884d4b6c2677bb0ab9d3db09cd7e6d36e34f716637f2538e6"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Hooked to posts_pre_query while a random request runs: picks one eligible post among the sampled IDs (up to three samples), else from a cached pool of up to 1,000 eligible posts; never writes to the database. One random eligible post: the pool an earlier request kept in the `random-content` cache group while it is fresh, else up to three samples, else a new pool under its lock, in RC2's order. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L786-L795" hash="aa933727437cf1b97658da5662720a165df5113f584297805337d8c2734a50db"/> <Ev source="ss:crates/speedyspec-wp-query/src/random/pool.rs#L1-L3" hash="d5a44313033567b43284132678e8ec8f584567189d702c2e547efaf0bdb54f83"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_random_content_posts_pre_query" area="query-functions"/> <Ev scenario="randomContentRedirect-random-filters_on_a_random_query" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::random_content_matches_recording"/>

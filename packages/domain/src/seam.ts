@@ -14,6 +14,11 @@ export interface Seam {
   elsewhere: Elsewhere[];
   /** Functions no example can run, such as those that end the request, which the coverage gate checks for a page only. */
   unrunnable?: Unrunnable[];
+  /**
+   * Files of an unported seam that are wholly native (seam.yaml `ported_files`): each must be one of `files`, every
+   * symbol in it needs a WordPress page and a SpeedySpec page, and examples of its symbols may run on the runtime.
+   */
+  portedFiles?: string[];
   roles: Record<string, string[]>;
   edges: Edge[];
   /** WordPress files an example of this seam loads first, on the WordPress side (relative to the release). */

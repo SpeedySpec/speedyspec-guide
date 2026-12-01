@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\have_comments"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `have_comments()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`have_comments()`](/speedyspec/query/have_comments/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L186-L188" hash="f884328c88ccda13d1160a0e21d8284c4c7438935f602d113ddd43155d88500d"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L556-L563" hash="e6ace2db8fd5842949397818999c0153a34987a945ebc8eba044ccf76ac6da0e"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

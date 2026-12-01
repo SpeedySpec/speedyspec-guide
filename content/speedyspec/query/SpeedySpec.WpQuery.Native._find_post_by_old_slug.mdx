@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\_find_post_by_old_slug"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `_find_post_by_old_slug()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`_find_post_by_old_slug()`](/speedyspec/query/_find_post_by_old_slug/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L200-L202" hash="e830ed2f078a20de27b286d73b49ad77966cf9bab1d627964040a2b58967d125"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L642-L650" hash="a4d28a3e9ef45d69388efa88a463b325ce0175b3bbb086e9911cb7bde08d726d"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

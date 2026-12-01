@@ -1,0 +1,18 @@
+---
+symbol: "method:WP_Query::set"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the method (`Array to string conversion`, `Undefined array key`, null passed to a string function) are not raised; the value PHP coerces, and so every answer and the state, are the same."
+  - summary: "An array key that is not valid UTF-8 (`?post_type[%E9]=post`) is a `TypeError`, where WordPress keeps the bytes as the key."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_set`](/speedyspec/query/speedyspec.wpquery.native.query_set/), whose page describes the body (phase 2). <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L584-L586" hash="b9487484a1265b9d1f44a87ca47a318d2fbd9bbfc2ee32565b592ac8960294e9"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Sets a query variable.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-parse` replay through the declared class and again through the natives on stock WordPress's own class, each with a subclass, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fill-get-set" area="query-parse"/> <Ev scenario="conditionals-post_type_array" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method, the native coerces the value as PHP does and carries on with it, so every answer and the state are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="query-parse:engine-warnings-and-deprecations" area="query-parse"/>
+- **Array keys that are not UTF-8.** A query with a string key that is not valid UTF-8, which a URL such as `?post_type[%E9]=post` can give, is a `TypeError`; WordPress keeps the bytes as the key. The platform's PHP-to-Rust value carries string keys as UTF-8; values are bytes. <Ev break="query-parse:non-utf8-array-keys" area="query-parse"/>

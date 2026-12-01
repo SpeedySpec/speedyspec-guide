@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_rewrite"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$wp_rewrite->$method()` where `$wp_rewrite` holds an object: `PhpRewriteRules`, the `RewriteRules` port's PHP adapter, as the random-content flush reads the rewrite API. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1217-L1230" hash="49ef62be2e1d297d2ebb8a2f16cb9acd175c5781412d4cc6549afa6407b03b04"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_adapters.rs#L136" hash="a912dd498709afe35844569373345e65ae615d345907e211f9298f058ff136f1"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

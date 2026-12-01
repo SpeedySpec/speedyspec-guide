@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_search_stopwords"
+verdict: works-as-wordpress
+---
+
+Filters the words searches ignore. Fired by the native `WP_Query::get_search_stopwords()` ([`SpeedySpec\WpQuery\Native\query_get_search_stopwords`](/speedyspec/query/speedyspec.wpquery.native.query_get_search_stopwords/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="hooks-stopwords" area="query-parse"/> <Ev scenario="hooks-stopwords_scalar" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

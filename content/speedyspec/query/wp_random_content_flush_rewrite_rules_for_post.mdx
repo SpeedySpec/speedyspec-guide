@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_random_content_flush_rewrite_rules_for_post"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings inside the body (an undefined offset past the last post or comment, a property read on an int) are not raised; the value PHP coerces, and so every answer, is the same."
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_random_content_flush_rewrite_rules_for_post()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_random_content_flush_rewrite_rules_for_post`](/speedyspec/query/speedyspec.wpquery.native.wp_random_content_flush_rewrite_rules_for_post/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L258-L260" hash="96971f9dafd156d7fe52aca74938fd1155a35ad62326b072e6229879d098c392"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Hooked to wp_after_insert_post and after_delete_post: flushes the rewrite rules when a published page (or a post, when posts share the URL) at the random base changes, since it takes precedence over random redirects. The rewrite rules flushed through the `RewriteRules` port when a top-level page, or a post whose permalinks share the random base, takes or had the random base's slug. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L813-L828" hash="be2ddedd93c364c41ac21bd817b3cd5764664cb738940203809400e954c44f86"/> <Ev source="ss:crates/speedyspec-wp-query/src/random/flush.rs#L1-L3" hash="5e6e30c8e64fb276a8559e2072eb32d303f50abdbba95f0fc155dabe160d2b8c"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_random_content_flush_rewrite_rules_for_post" area="query-functions"/> <Ev scenario="randomContentRedirect-invalid_arguments_do_not_flush_rewrite_rules" area="query-functions"/> <Ev scenario="randomContentRedirect-omitted_post_does_not_fall_back_to_the_global_post" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::random_content_matches_recording"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns inside WordPress's body, the native coerces the value as PHP does and carries on with it, so the answer, the state and the globals are the same, but it raises no `E_WARNING`. <Ev break="query-functions:engine-warnings-and-deprecations" area="query-functions"/>

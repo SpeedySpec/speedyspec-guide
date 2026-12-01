@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_rewind_comments"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::rewind_comments()`'s body in Rust, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins: call `$query->rewind_comments()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L624-L626" hash="7aca9f21a57515b2f3ff8861827d830400b76e323d520c2defb14747da137d86"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L148-L154" hash="75522742162886f7b46fda33febae9e38cebefe763ca4f02cc5b1be1c5bd8b07"/>
+
+It maps only the properties the body reads and writes (a field mask the rules list beside the body), runs WordPress's body (`QueryLoopApi::rewind_comments_with`) with the object's `$this`, and writes back what changed, also when the body failed. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. A hook given `$this` sees the mapped properties as the body holds them and every other one as the object holds it. <Ev source="ss:crates/speedyspec-wp-query/src/cursor/comments.rs#L84-L98" hash="d3a8e05b0e94f10ace3b3011ce00ba31d02543763e53aa5c189654096e68fd13"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L10" hash="71bec6eda948cfbf169b8f131b97191944aa1f9160c79f9ff940b7d188f1420e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class (185 scenarios, 433 steps, every field equal, the engine's own warnings under the subset rule), and by the Rust rules' replay of the same recording. <Ev scenario="comments-zero" area="query-loop"/> <Ev scenario="comments-three" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/> <Ev test="speedyspec-wp-query::cursor::comment_loop_matches_recording"/>

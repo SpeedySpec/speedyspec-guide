@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_magic_get"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::__get()`'s body, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins. `__get( $name )`: a name in `compat_fields`, strictly, is read in `WP_Query`'s scope; anything else is null, as RC2 answers. These are PHP's mechanics, not query rules: the native reads the property or calls the method in `WP_Query`'s scope, without mapping a state. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L644-L646" hash="a00b20f1000ad8b2597ac67f3cb03bb3e88a5e66bc00a8b03aecd7ad82afd4a5"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L319-L337" hash="dc4681d661021e9c45d780ea22447d6e0de39750b9f4134f4926d7524f9a0944"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L21" hash="92dca431126220f6ee1c0862ccc00a1b2b66a8d9d8971354f2c6a0dab1d2492f"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class. <Ev scenario="magic-from_outside" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

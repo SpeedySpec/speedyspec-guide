@@ -134,6 +134,44 @@ export const PortedSeamCovered: Rule = {
   },
 };
 
+/** Each of a seam's `ported_files` is one of its `files`, so a typo or a file of another seam can't be marked ported. */
+export const PortedFileInSeam: Rule = {
+  id: 'PortedFileInSeam',
+  async check(ctx) {
+    const f: Failure[] = [];
+    for (const seam of ctx.seams) {
+      for (const file of seam.portedFiles ?? []) {
+        if (!seam.files.includes(file)) f.push({ rule: this.id, where: `seams/${seam.id}/seam.yaml`, message: `lists ${file} as ported, but it is not one of the ${seam.id} seam's files` });
+      }
+    }
+    return f;
+  },
+};
+
+/**
+ * A ported file is documented as a ported seam is: every symbol of the seam declared in it, but a method (documented on
+ * its class's page), has a WordPress page and a SpeedySpec page.
+ */
+export const PortedFileCovered: Rule = {
+  id: 'PortedFileCovered',
+  async check(ctx) {
+    const has = (section: 'wordpress' | 'speedyspec', id: string) => ctx.pages.some((p) => p.section === section && p.symbol === id);
+    const f: Failure[] = [];
+    for (const seam of ctx.seams) {
+      const files = new Set(seam.portedFiles ?? []);
+      if (files.size === 0) continue;
+      const members = ctx.inventory.symbols
+        .filter((s) => files.has(s.file) && ctx.assignment.seamOf[s.id] === seam.id && !s.id.startsWith('method:'))
+        .sort((a, b) => a.id.localeCompare(b.id));
+      for (const s of members) {
+        const missing = [!has('wordpress', s.id) && 'WordPress', !has('speedyspec', s.id) && 'SpeedySpec'].filter(Boolean);
+        if (missing.length > 0) f.push({ rule: this.id, where: s.id, message: `${s.file} is ported in the ${seam.id} seam: needs a WordPress page and a SpeedySpec page (missing: ${missing.join(', ')})` });
+      }
+    }
+    return f;
+  },
+};
+
 /**
  * A seam listed in `requireWordPressCoverage` is documented on its WordPress side: every member but a method has a
  * WordPress page, and every function has an example that ran and passed on WordPress.

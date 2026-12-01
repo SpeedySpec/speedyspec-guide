@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_random_content_posts_orderby"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `wp_random_content_posts_orderby()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`wp_random_content_posts_orderby()`](/speedyspec/query/wp_random_content_posts_orderby/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L236-L238" hash="20a4dbbfc7a74c8e9b2995df985d26fef04ab7866e19e8371c479b6a251e9409"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L762-L768" hash="6f16b9005db012413cdef0cb7006838db99cf0705b35e69c3ca4338dd81b6048"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

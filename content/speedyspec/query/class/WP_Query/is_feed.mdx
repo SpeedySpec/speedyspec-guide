@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_feed"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_is_feed`](/speedyspec/query/speedyspec.wpquery.native.query_is_feed/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L696-L698" hash="f2ede08b8a48545a07df9411dc9fb2c246a3e19f391123121074fd892996e40a"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for a feed, optionally of given types.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditional-is_feed" area="query-loop"/> <Ev scenario="conditional-is_feed_default" area="query-loop"/> <Ev scenario="conditional-is_feed_default_filtered" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

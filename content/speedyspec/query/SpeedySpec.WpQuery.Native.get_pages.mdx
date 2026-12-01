@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\get_pages"
+verdict: new-in-speedyspec
+---
+
+The body of post.php's `get_pages()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`get_pages()`](/speedyspec/query/get_pages/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/post-query-functions.php#L25-L27" hash="5cc6aede0da67dd138741776815a6ed24368094d6968f36fcbe74e98c252532e"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/family_native.rs#L236-L241" hash="76037eb1c24a39c9e113f844b97c2b262dfd16ba9f3147278d6e56c5326f5503"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/family_native.rs#L1-L27" hash="6c8d5a819a2a84a17d6f7d50fc82f68356a322b3ad7e235d2913a0967bdcdb60"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_read_fields"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. A `WP_Query`'s class and the named properties it holds, read in `WP_Query`'s scope: a masked native's read, so only those properties cross to Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L453-L464" hash="d7cdec815c7b697e63e27e3014191758f89b4f419569b6e7c91505146adbf858"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_state.rs#L222" hash="b7b83c13f8d60853fefaa64261e4df1e1da56034ace193cba751e2d2df6d3dd6"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

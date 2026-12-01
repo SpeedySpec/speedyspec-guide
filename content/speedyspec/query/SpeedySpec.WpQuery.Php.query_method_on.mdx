@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_method_on"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$value->$method( ...$args )` from outside any class, as query.php's functions call a method on `$wp_query`: PHP's own dispatch, so a subclass's override runs, `__call()` answers, and anything else throws PHP's own `Error`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1124-L1136" hash="c61ed0c437ccfebe66840c15d7df276acd046b8c2ee833f21279fa7d0996b22c"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L176" hash="b349a54605857262676c3ab345a448a467ba1c8feeed8ccfba54e27ecee5dd90"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

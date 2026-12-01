@@ -1,0 +1,5 @@
+name: Ported files, ported
+job: Fixture seam that is ported and still lists ported files.
+ported: true
+files: ["p/native.php"]
+ported_files: ["p/native.php"]

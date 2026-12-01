@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\is_search"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `is_search()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`is_search()`](/speedyspec/query/is_search/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L134-L136" hash="011aaa21aec0fd7fabf435b4449eba27571adc6c96a6712981a90a9e504e824e"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L384-L417" hash="600d67fc3680d8f3eb8ce8f020527053be57bf5939cedc58dcd0a6efd6616a85"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

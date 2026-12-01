@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_set_global"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$GLOBALS[ $name ] = $value`: `PhpGlobals::write_global()`, as `setup_postdata()` writes the postdata globals. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1199-L1207" hash="32cdd78eb5fc85ffa11be24d5f2642692f6f7d3a4c75252d7361c94e3de096c4"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_adapters.rs#L74" hash="7d484364386ba7c61c5bbc4cbe9439cb6ccc04cc422bb2ca4bba7c0e8edb8d52"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

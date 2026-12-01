@@ -27,4 +27,10 @@ describe('conversionStates', () => {
     expect(states['function:SpeedySpec\\WpOptions\\Native\\get']).toBeUndefined();
     expect(Object.keys(states).sort()).toEqual(['class:wpdb', 'constant:OBJECT', 'function:add_filter', 'function:get_option', 'method:wpdb::query']);
   });
+  test('a_private_method_a_port_declares_on_a_runtime_class_is_in_the_runtime', () => {
+    // Reflection lists no private method: WP_Query::set_found_posts() is declared with its class, which the runtime registers.
+    const wp = ['class:WP_Query', 'method:WP_Query::set_found_posts', 'method:WP_Query::have_posts', 'method:wpdb::_do_query'].map(sym);
+    const s = conversionStates(wp, new Set(['class:WP_Query', 'method:WP_Query::have_posts']), new Set(['class:WP_Query', 'method:WP_Query::set_found_posts', 'method:wpdb::_do_query']));
+    expect(s).toEqual({ 'class:WP_Query': 'runtime', 'method:WP_Query::set_found_posts': 'runtime', 'method:WP_Query::have_posts': 'runtime', 'method:wpdb::_do_query': 'ported' });
+  });
 });
