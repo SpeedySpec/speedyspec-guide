@@ -66,11 +66,20 @@ describe('ExampleFiles', () => {
     expect((await new ExampleFiles(portedDir, await new SeamFiles(portedDir).all()).all()).examples).toEqual([]);
   });
 
-  test('example_folders_match_the_site', () => {
+  test('example_folders_match_the_site', async () => {
+    // The examples gate and the site must name a symbol's folder alike, or a ported file's runtime example is refused
+    // or shown under the wrong symbol. The site's function is called, over every symbol of the query seam's ported
+    // files (generated/inventory-wp.json) and a few fixed ids.
+    const { exampleFolder: siteFolder } = await import('../../../site/src/model/views.ts');
     expect(exampleFolder('function:get_posts')).toBe('get_posts');
     expect(exampleFolder('method:WP_Query::have_posts')).toBe('class--WP_Query--have_posts');
     expect(exampleFolder('class:SpeedySpec\\Secrets\\Secret')).toBe('class--SpeedySpec.Secrets.Secret');
     expect(exampleFolder('function:SpeedySpec\\Secrets\\get_secret')).toBe('SpeedySpec.Secrets.get_secret');
     expect(exampleFolder('filter:option_{$option}')).toBe('filter--option_{option}');
+    const inventory = JSON.parse(readFileSync(join(import.meta.dir, '..', '..', '..', 'generated', 'inventory-wp.json'), 'utf8')) as { symbols: { id: string; file: string }[] };
+    const ported = ['wp-includes/class-wp-query.php', 'wp-includes/query.php', 'wp-includes/class-wp-meta-query.php', 'wp-includes/class-wp-date-query.php'];
+    const ids = inventory.symbols.filter((s) => ported.includes(s.file)).map((s) => s.id);
+    expect(ids.length).toBeGreaterThan(200);
+    expect(ids.filter((id) => siteFolder(id) !== exampleFolder(id))).toEqual([]);
   });
 });

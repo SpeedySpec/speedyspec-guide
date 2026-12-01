@@ -5,6 +5,7 @@
 import type { GuideSymbol, Side } from '@speedyspec-guide/domain';
 import type { ContentEntry, ExampleFile, GuideData } from './data.ts';
 import { indexOf } from './index-of.ts';
+import { exampleFolder } from '@speedyspec-guide/domain';
 import { methodAnchor, symbolSlug } from './slug.ts';
 import { type SpeedySpecVerdict, speedyspecProvenance, speedyspecVerdict, wordpressProvenance } from './verdict.ts';
 
@@ -82,10 +83,8 @@ export function exampleView(e: ExampleFile, d: GuideData): ExampleView {
   };
 }
 
-/** The folder under `seams/<seam>/examples/` holding a symbol's examples. */
-export function exampleFolder(id: string): string {
-  return symbolSlug(id).replaceAll('#', '--').replaceAll('/', '--');
-}
+/** The folder under `seams/<seam>/examples/` holding a symbol's examples (the domain's, which the examples gate uses). */
+export { exampleFolder };
 
 /** The page a symbol is on in a section (its own, or its class's with an anchor for a method), or null when there is
  * none. Every link and every built page goes through this. */
