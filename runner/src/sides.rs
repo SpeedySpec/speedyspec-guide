@@ -3,8 +3,8 @@
 //! The runtime side boots the native areas `speedyspec-php-runtime/src/worker.rs` boots, built the same way, in the
 //! same order. Both sides boot the request-scoped `SpeedySpec\\Hooks\\Hook` registry (`RequestHooksArea`, copied in
 //! `request_hooks.rs` because the worker's is private), because PHP always registers that class. The worker's
-//! `NextWakeArea`, `boot_database` and the port areas are private too: `wake.rs`, `database.rs` and `ports.rs` are
-//! copies. `tests/areas.rs` fails
+//! `NextWakeArea`, `boot_database`, the port areas and the Secrets API's composition root are private too:
+//! `wake.rs`, `database.rs`, `ports.rs` and `secrets.rs` are copies. `tests/areas.rs` fails
 //! when the worker boots an area, or builds or wires one, differently from this file.
 
 use std::rc::Rc;
@@ -12,6 +12,7 @@ use std::rc::Rc;
 use speedyspec_container::Container;
 use speedyspec_container_php::ContainerArea;
 use speedyspec_php::{BootOptions, NativeArea, Output, Php};
+use speedyspec_secrets_php::SecretsArea;
 use speedyspec_wp_crypto_php::CryptoArea;
 use speedyspec_wp_crypto_sodium::Sodium;
 use speedyspec_wp_hooks::{HookStore, WpHookApi};
@@ -127,7 +128,9 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     let hook_api = hooks.api();
     let media = media_area(hook_api.clone(), &container);
     let container_area = TaxonomyArea::ports(QueryArea::ports(PostsArea::ports(MetaArea::ports(
-        media.ports(TextDiffArea::ports(PasswordArea::ports(container_area))),
+        media.ports(TextDiffArea::ports(PasswordArea::ports(
+            SecretsArea::ports(container_area),
+        ))),
     ))));
     let next_wake = NextWake::new();
     let crypto = CryptoArea::new(hook_api.clone(), sodium);
@@ -156,6 +159,23 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
             &container, &hook_api, None,
         )));
     }
+    // The Secrets API: its storage and keyring from the environment, over the options when there is a database. The
+    // runner has no site directory, so without SPEEDYSPEC_SECRETS_KEY its keyring is unavailable (every call fails as
+    // secrets_unavailable), as a worker's is. What the worker logs goes to stderr.
+    let secrets = crate::secrets::secrets_area(
+        &|key| std::env::var(key).ok(),
+        None,
+        hook_api.clone(),
+        container.clone(),
+        database.as_ref(),
+    )?;
+    if let Some(path) = &secrets.generated {
+        eprintln!("generated the Secrets API's master key at {}", path.display());
+    }
+    for why in &secrets.unavailable {
+        eprintln!("the Secrets API is unavailable: {why}");
+    }
+    areas.push(Rc::new(secrets.area));
     // The text, content and transport ports: WordPress never runs in the runtime, so every worker declares them.
     areas.extend(crate::ports::text_areas(&container, &hook_api));
     // The admin route API: its PHP functions in every app, its routes served only by the admin API app, which the

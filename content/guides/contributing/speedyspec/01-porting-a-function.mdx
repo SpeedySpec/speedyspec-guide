@@ -69,19 +69,19 @@ was deleted does it fire `delete_option_{$option}` and `deleted_option` and retu
 **The API.** `OptionsApi::delete_option()` reads like the PHP, split into a plan, the one write, and what follows it.
 <Ev source="ss:crates/speedyspec-wp-options/src/write.rs#L89-L94" hash="6aad52e36ec04e90ce0223d5a1eb0ae1e58dd746a63250e908b9cbfa2d07a389"/> The plan does the PHP's checks in the
 PHP's order: the name, the special-option guard, the autoload lookup, then the `delete_option` action.
-<Ev source="ss:crates/speedyspec-wp-options/src/write.rs#L313-L333" hash="8419f9b035e29b5daa3882b328d0e018faea84fb5e9236bf6baffe48986f25b9"/> Each `None` is a place where the PHP
+<Ev source="ss:crates/speedyspec-wp-options/src/write.rs#L313-L333" hash="62b92eb9ba8a4b50b21c1c623f2a728933eb4f0e40e93ce3a4600d35f39105ea"/> Each `None` is a place where the PHP
 returns `false`, which is exactly what the "missing" example checks.
 
 **The ports it uses.** The plan calls two repository methods, each the counterpart of one `$wpdb` call in the PHP:
-`autoload_of` for the `SELECT autoload` and `remove` for `$wpdb->delete()`.
-<Ev source="ss:crates/speedyspec-wp-options/src/ports.rs#L23-L24" hash="9200440a9dd0dee1f84a4eaffbe493ef4a8975676fa56d53d4b443f63e08b5dc"/>
-<Ev source="ss:crates/speedyspec-wp-options/src/ports.rs#L70-L71" hash="2e5435cff71aa70c3592e44b09446c583d7e7de3d7200e117d41fcb5fc878cbb"/>
+`autoload_before_delete` for `delete_option()`'s `SELECT autoload` and `remove` for `$wpdb->delete()`.
+<Ev source="ss:crates/speedyspec-wp-options/src/ports.rs#L26-L28" hash="15b43fd87f5afe766fb10c94bf38c2e8183d8b0c0cfbeaf59c8b5c311e2e56ca"/>
+<Ev source="ss:crates/speedyspec-wp-options/src/ports.rs#L80-L81" hash="2e5435cff71aa70c3592e44b09446c583d7e7de3d7200e117d41fcb5fc878cbb"/>
 
 **The command.** One line binds the `DeleteOption` command to the API.
 <Ev source="ss:crates/speedyspec-wp-options/src/messages.rs#L73-L73" hash="3a06644bfc8f7663a78a88b7b9b82dc99d8e61f8c463ee2e8ec32a59618e15e1"/>
 
-**The database adapter.** `remove` builds the `DELETE` and returns the affected-row count, which tells the API whether
-to fire the two later actions. <Ev source="ss:crates/speedyspec-wp-options-sql/src/repository.rs#L413-L427" hash="593620918d344120b6747585edc9c02b488f0f8bd6559c0e26f2999095fa40bb"/>
+**The database adapter.** `remove` calls `$wpdb->delete()` through the Rust `wpdb`, as the PHP does, and returns the
+affected-row count, which tells the API whether to fire the two later actions. <Ev source="ss:crates/speedyspec-wp-options-sql/src/repository.rs#L479-L483" hash="14203f8e0779d2fae6cb852b4c6a4f1bedbfaa50343cf70186a3e646332c2100"/>
 
 **The PHP adapter.** The native `delete_option()` turns PHP's argument into a name (an empty name returns `false`
 before anything else happens, as in WordPress) and sends the command.

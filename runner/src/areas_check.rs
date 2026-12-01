@@ -293,7 +293,7 @@ fn area_type(text: &str, files: &[&str], entry: &str) -> Option<String> {
 }
 
 /// The type an expression makes: a unit struct, a tuple-struct or `Type::f(…)` call, a call of a function returning a
-/// plain type, or a variable bound to one of those.
+/// plain type, a field of a struct (`v.field`, with any builder calls after it), or a variable bound to one of those.
 fn expr_type(text: &str, files: &[&str], expr: &str, depth: u8) -> Option<String> {
     if depth > 4 {
         return None;
@@ -309,6 +309,23 @@ fn expr_type(text: &str, files: &[&str], expr: &str, depth: u8) -> Option<String
             return Some(segments[segments.len() - 2].to_string());
         }
         return files.iter().find_map(|f| return_type(f, last));
+    }
+    // A field of a struct the worker's files declare (`boot.area`, or `boot.area.with_log(…)`, a builder call that
+    // keeps the type): the field's declared type, `pub area: Type`.
+    if segments.len() == 1
+        && !starts_upper(last)
+        && let Some(member) = after.strip_prefix('.')
+    {
+        let field = identifier(member);
+        let tail = &member[field.len()..];
+        if !field.is_empty() && !tail.starts_with('(') {
+            let needle = format!("pub {field}: ");
+            return files.iter().chain(std::iter::once(&text)).find_map(|f| {
+                let at = f.find(&needle)? + needle.len();
+                let ty = identifier(&f[at..]);
+                (starts_upper(ty) && f[at + ty.len()..].starts_with(',')).then(|| ty.to_string())
+            });
+        }
     }
     // A unit struct: `Type` or `path::Type`.
     if after.is_empty() && starts_upper(last) {
