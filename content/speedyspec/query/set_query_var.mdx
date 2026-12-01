@@ -1,0 +1,12 @@
+---
+symbol: "function:set_query_var"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `set_query_var()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\set_query_var`](/speedyspec/query/speedyspec.wpquery.native.set_query_var/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L30-L32" hash="c83ed5332c5bf074893c9384b33b1a37c16cf6cb965ceb0cd2bb64d79a5d3a21"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Sets a variable on the main query. It runs `WP_Query::set()` on `$wp_query`; with no query, PHP's `Error`. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L312-L335" hash="0c22f2a6a4e0cb8d8aed361b891fcefe31eb01970affafb462a5d23ac9b08156"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-set_query_var" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

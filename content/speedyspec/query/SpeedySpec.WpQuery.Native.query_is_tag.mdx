@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_is_tag"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::is_tag()`'s body in Rust, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins: call `$query->is_tag()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L676-L678" hash="3c90b1ddf1fb741d9d446a87c95414bd0350fb70d4d8f5892e1ffdca508546bc"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L218-L220" hash="49f35e7edf856f2b711ef83873cdced3ab1381b035b233596914ebbf258ee144"/>
+
+It maps only the properties the body reads and writes (a field mask the rules list beside the body), runs WordPress's body (`QueryLoopApi::is_tag_with`) with the object's `$this`, and writes back what changed, also when the body failed. For exactly `WP_Query` every step runs in Rust; for a subclass each step WordPress takes as `$this->method()` calls the object's method, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query/src/conditionals/mod.rs#L363-L372" hash="7b0474cc77dcd354ae80f2528ad6befa6c0b84143ab29d2be9247b5a5aa9eb38"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L10" hash="71bec6eda948cfbf169b8f131b97191944aa1f9160c79f9ff940b7d188f1420e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class (185 scenarios, 433 steps, every field equal, the engine's own warnings under the subset rule), and by the Rust rules' replay of the same recording. <Ev scenario="conditional-is_tag" area="query-loop"/> <Ev scenario="conditional-is_tag_missing_object" area="query-loop"/> <Ev scenario="override-is_tag-get_queried_object" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/> <Ev test="speedyspec-wp-query::cursor::conditionals_match_recording"/>

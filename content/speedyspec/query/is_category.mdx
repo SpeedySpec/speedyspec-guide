@@ -1,0 +1,12 @@
+---
+symbol: "function:is_category"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `is_category()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\is_category`](/speedyspec/query/speedyspec.wpquery.native.is_category/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L62-L64" hash="17fa63f2250496cfb1aa26c24705dc95d7f369421fcfa701d9c160bbb01067e6"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Whether the main query is for a category archive, optionally of given categories by ID, name or slug. Like every conditional function, it reads `$wp_query` as `global $wp_query;` binds it. With no query it raises WordPress's `_doing_it_wrong()` notice, its text through `__()`, and answers `false`; with an exact `WP_Query` it runs the method's body in Rust over the properties the method reads, its `$this->` steps answered natively; a subclass's object runs it through its `$this`, so its overrides run; any other value goes through PHP's own dispatch, so it answers its own method or PHP's `Error`. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L384-L417" hash="600d67fc3680d8f3eb8ce8f020527053be57bf5939cedc58dcd0a6efd6616a85"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule) and the `compat/query-loop` replay, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditionals-is_category_should_not_match_numeric_id_to_name_beginning_with_id" area="query-functions"/> <Ev scenario="conditionals-is_category_should_not_match_numeric_id_to_slug_beginning_with_id" area="query-functions"/> <Ev scenario="fn-is_category" area="query-functions"/> <Ev scenario="conditional-is_category" area="query-loop"/> <Ev scenario="conditional-is_category_missing_object" area="query-loop"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::loop::main"/>

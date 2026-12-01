@@ -1,0 +1,12 @@
+---
+symbol: "action:parse_query"
+verdict: works-with-differences
+differences:
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+Fires after a query's variables are parsed and its flags set, with the query by reference. Fired by the native `WP_Query::parse_query()` ([`SpeedySpec\WpQuery\Native\query_parse_query`](/speedyspec/query/speedyspec.wpquery.native.query_parse_query/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="hooks-parse_query" area="query-parse"/> <Ev scenario="override-parse_query" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
+
+## Differences
+
+- **By-reference callbacks.** `parse_query` is fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

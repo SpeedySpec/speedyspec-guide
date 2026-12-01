@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_query_search_exclusion_prefix"
+verdict: works-as-wordpress
+---
+
+Filters the prefix that excludes a search term, a hyphen; false turns exclusion off. Fired by the native `WP_Query::parse_search()` ([`SpeedySpec\WpQuery\Native\query_parse_search`](/speedyspec/query/speedyspec.wpquery.native.query_parse_search/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev scenario="hooks-exclusion_prefix" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:in_the_loop"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `in_the_loop()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\in_the_loop`](/speedyspec/query/speedyspec.wpquery.native.in_the_loop/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L174-L176" hash="c445b40cd9d07c9b1db6717e8f3f9cc9056afee76177a47c241d94b5b582f8ea"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Whether the main query's Loop is running. With no `$wp_query` it answers `false`, as RC2 does; for an exact `WP_Query` it runs the method's body in Rust over the properties the method maps; any other value, a subclass included, goes through PHP's own dispatch, so an override runs and its answer is returned as is. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L527-L536" hash="56011d1610d5bc1ab7c6cf117c7f3395d7c0f79de407c78dba4d25533f0caa56"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule) and the `compat/query-loop` replay, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-in_the_loop" area="query-functions"/> <Ev scenario="loop-no_results" area="query-loop"/> <Ev scenario="loop-functions_without_a_query" area="query-loop"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::loop::main"/>

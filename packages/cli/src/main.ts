@@ -15,6 +15,7 @@ import { SeamFiles } from '@speedyspec-guide/adapter-seam-files';
 import { WordPressCommit } from '@speedyspec-guide/adapter-wordpress-git';
 import { type PipelineDeps, runStage, STAGES, type Stage } from '@speedyspec-guide/app';
 import type { GeneratedStore } from '@speedyspec-guide/contracts';
+import { exampleFolder, type Inventory } from '@speedyspec-guide/domain';
 import { existsSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -77,11 +78,18 @@ async function main(argv: string[]): Promise<number> {
     return { version, pinnedCommit, tagCommit: isOffline ? null : await serverTags.tagCommit(version) };
   };
 
+  const store = new GeneratedFiles(join(root, 'generated'));
+  // Each example folder's WordPress file, so an example of a symbol in a seam's `ported_files` may run on the runtime.
+  const exampleFiles = async () => {
+    const files = new Map(((await store.read<Inventory>('inventory-wp'))?.symbols ?? []).map((s) => [exampleFolder(s.id), s.file]));
+    return new ExampleFiles(join(root, 'seams'), await seams.all(), (folder) => files.get(folder));
+  };
+
   const deps: PipelineDeps = {
-    store: new GeneratedFiles(join(root, 'generated')),
+    store,
     source: new PhpParserSource('php', config.stubFiles ?? []),
     seams,
-    examples: { all: async () => new ExampleFiles(join(root, 'seams'), await seams.all()).all() },
+    examples: { all: async () => (await exampleFiles()).all() },
     runner: existsSync(runnerBinary) ? new RunnerCrate(runnerBinary) : null,
     mysqlUrl: process.env.GUIDE_MYSQL_URL ?? null,
     runtimeVersion,

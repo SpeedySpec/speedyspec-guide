@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::__get"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_magic_get`](/speedyspec/query/speedyspec.wpquery.native.query_magic_get/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L644-L646" hash="a00b20f1000ad8b2597ac67f3cb03bb3e88a5e66bc00a8b03aecd7ad82afd4a5"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Reads the private properties kept readable for backward compatibility.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="magic-from_outside" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

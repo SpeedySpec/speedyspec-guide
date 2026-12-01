@@ -3,4 +3,4 @@ symbol: "function:SpeedySpec\\WpQuery\\Php\\query_filled"
 verdict: new-in-speedyspec
 ---
 
-A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers an array with entry changes written into it in place, as `fill_query_vars()` fills its own copy of its argument, so the references inside the caller's array stay. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L626-L634" hash="6eb8b14a97d251df5b91fb7e970a26ad3e770111fa89aadfd2ad238517a5c5fb"/> <Ev scenario="fill-get-set" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It answers an array with entry changes written into it in place, as `fill_query_vars()` fills its own copy of its argument, so the references inside the caller's array stay. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L639-L647" hash="6eb8b14a97d251df5b91fb7e970a26ad3e770111fa89aadfd2ad238517a5c5fb"/> <Ev scenario="fill-get-set" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

@@ -3,4 +3,4 @@ symbol: "function:SpeedySpec\\WpQuery\\Php\\query_var_of"
 verdict: new-in-speedyspec
 ---
 
-A helper `WP_Query`'s parse natives call in PHP; not for plugins. It reads `$query->query_vars[ $query_var ]` in `WP_Query`'s scope, as `get()` returns it, so PHP's copy of an array shares the references inside it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L614-L620" hash="fbae4fd3f1a7cef34662da17c3d552bb5ac4dfdb6f2fce2885f7afd504ecc849"/> <Ev scenario="fill-get-set" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It reads `$query->query_vars[ $query_var ]` in `WP_Query`'s scope, as `get()` returns it, so PHP's copy of an array shares the references inside it. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L627-L633" hash="fbae4fd3f1a7cef34662da17c3d552bb5ac4dfdb6f2fce2885f7afd504ecc849"/> <Ev scenario="fill-get-set" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

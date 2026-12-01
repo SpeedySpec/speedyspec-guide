@@ -6,7 +6,7 @@ import { GuideFiles } from '@speedyspec-guide/adapter-content-files';
 import { ExampleFiles } from '@speedyspec-guide/adapter-example-files';
 import { SeamFiles } from '@speedyspec-guide/adapter-seam-files';
 import type { CratesFile, Cycles, ExamplesFile, Graph, HistoryFile, RuntimeHistoryFile } from '@speedyspec-guide/app';
-import type { Assignment, Example, Guide, GuideSymbol, Inventory, Seam } from '@speedyspec-guide/domain';
+import { type Assignment, type Example, exampleFolder, type Guide, type GuideSymbol, type Inventory, type Seam } from '@speedyspec-guide/domain';
 
 import { existsSync } from 'node:fs';
 import { join, sep } from 'node:path';
@@ -111,20 +111,23 @@ export async function readGuideData(env: Record<string, string | undefined>): Pr
     }
   }
   const allSeams = existsSync(dirs.seams) ? await new SeamFiles(dirs.seams).all() : [];
-  const found = allSeams.length > 0 ? (await new ExampleFiles(dirs.seams, allSeams).all()).examples : [];
+  const inventory = await json<Inventory>('inventory-wp', { base: 'wp', version: '', symbols: [], edges: [], unresolved: [] });
+  // Each example folder's WordPress file, so the examples of a seam's `ported_files` that run on the runtime are read.
+  const fileOfFolder = new Map(inventory.symbols.map((s) => [exampleFolder(s.id), s.file]));
+  const found = allSeams.length > 0 ? (await new ExampleFiles(dirs.seams, allSeams, (folder) => fileOfFolder.get(folder)).all()).examples : [];
   const seams = allSeams.filter((s) => s.id !== GUIDES_SEAM);
   const examples: ExampleFile[] = await Promise.all(found.map(async (e) => ({ ...e, code: await Bun.file(e.file).text() })));
   const assignment = await json<Assignment>('assignment', { seamOf: {}, unassigned: [], conflicts: [] });
   const runtime = await json<GuideSymbol[]>('inventory-runtime', []);
   // Runtime symbols a seam lists in `symbols` belong to that seam, on the SpeedySpec side only (WordPress doesn't have them).
-  const wordpressIds = new Set((await json<Inventory>('inventory-wp', { base: 'wp', version: '', symbols: [], edges: [], unresolved: [] })).symbols.map((s) => s.id));
+  const wordpressIds = new Set(inventory.symbols.map((s) => s.id));
   const runtimeSeamOf: Record<string, string> = {};
   for (const s of runtime) {
     const owner = seams.find((seam) => seam.symbols.includes(s.id));
     if (owner && !wordpressIds.has(s.id)) runtimeSeamOf[s.id] = owner.id;
   }
   return {
-    inventory: await json<Inventory>('inventory-wp', { base: 'wp', version: '', symbols: [], edges: [], unresolved: [] }),
+    inventory,
     runtime,
     assignment,
     runtimeSeamOf,

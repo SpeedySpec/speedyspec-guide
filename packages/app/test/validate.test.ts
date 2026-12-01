@@ -434,3 +434,51 @@ describe('a documented seam', () => {
     expect((await covered({ examples: ran(false) })).map((f) => f.where)).toEqual(['function:get_option']);
   });
 });
+
+describe('ported files', () => {
+  const sym = (id: string, file: string) => ({ id, kind: id.slice(0, id.indexOf(':')), name: id.slice(id.indexOf(':') + 1), file, line: 1 }) as Inventory['symbols'][number];
+  const wp: Inventory = {
+    ...inventory,
+    symbols: [
+      sym('function:have_posts', 'wp-includes/query.php'),
+      sym('class:WP_Query', 'wp-includes/class-wp-query.php'),
+      sym('method:WP_Query::have_posts', 'wp-includes/class-wp-query.php'),
+      sym('filter:posts_where', 'wp-includes/class-wp-query.php'),
+      sym('global:wp_the_query', 'wp-includes/class-wp-query.php'),
+      sym('function:get_posts', 'wp-includes/post.php'),
+    ],
+  };
+  const seamOf = Object.fromEntries(wp.symbols.map((s) => [s.id, 'query']));
+  // A global another seam takes stays that seam's to document.
+  seamOf['global:wp_the_query'] = 'taxonomy';
+  const assignment: Assignment = { seamOf, unassigned: [], conflicts: [] };
+  const query: Seam = { ...hooks, id: 'query', ported: false, files: ['wp-includes/class-wp-query.php', 'wp-includes/query.php', 'wp-includes/post.php'], portedFiles: ['wp-includes/class-wp-query.php'] };
+  const page = (section: string, id: string, slug: string) => ({ [`${section}/query/${slug}.mdx`]: `---\nsymbol: "${id}"\n${section === 'speedyspec' ? 'verdict: same\n' : ''}---\nx` });
+  const both = (id: string, slug: string) => ({ ...page('wordpress', id, slug), ...page('speedyspec', id, slug) });
+  const findings = async (pages: Record<string, string>, seams: Seam[] = [query]) =>
+    (await runRules(ALL_RULES, await ctx(pages, { inventory: wp, assignment, seams }))).filter((f) => f.rule === 'PortedFileInSeam' || f.rule === 'PortedFileCovered');
+
+  test('a_ported_file_with_every_symbol_documented_on_both_sides_passes', async () => {
+    expect(await findings({ ...both('class:WP_Query', 'class/WP_Query'), ...both('filter:posts_where', 'filter/posts_where') })).toEqual([]);
+  });
+
+  test('a_ported_file_symbol_missing_a_page_fails', async () => {
+    expect(await findings({ ...both('class:WP_Query', 'class/WP_Query'), ...page('wordpress', 'filter:posts_where', 'filter/posts_where') })).toEqual([
+      { rule: 'PortedFileCovered', where: 'filter:posts_where', message: 'wp-includes/class-wp-query.php is ported in the query seam: needs a WordPress page and a SpeedySpec page (missing: SpeedySpec)' },
+    ]);
+    expect((await findings({})).map((f) => `${f.where}: ${f.message.split('(')[1]}`)).toEqual(['class:WP_Query: missing: WordPress, SpeedySpec)', 'filter:posts_where: missing: WordPress, SpeedySpec)']);
+  });
+
+  test('a_file_not_ported_needs_no_pages', async () => {
+    // query.php's have_posts() and post.php's get_posts() have no pages, and their files are not listed as ported.
+    // No page at all, and no ported file: nothing is asked for.
+    expect((await findings({}, [{ ...query, portedFiles: undefined }]))).toEqual([]);
+  });
+
+  test('a_ported_file_outside_the_seam_fails', async () => {
+    expect(await findings({ ...both('class:WP_Query', 'class/WP_Query'), ...both('filter:posts_where', 'filter/posts_where') }, [{ ...query, portedFiles: ['wp-includes/class-wp-query.php', 'wp-includes/class-wp.php'] }])).toEqual([
+      { rule: 'PortedFileInSeam', where: 'seams/query/seam.yaml', message: "lists wp-includes/class-wp.php as ported, but it is not one of the query seam's files" },
+    ]);
+  });
+});
+

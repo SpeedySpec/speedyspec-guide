@@ -1,0 +1,18 @@
+---
+symbol: "method:WP_Query::set_found_posts"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the run are not raised; the value PHP coerces, and so the request, the statements and the posts, are the same."
+  - summary: "A `found_posts_query` callback answering `''` does not get stock `wpdb::get_var('')`'s reuse of the previous statement's result (`last_result`): the native reads the empty statement's own answer, so `found_posts` can differ."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_set_found_posts`](/speedyspec/query/speedyspec.wpquery.native.query_set_found_posts/), whose page describes the body (phase 3). It is private, so a subclass cannot override it, and WordPress's own body always runs. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L592-L594" hash="42c9ca49f5cc48d39d5f0af16a2d3113ca50488b5b83e30f052043d5762fa254"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Fills found_posts and max_num_pages after a limited query, with SELECT FOUND_ROWS() or the found_posts_query filter.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-run` replay through the declared class and again through the natives on stock WordPress's own class, each with a subclass, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="noFoundRows-no_found_rows_default" area="query-run"/> <Ev scenario="noFoundRows-found_posts_and_max_num_pages_are_not_negative_when_found_posts_is_filtered_negative" area="query-run"/> <Ev scenario="hooks-found_posts_query" area="query-run"/> <Ev scenario="override-set_found_posts_is_private" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method, the native coerces the value as PHP does and carries on with it, so every answer and the state are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="query-run:engine-warnings-and-deprecations" area="query-run"/>
+- **An empty `found_posts_query` answer.** Where a callback answers `''`, stock `wpdb::get_var( '' )` runs no statement and reads the result the last one left (`last_result`), so `found_posts` comes from the posts statement's first column. The native's `get_var()` cannot reach `last_result`: it reads the empty statement's own answer, so `found_posts` can differ. Reproducing it needs `last_result` in the wpdb contract, so the server parks it rather than recording a break. <Ev source="ss:crates/speedyspec-wp-query/src/run/execute.rs#L130-L145" hash="3712367372566304193178efe02aede4166304f2b00ce2541d80852c4a44a3e9"/> <Ev source="ss:crates/speedyspec-wp-query/src/run/found.rs#L32-L40" hash="5c2632b20fb9507579ffe51d85062c9c12f95d6c86a2a24d48a2c66cf09ff4fe"/> <Ev source="wp:wp-includes/class-wpdb.php#L3065-L3077" hash="956d9b72c53425838e65de564ddfdc9222b27cd7c98b1ca1420978bee56792a2"/>

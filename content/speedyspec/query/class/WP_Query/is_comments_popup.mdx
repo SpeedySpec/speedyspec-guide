@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_comments_popup"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_is_comments_popup`](/speedyspec/query/speedyspec.wpquery.native.query_is_comments_popup/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L684-L686" hash="c8ac92b399752e4e7b8a9219498842fbf6f0837a2289cc6d5d802995dee07564"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Always false; the comments popup is gone. Deprecated in 4.5.0.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditional-is_comments_popup" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

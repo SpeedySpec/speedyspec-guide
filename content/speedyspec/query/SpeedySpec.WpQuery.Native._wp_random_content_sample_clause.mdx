@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\_wp_random_content_sample_clause"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `_wp_random_content_sample_clause()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`_wp_random_content_sample_clause()`](/speedyspec/query/_wp_random_content_sample_clause/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L228-L230" hash="c65e0fdfa4439e48b5d21497d64595f93c86eb0ef634c70e917594032d9de9b6"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L727-L732" hash="605c60017e739fa18526aae834e9164d286c71bb2a954f3c0eddba4947f24c1d"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

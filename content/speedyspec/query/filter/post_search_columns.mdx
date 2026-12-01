@@ -1,0 +1,6 @@
+---
+symbol: "filter:post_search_columns"
+verdict: works-as-wordpress
+---
+
+Filters the columns a post search matches (post_title, post_excerpt, post_content), with the search and the query. Fired by the native `WP_Query::parse_search()` ([`SpeedySpec\WpQuery\Native\query_parse_search`](/speedyspec/query/speedyspec.wpquery.native.query_parse_search/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="search-post_search_columns_alias" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/>

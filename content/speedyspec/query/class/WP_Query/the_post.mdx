@@ -1,0 +1,18 @@
+---
+symbol: "method:WP_Query::the_post"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings inside the body (an undefined offset past the last post or comment, a property read on an int) are not raised; the value PHP coerces, and so every answer, is the same."
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_the_post`](/speedyspec/query/speedyspec.wpquery.native.query_the_post/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L600-L602" hash="aadec0d0fd4d02100c275a014f538fb9251a3b4301964502fd0df18b7faf011a"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Moves to the next post and sets it up as the global post; fires loop_start on the first and the_post.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="thePost-the_loop_primes_the_post_cache" area="query-loop"/> <Ev scenario="postQuery-the_posts_filter" area="query-loop"/> <Ev scenario="override-the_post-next_post" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method, the native coerces the value as PHP does and carries on with it, so every answer and the state are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="query-loop:engine-warnings-and-deprecations" area="query-loop"/>
+- **By-reference callbacks.** `loop_start` and `the_post` are fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

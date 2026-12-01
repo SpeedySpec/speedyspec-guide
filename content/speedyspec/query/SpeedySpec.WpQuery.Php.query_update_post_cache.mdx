@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_update_post_cache"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `update_post_cache( $posts )`, which takes `$posts` by reference, for `PostObjects::update_post_cache()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1065-L1073" hash="99495f5f39df50d053ac1e48ef638a56357988b9837a4d897db05fbfd280d02c"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_adapters.rs#L442" hash="233480d83289c1f512ec4d28f6dcb0b47054bcc40fc6b296d26d719aa08d4f75"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

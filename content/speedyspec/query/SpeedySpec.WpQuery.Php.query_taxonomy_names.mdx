@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_taxonomy_names"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `array_keys( $wp_taxonomies )`, as `is_tax()` reads the registered taxonomies: `PhpTerms::taxonomy_names()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1085-L1094" hash="f3c6523d724235b38ddae0a93bb54061dff3de6429346019c276a70644402bba"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_adapters.rs#L275" hash="ad471f1530b14f5fcace0327dc5458678d206e78b4d7e41763f26eadfd31cd2e"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

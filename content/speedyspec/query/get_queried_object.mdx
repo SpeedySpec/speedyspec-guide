@@ -1,0 +1,12 @@
+---
+symbol: "function:get_queried_object"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `get_queried_object()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\get_queried_object`](/speedyspec/query/speedyspec.wpquery.native.get_queried_object/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L22-L24" hash="4e5e1d9eed1cf1a54fd2e3d4e0b07712849b9d4483eecce1d6d2a14960586642"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+The object the main query is for: the post of a single view, the term of a term archive, the user of an author archive, the post type of a type archive; null on the home page. It runs `WP_Query::get_queried_object()` on `$wp_query`, its whole read; with no query, PHP's `Error` for a method call on null. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L277-L290" hash="60ba71e8d453bf4de947beb90477f60f0e93931eee8823d33c6869b951758c72"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-get_queried_object" area="query-functions"/> <Ev scenario="fn-get_queried_object_id" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

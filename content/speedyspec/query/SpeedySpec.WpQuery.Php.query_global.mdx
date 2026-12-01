@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_global"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. Whether `$GLOBALS[ $name ]` is set (a `global` statement's null counts), and its value: `PhpGlobals::read_global()`, the `Globals` port's PHP adapter. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1189-L1197" hash="dd5b7db3941ccd8b590fe1a352e47ad4d0ca2ed3c0240972a5299ba864ffc227"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_adapters.rs#L63" hash="ebb363062d8f6533253a5e1e67abef30fedf10602dacad5241bb5c53b2c8965f"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

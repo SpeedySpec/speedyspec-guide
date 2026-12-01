@@ -85,7 +85,13 @@ GUIDE_RUNNER=runner/target/x86_64-unknown-linux-musl/release/speedyspec-guide-ex
 Examples live in `seams/<seam>/examples/<symbol>/<name>.php`, each with `<name>.expect.json`:
 `{ "sides": ["wordpress", "runtime"], "output": "", "return": "20", "error": null }`. `return` is PHP's
 `var_export()` of what the file returns (`"1"` when it returns nothing); an `error` ending in `*` matches by prefix.
-`runtime` is allowed only in a ported seam.
+`runtime` is allowed only in a ported seam, or for a symbol in one of an unported seam's `ported_files`.
+
+A seam that is not ported may list `ported_files`: its files that are wholly native, such as the query seam's
+`class-wp-query.php` and `query.php`. Each must be one of the seam's `files` (`PortedFileInSeam`), and every symbol of
+the seam in it but a method needs a WordPress page and a SpeedySpec page, as a ported seam's members do
+(`PortedFileCovered`). An example of a symbol in a ported file may run on `runtime`; the seam's SpeedySpec page lists
+the files. A ported seam lists none, since all its files are native.
 
 A seam's `seam.yaml` may name a `setup` file, run after its `wordpress` files and before each example on the WordPress
 side; it sees `GUIDE_MULTISITE`, which an example sets with `"multisite": true` (WordPress side only). A seam whose
@@ -521,3 +527,30 @@ private file, checked by `runner/tests/copies.rs`), and `areas_check` now reads 
   and the seam lists all nine functions as `unrunnable`.
 - **Runtime inventory:** 2,137 symbols (2,106 before): the 31 the Secrets area declares. Not yet in a seam: empty.
 - **Re-pin:** the server pin is PR #178's head, to be moved to its merge commit once it is merged.
+
+## WP_Query and query.php, native (2026-12-01)
+
+speedyspec-server `84aa5817` brings in #179 (phase 4 of the WP_Query port: every worker with a database declares
+`WP_Query`, query.php's 62 functions and post.php's `get_posts()` family, over natives), with #178 (whose guide work is
+#37). The guide pins speedyspec-platform at `93f99ae0`, the release with speedyspec-wp-query-contracts 0.2.2. The runner
+takes the new contracts version and binds the native `PostQuery` at posts-php's key, as the worker does.
+
+- **Ported files:** seams gain `ported_files` (above), with `PortedFileInSeam` and `PortedFileCovered`. The query seam
+  lists `class-wp-query.php`, `query.php`, `class-wp-meta-query.php` and `class-wp-date-query.php`, and stays unported
+  until the comments, `WP` and the bookmark functions are native. Examples of those files' symbols may run on the
+  runtime: `class--WP_Query--have_posts/loop-and-rewind` and `is_page/given-a-query` run on both sides.
+- **Pages:** `WP_Query` (the class and its 70 methods), query.php's 62 functions, the `get_posts()` family, the 54 hooks
+  and 6 globals of the ported files, the 94 new natives and the 18 new helpers under `SpeedySpec\WpQuery\Php\` have
+  SpeedySpec pages, citing `compat/query-loop` (185 scenarios, 433 steps) and `compat/query-functions` (383 scenarios,
+  1,728 steps). Phases 2 and 3's natives leave `unrunnable`, since a worker now declares `WP_Query`.
+- **Differences:** the by-reference hook callbacks, the engine warnings of the loop and the functions, and the narrowed
+  `ArrayAccess` parse body; `query-run`'s options statements and `ArrayAccess` posts breaks, and `query-parse`'s
+  `ArrayAccess` query vars, are gone.
+- **Architecture:** a phase-4 section documents the contracts, the rules, the natives and the declared class, the
+  adapters and the Composition Root, the evidence, the benchmark, and the patterns as built.
+- **Conversion:** Reflection lists no private method, so a private method whose facade body calls a native, on a class
+  the runtime registers, is counted as in the runtime (`WP_Query::set_found_posts()` and `init_query_flags()`); one
+  whose facade body is PHP stays `ported`.
+- **Not yet in a seam:** empty.
+- **Re-pin:** citations that moved with unchanged text were re-pointed; those whose text changed were re-read and
+  re-cited.

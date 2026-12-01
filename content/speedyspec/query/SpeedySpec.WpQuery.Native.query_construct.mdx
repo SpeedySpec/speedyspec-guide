@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_construct"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::__construct()`'s body, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins. The constructor: given a query, `$this->query( $query )`, with the caller's own value, its references kept, as `query_query` takes it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L640-L642" hash="5ca40c5f2f92e7b09d52b91042043203fae2cddcd45c28f19d430fbe0d8c3bc1"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L256-L277" hash="677aa503f6da1158c3d2c6ec96568a4dbdfd60f113a6dcacfab5fb26348c8c57"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L21" hash="92dca431126220f6ee1c0862ccc00a1b2b66a8d9d8971354f2c6a0dab1d2492f"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class. <Ev scenario="magic-construct" area="query-loop"/> <Ev scenario="override-construct-query" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

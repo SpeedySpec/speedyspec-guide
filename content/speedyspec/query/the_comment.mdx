@@ -1,0 +1,18 @@
+---
+symbol: "function:the_comment"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings inside the body (an undefined offset past the last post or comment, a property read on an int) are not raised; the value PHP coerces, and so every answer, is the same."
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `the_comment()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\the_comment`](/speedyspec/query/speedyspec.wpquery.native.the_comment/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L190-L192" hash="2af3f04029af25e7097c7d760ba16a9cb3822fb5fa24452aa8633c35f69a4e26"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Moves the main query's comment loop to its next comment, set as the global comment. With no `$wp_query` it answers nothing, as RC2 does; for an exact `WP_Query` it runs the method's body in Rust over the properties the method maps; any other value, a subclass included, goes through PHP's own dispatch, so an override runs and its answer is returned as is. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L565-L572" hash="4c604d6e90a21a66a8f9d891b27704fdbff21ae219afb1e8fd6bc46507c3502f"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule) and the `compat/query-loop` replay, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-the_comment" area="query-functions"/> <Ev scenario="override-the_comment-next_comment" area="query-loop"/> <Ev scenario="comments-zero" area="query-loop"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::loop::main"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns inside WordPress's body, the native coerces the value as PHP does and carries on with it, so the answer, the state and the globals are the same, but it raises no `E_WARNING`. <Ev break="query-functions:engine-warnings-and-deprecations" area="query-functions"/>

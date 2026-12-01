@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_get_random_content_post_types"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `wp_get_random_content_post_types()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`wp_get_random_content_post_types()`](/speedyspec/query/wp_get_random_content_post_types/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L216-L218" hash="8d67e8da2d77bd4437591fcafb0f07a598bf74bcd51a8a94c6f9adb8187bb89b"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L694-L708" hash="10cd8e6a8d48d176cfc9f408d68578615fc39ad852dcc54165ed767f3dc3248d"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "action:set_404"
+verdict: works-as-wordpress
+---
+
+Fires after a query is marked a 404, with the query. Fired by the native `WP_Query::set_404()` ([`SpeedySpec\WpQuery\Native\query_set_404`](/speedyspec/query/speedyspec.wpquery.native.query_set_404/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="hooks-set_404" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

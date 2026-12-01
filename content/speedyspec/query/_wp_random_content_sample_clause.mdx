@@ -1,0 +1,12 @@
+---
+symbol: "function:_wp_random_content_sample_clause"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `_wp_random_content_sample_clause()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\_wp_random_content_sample_clause`](/speedyspec/query/speedyspec.wpquery.native._wp_random_content_sample_clause/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L228-L230" hash="c65e0fdfa4439e48b5d21497d64595f93c86eb0ef634c70e917594032d9de9b6"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+The SQL condition limiting a query to random post IDs. The sample's `IN (…)` clause, byte for byte RC2's. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L727-L732" hash="605c60017e739fa18526aae834e9164d286c71bb2a954f3c0eddba4947f24c1d"/> <Ev source="ss:crates/speedyspec-wp-query/src/random/clauses.rs#L1-L2" hash="61c021ae94af68d2a399957337de52c96fc9efc2d8c92d7d1f82f117ea01ad57"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_random_content_sample_clause" area="query-functions"/> <Ev scenario="randomContentRedirect-random-filters_on_a_random_query" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::random_content_matches_recording"/>

@@ -1,0 +1,22 @@
+---
+symbol: "method:WP_Query::parse_query"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings and deprecations inside the method (`Array to string conversion`, `Undefined array key`, null passed to a string function) are not raised; the value PHP coerces, and so every answer and the state, are the same."
+  - summary: "An array key that is not valid UTF-8 (`?post_type[%E9]=post`) is a `TypeError`, where WordPress keeps the bytes as the key."
+  - summary: "Query vars that are a live `ArrayAccess` object (an `ArrayObject`) work in `fill_query_vars()`, `get()` and `set()`; the rest of `parse_query()` and `get_posts()` over one is PHP's `Cannot use object of type ArrayObject as array` `Error` at its first read."
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_parse_query`](/speedyspec/query/speedyspec.wpquery.native.query_parse_query/), whose page describes the body (phase 2). <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L544-L546" hash="5fa9b3e6eda4fc510a31ba6e7b65219976bc99e6d9696e948159710623aab506"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Parses a query string or array into query variables and sets the conditional flags (single, page, archive, search, feed, 404 and the rest); fires parse_query.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-parse` replay through the declared class and again through the natives on stock WordPress's own class, each with a subclass, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="p-values" area="query-parse"/> <Ev scenario="singular-precedence" area="query-parse"/> <Ev scenario="front-page-10-11-12" area="query-parse"/> <Ev scenario="conditionals-home" area="query-parse"/> <Ev scenario="hooks-parse_query" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method, the native coerces the value as PHP does and carries on with it, so every answer and the state are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="query-parse:engine-warnings-and-deprecations" area="query-parse"/>
+- **Array keys that are not UTF-8.** A query with a string key that is not valid UTF-8, which a URL such as `?post_type[%E9]=post` can give, is a `TypeError`; WordPress keeps the bytes as the key. The platform's PHP-to-Rust value carries string keys as UTF-8; values are bytes. <Ev break="query-parse:non-utf8-array-keys" area="query-parse"/>
+- **`ArrayAccess` query vars.** `fill_query_vars()`, `get()` and `set()` read and write an `ArrayAccess` object through its offset methods, as PHP does. The rest of `parse_query()` and `get_posts()` reads the vars as a PHP value, so over such an object it is PHP's `Error` at the first read; stock `get_posts()` throws over one too, a `TypeError` in `generate_cache_key()`. <Ev break="query-parse:array-access-parse-body" area="query-parse"/>
+- **By-reference callbacks.** `parse_query` is fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

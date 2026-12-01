@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\in_the_loop"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `in_the_loop()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`in_the_loop()`](/speedyspec/query/in_the_loop/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L174-L176" hash="c445b40cd9d07c9b1db6717e8f3f9cc9056afee76177a47c241d94b5b582f8ea"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L527-L536" hash="56011d1610d5bc1ab7c6cf117c7f3395d7c0f79de407c78dba4d25533f0caa56"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

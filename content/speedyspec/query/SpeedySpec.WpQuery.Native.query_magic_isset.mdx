@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_magic_isset"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::__isset()`'s body, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins. `__isset( $name )`: a name in `compat_fields`, strictly, is `isset()` in `WP_Query`'s scope; anything else is `false`. These are PHP's mechanics, not query rules: the native reads the property or calls the method in `WP_Query`'s scope, without mapping a state. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L648-L650" hash="85d35f6381ee97b7a12e9f471bc27b9933fd28ef3335657727f124f170cc4ff6"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L340-L368" hash="7c4f61172bf68a33cdb7bc762bdc0ff0cb5cd7cbd311999a54ab575c4e7643a4"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L21" hash="92dca431126220f6ee1c0862ccc00a1b2b66a8d9d8971354f2c6a0dab1d2492f"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class. <Ev scenario="magic-from_outside" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

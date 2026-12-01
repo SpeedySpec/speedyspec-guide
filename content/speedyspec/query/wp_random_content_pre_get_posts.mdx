@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_random_content_pre_get_posts"
+verdict: works-with-differences
+differences:
+  - summary: "A `TypeError` for an argument that is not a `WP_Query` lacks PHP's \", called in … on line …\" suffix: the function is untyped, so the check is the native's."
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_random_content_pre_get_posts()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_random_content_pre_get_posts`](/speedyspec/query/speedyspec.wpquery.native.wp_random_content_pre_get_posts/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L220-L222" hash="45014ccdfaf46379ab6c57729faed55b641f384b68933cde9c849a659f35ad51"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Hooked to pre_get_posts while a random request runs: limits the query to randomable types, published posts without a password, and a sample of random IDs. On a random-content query, the vars and the clause filters RC2 adds; the check's `TypeError` for anything but a `WP_Query`. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L712-L720" hash="73d1d757ee0dd1830f247c3c6eb7db42a9c6400911b4df60278da917e8771786"/> <Ev source="ss:crates/speedyspec-wp-query/src/random/query.rs#L1-L2" hash="68ecc06fe51af81909f81cb59c42a616d98725536b512e1a32f908ada1955ea2"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_random_content_pre_get_posts" area="query-functions"/> <Ev scenario="randomContentRedirect-random-disabled" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::random_content_matches_recording"/>
+
+## Differences
+
+- **The `TypeError`'s message.** The function takes `$query` untyped, so a value that is not a `WP_Query` reaches the native, whose `TypeError` (`wp_is_random_content_query(): Argument #1 ($query) must be of type WP_Query, … given`) has PHP's message without the ", called in … on line …" suffix PHP adds for a user function. The typed functions beside it raise PHP's own, suffix included, before their native runs. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L26-L29" hash="9fa2f1177d17c1ba6530119c9b0e0f2b6c80c6e89c2f042a9095a2f6ffbb0f5c"/>

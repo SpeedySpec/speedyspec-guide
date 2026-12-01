@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\is_author"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `is_author()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`is_author()`](/speedyspec/query/is_author/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L58-L60" hash="5c9478c442b711a2c3b88ba07a09871aed36161ad7d15c0c612cf14eb0f95fd0"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L384-L417" hash="600d67fc3680d8f3eb8ce8f020527053be57bf5939cedc58dcd0a6efd6616a85"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

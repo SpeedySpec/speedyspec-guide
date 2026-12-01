@@ -3,4 +3,4 @@ symbol: "function:SpeedySpec\\WpQuery\\Php\\query_parse_tax_query_of_property"
 verdict: new-in-speedyspec
 ---
 
-A helper `WP_Query`'s parse natives call in PHP; not for plugins. It calls `$query->parse_tax_query( $query->query_vars )` from `WP_Query`'s scope, passing the property itself by reference, as `parse_query()` does for a subclass's object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L664-L668" hash="6928c9b2389ad1902b4c50824ed3359b40954d003c1802c2545f3649134643f4"/> <Ev scenario="override-parse_tax_query" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It calls `$query->parse_tax_query( $query->query_vars )` from `WP_Query`'s scope, passing the property itself by reference, as `parse_query()` does for a subclass's object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L677-L681" hash="6928c9b2389ad1902b4c50824ed3359b40954d003c1802c2545f3649134643f4"/> <Ev scenario="override-parse_tax_query" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

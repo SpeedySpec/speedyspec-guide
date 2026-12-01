@@ -1,0 +1,20 @@
+---
+symbol: "function:get_posts"
+verdict: works-with-differences
+differences:
+  - summary: "Query vars a `pre_get_posts` or `parse_query` callback sets to a live `ArrayAccess` object (an `ArrayObject`) are PHP's `Cannot use object of type ArrayObject as array` `Error` at the query's first read."
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `get_posts()` from `speedyspec-wp-query-php`'s `post-query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\get_posts`](/speedyspec/query/speedyspec.wpquery.native.get_posts/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-query-php/src/post-query-functions.php#L17-L19" hash="67affac6e992df7fd68b0b6e293f2fa5132f51e344d5984c15d4540f3e4e9ff8"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Posts matching arguments through WP_Query, without paging or sticky posts, 5 by default; suppresses filters unless told not to. It shapes the arguments as RC2 does, through `wp_parse_args()` and each of RC2's rules in order, and runs the query through posts-contracts' `PostQuery`, which the worker binds to the native `WP_Query`, so the nested query is native too. A PHP exception a callback throws inside it reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/family_native.rs#L218-L223" hash="432ff977314a3cd6118cb630d33e70a093d471d8510031a26bfb09bcdde5ee90"/> <Ev source="ss:crates/speedyspec-wp-query/src/family/get_posts.rs#L1" hash="0c09174372e38d238a29a5398b66e8c406c3b956e61b0995d1290f44b99acdb9"/> <Ev source="ss:crates/speedyspec-wp-query/src/family/mod.rs#L1-L13" hash="1e5949b668583637575a1007f9567b9a898db2b8caf21164f9e6dccfdf17354e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions (every field equal, the engine's own warnings under the subset rule), by the Rust rules' replay of the same recording, and by WordPress's own `post/query`, `post/getPosts` and `post/getPages` suites, which pass on a single site and on multisite. posts-php's `wp_insert_post()` reaches the same native query through its `PostQuery` port. <Ev scenario="getPosts-offset_should_be_null_by_default" area="query-functions"/> <Ev scenario="getPosts-offset_0_should_be_respected" area="query-functions"/> <Ev scenario="getPosts-offset_non_0_should_be_respected" area="query-functions"/> <Ev scenario="fn-is_main_query_in_pre_get_posts" area="query-functions"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::family_matches_recording"/> <Ev test="speedyspec-php-runtime::database::get_posts_is_native"/>
+
+## Differences
+
+- **`ArrayAccess` query vars.** Where a callback sets the query's vars to a live `ArrayAccess` object, the rest of `parse_query()` and `get_posts()` reads them as a PHP value, so it is PHP's array `Error` at the first read; stock `get_posts()` over one throws too, a `TypeError` in `generate_cache_key()`. <Ev break="query-parse:array-access-parse-body" area="query-parse"/>
+- **By-reference callbacks.** `pre_get_posts` and `parse_query` are fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

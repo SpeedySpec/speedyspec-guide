@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_public_property"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$value->$name` from outside any class, as `in_the_loop()` reads it on a `$wp_query` that is not exactly `WP_Query`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1138-L1147" hash="81baf4e58bc4c26b97afc9b810943e69d18720fb191f9a43016c78aae00eea06"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L531" hash="c86b89e428aab34b52f57a77a14c3f9b16ed9d9a289f992fe4232d387904d2d6"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_random_content_redirect"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_random_content_redirect()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, an `if` over [`SpeedySpec\WpQuery\Native\wp_random_content_redirect`](/speedyspec/query/speedyspec.wpquery.native.wp_random_content_redirect/) that exits when it answers `true`; the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L252-L256" hash="1446f24cd42093361d35c7bce0f2b6c5f66f8fadf9f550969fb9b4268c5109a0"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Redirects a random content request to the picked post's permalink with a 302 and noindex, and stops; does nothing when the request isn't one or nothing was picked. The redirect to the random post, its `nocache_headers()` and headers through the `Responses` port; it answers whether it called `wp_redirect()`, and the shim exits (decision 3). <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L798-L811" hash="635bf604cc31b1271790a5c0b7044247d62e8ff88af0da21dcba4e803490baaf"/> <Ev source="ss:crates/speedyspec-wp-query/src/random/mod.rs#L1-L27" hash="5c16ca1682103ad881a1edda12d181a5513ede94acf06fc9322b0c81c20439f8"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_random_content_redirect" area="query-functions"/> <Ev scenario="randomContentRedirect-no_redirect_when_the_main_query_has_no_post" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::random_content_matches_recording"/>

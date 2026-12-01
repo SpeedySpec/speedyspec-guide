@@ -5,6 +5,7 @@
 import type { GuideSymbol, Side } from '@speedyspec-guide/domain';
 import type { ContentEntry, ExampleFile, GuideData } from './data.ts';
 import { indexOf } from './index-of.ts';
+import { exampleFolder } from '@speedyspec-guide/domain';
 import { methodAnchor, symbolSlug } from './slug.ts';
 import { type SpeedySpecVerdict, speedyspecProvenance, speedyspecVerdict, wordpressProvenance } from './verdict.ts';
 
@@ -26,6 +27,8 @@ export interface SeamView {
   name: string;
   job: string;
   ported: boolean;
+  /** Files of an unported seam that are wholly native (seam.yaml `ported_files`). */
+  portedFiles: string[];
   roles: { role: string; members: MemberView[] }[];
 }
 
@@ -80,10 +83,8 @@ export function exampleView(e: ExampleFile, d: GuideData): ExampleView {
   };
 }
 
-/** The folder under `seams/<seam>/examples/` holding a symbol's examples. */
-export function exampleFolder(id: string): string {
-  return symbolSlug(id).replaceAll('#', '--').replaceAll('/', '--');
-}
+/** The folder under `seams/<seam>/examples/` holding a symbol's examples (the domain's, which the examples gate uses). */
+export { exampleFolder };
 
 /** The page a symbol is on in a section (its own, or its class's with an anchor for a method), or null when there is
  * none. Every link and every built page goes through this. */
@@ -155,7 +156,7 @@ export function seamView(seamId: string, section: Section, d: GuideData): SeamVi
   } else if (rest.length > 0) {
     roles.push({ role: 'other', members: rest.map((id) => member(id, section, d)).sort(byName) });
   }
-  const view = { id: seam.id, name: seam.name, job: seam.job, ported: seam.ported, roles };
+  const view = { id: seam.id, name: seam.name, job: seam.job, ported: seam.ported, portedFiles: seam.portedFiles ?? [], roles };
   ix.memo.set(key, view);
   return view;
 }

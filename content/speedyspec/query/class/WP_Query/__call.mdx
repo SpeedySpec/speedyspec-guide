@@ -1,0 +1,16 @@
+---
+symbol: "method:WP_Query::__call"
+verdict: works-with-differences
+differences:
+  - summary: "PHP's own warnings inside the body (an undefined offset past the last post or comment, a property read on an int) are not raised; the value PHP coerces, and so every answer, is the same."
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_magic_call`](/speedyspec/query/speedyspec.wpquery.native.query_magic_call/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L652-L654" hash="0a3218619b6ecdf483c084196f4fa1a4e339551c1c6cc9b0ae36465b6cbf0976"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Calls the private methods kept callable for backward compatibility.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="magic-from_outside" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **No engine warnings.** Where PHP itself warns or deprecates inside WordPress's method, the native coerces the value as PHP does and carries on with it, so every answer and the state are the same, but it raises no `E_WARNING` or `E_DEPRECATED`. <Ev break="query-loop:engine-warnings-and-deprecations" area="query-loop"/>

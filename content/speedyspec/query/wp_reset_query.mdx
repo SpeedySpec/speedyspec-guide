@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_reset_query"
+verdict: works-with-differences
+differences:
+  - summary: "A callback declared with its argument by reference, `function( &$query )`, on an action `WP_Query` fires with `do_action_ref_array()` gets PHP's \"must be passed by reference, value given\" warning; it receives the same object, so what it changes lands and the answers are the same."
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_reset_query()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_reset_query`](/speedyspec/query/speedyspec.wpquery.native.wp_reset_query/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L38-L40" hash="b95078e18daa641196a0af69d8b52a8413111f1c667112291c5badacc8281378"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Puts the main query back after query_posts(), and resets the global post. It assigns `$GLOBALS['wp_query'] = $GLOBALS['wp_the_query'];` in PHP, then resets the postdata as `wp_reset_postdata()` does. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L350-L353" hash="6a48a33806c0efc6b46b42d7158aa6d86f0e0b7d577fa920ad2927ba2784f4ea"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_reset_query" area="query-functions"/> <Ev scenario="fn-query_posts_and_reset" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>
+
+## Differences
+
+- **By-reference callbacks.** `the_post` is fired through the platform Hook API, whose arguments carry no PHP reference, so a callback declared `function( &$query )` gets PHP's "must be passed by reference, value given" `E_WARNING`. It still receives the same `WP_Query` object, so what it changes through `$query->set()` lands and every answer is WordPress's. <Ev break="query-parse:by-reference-hook-callbacks" area="query-parse"/>

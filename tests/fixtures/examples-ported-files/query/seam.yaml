@@ -1,0 +1,5 @@
+name: Query
+job: Fixture seam, not ported, whose class-wp-query.php is wholly native.
+ported: false
+files: ["wp-includes/class-wp-query.php", "wp-includes/post.php", "wp-includes/post-template.php"]
+ported_files: ["wp-includes/class-wp-query.php"]

@@ -1,0 +1,6 @@
+---
+symbol: "filter:get_date_sql"
+verdict: works-as-wordpress
+---
+
+Filters a date query's WHERE SQL, with the date query. Fired by the native `WP_Date_Query::get_sql()` ([`SpeedySpec\WpQuery\Native\date_get_sql`](/speedyspec/query/speedyspec.wpquery.native.date_get_sql/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="filter-get-date-sql" area="date-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

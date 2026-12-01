@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_is_random_content_redirect_enabled"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_is_random_content_redirect_enabled()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_is_random_content_redirect_enabled`](/speedyspec/query/speedyspec.wpquery.native.wp_is_random_content_redirect_enabled/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L208-L210" hash="dabb7c3ee1f1b87ffd602ffa8cc74ce2869f1298d223fac9b9e9bec656f540aa"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Whether random content redirects (/random/ and `/random/<archive>/`) are on, filtered by wp_enable_random_content_redirect; true by default. The `wp_enable_random_content_redirect` filter over RC2's default. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L662-L665" hash="db66a4aa210d8c00290798c0dbeac3f2ba16c61fa92adfd0652d5a984e8323ab"/> <Ev source="ss:crates/speedyspec-wp-query/src/random/mod.rs#L1-L27" hash="5c16ca1682103ad881a1edda12d181a5513ede94acf06fc9322b0c81c20439f8"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_is_random_content_redirect_enabled" area="query-functions"/> <Ev scenario="randomContentRedirect-wp_is_random_content_redirect_enabled_returns_a_boolean" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::random_content_matches_recording"/>

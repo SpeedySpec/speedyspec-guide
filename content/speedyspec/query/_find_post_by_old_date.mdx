@@ -1,0 +1,12 @@
+---
+symbol: "function:_find_post_by_old_date"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `_find_post_by_old_date()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\_find_post_by_old_date`](/speedyspec/query/speedyspec.wpquery.native._find_post_by_old_date/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L204-L206" hash="d35d0ca01094ed0ef82fdc0af7a0340a2d670da8cb7f6fdff9ca2a876a9f0702"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+The ID of a post of a type whose old date and slug match the queried ones, or 0. The `_wp_old_date` lookup's statement through `wpdb`, its answer cached in `post-queries` under the salted key RC2 builds. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L652-L660" hash="2d1194f94255e252f86d4ed649c3c69776efac6dbf9b78e2afb7503608d098b4"/> <Ev source="ss:crates/speedyspec-wp-query/src/redirect/old_slug.rs#L1-L2" hash="d13e94fa35331f9aa8b98fa2b16d8896399e1fb5e1f38b7921d3831b0d856b41"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-find_post_by_old_date" area="query-functions"/> <Ev scenario="oldSlug-filters" area="query-functions"/> <Ev scenario="oldDate-arguments" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::old_slug_matches_recording"/>

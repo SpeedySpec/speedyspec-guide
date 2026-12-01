@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::next_comment"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_next_comment`](/speedyspec/query/speedyspec.wpquery.native.query_next_comment/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L612-L614" hash="7f0f78076e6fbd56eae3294d6c249a278f38073691401432daa12e035a74e34b"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Moves to the next comment and gives it back.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="comments-one" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

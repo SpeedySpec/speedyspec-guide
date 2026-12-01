@@ -1,0 +1,12 @@
+---
+symbol: "function:get_queried_object_id"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `get_queried_object_id()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\get_queried_object_id`](/speedyspec/query/speedyspec.wpquery.native.get_queried_object_id/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L26-L28" hash="64443adc838e94aeeed40266f1a2a080145de55807dfff89db338d7900eb7da4"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+The ID of the object the main query is for, 0 when there is none. It runs `WP_Query::get_queried_object_id()` on `$wp_query`, its whole read; with no query, PHP's `Error` for a method call on null. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L293-L308" hash="304111392f76af930c47f0a23ba37cec99217a48c0e83c79e6adef0bb9154ada"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-get_queried_object_id" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

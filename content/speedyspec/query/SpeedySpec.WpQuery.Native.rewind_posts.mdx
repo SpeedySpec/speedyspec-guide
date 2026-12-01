@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\rewind_posts"
+verdict: new-in-speedyspec
+---
+
+The body of query.php's `rewind_posts()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`rewind_posts()`](/speedyspec/query/rewind_posts/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L178-L180" hash="1409ce7c7222304a84b32abdf8e5fe537a161bb6fec1d53c2184c005a36e5c04"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L538-L545" hash="9cff3d14912bb689c3db8a1fe2b6626531f70069b8a8a828ae818aa6f48ee6a9"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L1-L32" hash="128b822ae4810dc1326f74cf39f30feb6c911df87776767f7526414f367d9c26"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

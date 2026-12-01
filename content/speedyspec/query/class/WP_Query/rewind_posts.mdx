@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::rewind_posts"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_rewind_posts`](/speedyspec/query/speedyspec.wpquery.native.query_rewind_posts/), which maps only the properties the body reads and writes and runs WordPress's body in Rust. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L608-L610" hash="26c827759ce16e4fb6ab7c9153ac3ea1436c7469febf89e73bf0c8a49459ab2c"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Starts the Loop over.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="loop-sequence" area="query-loop"/> <Ev scenario="loop-no_results" area="query-loop"/> <Ev scenario="loop-functions_without_a_query" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

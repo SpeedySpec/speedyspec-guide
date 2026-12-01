@@ -1,0 +1,6 @@
+---
+symbol: "filter:meta_query_find_compatible_table_alias"
+verdict: works-as-wordpress
+---
+
+Filters the table alias a meta clause reuses, with the clause, its parent and the query. Fired by the native `WP_Meta_Query::find_compatible_table_alias()` ([`SpeedySpec\WpQuery\Native\meta_find_compatible_table_alias`](/speedyspec/query/speedyspec.wpquery.native.meta_find_compatible_table_alias/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="filter-compatible-alias" area="meta-query"/> <Ev scenario="filters-both" area="meta-query"/> <Ev test="speedyspec-wp-query-php::compat::main"/>

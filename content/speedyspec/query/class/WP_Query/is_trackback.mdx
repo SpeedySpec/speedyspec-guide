@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_trackback"
+verdict: works-as-wordpress
+---
+
+Native: every database worker declares `WP_Query` at the start of every request, and this method is WordPress's own line. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L764-L766" hash="48fa157729b3bdeff08037638584ef0b3c7c86feaaea115cb686e2921df6bfab"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for a trackback. WordPress's own one-line body, kept in the declared class (decision 2): it only reads the `is_trackback` flag, and a native would map the object to read one property, where themes call it many times a page. The query.php function `is_trackback()` answers it in Rust for an exact `WP_Query`.
+
+**Verified against WordPress 7.2-RC2** by WordPress's own query suites on the declared class, and by the `compat/query-functions` replay. <Ev scenario="fn-is_trackback" area="query-functions"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::functions::main"/>

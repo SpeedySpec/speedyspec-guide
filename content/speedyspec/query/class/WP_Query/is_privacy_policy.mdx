@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Query::is_privacy_policy"
+verdict: works-as-wordpress
+---
+
+Native since phase 4 of the WP_Query port: every database worker declares `WP_Query`, and this method is one line over [`SpeedySpec\WpQuery\Native\query_is_privacy_policy`](/speedyspec/query/speedyspec.wpquery.native.query_is_privacy_policy/), which maps only the properties the body reads and writes and runs WordPress's body in Rust; for a subclass each `$this->` step runs on the object, so an override runs where WordPress runs it. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L712-L714" hash="f95efc0d2974a767215a42bc2a4732c03cf34e7d5df9e57ff39d49b9fe351e54"/> <Ev test="speedyspec-wp-query-php::declared::main"/>
+
+Whether the query is for the privacy policy page.
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="conditional-is_privacy_policy-set" area="query-loop"/> <Ev scenario="conditional-is_privacy_policy-other" area="query-loop"/> <Ev scenario="conditional-is_privacy_policy-none" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/>

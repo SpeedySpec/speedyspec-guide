@@ -1,0 +1,8 @@
+{
+ "sides": [
+  "wordpress"
+ ],
+ "output": "",
+ "return": "'301 to http://example.org/hello-again/?from=old-slug'",
+ "error": null
+}

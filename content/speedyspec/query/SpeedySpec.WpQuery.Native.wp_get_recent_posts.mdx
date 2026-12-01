@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_get_recent_posts"
+verdict: new-in-speedyspec
+---
+
+The body of post.php's `wp_get_recent_posts()` in Rust, for the declared function of the same name, which is one line over it; not for plugins: call [`wp_get_recent_posts()`](/speedyspec/query/wp_get_recent_posts/). It takes its arguments as PHP holds them, so a method dispatched in PHP gets the caller's own values, and a PHP exception from a callback, port or override reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-query-php/src/post-query-functions.php#L21-L23" hash="437d7a20a9d26c55cba8cfa75ec63a134ff27b5491ce4d40ac47b6f6f73be5b5"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/family_native.rs#L243-L252" hash="6e602a106e01ce335a0834960a128fc23336eb3b67268eef533cd7a082a8dca6"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/family_native.rs#L1-L27" hash="6c8d5a819a2a84a17d6f7d50fc82f68356a322b3ad7e235d2913a0967bdcdb60"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

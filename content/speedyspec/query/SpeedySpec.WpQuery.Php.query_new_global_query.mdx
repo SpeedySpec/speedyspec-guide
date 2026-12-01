@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_new_global_query"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$GLOBALS['wp_query'] = new WP_Query();`, `query_posts()`'s first statement. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1163-L1170" hash="1eabbcf0471d06d5f69cf43e64f8e852c37c557edb9c1d0d9ad7914d053b83e0"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L341" hash="f7ce50bcea14400242f5253b8651b30bc24b886f0d31cac9befa5c0685677280"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

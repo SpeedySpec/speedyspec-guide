@@ -1,0 +1,12 @@
+---
+symbol: "function:have_comments"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `have_comments()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\have_comments`](/speedyspec/query/speedyspec.wpquery.native.have_comments/); the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L186-L188" hash="f884328c88ccda13d1160a0e21d8284c4c7438935f602d113ddd43155d88500d"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+Whether the main query has comments left to loop over, after comments_template() loads them. With no `$wp_query` it answers `false`, as RC2 does; for an exact `WP_Query` it runs the method's body in Rust over the properties the method maps; any other value, a subclass included, goes through PHP's own dispatch, so an override runs and its answer is returned as is. <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L556-L563" hash="e6ace2db8fd5842949397818999c0153a34987a945ebc8eba044ccf76ac6da0e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule) and the `compat/query-loop` replay, and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-have_comments" area="query-functions"/> <Ev scenario="override-have_comments-rewind_comments" area="query-loop"/> <Ev scenario="comments-zero" area="query-loop"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query-php::loop::main"/>

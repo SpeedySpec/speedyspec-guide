@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_offset_exists"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `isset( $object[ $key ] )`, PHP's own: an `ArrayAccess` object's `offsetExists()`, for `ObjectValues::offset_exists()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1106-L1112" hash="c03133960e1888ad6225559bd2f4b0b3bbb716218018f357e8d3a11fe4583e8b"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/query_adapters.rs#L689" hash="b18a63796d77a448094295294fee04cca7e29dcd6aea0f2897582e032b344694"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

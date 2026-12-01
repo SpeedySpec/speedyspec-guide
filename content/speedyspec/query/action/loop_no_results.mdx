@@ -1,0 +1,6 @@
+---
+symbol: "action:loop_no_results"
+verdict: works-as-wordpress
+---
+
+Fires when a query's Loop finds no posts, with the query. Fired by the native `WP_Query::have_posts()` ([`SpeedySpec\WpQuery\Native\query_have_posts`](/speedyspec/query/speedyspec.wpquery.native.query_have_posts/)) at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. A callback given the query sees its state as WordPress has set it at that point, and what it changes is kept. <Ev scenario="global-loop_hooks" area="query-loop"/> <Ev scenario="loop-no_results" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/>

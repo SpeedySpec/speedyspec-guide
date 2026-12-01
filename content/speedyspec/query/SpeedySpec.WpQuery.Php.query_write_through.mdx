@@ -3,4 +3,4 @@ symbol: "function:SpeedySpec\\WpQuery\\Php\\query_write_through"
 verdict: new-in-speedyspec
 ---
 
-A helper `WP_Query`'s parse natives call in PHP; not for plugins. It writes entry changes into the variable an accessor returns by reference, in place, so the references inside it stay as WordPress's own in-place writes leave them. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L512-L519" hash="64825a9dec2df81de0aafc9d658b83d2dc9154c8e4cf154a05c321be19dfa6a2"/> <Ev scenario="parse-tax-query-direct" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>
+A helper `WP_Query`'s parse natives call in PHP; not for plugins. It writes entry changes into the variable an accessor returns by reference, in place, so the references inside it stay as WordPress's own in-place writes leave them. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L525-L532" hash="64825a9dec2df81de0aafc9d658b83d2dc9154c8e4cf154a05c321be19dfa6a2"/> <Ev scenario="parse-tax-query-direct" area="query-parse"/> <Ev test="speedyspec-wp-query-php::parse::main"/>

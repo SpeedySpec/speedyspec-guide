@@ -28,6 +28,9 @@ const topicGuide = guideTracks(d).topics.find((g) => g.seam === view.id);
     <div class="crumbs"><a href="/speedyspec/">SpeedySpec API</a> › seam</div>
     {topicGuide && <p class="seam-guide">Guide: <a href={guidePath(topicGuide)}>{topicGuide.title}</a></p>}
     <p class="muted">{view.ported ? 'Native (Rust): SpeedySpec answers this seam in Rust.' : 'Not in SpeedySpec yet: SpeedySpec provides this seam once it is ported. Until then this page lists its WordPress symbols.'}</p>
+    {!view.ported && view.portedFiles.length > 0 && (
+      <p class="ported-files">Wholly native already: {view.portedFiles.map((f, i) => <>{i > 0 && ', '}<code>{f}</code></>)}. Every symbol in these files is in Rust; the rest of the seam is still WordPress's PHP.</p>
+    )}
     {intro && <Prose entry={intro} />}
     <p class="seam-links"><a href={`/speedyspec/porting/${view.id}/`}>Porting guide</a> · <a href={`/speedyspec/architecture/${view.id}/`}>Architecture</a></p>
 

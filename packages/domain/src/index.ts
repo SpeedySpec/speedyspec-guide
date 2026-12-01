@@ -7,3 +7,4 @@ export * from './verdict.ts';
 export * from './content.ts';
 export * from './example.ts';
 export * from './guide.ts';
+export * from './slug.ts';

@@ -3,9 +3,17 @@ import { type Example, type ExampleOutcome, SIDES, type Seam, type Side } from '
 import { existsSync } from 'node:fs';
 import { join, sep } from 'node:path';
 
-/** Examples in `<seams>/<seam>/examples/<symbol>/<name>.php`, each with `<name>.expect.json` beside it. */
+/**
+ * Examples in `<seams>/<seam>/examples/<symbol>/<name>.php`, each with `<name>.expect.json` beside it. `fileOf` gives
+ * the WordPress file of the symbol an example folder names (from `inventory-wp.json`), so an example of a symbol in
+ * one of an unported seam's `ported_files` may run on the runtime; without it, only a ported seam's examples may.
+ */
 export class ExampleFiles implements ExampleSource {
-  constructor(private readonly seamsDir: string, private readonly seams: Seam[]) {}
+  constructor(
+    private readonly seamsDir: string,
+    private readonly seams: Seam[],
+    private readonly fileOf: (folder: string) => string | undefined = () => undefined,
+  ) {}
 
   async all(): Promise<{ examples: Example[]; problems: ExampleProblem[] }> {
     const examples: Example[] = [];
@@ -33,7 +41,8 @@ export class ExampleFiles implements ExampleSource {
         continue;
       }
       const expectFile = join(this.seamsDir, expectRel);
-      const parsed = read(await Bun.file(expectFile).text(), seam);
+      const native = seam.ported || (seam.portedFiles ?? []).includes(this.fileOf(symbol) ?? '');
+      const parsed = read(await Bun.file(expectFile).text(), seam, native);
       if (typeof parsed === 'string') {
         problems.push({ where: expectFile, message: parsed });
         continue;
@@ -45,7 +54,7 @@ export class ExampleFiles implements ExampleSource {
 }
 
 /** The sides and expected outcome in an `.expect.json`, or what is wrong with it. */
-function read(text: string, seam: Seam): { sides: Side[]; multisite: boolean; expect: ExampleOutcome } | string {
+function read(text: string, seam: Seam, native: boolean): { sides: Side[]; multisite: boolean; expect: ExampleOutcome } | string {
   let data: Record<string, unknown>;
   try {
     data = JSON.parse(text);
@@ -62,7 +71,9 @@ function read(text: string, seam: Seam): { sides: Side[]; multisite: boolean; ex
   }
   if (data.multisite !== undefined && typeof data.multisite !== 'boolean') return '"multisite" must be true or false';
   if (data.multisite === true && (data.sides.length !== 1 || data.sides[0] !== 'wordpress')) return '"multisite" runs on wordpress only: its sides must be ["wordpress"]';
-  if (data.sides.includes('runtime') && !seam.ported) return `runs on runtime, but the ${seam.id} seam is not ported`;
+  if (data.sides.includes('runtime') && !native) {
+    return seam.portedFiles === undefined ? `runs on runtime, but the ${seam.id} seam is not ported` : `runs on runtime, but the ${seam.id} seam is not ported and its symbol is in none of the seam's ported_files`;
+  }
   return {
     sides: data.sides as Side[],
     multisite: data.multisite === true,

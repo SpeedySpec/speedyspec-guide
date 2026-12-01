@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_old_slug_redirect"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 4 of the WP_Query port. Every database worker declares `wp_old_slug_redirect()` from `speedyspec-wp-query-php`'s `query-functions.php` with WordPress 7.2-RC2's signature, an `if` over [`SpeedySpec\WpQuery\Native\wp_old_slug_redirect`](/speedyspec/query/speedyspec.wpquery.native.wp_old_slug_redirect/) that exits when it answers `true`; the prepared release's `query.php` declares nothing. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-functions.php#L194-L198" hash="9635ff0d38bdb6fda9311aa215102cf4167f784394772f7c9eb363faccf0aa7f"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-php-runtime::database::query_class_declared"/>
+
+On a 404 for a post slug, redirects to the post that had that slug or date (stored as _wp_old_slug and _wp_old_date), and stops; old_slug_redirect_url filters the URL. It runs the old-slug redirect in RC2's order over `$wp_query`: the 404 and embed checks, the post type, the old slug and then the old date lookups, the two filters, the link and `wp_redirect()`. A native cannot `exit`, so it answers whether it called `wp_redirect()`, and the shim exits (decision 3). <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L636-L640" hash="2492fa93be4565604919e25f68140f82414a0b9af96378e72e066ac72fc5ac08"/> <Ev source="ss:crates/speedyspec-wp-query/src/redirect/old_slug.rs#L1-L2" hash="d13e94fa35331f9aa8b98fa2b16d8896399e1fb5e1f38b7921d3831b0d856b41"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-functions` replay through the declared functions and class (383 scenarios, 1,728 steps, every field equal, the engine's own warnings under the subset rule), and by WordPress's own query suites, which pass on a single site and on multisite. <Ev scenario="fn-wp_old_slug_redirect" area="query-functions"/> <Ev scenario="oldSlugRedirect-old_slug_redirect" area="query-functions"/> <Ev scenario="oldSlugRedirect-old_slug_redirect_cache" area="query-functions"/>  <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::wordpress::wordpress_query_runs_pass"/> <Ev test="speedyspec-wp-query::functions::old_slug_matches_recording"/>

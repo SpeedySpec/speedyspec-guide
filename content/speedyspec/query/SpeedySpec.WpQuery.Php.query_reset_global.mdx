@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Php\\query_reset_global"
+verdict: new-in-speedyspec
+---
+
+A helper the query area's phase-4 natives and adapters call in PHP; not for plugins. `$GLOBALS['wp_query'] = $GLOBALS['wp_the_query'];`, `wp_reset_query()`'s first statement. <Ev source="ss:crates/speedyspec-wp-query-php/src/query-classes.php#L1172-L1178" hash="c88c18a90bed1c8bdf6ad00ca239ac8260e5b91d007ae4c417770eb79d6f5601"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/function_native.rs#L351" hash="bbfa42c6096bfd62dc22a43cba5d97fd64a02774b1cdcb576452b742c02ec005"/> <Ev test="speedyspec-wp-query-php::functions::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

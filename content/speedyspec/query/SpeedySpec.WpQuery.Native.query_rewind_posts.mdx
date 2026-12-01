@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\query_rewind_posts"
+verdict: new-in-speedyspec
+---
+
+`WP_Query::rewind_posts()`'s body in Rust, called by the declared `WP_Query`'s one-line method (phase 4 of the WP_Query port); not for plugins: call `$query->rewind_posts()`. <Ev source="ss:crates/speedyspec-wp-query-php/src/wp-query-class.php#L608-L610" hash="26c827759ce16e4fb6ab7c9153ac3ea1436c7469febf89e73bf0c8a49459ab2c"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L116-L122" hash="1279b490a9df96daf15c8e874744a2dec0340572790b0458c0a62c3b2de567e6"/>
+
+It maps only the properties the body reads and writes (a field mask the rules list beside the body), runs WordPress's body (`QueryLoopApi::rewind_posts_with`) with the object's `$this`, and writes back what changed, also when the body failed. For exactly `WP_Query` every step runs in Rust. <Ev source="ss:crates/speedyspec-wp-query/src/cursor/posts.rs#L235-L249" hash="7f806fcfd2af62a1a30ce84e30f9f5f4698a7437dadf4e30915f938bbb62c986"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/loop_native.rs#L1-L10" hash="71bec6eda948cfbf169b8f131b97191944aa1f9160c79f9ff940b7d188f1420e"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/query-loop` replay through the declared class (185 scenarios, 433 steps, every field equal, the engine's own warnings under the subset rule), and by the Rust rules' replay of the same recording. <Ev scenario="loop-sequence" area="query-loop"/> <Ev scenario="loop-no_results" area="query-loop"/> <Ev scenario="loop-functions_without_a_query" area="query-loop"/> <Ev test="speedyspec-wp-query-php::loop::main"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/> <Ev test="speedyspec-wp-query::cursor::loop_matches_recording"/>
