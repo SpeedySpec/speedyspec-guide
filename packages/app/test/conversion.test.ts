@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { GuideSymbol } from '@speedyspec-guide/domain';
-import { conversionStates } from '../src/conversion.ts';
+import { conversionStates, nativeBodied } from '../src/conversion.ts';
 
 const sym = (id: string): GuideSymbol => ({ id, kind: id.slice(0, id.indexOf(':')) as GuideSymbol['kind'], name: id.slice(id.indexOf(':') + 1), file: 'x.php', line: 1 });
 
@@ -27,10 +27,30 @@ describe('conversionStates', () => {
     expect(states['function:SpeedySpec\\WpOptions\\Native\\get']).toBeUndefined();
     expect(Object.keys(states).sort()).toEqual(['class:wpdb', 'constant:OBJECT', 'function:add_filter', 'function:get_option', 'method:wpdb::query']);
   });
-  test('a_private_method_a_port_declares_on_a_runtime_class_is_in_the_runtime', () => {
-    // Reflection lists no private method: WP_Query::set_found_posts() is declared with its class, which the runtime registers.
-    const wp = ['class:WP_Query', 'method:WP_Query::set_found_posts', 'method:WP_Query::have_posts', 'method:wpdb::_do_query'].map(sym);
-    const s = conversionStates(wp, new Set(['class:WP_Query', 'method:WP_Query::have_posts']), new Set(['class:WP_Query', 'method:WP_Query::set_found_posts', 'method:wpdb::_do_query']));
-    expect(s).toEqual({ 'class:WP_Query': 'runtime', 'method:WP_Query::set_found_posts': 'runtime', 'method:WP_Query::have_posts': 'runtime', 'method:wpdb::_do_query': 'ported' });
+  test('a_private_method_whose_facade_body_calls_a_native_is_in_the_runtime', () => {
+    // Reflection lists no private method. WP_Query::set_found_posts()'s facade body is one line over a native, so it
+    // runs in Rust; WP_Token_Map::read_small_token()'s is WordPress's PHP, so it stays ported.
+    const facade = [
+      'class WP_Query {',
+      '\tprivate function set_found_posts( $query_vars, $limits ) {',
+      '\t\tN\\query_set_found_posts( $this, $query_vars, $limits );',
+      '\t}',
+      '}',
+      'class WP_Token_Map {',
+      '\tprivate function read_small_token( string $text ): ?string {',
+      '\t\tif ( $text ) {',
+      '\t\t\treturn substr( $text, 0, 1 );',
+      '\t\t}',
+      '\t\treturn null;',
+      '\t}',
+      '}',
+    ].join('\n');
+    const at = (id: string, line: number): GuideSymbol => ({ ...sym(id), file: 'f.php', line });
+    const methods = [at('method:WP_Query::set_found_posts', 2), at('method:WP_Token_Map::read_small_token', 7)];
+    const native = nativeBodied(methods, () => facade);
+    expect([...native]).toEqual(['method:WP_Query::set_found_posts']);
+    const wp = ['class:WP_Query', 'method:WP_Query::set_found_posts', 'class:WP_Token_Map', 'method:WP_Token_Map::read_small_token'].map(sym);
+    const s = conversionStates(wp, new Set(['class:WP_Query', 'class:WP_Token_Map']), new Set(wp.map((x) => x.id)), native);
+    expect(s).toEqual({ 'class:WP_Query': 'runtime', 'method:WP_Query::set_found_posts': 'runtime', 'class:WP_Token_Map': 'runtime', 'method:WP_Token_Map::read_small_token': 'ported' });
   });
 });

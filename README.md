@@ -548,9 +548,9 @@ takes the new contracts version and binds the native `PostQuery` at posts-php's 
   `ArrayAccess` query vars, are gone.
 - **Architecture:** a phase-4 section documents the contracts, the rules, the natives and the declared class, the
   adapters and the Composition Root, the evidence, the benchmark, and the patterns as built.
-- **Conversion:** a private method a facade declares on a class the runtime registers is now counted as in the runtime,
-  since Reflection lists no private method (`WP_Query::set_found_posts()`, and `WP_Token_Map`'s and
-  `WP_Translations`' private methods of other seams).
+- **Conversion:** Reflection lists no private method, so a private method whose facade body calls a native, on a class
+  the runtime registers, is counted as in the runtime (`WP_Query::set_found_posts()` and `init_query_flags()`); one
+  whose facade body is PHP stays `ported`.
 - **Not yet in a seam:** empty.
 - **Re-pin:** citations that moved with unchanged text were re-pointed; those whose text changed were re-read and
   re-cited.

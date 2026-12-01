@@ -4,7 +4,9 @@ import { assign } from './assign.ts';
 import { withoutElsewhere } from './elsewhere.ts';
 import { loadOrder } from './load-order.ts';
 import { computeCoverage } from './coverage.ts';
-import { type ConversionFile, conversionStates } from './conversion.ts';
+import { type ConversionFile, conversionStates, nativeBodied } from './conversion.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { buildEvidenceIndex, type EvidenceIndex } from './evidence-index.ts';
 import { readCrates } from './crates.ts';
 import { findCycles } from './cycles.ts';
@@ -118,8 +120,13 @@ export async function runStage(stage: Stage, deps: PipelineDeps, opts: { offline
     case 'conversion': {
       const runtime = await store.read<GuideSymbol[]>('inventory-runtime');
       if (runtime === null) return { ok: true, failures: [], skipped: 'no inventory-runtime.json (bun run guide reflect)' };
-      const ported = await deps.source.extract(await deps.crates.facades(), 'ss', '');
-      const states = conversionStates((await need<Inventory>(store, 'inventory-wp')).symbols, new Set(runtime.map((s) => s.id)), new Set(ported.symbols.map((s) => s.id)));
+      const facades = await deps.crates.facades();
+      const ported = await deps.source.extract(facades, 'ss', '');
+      // Reflection lists no private method: a facade method whose body calls a native runs in Rust.
+      const runtimeIds = new Set(runtime.map((s) => s.id));
+      const unreflected = ported.symbols.filter((s) => s.kind === 'method' && !runtimeIds.has(s.id));
+      const nativeMethods = nativeBodied(unreflected, (file) => readFileSync(join(facades, file), 'utf8'));
+      const states = conversionStates((await need<Inventory>(store, 'inventory-wp')).symbols, runtimeIds, new Set(ported.symbols.map((s) => s.id)), nativeMethods);
       await store.write('conversion', { states } satisfies ConversionFile);
       break;
     }
