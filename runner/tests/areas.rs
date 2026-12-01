@@ -247,6 +247,7 @@ fn the_runtime_side_boots_every_worker_area() {
         "sides.rs",
         "database.rs",
         "ports.rs",
+        "secrets.rs",
         "wake.rs",
         "request_hooks.rs",
     ]
@@ -316,5 +317,25 @@ fn an_area_in_an_inline_list_the_runner_lacks_is_a_failure() {
             &[SIDES_OK, DATABASE_OK, &runner]
         ),
         vec!["KsesArea.api".to_string()]
+    );
+}
+
+/// A pushed area that is a field of a struct a worker module declares (`secrets.area`), with a builder call after it.
+#[test]
+fn a_pushed_struct_field_is_read() {
+    let module = "pub struct Boot {\n    pub area: SecretsArea,\n    pub generated: Option<PathBuf>,\n}\n";
+    let w = worker(
+        BASE,
+        "let secrets = boot_secrets();",
+        "areas.push(Rc::new(secrets.area.with_log(move |e, m| { log(e, m); })));",
+    );
+    assert_eq!(
+        missing_areas(&w, &[DATABASE_OK, module], &[SIDES_OK, DATABASE_OK]),
+        vec!["SecretsArea".to_string()]
+    );
+    let runner = format!("{SIDES_OK}\nfn more() {{ areas.push(Rc::new(secrets.area)); }}");
+    assert_eq!(
+        missing_areas(&w, &[DATABASE_OK, module], &[&runner, DATABASE_OK, module]),
+        Vec::<String>::new()
     );
 }

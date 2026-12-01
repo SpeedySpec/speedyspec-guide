@@ -497,3 +497,27 @@ speedyspec-wp-query-contracts 0.2.1. The runner takes the new contracts version.
 - **Re-pin:** citations that moved with unchanged text were re-pointed; those whose text changed were re-read and
   re-cited, and the claims that changed (the contracts version, `speedyspec-wp-query`'s contract dependencies, the
   twins reached by the run natives) were rewritten.
+
+## The Secrets API (2026-12-01)
+
+speedyspec-server `89d642d5` (the head of PR #178, phase 2 of the Secrets API) adds SpeedySpec's Secrets API, which
+follows the [proposal for WordPress 7.2](https://make.wordpress.org/core/2026/08/25/proposal-a-secrets-api-for-wordpress-7-2/)
+([Trac #66187](https://core.trac.wordpress.org/ticket/66187)) under SpeedySpec's names. The guide pins
+speedyspec-platform at `2af4005a`, with speedyspec-secrets-contracts 0.1.0 and speedyspec-wp-options-contracts 0.2.0
+(network options). The runner boots `SecretsArea` as the worker does (`runner/src/secrets.rs`, a copy of the runtime's
+private file, checked by `runner/tests/copies.rs`), and `areas_check` now reads an area pushed as a struct's field
+(`secrets.area.with_log(…)`).
+
+- **A new SpeedySpec-only seam, `secrets`:** the nine functions in `SpeedySpec\Secrets` (`set_secret()`,
+  `get_secret()`, `delete_secret()`, `import_option()`, the three network variants, `rotate_master_key()` and
+  `retire_previous_secrets()`), `Secret`, `SecretVersion` and the `SecretStorage` and `Keyring` twins, each with a
+  page citing speedyspec-server's tests. The seam page documents the `speedyspec_secret_changed` action, the
+  `speedyspec_manage_secrets` and `speedyspec_manage_network_secrets` capabilities and the `WP_Error` codes (the
+  guide has no symbol kind for a runtime hook or a capability). The architecture page covers the ports, envelope
+  encryption, the master key's source order, the environment variables, the options storage, operating notes
+  (shared keys for replicas, rotation, PHP keyrings, `alloptions`) and the patterns.
+- **Examples:** five, on the runtime only. The runner has no master key and declares neither `current_user_can()` nor
+  `WP_Error`, so the examples show the argument checks, the sensitive parameter, `SecretVersion` and `Secret`'s shape,
+  and the seam lists all nine functions as `unrunnable`.
+- **Runtime inventory:** 2,137 symbols (2,106 before): the 31 the Secrets area declares. Not yet in a seam: empty.
+- **Re-pin:** the server pin is PR #178's head, to be moved to its merge commit once it is merged.

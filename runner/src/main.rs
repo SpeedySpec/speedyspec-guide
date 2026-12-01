@@ -13,6 +13,7 @@ mod manifest;
 mod ports;
 mod request_hooks;
 mod scheduling;
+mod secrets;
 mod sides;
 mod wake;
 

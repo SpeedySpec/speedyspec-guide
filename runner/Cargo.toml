@@ -61,7 +61,7 @@ speedyspec-wp-kses-lexical = "0.6.0"
 speedyspec-wp-media-contracts = "0.5.0"
 speedyspec-wp-meta-contracts = "0.4.0"
 speedyspec-wp-object-cache-contracts = "0.2.0"
-speedyspec-wp-options-contracts = "0.1.0"
+speedyspec-wp-options-contracts = "0.2.0"
 speedyspec-wp-password-contracts = "0.4.0"
 speedyspec-wp-posts-contracts = "0.4.0"
 speedyspec-wp-query-contracts = "0.2.1"
@@ -123,6 +123,13 @@ speedyspec-wp-theme-json-php = { path = "server/crates/speedyspec-wp-theme-json-
 speedyspec-wp-rewrite = { path = "server/crates/speedyspec-wp-rewrite" }
 speedyspec-wp-rewrite-php = { path = "server/crates/speedyspec-wp-rewrite-php" }
 speedyspec-wp-options-contracts.workspace = true
+speedyspec-wp-options = { path = "server/crates/speedyspec-wp-options" }
+# The Secrets API (secrets.rs), declared by every worker.
+speedyspec-secrets = { path = "server/crates/speedyspec-secrets" }
+speedyspec-secrets-contracts = "0.1.0"
+speedyspec-secrets-options = { path = "server/crates/speedyspec-secrets-options" }
+speedyspec-secrets-php = { path = "server/crates/speedyspec-secrets-php" }
+speedyspec-secrets-sodium = { path = "server/crates/speedyspec-secrets-sodium" }
 speedyspec-operation-contracts.workspace = true
 speedyspec-operation-php = { path = "server/crates/speedyspec-operation-php" }
 speedyspec-transport = { path = "server/crates/speedyspec-transport" }
