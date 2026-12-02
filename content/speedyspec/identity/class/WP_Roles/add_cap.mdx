@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Roles::add_cap"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Roles` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\roles_add_cap`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L308-L311" hash="8212a8d93248901d2cf86a75273f079fb0ff449a0c7863d4831253a45f38e44f"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L299-L302" hash="8f9a0a5a986105a6dd36ed57331809efced445d570640dfc42659991c9472931"/>
+
+`roles[ $role ]['capabilities'][ $cap ] = $grant` when `roles` has the role, then the whole `roles` array is saved when `use_db`, so a plugin's direct change to `roles` is saved with it. <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_live_mutation" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

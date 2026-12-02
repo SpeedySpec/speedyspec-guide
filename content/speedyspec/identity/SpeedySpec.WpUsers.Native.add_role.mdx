@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\add_role"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [add_role()](/speedyspec/identity/add_role/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L404" hash="60720a688ef187bd90b14f5e94ffd634f8dc629f1d1ca736010ad9ada62d91da"/>
+
+`null` for an `empty()` role (`''` and `'0'` among them), else `wp_roles()->add_role( … )`: a role `roles` already has is `null` too; a list of capabilities becomes `array_fill_keys( $caps, true )`; the option is saved unless `use_db` is false; the answer is the new `WP_Role`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L534-L545" hash="ca5463159c253fea00242cc4a4a3c3c3d58266e6fb76735dfa22bd30e50def99"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/> <Ev scenario="roles_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

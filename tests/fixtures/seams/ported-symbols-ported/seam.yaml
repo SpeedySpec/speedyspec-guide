@@ -1,0 +1,5 @@
+name: Ported symbols, ported
+job: Fixture seam that is ported and still lists ported symbols.
+ported: true
+files: ["p/mixed.php"]
+ported_symbols: ["function:native_one"]

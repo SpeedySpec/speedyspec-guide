@@ -29,6 +29,8 @@ export interface SeamView {
   ported: boolean;
   /** Files of an unported seam that are wholly native (seam.yaml `ported_files`). */
   portedFiles: string[];
+  /** Functions and classes of an unported seam that are native in files that are not (seam.yaml `ported_symbols`). */
+  portedSymbols: Link[];
   roles: { role: string; members: MemberView[] }[];
 }
 
@@ -156,7 +158,7 @@ export function seamView(seamId: string, section: Section, d: GuideData): SeamVi
   } else if (rest.length > 0) {
     roles.push({ role: 'other', members: rest.map((id) => member(id, section, d)).sort(byName) });
   }
-  const view = { id: seam.id, name: seam.name, job: seam.job, ported: seam.ported, portedFiles: seam.portedFiles ?? [], roles };
+  const view = { id: seam.id, name: seam.name, job: seam.job, ported: seam.ported, portedFiles: seam.portedFiles ?? [], portedSymbols: (seam.portedSymbols ?? []).map((id) => ({ id, name: nameOf(id, d), href: pageOf(id, section, d), circular: false })), roles };
   ix.memo.set(key, view);
   return view;
 }

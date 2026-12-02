@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\user_of"
+verdict: new-in-speedyspec
+---
+
+A helper its neighbours `user_login()` and `user_has_cap()` call in PHP; not for plugins. The user `is_super_admin()` means: the current one for a falsy value, else `get_userdata()`'s. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L231-L238" hash="221cb664435babab2a2a06a994f7d7eaee28ddadae931bfdbe418ef3881f0fa7"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>

@@ -482,3 +482,41 @@ describe('ported files', () => {
   });
 });
 
+describe('ported symbols', () => {
+  const sym = (id: string, file: string) => ({ id, kind: id.slice(0, id.indexOf(':')), name: id.slice(id.indexOf(':') + 1), file, line: 1 }) as Inventory['symbols'][number];
+  const wp: Inventory = {
+    ...inventory,
+    symbols: [
+      sym('function:add_role', 'wp-includes/capabilities.php'),
+      sym('function:user_can', 'wp-includes/capabilities.php'),
+      sym('class:WP_Roles', 'wp-includes/class-wp-roles.php'),
+      sym('function:get_option', 'wp-includes/option.php'),
+    ],
+  };
+  const seamOf = Object.fromEntries(wp.symbols.map((s) => [s.id, 'identity']));
+  seamOf['function:get_option'] = 'options';
+  const assignment: Assignment = { seamOf, unassigned: [], conflicts: [] };
+  const identity: Seam = { ...hooks, id: 'identity', ported: false, files: ['wp-includes/capabilities.php', 'wp-includes/class-wp-roles.php'], portedSymbols: ['function:add_role', 'class:WP_Roles'] };
+  const page = (section: string, id: string, slug: string) => ({ [`${section}/identity/${slug}.mdx`]: `---\nsymbol: "${id}"\n${section === 'speedyspec' ? 'verdict: same\n' : ''}---\nx` });
+  const both = (id: string, slug: string) => ({ ...page('wordpress', id, slug), ...page('speedyspec', id, slug) });
+  const findings = async (pages: Record<string, string>, seams: Seam[] = [identity]) =>
+    (await runRules(ALL_RULES, await ctx(pages, { inventory: wp, assignment, seams }))).filter((f) => f.rule === 'PortedSymbolInSeam' || f.rule === 'PortedSymbolCovered');
+
+  test('ported_symbols_documented_on_both_sides_pass', async () => {
+    // user_can() shares add_role()'s file but is not listed, so it needs no SpeedySpec page.
+    expect(await findings({ ...both('function:add_role', 'add_role'), ...both('class:WP_Roles', 'class/WP_Roles') })).toEqual([]);
+  });
+
+  test('a_ported_symbol_missing_a_page_fails', async () => {
+    expect(await findings({ ...both('class:WP_Roles', 'class/WP_Roles'), ...page('wordpress', 'function:add_role', 'add_role') })).toEqual([
+      { rule: 'PortedSymbolCovered', where: 'function:add_role', message: 'is ported in the identity seam: needs a WordPress page and a SpeedySpec page (missing: SpeedySpec)' },
+    ]);
+  });
+
+  test('a_ported_symbol_of_another_seam_fails', async () => {
+    const seams = [{ ...identity, portedSymbols: ['function:add_role', 'function:get_option'] }];
+    expect(await findings({ ...both('function:add_role', 'add_role'), ...both('function:get_option', 'get_option') }, seams)).toEqual([
+      { rule: 'PortedSymbolInSeam', where: 'seams/identity/seam.yaml', message: 'lists function:get_option as ported, but it is not a symbol of the identity seam' },
+    ]);
+  });
+});

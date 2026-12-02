@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\UserLookup"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `UserLookup` port: the users, until the users port reads them natively: `user_login( $user )`, `has_cap( $user, $cap )` and `user_can( $user_id, $cap )`. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L106-L111" hash="b14c07ffb8398ed2acf56bd063575858597f939747c8979f008d87bb0cb74b96"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/capabilities/ports.rs#L147-L156" hash="9f1dd57140a949dec83783d46c72e79fb887bd2775306a3675462508e62d9976"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\UserLookup` (the contracts' `USER_LOOKUP`) in the container. The default binding is `PhpUserLookup`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L171-L175" hash="4ff3472c4c4af41d2bfe472d8eb4c8c4ef1278d71c16cae501fbda965d7788b0"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

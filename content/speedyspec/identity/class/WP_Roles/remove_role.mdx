@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Roles::remove_role"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Roles` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\roles_remove_role`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L303-L306" hash="be46bf95ca888b5fed33cff61fef657546eacd4a8f478862e6f8b9e2a40b88c2"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L244-L277" hash="a89595294f39e1256a362f99ba8f156c39bd0b95ce43cc95998ad9d29306f36a"/>
+
+Nothing unless `role_objects` has the role; otherwise it leaves `role_objects`, `role_names` and `roles`, the option is saved when `use_db`, and a `default_role` option naming the role is reset to `subscriber`. <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

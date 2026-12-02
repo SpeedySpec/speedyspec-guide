@@ -85,13 +85,18 @@ GUIDE_RUNNER=runner/target/x86_64-unknown-linux-musl/release/speedyspec-guide-ex
 Examples live in `seams/<seam>/examples/<symbol>/<name>.php`, each with `<name>.expect.json`:
 `{ "sides": ["wordpress", "runtime"], "output": "", "return": "20", "error": null }`. `return` is PHP's
 `var_export()` of what the file returns (`"1"` when it returns nothing); an `error` ending in `*` matches by prefix.
-`runtime` is allowed only in a ported seam, or for a symbol in one of an unported seam's `ported_files`.
+`runtime` is allowed only in a ported seam, or for a symbol in one of an unported seam's `ported_files` or `ported_symbols`.
 
 A seam that is not ported may list `ported_files`: its files that are wholly native, such as the query seam's
 `class-wp-query.php` and `query.php`. Each must be one of the seam's `files` (`PortedFileInSeam`), and every symbol of
 the seam in it but a method needs a WordPress page and a SpeedySpec page, as a ported seam's members do
 (`PortedFileCovered`). An example of a symbol in a ported file may run on `runtime`; the seam's SpeedySpec page lists
 the files. A ported seam lists none, since all its files are native.
+
+A seam that is not ported may also list `ported_symbols`: functions and classes that are native although their file is
+not wholly native, such as the identity seam's `map_meta_cap()` and `WP_Roles`. Each must be a member of the seam
+(`PortedSymbolInSeam`) and needs a WordPress page and a SpeedySpec page (`PortedSymbolCovered`); an example of one, or of
+a method of a listed class, may run on `runtime`. Methods are not listed: they come with their class.
 
 A seam's `seam.yaml` may name a `setup` file, run after its `wordpress` files and before each example on the WordPress
 side; it sees `GUIDE_MULTISITE`, which an example sets with `"multisite": true` (WordPress side only). A seam whose
@@ -564,3 +569,29 @@ takes the new contracts version and binds the native `PostQuery` at posts-php's 
 - **Not yet in a seam:** empty.
 - **Re-pin:** citations that moved with unchanged text were re-pointed; those whose text changed were re-read and
   re-cited.
+
+## Roles and map_meta_cap, native (2026-12-02)
+
+speedyspec-server `5aceed26` brings in #182 (phase 1 of the users port: `WP_Roles`, `WP_Role` and capabilities.php's
+twelve roles, capability mapping and super-admin functions in Rust, behind natives), with #180 and #181. The guide pins
+speedyspec-platform at `9efe9ce6`, the release with speedyspec-wp-users-contracts 0.1.0. The runner boots `UsersArea`
+after `TaxonomyArea` with the database areas, and adds its port twins, as the worker does.
+
+- **Ported symbols:** seams gain `ported_symbols`, the functions and classes of an unported seam that are native although
+  their file is not wholly native (capabilities.php keeps `user_can()`, `current_user_can()` and `author_can()` in PHP).
+  `PortedSymbolInSeam` checks each is a member of the seam, and `PortedSymbolCovered` asks each for a WordPress page and
+  a SpeedySpec page. An example of a listed function, or of a method of a listed class, may run on the runtime, and the
+  SpeedySpec seam page lists them. A ported seam lists none, and methods come with their class.
+- **Identity stays an unported seam**, but the twelve functions, `WP_Roles` and `WP_Role` (and their 19 methods) are its
+  `ported_symbols` and have SpeedySpec pages with verdicts, citing the `compat/users-capabilities` replay through the
+  natives (26 scenarios and 1,955 steps on a single site, 18 and 1,296 on multisite), the Rust rules' replay and
+  WordPress's copied `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml`
+  and `Tests_User_wpRoles`. Their WordPress pages cite the recorded scenarios. All work as WordPress: the two entries in
+  `compat/users-capabilities/breaks.json` are WordPress tests that are not run, not behaviour. The 29 natives, the 32 PHP
+  helpers and the 13 port twins are listed in the seam and have pages.
+- **Architecture:** a new identity architecture page documents the contracts, the rules, the PHP area and the patterns as
+  built (Repository, Data Mapper, Strategy, Specification, Composed Method, Command, Facade, Adapter, Proxy, Decorator,
+  Observer), and that `$wp_roles` is made on first use, not when a request starts.
+- **Examples:** `add_role()`, `map_meta_cap()` and `get_super_admins()` gain one each that runs on both sides.
+- **Not yet in a seam:** empty.
+

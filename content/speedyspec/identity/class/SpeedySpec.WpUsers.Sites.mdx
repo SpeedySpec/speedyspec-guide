@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Sites"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Sites` port: the site and network: `is_multisite()`, `current_blog_id()`, `blog_prefix( $site )`, `blog_option()` and `update_blog_option()`. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L92-L104" hash="f562dbe227b1936a506c520b906137b820b76d990a22f13cf967f0ab844167cd"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/capabilities/ports.rs#L123-L145" hash="ec45c575c087ef817372f9bd8fe12ff107a032f96a352d203e6062e419fef0f6"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Sites` (the contracts' `SITES`) in the container. The default binding is `PhpSites`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L108-L112" hash="a7ebfb7db91a499458dec522a6889fcde6e9c435ba000afec912dee0f8a81999"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

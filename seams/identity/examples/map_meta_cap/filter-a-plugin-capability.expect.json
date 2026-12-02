@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => \n  array (\n    0 => 'publish_posts',\n  ),\n  1 => \n  array (\n    0 => 'manage_options',\n  ),\n  2 => \n  array (\n  ),\n  3 => \n  array (\n    0 => 'edit_users',\n  ),\n)",
+ "error": null
+}

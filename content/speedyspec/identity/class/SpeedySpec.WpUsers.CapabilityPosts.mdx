@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\CapabilityPosts"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `CapabilityPosts` port: what `map_meta_cap()`'s post rules read: `post()`, `post_status()`, `status_object()`, `post_type()`, `trash_meta_status()`, `edit_post_cap_for_block_binding()`, `block_editor_context()` and `meta_cap_alias()` (`$post_type_meta_caps`). Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L53-L63" hash="e4679e671e0edc4b0ae45a1db240f93d205d1ef69ee7c9779a18a75268f08fc3"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/capabilities/ports.rs#L63-L87" hash="ea05315091d6219791b9c8c60db650c9e11857fc66f8dfa642f8e5cd68c0f5ac"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\CapabilityPosts` (the contracts' `CAPABILITY_POSTS`) in the container. The default binding is `PhpCapabilityPosts`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L140-L144" hash="b3a4235d7a46bb87d79e93f7551b3790d788aab2c9d9865d9bc6982d9047db0b"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

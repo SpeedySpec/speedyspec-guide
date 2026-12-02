@@ -1,0 +1,12 @@
+---
+symbol: "class:WP_Role"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the users port. SpeedySpec declares WordPress 7.2-RC2's `WP_Role` at the start of every request, from `roles.php`, with its two properties and `#[AllowDynamicProperties]`; the prepared release's `class-wp-role.php` declares nothing. The constructor is WordPress's own two assignments; `add_cap()`, `remove_cap()` and `has_cap()` are each one line over a native. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L354-L380" hash="4401cf6174ecaeab0671c1f5758d95ad6cb0c0b40c58a5d14ae16485e5ecee5d"/> <Ev test="speedyspec-wp-users-php::release::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>
+
+`add_cap()` and `remove_cap()` change the object, then call `wp_roles()->add_cap()` or `remove_cap()` with the role's name through PHP dispatch, so the change reaches `$wp_roles` and the option. `has_cap()` runs the `role_has_cap` filter and answers the filtered grant when it isn't `empty()`. <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_live_mutation" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev scenario="throws" area="users-capabilities"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users::recorded::role_rules_replay"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

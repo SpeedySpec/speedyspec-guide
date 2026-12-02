@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Roles::__construct"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Roles` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\roles_construct`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L278-L281" hash="bd278cf78f246ce1ee24387760241888f7a30648b76368fbe139941aa72f9b49"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L166-L175" hash="f5fa2b87016d3667cabff823ab9fa760e3bca8acddf413367a93ed02af99a2f6"/>
+
+`use_db` is whether the `$wp_user_roles` global is `empty()`, then `$this->for_site( $site_id )` runs through PHP dispatch, so a subclass's override runs. <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/> <Ev scenario="roles_multisite" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

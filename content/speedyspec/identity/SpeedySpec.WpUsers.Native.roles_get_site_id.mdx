@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_get_site_id"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::get_site_id()](/speedyspec/identity/class/wp_roles/#get_site_id) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L345" hash="c8d7a9313329296e8dc6bc3b7b8711d7aff72234a0ca2b249f19a16b2728c3ad"/>
+
+The protected `site_id`, read from inside the class. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L405-L408" hash="6d3ff5e7ec7e965ffd0963293d08d1207a4f508da70f0b8745f5c6d3ca69d2dc"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

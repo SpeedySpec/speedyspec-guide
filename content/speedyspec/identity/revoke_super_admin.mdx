@@ -1,0 +1,12 @@
+---
+symbol: "function:revoke_super_admin"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the users port: capabilities.php's `revoke_super_admin()` is a line of PHP over `SpeedySpec\WpUsers\Native\revoke_super_admin`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L427-L430" hash="8567b151b7637dfb1cdec3b8dedd40a0475115ba2f24c19fb53b5005d659d784"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L583-L590" hash="5ca975ab6f80e7feacba495b171c1328e116829116d18fa816f519199ab44a33"/>
+
+`false` with the `$super_admins` global set or on a single site; otherwise `revoke_super_admin` fires, a listed user is removed from `site_admins` and `revoked_super_admin` fires. <Ev source="ss:crates/speedyspec-wp-users/src/super_admins.rs#L119-L149" hash="9e3f234e464c7f5b87c282a5840bcd91fafa3d3323d4f04780aaf1eb68eba5b5"/> <Ev scenario="super_admins" area="users-capabilities"/> <Ev scenario="super_admins_multisite" area="users-capabilities"/> <Ev scenario="throws_multisite" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users::recorded::super_admin_steps_replay"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

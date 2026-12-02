@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_is_role"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::is_role()](/speedyspec/identity/class/wp_roles/#is_role) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L330" hash="a630f391a621ba632a0c9c24bd034314861c6864c8b305db23059552ab017e4e"/>
+
+`isset( role_names[ $role ] )` on the live object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L322-L325" hash="86727d24ee137eeab3c6a29e9125c26f500e3969101a90e654e99b7a4773c2d0"/> <Ev scenario="roles" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

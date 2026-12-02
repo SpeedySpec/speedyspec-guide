@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_construct"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::__construct()](/speedyspec/identity/class/wp_roles/#__construct) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L280" hash="719f33c391c0734d1043977bdbc83c17093115beecb6a55924df09c4b1171686"/>
+
+`use_db` is whether the `$wp_user_roles` global is `empty()`, then `$this->for_site( $site_id )` runs through PHP dispatch, so a subclass's override runs. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L166-L175" hash="f5fa2b87016d3667cabff823ab9fa760e3bca8acddf413367a93ed02af99a2f6"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/> <Ev scenario="roles_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

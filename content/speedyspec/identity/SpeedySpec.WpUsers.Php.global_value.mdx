@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\global_value"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `$GLOBALS[ $name ]`, wrapped: `array()` when unset, `array( $value )` when set. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L70-L74" hash="0069fc68166b3d3d0af62d296ac5c7d1bd70111bf4a72d9bf6a2b93958d6eb90"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>

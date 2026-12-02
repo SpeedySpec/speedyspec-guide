@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_init_deprecated"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::_init()](/speedyspec/identity/class/wp_roles/#_init) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L290" hash="5f52fc2d8431dd622c75ff05332c3a9abe11ab8fd0fe5069f951bf51f23ddf5a"/>
+
+`_deprecated_function( 'WP_Roles::_init', '4.9.0', 'WP_Roles::for_site()' )` through the `Notices` port, then `$this->for_site()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L199-L202" hash="94843edd29fbf1ea6500542d06fc579d4079ce0c380445cbce34fc27d2aaac63"/> <Ev scenario="roles" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

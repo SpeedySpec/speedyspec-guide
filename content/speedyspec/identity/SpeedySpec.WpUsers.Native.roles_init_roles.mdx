@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_init_roles"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::init_roles()](/speedyspec/identity/class/wp_roles/#init_roles) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L335" hash="4bc80c5ff29c96306d44da46a27b0f548f5e478ae7fa8b5f93621e0fbc7371d7"/>
+
+Nothing when `roles` is `empty()`; otherwise a `WP_Role` per role, made with PHP's `new`, then `role_names`, then the `wp_roles_init` action with the object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L327-L359" hash="003add2656fb3e48b7d8b962b203471f6c50e5259dcdeeb088bbe00cf6b5dc41"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="throws" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\rehook_switch"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `add_action( 'switch_blog', 'wp_switch_roles_and_user', 1, 2 )`, as `get_roles_data()` does. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L82-L86" hash="92a8537ed35384f161a44077fea876e2cfaa0d27511da16c6fd868118d94d90c"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>

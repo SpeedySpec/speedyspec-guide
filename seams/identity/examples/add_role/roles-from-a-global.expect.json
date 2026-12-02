@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => 'WP_Role',\n  1 => \n  array (\n    'read' => true,\n    'edit_posts' => true,\n  ),\n  2 => false,\n  3 => \n  array (\n    'subscriber' => 'Subscriber',\n    'guide_reviewer' => 'Reviewer',\n  ),\n  4 => NULL,\n  5 => NULL,\n)",
+ "error": null
+}

@@ -1,7 +1,7 @@
 //! A copy of speedyspec-php-runtime's `database.rs`, which is private to that binary: the database areas the worker
 //! boots when its environment names a database (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `TABLE_PREFIX`, …).
-//! The runner reads the same variables, so reflection records the wpdb, object cache, meta, posts, query, options, cron and
-//! taxonomy API.
+//! The runner reads the same variables, so reflection records the wpdb, object cache, meta, posts, query, options, cron,
+//! taxonomy and users API.
 //!
 //! Upstream's description follows.
 //!
@@ -24,6 +24,7 @@ use speedyspec_wp_posts_contracts::PostQuery;
 use speedyspec_wp_posts_php::{POST_QUERY, PostsArea};
 use speedyspec_wp_query_php::QueryArea;
 use speedyspec_wp_taxonomy_php::TaxonomyArea;
+use speedyspec_wp_users_php::UsersArea;
 
 use crate::scheduling::CronScheduling;
 
@@ -69,8 +70,9 @@ fn check(registry: &EngineRegistry) -> Result<(), String> {
 
 /// The `default` engine from `config`, and the areas that use it, in the order they must be registered:
 /// `WpDbArea`, `ObjectCacheArea`, `MetaArea`, `PostsArea`, `QueryArea`, `OptionsArea`, `CronArea`, `RewriteArea`, `TaxonomyArea`
-/// (last: its request start registers the built-in taxonomies, calling the others' functions). The engine must answer before `WpDbArea` is built. The
-/// object cache has no persistent level yet (request lifetime, as WordPress's default).
+/// (its request start registers the built-in taxonomies, calling the others' functions), `UsersArea` (its request
+/// start adds the `user_has_cap` defaults; its natives call the others' functions). The engine must answer
+/// before `WpDbArea` is built. The object cache has no persistent level yet (request lifetime, as WordPress's default).
 pub fn boot_database(
     config: WpDbConfig,
     container: &Rc<Container>,
@@ -123,6 +125,14 @@ pub fn boot_database(
     container.bind_port::<dyn PostQuery>(POST_QUERY, move |_, _| Ok(post_query.clone()));
     // The taxonomy registry, over the Hook API and the options API; its ports resolve from the container.
     let taxonomy = TaxonomyArea::new(container.clone(), hook_api.clone(), options.api());
+    // Roles and capability mapping, over the Hook API and the options and network options APIs; their ports resolve
+    // from the container.
+    let users = UsersArea::new(
+        container.clone(),
+        hook_api.clone(),
+        options.api(),
+        options.network_api(),
+    );
     // The rewrite API reads its options through the options contracts.
     let rewrite = crate::ports::rewrite_area(container, hook_api, Some(options.api()));
     let database = WorkerDatabase {
@@ -141,6 +151,7 @@ pub fn boot_database(
         Rc::new(cron),
         Rc::new(rewrite),
         Rc::new(taxonomy),
+        Rc::new(users),
     ];
     Ok((database, areas))
 }

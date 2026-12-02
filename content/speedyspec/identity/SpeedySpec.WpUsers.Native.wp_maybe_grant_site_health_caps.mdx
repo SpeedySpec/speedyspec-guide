@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_maybe_grant_site_health_caps"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_maybe_grant_site_health_caps()](/speedyspec/identity/wp_maybe_grant_site_health_caps/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L444" hash="e027e97153b9c0968f7d82b84c49e20287dfa864b0b4fbae67c5f47e158bde1d"/>
+
+Grants `view_site_health_checks` with `install_plugins`, on multisite only to a super admin, asking `is_super_admin()` only when `install_plugins` is granted. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L602-L616" hash="85bd6843f63afefafd9cc98f3d9dd0aca5e2d40e0f81620664041dab30fb1b10"/> <Ev scenario="grants" area="users-capabilities"/> <Ev scenario="grants_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

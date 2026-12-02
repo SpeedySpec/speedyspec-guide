@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\get_role"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_role()](/speedyspec/identity/get_role/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L399" hash="fc289377e54a94fa98b812025e84876b3e662d261257645f0173c84e5ffb31b9"/>
+
+`wp_roles()->get_role( $role )`, through PHP dispatch. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L529-L532" hash="5c6c464aed8e584df73a91a1995ff4ac3ba8ab3c1480ba750f15fffcb6faf57a"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_live_mutation" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

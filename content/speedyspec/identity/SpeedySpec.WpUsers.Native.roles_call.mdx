@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_call"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::__call()](/speedyspec/identity/class/wp_roles/#__call) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L285" hash="4ea6dfce69bfeda77d54c101a0fafcc3a07ddfc1a65f4372749c826f87bcaf6a"/>
+
+Only `_init`, which is protected, is reachable through it; any other name answers `false`, as WordPress's does. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L177-L188" hash="f399a35d11a1a56a9e1fe23dad30b049173787ef61bdd885ca4b59fb1590245b"/> <Ev scenario="roles" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

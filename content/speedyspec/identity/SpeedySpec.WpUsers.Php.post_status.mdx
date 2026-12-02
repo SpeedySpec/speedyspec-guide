@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\post_status"
+verdict: new-in-speedyspec
+---
+
+A helper the PHP adapters of the users ports call in PHP; not for plugins. `get_post_status( $post )` of what the rule's `get_post()` was given (an id or a `WP_Post`), or false. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L109-L113" hash="a809ed17d16b9a3ccbe070847e7cf014bbe821a9853cbdaef132b17b95c0288a"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>

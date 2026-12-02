@@ -67,6 +67,7 @@ speedyspec-wp-posts-contracts = "0.4.0"
 speedyspec-wp-query-contracts = "0.2.2"
 speedyspec-wp-shortcode-contracts = "0.6.0"
 speedyspec-wp-taxonomy-contracts = "0.1.0"
+speedyspec-wp-users-contracts = "0.1.0"
 speedyspec-wp-text-contracts = "0.6.0"
 speedyspec-wp-text-diff = "0.3.0"
 speedyspec-wp-text-diff-contracts = "0.3.0"
@@ -111,8 +112,10 @@ speedyspec-wp-posts-php = { path = "server/crates/speedyspec-wp-posts-php" }
 speedyspec-wp-posts-contracts.workspace = true
 # The meta and date query classes and get_meta_sql(), booted with the database areas.
 speedyspec-wp-query-php = { path = "server/crates/speedyspec-wp-query-php" }
-# The taxonomy registry, booted last with the database areas.
+# The taxonomy registry, booted with the database areas.
 speedyspec-wp-taxonomy-php = { path = "server/crates/speedyspec-wp-taxonomy-php" }
+# Roles and capability mapping, booted after the taxonomy registry with the database areas.
+speedyspec-wp-users-php = { path = "server/crates/speedyspec-wp-users-php" }
 speedyspec-wp-options-php = { path = "server/crates/speedyspec-wp-options-php" }
 # The text, content and transport ports (ports.rs), declared by every worker.
 speedyspec-wp-utf8-php = { path = "server/crates/speedyspec-wp-utf8-php" }

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\is_super_admin"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [is_super_admin()](/speedyspec/identity/is_super_admin/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L419" hash="13e933dcc619e535092495b31d387b3d425c454fa2a92660432800b5fe68b4a9"/>
+
+The current user for a falsy id; on multisite, whether the user's login is in `get_super_admins()` (strict `in_array`); on a single site, whether the user has `delete_users`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L560-L572" hash="6f66a05b7541bfe7c4513d9d6758d1e8e10a8d0fd1b8f1f0e9c4187b47de41fd"/> <Ev scenario="super_admins" area="users-capabilities"/> <Ev scenario="super_admins_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

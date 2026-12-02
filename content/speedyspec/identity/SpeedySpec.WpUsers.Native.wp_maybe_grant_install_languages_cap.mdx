@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_maybe_grant_install_languages_cap"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_maybe_grant_install_languages_cap()](/speedyspec/identity/wp_maybe_grant_install_languages_cap/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L434" hash="0d758d46d296902de53e52b3f33e92ea7892b5896533306711f3eebb79cb0fbe"/>
+
+Grants `install_languages` to anyone who can update core or install plugins or themes. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L592-L595" hash="6ef8bb451e668fb19d6fb8456b051d47d8e680c1b6b4f0e993e23c51eaf6266d"/> <Ev scenario="grants" area="users-capabilities"/> <Ev scenario="grants_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

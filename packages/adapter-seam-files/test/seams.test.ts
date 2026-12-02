@@ -67,6 +67,26 @@ describe('SeamFiles', () => {
     rmSync(dir, { recursive: true });
   });
 
+  test('ported_symbols_lists_the_native_functions_and_classes_of_an_unported_seam', async () => {
+    const dir = only('ported-symbols', 'a');
+    const [a, p] = await new SeamFiles(dir).all();
+    rmSync(dir, { recursive: true });
+    expect(a?.portedSymbols).toBeUndefined();
+    expect(p).toMatchObject({ ported: false, portedSymbols: ['function:native_one', 'class:Native_Class'] });
+  });
+
+  test('ported_symbols_is_refused_in_a_ported_seam', async () => {
+    const dir = only('ported-symbols-ported');
+    await expect(new SeamFiles(dir).all()).rejects.toThrow('ported-symbols-ported/seam.yaml: "ported_symbols" is for a seam that is not ported; every symbol of a ported seam is native');
+    rmSync(dir, { recursive: true });
+  });
+
+  test('ported_symbols_refuses_a_method', async () => {
+    const dir = only('ported-symbols-method');
+    await expect(new SeamFiles(dir).all()).rejects.toThrow('ported-symbols-method/seam.yaml: "ported_symbols" lists method:Native_Class::run; list functions and classes (a class\'s methods come with it)');
+    rmSync(dir, { recursive: true });
+  });
+
   test('fork_fields_are_refused', async () => {
     const dir = only('forked');
     await expect(new SeamFiles(dir).all()).rejects.toThrow("forked/seam.yaml: forkPackages is no longer supported; list the seam's WordPress files");

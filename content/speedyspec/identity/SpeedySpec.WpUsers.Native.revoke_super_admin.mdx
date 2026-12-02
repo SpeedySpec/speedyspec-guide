@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\revoke_super_admin"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [revoke_super_admin()](/speedyspec/identity/revoke_super_admin/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L429" hash="fd78343db8a35936fa82e20e8b8158dd96347b888713462c40ed995aafa274c9"/>
+
+`false` with the `$super_admins` global set or on a single site; otherwise `revoke_super_admin` fires, a listed user is removed from `site_admins` and `revoked_super_admin` fires. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L583-L590" hash="5ca975ab6f80e7feacba495b171c1328e116829116d18fa816f519199ab44a33"/> <Ev scenario="super_admins" area="users-capabilities"/> <Ev scenario="super_admins_multisite" area="users-capabilities"/> <Ev scenario="throws_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\call_in"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `$object->$method( ...$args )` from inside its class, so a protected method runs and an override wins. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L52-L56" hash="374d6a6076cb72a56f444cab9e89fd7506ec5c1513af19fde3bd279c8e2bdd45"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>
