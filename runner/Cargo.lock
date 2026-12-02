@@ -3125,6 +3125,7 @@ dependencies = [
  "speedyspec-secrets-options",
  "speedyspec-secrets-php",
  "speedyspec-secrets-sodium",
+ "speedyspec-secrets-vault",
  "speedyspec-transport",
  "speedyspec-transport-contracts",
  "speedyspec-wp-cron",
@@ -3473,6 +3474,19 @@ version = "0.1.0"
 dependencies = [
  "libsodium-sys-stable",
  "speedyspec-secrets-contracts",
+]
+
+[[package]]
+name = "speedyspec-secrets-vault"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "serde",
+ "serde_json",
+ "speedyspec-secrets-contracts",
+ "speedyspec-secrets-vault",
+ "tempfile",
+ "ureq",
 ]
 
 [[package]]
