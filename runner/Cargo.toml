@@ -132,6 +132,7 @@ speedyspec-secrets-contracts = "0.1.0"
 speedyspec-secrets-options = { path = "server/crates/speedyspec-secrets-options" }
 speedyspec-secrets-php = { path = "server/crates/speedyspec-secrets-php" }
 speedyspec-secrets-sodium = { path = "server/crates/speedyspec-secrets-sodium" }
+speedyspec-secrets-vault = { path = "server/crates/speedyspec-secrets-vault" }
 speedyspec-operation-contracts.workspace = true
 speedyspec-operation-php = { path = "server/crates/speedyspec-operation-php" }
 speedyspec-transport = { path = "server/crates/speedyspec-transport" }
