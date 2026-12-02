@@ -500,7 +500,7 @@ speedyspec-wp-query-contracts 0.2.1. The runner takes the new contracts version.
 
 ## The Secrets API (2026-12-01)
 
-speedyspec-server `89d642d5` (the head of PR #178, phase 2 of the Secrets API) adds SpeedySpec's Secrets API, which
+speedyspec-server `29f892c7` (PR #178, phase 2 of the Secrets API) adds SpeedySpec's Secrets API, which
 follows the [proposal for WordPress 7.2](https://make.wordpress.org/core/2026/08/25/proposal-a-secrets-api-for-wordpress-7-2/)
 ([Trac #66187](https://core.trac.wordpress.org/ticket/66187)) under SpeedySpec's names. The guide pins
 speedyspec-platform at `2af4005a`, with speedyspec-secrets-contracts 0.1.0 and speedyspec-wp-options-contracts 0.2.0
