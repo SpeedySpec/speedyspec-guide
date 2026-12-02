@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_remove_role"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::remove_role()](/speedyspec/identity/class/wp_roles/#remove_role) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L305" hash="deda8a2bf6a38437dae8ba6419d51196078759461ab142d8c7b2c311f0338374"/>
+
+Nothing unless `role_objects` has the role; otherwise it leaves `role_objects`, `role_names` and `roles`, the option is saved when `use_db`, and a `default_role` option naming the role is reset to `subscriber`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L244-L277" hash="a89595294f39e1256a362f99ba8f156c39bd0b95ce43cc95998ad9d29306f36a"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

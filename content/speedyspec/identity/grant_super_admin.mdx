@@ -1,0 +1,12 @@
+---
+symbol: "function:grant_super_admin"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the users port: capabilities.php's `grant_super_admin()` is a line of PHP over `SpeedySpec\WpUsers\Native\grant_super_admin`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L422-L425" hash="1f5cc37324240e3e692c4bb47fe1260867d08e0b791d181f45f00a47f908450a"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L574-L581" hash="89a34479942af0e7db9eca275d1d9105777c0fe6e576b3e2ed57e1c757268e5e"/>
+
+`false` with the `$super_admins` global set or on a single site; otherwise `grant_super_admin` fires, a user not yet listed is added to `site_admins` and `granted_super_admin` fires. <Ev source="ss:crates/speedyspec-wp-users/src/super_admins.rs#L85-L117" hash="b6b115de3aba1763d18aeae9ac7ab263c8519c3d54694a16fcec81f34c6df218"/> <Ev scenario="super_admins" area="users-capabilities"/> <Ev scenario="super_admins_multisite" area="users-capabilities"/> <Ev scenario="throws_multisite" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users::recorded::super_admin_steps_replay"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

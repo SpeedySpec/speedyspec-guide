@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Capabilities"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Capabilities` port: `map_meta_cap( $cap, $user_id, $args )` and `is_super_admin( $user )` for Rust callers. The natives don't call it; it is for a runtime feature checking capabilities from Rust. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L47-L51" hash="49be0312bd33627bf6ce26341402aee55f5f8c53efdcd17d30d3e3c1e0b33561"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/capabilities/surface.rs#L17-L33" hash="f9fe1495ed81d408e161b74e53e8367eb284678f140179ff8ffe316f908cee83"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Capabilities` (the contracts' `CAPABILITIES`) in the container. The default binding is `NativeCapabilities`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L130-L134" hash="175166a28a41513d21bb1e24f7631920973f693fb1cb2f513651c23b1d85d00e"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

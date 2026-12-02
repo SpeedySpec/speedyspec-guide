@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Notices"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Notices` port: `doing_it_wrong()`, `deprecated_function()` and `deprecated_hook()`, WordPress's developer notices. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L118-L138" hash="99074d6588d636fb845192550270afaaf84bb7e51baabaea0e4ac1c93b6d48cd"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/capabilities/ports.rs#L164-L185" hash="e73bd34c4a56b934925e472407c47db11ffca7cda29528798fabf2809cfe0344"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Notices` (the contracts' `NOTICES`) in the container. The default binding is `PhpNotices`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L181-L185" hash="8e823600fb6eeb63a09b4462f5562313cc2ae48144369fa3582417df0e5d5579"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

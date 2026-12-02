@@ -1,0 +1,14 @@
+---
+symbol: "function:add_role"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the users port: capabilities.php's `add_role()` is a line of PHP over `SpeedySpec\WpUsers\Native\add_role`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L402-L405" hash="057e21d988803290b1cedb3c821de291725e290546bf0b76933f7bdc2c95380d"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L534-L545" hash="ca5463159c253fea00242cc4a4a3c3c3d58266e6fb76735dfa22bd30e50def99"/>
+
+`null` for an `empty()` role (`''` and `'0'` among them), else `wp_roles()->add_role( … )`: a role `roles` already has is `null` too; a list of capabilities becomes `array_fill_keys( $caps, true )`; the option is saved unless `use_db` is false; the answer is the new `WP_Role`. <Ev source="ss:crates/speedyspec-wp-users/src/roles.rs#L50-L70" hash="878412acfcf272525a4d9404fa75e0ac31e5cd450d8bde7015f2693530137c2b"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/> <Ev scenario="roles_multisite" area="users-capabilities"/>
+
+With a `$wp_user_roles` global, `use_db` is false and no option is written; the example runs on both sides. <Ev example="identity/add_role/roles-from-a-global"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users::roles::add_role_refuses_empty_and_existing"/> <Ev test="speedyspec-wp-users::roles::add_role_fills_numeric_capabilities"/> <Ev test="speedyspec-wp-users::roles::add_role_without_db_writes_nothing"/> <Ev test="speedyspec-wp-users::recorded::role_rules_replay"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

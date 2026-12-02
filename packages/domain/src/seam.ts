@@ -19,6 +19,12 @@ export interface Seam {
    * symbol in it needs a WordPress page and a SpeedySpec page, and examples of its symbols may run on the runtime.
    */
   portedFiles?: string[];
+  /**
+   * Functions and classes of an unported seam that are native although their file is not wholly native (seam.yaml
+   * `ported_symbols`): each must be a member of the seam, each needs a WordPress page and a SpeedySpec page, and
+   * examples of them, or of a listed class's methods, may run on the runtime.
+   */
+  portedSymbols?: string[];
   roles: Record<string, string[]>;
   edges: Edge[];
   /** WordPress files an example of this seam loads first, on the WordPress side (relative to the release). */

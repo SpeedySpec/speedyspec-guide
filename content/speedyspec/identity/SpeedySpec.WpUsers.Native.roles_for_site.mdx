@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_for_site"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::for_site()](/speedyspec/identity/class/wp_roles/#for_site) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L340" hash="ca0fe1147c25df25fe793eb9a25e39088760ea6467121ae5dd4f4c7fa2364b55"/>
+
+Sets `site_id` (the current blog for an empty id, else its absolute value) and `role_key` (`$wpdb->get_blog_prefix( $site_id ) . 'user_roles'`); keeps the roles when they are set and `use_db` is false; otherwise `roles` is `$this->get_roles_data()` and `$this->init_roles()` runs, both through PHP dispatch. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L368-L403" hash="9e3da970470caddb6189635906632cd388258d28dc2437130c4953d41fcd2218"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_live_mutation" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/> <Ev scenario="roles_multisite" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

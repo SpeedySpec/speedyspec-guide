@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\unhook_switch"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `remove_action( 'switch_blog', 'wp_switch_roles_and_user', 1 )`, as `get_roles_data()` does. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L76-L80" hash="be591cf62c79c55efaf6f777c234fe4574db69a75061f55684cbbd824bf2e83c"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>

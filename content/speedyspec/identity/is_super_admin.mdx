@@ -1,0 +1,12 @@
+---
+symbol: "function:is_super_admin"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the users port: capabilities.php's `is_super_admin()` is a line of PHP over `SpeedySpec\WpUsers\Native\is_super_admin`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L417-L420" hash="6043ae47f91085947adb14b2d426edc4edf81b7d48f4cc4d0ef4fbe87fd8ed91"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L560-L572" hash="6f66a05b7541bfe7c4513d9d6758d1e8e10a8d0fd1b8f1f0e9c4187b47de41fd"/>
+
+The current user for a falsy id; on multisite, whether the user's login is in `get_super_admins()` (strict `in_array`); on a single site, whether the user has `delete_users`. <Ev source="ss:crates/speedyspec-wp-users/src/super_admins.rs#L32-L47" hash="39293b2b9439cccebb2cba254cfeceb1522372a6f96bd0b4e8d2c28642a39280"/> <Ev scenario="super_admins" area="users-capabilities"/> <Ev scenario="super_admins_multisite" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users::recorded::super_admin_steps_replay"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

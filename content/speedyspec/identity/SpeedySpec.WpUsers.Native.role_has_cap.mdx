@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\role_has_cap"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Role::has_cap()](/speedyspec/identity/class/wp_role/#has_cap) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L378" hash="45fb6a2a3397902cc0f1db4b72b183609b4627d06e8ce7e7405566d020d5eaa4"/>
+
+The `role_has_cap` filter with the role's capabilities, `$cap` and its name; the filtered grant when it isn't `empty()`, else `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L475-L499" hash="610aed18020dc878f0a28ab75ff8f67ce91fba04a92ec020765061cf3a19e108"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_live_mutation" area="users-capabilities"/> <Ev scenario="throws" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

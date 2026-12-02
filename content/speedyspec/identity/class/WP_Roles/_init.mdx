@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Roles::_init"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Roles` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\roles_init_deprecated`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L288-L291" hash="6970379be30c9ee79ec072f80df62b423d3b2b155c9095153862ddcd673b5d3a"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L199-L202" hash="94843edd29fbf1ea6500542d06fc579d4079ce0c380445cbce34fc27d2aaac63"/>
+
+`_deprecated_function( 'WP_Roles::_init', '4.9.0', 'WP_Roles::for_site()' )` through the `Notices` port, then `$this->for_site()`. <Ev scenario="roles" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

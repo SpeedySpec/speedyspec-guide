@@ -66,6 +66,17 @@ describe('ExampleFiles', () => {
     expect((await new ExampleFiles(portedDir, await new SeamFiles(portedDir).all()).all()).examples).toEqual([]);
   });
 
+  test('an_example_of_a_ported_symbol_or_its_class_methods_may_run_on_the_runtime', async () => {
+    const dir = join(import.meta.dir, '..', '..', '..', 'tests', 'fixtures', 'examples-ported-symbols');
+    const { examples, problems } = await new ExampleFiles(dir, await new SeamFiles(dir).all()).all();
+    expect(examples.map((e) => e.id)).toEqual(['identity/class--Native_Class--run/a', 'identity/native_one/a']);
+    // still_php() and Other_Class are in the seam's files but not listed: their examples run on WordPress only.
+    expect(problems.map((p) => p.where.split('/examples/')[1] + ': ' + p.message)).toEqual([
+      "class--Other_Class--run/a.expect.json: runs on runtime, but the identity seam is not ported and its symbol is in none of the seam's ported_files or ported_symbols",
+      "still_php/a.expect.json: runs on runtime, but the identity seam is not ported and its symbol is in none of the seam's ported_files or ported_symbols",
+    ]);
+  });
+
   test('example_folders_match_the_site', async () => {
     // The examples gate and the site must name a symbol's folder alike, or a ported file's runtime example is refused
     // or shown under the wrong symbol. The site's function is called, over every symbol of the query seam's ported

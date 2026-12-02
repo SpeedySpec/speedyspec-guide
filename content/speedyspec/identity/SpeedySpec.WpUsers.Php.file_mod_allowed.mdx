@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\file_mod_allowed"
+verdict: new-in-speedyspec
+---
+
+A helper the PHP adapters of the users ports call in PHP; not for plugins. `wp_is_file_mod_allowed( $context )`, or `! DISALLOW_FILE_MODS` with no filter. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L206-L213" hash="e6f43ad1667e722d9fce0b608e14c27959c80a7a04e3d1a61f5630fbba9ce3ca"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>

@@ -1,0 +1,5 @@
+name: Identity
+job: Fixture seam, not ported, with a native function and class in files that are not wholly native.
+ported: false
+files: ["wp-includes/mixed.php", "wp-includes/class-native.php"]
+ported_symbols: ["function:native_one", "class:Native_Class"]

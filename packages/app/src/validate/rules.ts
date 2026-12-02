@@ -172,6 +172,36 @@ export const PortedFileCovered: Rule = {
   },
 };
 
+/** Each of a seam's `ported_symbols` is one of its members, so a typo or another seam's symbol can't be marked native. */
+export const PortedSymbolInSeam: Rule = {
+  id: 'PortedSymbolInSeam',
+  async check(ctx) {
+    const f: Failure[] = [];
+    for (const seam of ctx.seams) {
+      for (const id of seam.portedSymbols ?? []) {
+        if (ctx.assignment.seamOf[id] !== seam.id) f.push({ rule: this.id, where: `seams/${seam.id}/seam.yaml`, message: `lists ${id} as ported, but it is not a symbol of the ${seam.id} seam` });
+      }
+    }
+    return f;
+  },
+};
+
+/** A ported symbol is documented as a ported file's symbols are: it has a WordPress page and a SpeedySpec page. */
+export const PortedSymbolCovered: Rule = {
+  id: 'PortedSymbolCovered',
+  async check(ctx) {
+    const has = (section: 'wordpress' | 'speedyspec', id: string) => ctx.pages.some((p) => p.section === section && p.symbol === id);
+    const f: Failure[] = [];
+    for (const seam of ctx.seams) {
+      for (const id of [...(seam.portedSymbols ?? [])].sort()) {
+        const missing = [!has('wordpress', id) && 'WordPress', !has('speedyspec', id) && 'SpeedySpec'].filter(Boolean);
+        if (missing.length > 0) f.push({ rule: this.id, where: id, message: `is ported in the ${seam.id} seam: needs a WordPress page and a SpeedySpec page (missing: ${missing.join(', ')})` });
+      }
+    }
+    return f;
+  },
+};
+
 /**
  * A seam listed in `requireWordPressCoverage` is documented on its WordPress side: every member but a method has a
  * WordPress page, and every function has an example that ran and passed on WordPress.

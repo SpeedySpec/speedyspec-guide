@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\roles_add_cap"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Roles::add_cap()](/speedyspec/identity/class/wp_roles/#add_cap) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L310" hash="a7f9b406859c67d501b5168fbb292c8abcbcab118002135c4811c5440c4c0f1b"/>
+
+`roles[ $role ]['capabilities'][ $cap ] = $grant` when `roles` has the role, then the whole `roles` array is saved when `use_db`, so a plugin's direct change to `roles` is saved with it. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L299-L302" hash="8f9a0a5a986105a6dd36ed57331809efced445d570640dfc42659991c9472931"/> <Ev scenario="roles" area="users-capabilities"/> <Ev scenario="roles_live_mutation" area="users-capabilities"/> <Ev scenario="roles_global_override" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

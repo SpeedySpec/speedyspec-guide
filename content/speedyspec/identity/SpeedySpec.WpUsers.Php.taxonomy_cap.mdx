@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\taxonomy_cap"
+verdict: new-in-speedyspec
+---
+
+A helper the PHP adapters of the users ports call in PHP; not for plugins. `get_taxonomy( $taxonomy )->cap->$name`, wrapped: `array( $value )`, or null with no taxonomy. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L180-L185" hash="d8259253afbd3293dd0cb1210bcc7d06a89b51f66b0963c535738f7c68dd68ea"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/>

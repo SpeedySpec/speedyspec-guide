@@ -1,0 +1,5 @@
+name: Ported symbols, a method
+job: Fixture seam that lists a method as a ported symbol.
+ported: false
+files: ["p/class-roles.php"]
+ported_symbols: ["method:Native_Class::run"]

@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_Role::__construct"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Role` at the start of every request; the constructor is WordPress's own two assignments, `name` and `capabilities`, since it holds no rule. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L360-L364" hash="7351cea411d07fc59afdec0fdd5e1ad68743912745c906803928f383e02c78e4"/> <Ev scenario="roles" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

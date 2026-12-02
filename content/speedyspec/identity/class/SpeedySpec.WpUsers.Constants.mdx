@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Constants"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Constants` port: `is_true( $name )`: `defined( $name ) && constant( $name )`, for `DISALLOW_FILE_EDIT`, `DISALLOW_UNFILTERED_HTML`, `ALLOW_UNFILTERED_UPLOADS` and the rest. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L87-L90" hash="d17267e366339f0a6a1345cb1ac9ec5abb29cd9c5300052d14c9d5564c85a60f"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/capabilities/ports.rs#L117-L121" hash="ee31f2b24ad3922cf863e8144beeb2bbd190ecd27e14803f5e180be3f9ad40eb"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Constants` (the contracts' `CONSTANTS`) in the container. The default binding is `PhpConstants`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L165-L169" hash="e30ca2547b7746f2c0f48a71a52e1c51d2e0b24246f3f4b22e47894a4a4c229c"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

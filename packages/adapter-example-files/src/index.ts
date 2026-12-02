@@ -1,12 +1,14 @@
 import type { ExampleProblem, ExampleSource } from '@speedyspec-guide/contracts';
-import { type Example, type ExampleOutcome, SIDES, type Seam, type Side } from '@speedyspec-guide/domain';
+import { type Example, type ExampleOutcome, exampleFolder, SIDES, type Seam, type Side } from '@speedyspec-guide/domain';
 import { existsSync } from 'node:fs';
 import { join, sep } from 'node:path';
 
 /**
  * Examples in `<seams>/<seam>/examples/<symbol>/<name>.php`, each with `<name>.expect.json` beside it. `fileOf` gives
  * the WordPress file of the symbol an example folder names (from `inventory-wp.json`), so an example of a symbol in
- * one of an unported seam's `ported_files` may run on the runtime; without it, only a ported seam's examples may.
+ * one of an unported seam's `ported_files` may run on the runtime; without it, only a ported seam's examples may. An
+ * example of one of an unported seam's `ported_symbols`, or of a method of a class listed there, may run on the
+ * runtime too.
  */
 export class ExampleFiles implements ExampleSource {
   constructor(
@@ -41,7 +43,7 @@ export class ExampleFiles implements ExampleSource {
         continue;
       }
       const expectFile = join(this.seamsDir, expectRel);
-      const native = seam.ported || (seam.portedFiles ?? []).includes(this.fileOf(symbol) ?? '');
+      const native = seam.ported || (seam.portedFiles ?? []).includes(this.fileOf(symbol) ?? '') || isPortedSymbol(seam, symbol);
       const parsed = read(await Bun.file(expectFile).text(), seam, native);
       if (typeof parsed === 'string') {
         problems.push({ where: expectFile, message: parsed });
@@ -51,6 +53,14 @@ export class ExampleFiles implements ExampleSource {
     }
     return { examples, problems };
   }
+}
+
+/** Whether an example folder names one of the seam's `ported_symbols`, or a method of a class listed there. */
+function isPortedSymbol(seam: Seam, folder: string): boolean {
+  return (seam.portedSymbols ?? []).some((id) => {
+    const own = exampleFolder(id);
+    return folder === own || (id.startsWith('class:') && folder.startsWith(`${own}--`));
+  });
 }
 
 /** The sides and expected outcome in an `.expect.json`, or what is wrong with it. */
@@ -72,6 +82,7 @@ function read(text: string, seam: Seam, native: boolean): { sides: Side[]; multi
   if (data.multisite !== undefined && typeof data.multisite !== 'boolean') return '"multisite" must be true or false';
   if (data.multisite === true && (data.sides.length !== 1 || data.sides[0] !== 'wordpress')) return '"multisite" runs on wordpress only: its sides must be ["wordpress"]';
   if (data.sides.includes('runtime') && !native) {
+    if (seam.portedSymbols !== undefined) return `runs on runtime, but the ${seam.id} seam is not ported and its symbol is in none of the seam's ported_files or ported_symbols`;
     return seam.portedFiles === undefined ? `runs on runtime, but the ${seam.id} seam is not ported` : `runs on runtime, but the ${seam.id} seam is not ported and its symbol is in none of the seam's ported_files`;
   }
   return {

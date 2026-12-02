@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\role_remove_cap"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Role::remove_cap()](/speedyspec/identity/class/wp_role/#remove_cap) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L373" hash="36c515eb21bfcc71f15ef299973250a94f2d44c9b428a08d0fef711130cd71c5"/>
+
+`unset( capabilities[ $cap ] )` on the object, then `wp_roles()->remove_cap( $this->name, $cap )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L462-L473" hash="69160d223465ec9bfb1fb5cf20cb3b9aa95fef8750634b2574d2c57a10c078a8"/> <Ev scenario="roles" area="users-capabilities"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

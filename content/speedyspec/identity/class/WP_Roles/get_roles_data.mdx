@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Roles::get_roles_data"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Roles` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\roles_get_roles_data`. <Ev source="ss:crates/speedyspec-wp-users-php/src/roles.php#L348-L351" hash="86bcedadc1a85d143314c240661586f993a7d598b205f76e03c6a5e421f38038"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L410-L437" hash="c9c4eab5c0ba70b6378c3bb6e531886c539a4b6233f4b9f38cceb71438c8faeb"/>
+
+A non-empty `$wp_user_roles` global; on multisite, another site's option through `get_blog_option()`, with `wp_switch_roles_and_user` taken off `switch_blog` meanwhile and put back with two arguments; else the current site's option through the `RoleStore` port. <Ev scenario="roles_global_override" area="users-capabilities"/> <Ev scenario="roles_multisite" area="users-capabilities"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-capabilities` replay through the natives (26 scenarios, 1,955 steps, on a single site; 18 scenarios, 1,296 steps, on multisite), and by WordPress's own `Tests_User_Capabilities`, `Tests_User_MapMetaCap`, `Tests_User_MapMetaCapDisallowUnfilteredHtml` and `Tests_User_wpRoles` (copied from 7.2-RC2), which pass on a single site and on multisite; two of their tests are not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
