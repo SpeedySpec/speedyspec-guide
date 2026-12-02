@@ -506,7 +506,7 @@ speedyspec-wp-query-contracts 0.2.1. The runner takes the new contracts version.
 
 ## Vault and OpenBao for the Secrets API (2026-12-01)
 
-speedyspec-server `34aa773e` (the head of PR #180, phase 3 of the Secrets API) adds `speedyspec-secrets-vault`: a KV v2
+speedyspec-server `44a466ae` (PR #180, phase 3 of the Secrets API) adds `speedyspec-secrets-vault`: a KV v2
 storage (`SPEEDYSPEC_SECRETS_STORAGE=vault`) and a Transit keyring (`SPEEDYSPEC_SECRETS_KEYRING=vault-transit`),
 configured from `SPEEDYSPEC_SECRETS_VAULT_*` variables with the standard `VAULT_*` ones as fallbacks. It adds no PHP
 symbols. The runner's copy of `secrets.rs` follows the runtime's, and the runner links the new crate. The secrets
