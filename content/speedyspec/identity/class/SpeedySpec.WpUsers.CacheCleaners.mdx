@@ -5,7 +5,7 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-The PHP twin of the users contracts' `CacheCleaners` port: `clean_post_cache( $id )` and `clean_bookmark_cache( $id )`, for the posts and links `remove_user_from_blog()` moves to another author. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L257-L262" hash="d4af415f86dc8e3b430850d8bb4899780bf642013a9cf1ae8f843fed4f855086"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/ports.rs#L27-L33" hash="c59284a6a3b64d6044a9f8980df119123b4a261162e26f01993ab48beb978942"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+The PHP twin of the users contracts' `CacheCleaners` port: `clean_post_cache( $id )` and `clean_bookmark_cache( $id )`, for the posts and links `remove_user_from_blog()` moves to another author. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L257-L262" hash="d4af415f86dc8e3b430850d8bb4899780bf642013a9cf1ae8f843fed4f855086"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/ports.rs#L44-L50" hash="c59284a6a3b64d6044a9f8980df119123b4a261162e26f01993ab48beb978942"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
 
 ## Override
 

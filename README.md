@@ -598,12 +598,13 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 
 ## The admin API's shell (2026-12-03)
 
-speedyspec-server `33a55d69` (the head of `feat/admin-shell`, phase 2 of the admin API) serves the detached admin's
-shell, and the guide pins speedyspec-platform at `17a5859b` (`feat/admin-shell-contracts`: admin-contracts 0.1.1, the
-screen, scripts and sites contracts, and the users contracts' sign-in, session and nonce ports). Neither commit is
-released or on `main` yet: the PR that merges them re-pins, and re-runs the `reflect` stage. Until then the citations
-were checked against a merge of each branch with the previous pins (`5870b370`, `2d73fa49`), so the users port's pages
-keep theirs.
+speedyspec-server `fecaa8ab` (the head of `feat/admin-shell`, phase 2 of the admin API) serves the detached admin's
+shell, and the guide pins speedyspec-platform at `8fa971c6` (`feat/admin-shell-contracts` with `main` merged in:
+admin-contracts 0.1.1, the screen, scripts and sites contracts, and users-contracts 0.4.1 with the admin shell's
+sign-in, session, nonce and `UserProfiles` ports beside the users port's `Users` read surface). Neither commit is
+released or on `main` yet: the PR that merges them re-pins, and re-runs the `reflect` stage. Until then the server's
+citations were checked against a merge of its branch with the previous server pin (`5870b370`), so the users port's
+pages keep theirs.
 
 - **The admin seam:** `wp_admin_redirect_target()` and `WP_Admin_Page_Redirect` have pages (new in SpeedySpec), and the
   area's 16 private hook callbacks are listed in the seam; the rest-api seam lists the two CORS natives. They are in
@@ -620,7 +621,7 @@ keep theirs.
   sites).
 - **New contract seams:** `screen`, `scripts` and `sites`, which the platform crates' READMEs link to, hold only their
   contracts crates; the identity architecture page gains the users contracts' `Authentication`, `SessionTokens`,
-  `SessionChanges` and `Nonces`.
+  `SessionChanges`, `Nonces` and `UserProfiles` (the display name comes from the users port's `Users`).
 - **Phase 1's pages:** the menu functions lose their "no core menu" difference (`wp-admin/menu.php`'s items are ported,
   so hook names and positions are WordPress's), `register_admin_page()` keeps its screen callbacks and any component
   string, and a `data_callback` gets a `WP_REST_Request`.
