@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\delete_user_option"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [delete_user_option()](/speedyspec/identity/delete_user_option/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L381" hash="55f9e94742fd96f233c542cdbf99d2fb0fa95a7b2624b64d4b159470ac0d1c87"/>
+
+`delete_user_option( $user_id, $option_name, $is_global )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L859-L863" hash="b53829e811ad4ee354743f176dacfa022d75c01452846428399818e1e85cb980"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

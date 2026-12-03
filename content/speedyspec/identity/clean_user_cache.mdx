@@ -1,0 +1,14 @@
+---
+symbol: "function:clean_user_cache"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `clean_user_cache()` is a line of PHP over `SpeedySpec\WpUsers\Native\clean_user_cache`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L429-L432" hash="1e6dccbaa5d0a118e0fcde07dccebcd1cf949577f09bccdbe14123e8d184361a"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1056-L1058" hash="907fda8f26d5805fefa8cb0f88313c0c073377aff40c27cde25a9c42d1759464"/>
+
+An id builds `new WP_User( $id )`, which reads the cache it then deletes. It deletes the user's `users`, `userlogins`, `userslugs`, `useremail` and `user_meta` entries, sets the `users` group's `last_changed`, and fires `clean_user_cache` with the id and the user. <Ev scenario="cache_clean" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

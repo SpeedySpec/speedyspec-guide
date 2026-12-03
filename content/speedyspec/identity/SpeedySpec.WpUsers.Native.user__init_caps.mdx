@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user__init_caps"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::_init_caps()](/speedyspec/identity/class/wp_user/#_init_caps) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L290" hash="cddaa730eef4782e8d0b9cb76c7288fa995b5299250fa52783d6a86e9c8359da"/>
+
+`WP_User::_init_caps( $cap_key )`. Deprecated since 3.1.0 (the notice is raised): sets `cap_key` to the given key or the current site's `capabilities` key, reads the caps through the private `get_caps_data()` and calls `get_role_caps()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L494-L515" hash="530183ba3d069c4ceedbbb9955197118b22148d26e44677472292cf14471fb27"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

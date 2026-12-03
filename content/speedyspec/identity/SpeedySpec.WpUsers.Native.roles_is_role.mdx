@@ -7,4 +7,4 @@ Used by SpeedySpec's PHP [WP_Roles::is_role()](/speedyspec/identity/class/wp_rol
 
 `isset( role_names[ $role ] )` on the live object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L322-L325" hash="86727d24ee137eeab3c6a29e9125c26f500e3969101a90e654e99b7a4773c2d0"/> <Ev scenario="roles" area="users-capabilities"/>
 
-It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L637" hash="67a1512cc526c2bf301f0a4108abdd73c849ca2654245270b46952187c0b51a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::roles::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

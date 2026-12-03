@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_to_array"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::to_array()](/speedyspec/identity/class/wp_user/#to_array) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L280" hash="f00d5bfc60ae81092f82714d4e720e4813bb2f3c553f79e3713bc8a6ed72528d"/>
+
+`WP_User::to_array()`: `get_object_vars( $this->data )`. `get_object_vars( $this->data )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L477-L480" hash="d65496bf042e8359ff9e03c1991d6eed18e39abcd78177a9f068acb993fd1599"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

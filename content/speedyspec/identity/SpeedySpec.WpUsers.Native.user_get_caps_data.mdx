@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_get_caps_data"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::get_caps_data()](/speedyspec/identity/class/wp_user/#get_caps_data) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L365" hash="34c345dfbac04b4d031a95e0e03990fb6df75751681fe5ffa9d368ec4fed8a25"/>
+
+`WP_User::get_caps_data()`: the stored caps, or `array()` when they aren't an array. Private: the user meta under `cap_key`, or `array()` when it isn't an array. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L790-L798" hash="d4c8323d9863fa1d277aa93c743181aa5527d5fa916fdcd07436fb1f6e854f1e"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:user_can"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: capabilities.php's `user_can()` is a line of PHP over `SpeedySpec\WpUsers\Native\user_can`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L469-L472" hash="0092d8da8991e5960490b5a35f2e7cd91595f965e1ac3839291170baf130e690"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1167-L1172" hash="87c792163e06d2c614f599e269436d4a3aad6d9f769bcba5135b46f30a8c1aa1"/>
+
+A user that isn't an object is read with `get_userdata()` through the `UserById` port. One that doesn't resolve is an anonymous user, `new WP_User( 0 )` with `init( new stdClass() )`, which has no capabilities. Then `$user->has_cap( $capability, ...$args )` through PHP dispatch, so a subclass's `has_cap()` runs, and `user_has_cap` filters the user's capabilities. <Ev scenario="user_can" area="users-read"/> <Ev scenario="multisite_caps" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

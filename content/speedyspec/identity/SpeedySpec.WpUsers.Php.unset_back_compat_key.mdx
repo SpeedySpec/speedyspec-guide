@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\unset_back_compat_key"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `unset( WP_User::$back_compat_keys[ $key ] )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L54-L60" hash="94a45a1bcbdb45d7f4d2075a3fd535f16d413f3d7afd1477622d496ce463b5e7"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:get_userdata"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: pluggable.php's `get_userdata()` is a line of PHP over `SpeedySpec\WpUsers\Native\get_userdata`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L454-L457" hash="5bbb0462cc7cba33da976c1ed20b461d35c0429a3b9d52e761d669c46569c015"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1095-L1099" hash="f023cca1d94398bfb62571ee7f18e7d28625c661a7da0a78fa820adc659a80c6"/>
+
+Calls the `UserById` port bound at `SpeedySpec\WpUsers\UserById` (the contracts' `USER_BY_ID`). Its default, `NativeUserById`, is WordPress's body: `get_user_by( 'id', $user_id )`, through the `UserByField` port, as WordPress calls the pluggable function, so a rebinding of either is seen by every caller. pluggable.php's own copy is never declared: the area declares the function first, and pluggable.php declares it only when it isn't. <Ev scenario="user_can" area="users-read"/> <Ev scenario="user_construct" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,13 @@
+---
+symbol: "function:cache_users"
+---
+
+## Behaviour
+
+Loads users and their meta into the cache, those not cached yet, in two queries. <Ev source="wp:wp-includes/pluggable.php#L131-L149" hash="2a7d4eec2925743df1a2751c74866906af40d7ca18288810ac039fbed720a1bd"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-read`: <Ev scenario="cache_users" area="users-read"/>
+
+## Override
+
+Pluggable: a plugin may declare `cache_users()` before pluggable.php loads, and WordPress then uses the plugin's. <Ev source="wp:wp-includes/pluggable.php#L121" hash="3b90881f5599069baea369d3b6cdae6e7c3d6cf40ad206039540910bf5a62493"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\update_user_option"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [update_user_option()](/speedyspec/identity/update_user_option/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L376" hash="35bb0f36f7e68612e75bcc78011925d861e8329f80da728b892b2943eab89311"/>
+
+`update_user_option( $user_id, $option_name, $newvalue, $is_global )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L853-L857" hash="2030d58b4c892941d544cc19bbfd01c8098183502b48e1805f1ddb416a50e31f"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

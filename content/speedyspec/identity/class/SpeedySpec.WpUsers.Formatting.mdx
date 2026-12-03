@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Formatting"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Formatting` port: formatting.php's functions reading users reaches: `sanitize_user( $name, $strict )`, `esc_html()`, `esc_attr()`, `esc_url()` and `esc_js()`, for `get_data_by()`'s login and `sanitize_user_field()`'s contexts. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L202-L210" hash="b8211dc08841e0ce3052586f31aa97509fdff1004acb999aa697de0323b1be51"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/ports.rs#L7-L19" hash="c28d33a9dae026330ea4e6456d7367dca1bae4b838183f50ca25d0bd8f9bc954"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Formatting` (the contracts' `FORMATTING`) in the container. The default binding is `PhpFormatting`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L261-L265" hash="63e4bd2253f839269f12179fe0f819555b381de93f3b5eb5dcbfaeec1b824b5f"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

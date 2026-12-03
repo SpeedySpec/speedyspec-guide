@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\delete_user_meta"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [delete_user_meta()](/speedyspec/identity/delete_user_meta/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L406" hash="e143e7ea8a6059ca6b21f5cba866858549530c2608630a3fa2f571ffd9a81ce5"/>
+
+`delete_user_meta( $user_id, $meta_key, $meta_value )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L992-L995" hash="3f8a1397d48923a214e78ec37a52dfc3bf117dd18fb580f5250c79052da35683"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

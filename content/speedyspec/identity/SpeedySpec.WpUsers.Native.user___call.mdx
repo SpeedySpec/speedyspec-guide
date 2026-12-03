@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user___call"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::__call()](/speedyspec/identity/class/wp_user/#__call) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L285" hash="18056c19c9f51a65d612eecab63ef0e2518f0fe46a55409a0b910dbb5771f54b"/>
+
+`WP_User::__call( $name, $arguments )`: only `_init_caps`, which is protected. Only `_init_caps`, which is protected, is forwarded; any other name is WordPress's `Call to undefined method` error. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L482-L492" hash="8fba773882b3d53eb65a53cd24621f41e7f48a70d1cfc2b132fade098b9e9f53"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\set_back_compat_keys"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `WP_User::$back_compat_keys = $keys`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L46-L52" hash="980f99cbb848c8cff3bfe1f96cfa5ffad890dec96138912dccb47197b0bd51b0"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

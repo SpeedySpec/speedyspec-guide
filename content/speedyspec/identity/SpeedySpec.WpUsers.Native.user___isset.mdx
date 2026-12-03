@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user___isset"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::__isset()](/speedyspec/identity/class/wp_user/#__isset) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L245" hash="8d1dbd73139a17f4c3c78e1a5c95deb2eeeba6a837534f1db2e5e5a7aab964af"/>
+
+`WP_User::__isset( $key )`. `id` raises `_deprecated_argument( 'WP_User->id', '2.1.0', … )`; a field of `data` is set; any other name, mapped through the request's back-compat keys, asks `metadata_exists( 'user', … )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L389-L405" hash="342ee9abb494d13091b452bf5c4e3dedf4c48bff375a775e55e7a0e8c17fe9dc"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

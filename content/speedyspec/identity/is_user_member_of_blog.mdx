@@ -1,0 +1,14 @@
+---
+symbol: "function:is_user_member_of_blog"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `is_user_member_of_blog()` is a line of PHP over `SpeedySpec\WpUsers\Native\is_user_member_of_blog`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L394-L397" hash="8a280683f12d0b2bf10b369b5ab8e3ec7ea8abf4bd086fe8715054169375fc0b"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L938-L985" hash="bfbb8ccabc32569a8ed90ae81acb257bb9c548892e33de0e994b90cbb28e5f1b"/>
+
+The user defaults to the current one and the site to the current site. The membership meta key is `$wpdb->base_prefix . $blog_id . '_capabilities'`, or `$wpdb->base_prefix . 'capabilities'` for blog 1, not the site's own prefix. The `is_user_member_of_blog` filter runs only when the user and a live site resolved. <Ev scenario="membership_single" area="users-read"/> <Ev scenario="membership_multisite" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users::user_caps::membership_rules"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user___set"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::__set()](/speedyspec/identity/class/wp_user/#__set) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L255" hash="a266f42804c0a341ab4b9eccbda022f760b53dbde8d5a433dc1b568fa856e7d3"/>
+
+`WP_User::__set( $key, $value )`: into `data`, except the deprecated `id`. Writes into `data`, so `$user->user_level = 5` and `update_user_level_from_caps()` reach `to_array()`; `id` raises the notice and sets `ID`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L434-L444" hash="8c42cf64d220b12f770780fc67deff016154d2d6c6a714d9ab7072b99ccabc9f"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

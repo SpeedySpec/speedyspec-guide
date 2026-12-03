@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user___construct"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::__construct()](/speedyspec/identity/class/wp_user/#__construct) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L230" hash="ee14d9494ff0dcdbf38624cfff117cb0bd7d86937535a7367f210b1c511058df"/>
+
+`WP_User::__construct( $id, $name, $site_id )`. An id, a `WP_User` (its `ID`), a data object or a login (`$name`, when the id is empty) is read with `get_data_by()`'s rule, never a subclass's static override, since WordPress calls `self::get_data_by()`; the request's back-compat map is built from `$wpdb->prefix` at the first construction. A user found is passed to the object's own `init()`; none leaves `data` an empty `stdClass` with `ID` 0. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L325-L361" hash="cc1ed06e137b839809c7be9deac310fd0f7faea3f3af82f118193982934d1699"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\user_assign"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `$user->$property = $value` for each pair, in order, from `WP_User`'s scope. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L24-L32" hash="e7e1a42f9ee934843036220fbf3683e171e05b0cbfc2f1d13910156d49d6d30e"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

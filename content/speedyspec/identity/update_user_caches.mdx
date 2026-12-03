@@ -1,0 +1,14 @@
+---
+symbol: "function:update_user_caches"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `update_user_caches()` is a line of PHP over `SpeedySpec\WpUsers\Native\update_user_caches`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L424-L427" hash="3d01cab485c9626135a30192e2e08d8e72542c90a823e966608c546e2ff64597"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1021-L1034" hash="ca938e4eb12da1df47cc0b5af7e57a016b77f772e7fc5e8b6a2774f4038f4214"/>
+
+Adds, never sets: each entry is a `wp_cache_add()`, so an entry already cached wins. `users` holds the row by ID, and `userlogins`, `userslugs` (even for an empty nicename) and `useremail` (only for a non-empty email) map to the ID. The row is a `stdClass` with every column a string, in `SELECT *` order: `$user->data->ID` is `'5'` while `$user->ID` is `5`. A `WP_User` that doesn't exist caches nothing. <Ev scenario="cache_update" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_get_site_id"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::get_site_id()](/speedyspec/identity/class/wp_user/#get_site_id) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L360" hash="b24d3ae0622906844e8e6e9f68ba520a9fa9e37ee752a22dbc19f3daff6c8bd0"/>
+
+`WP_User::get_site_id()`. The private `site_id`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L785-L788" hash="b8552e753f0a4578832504984d2d0c54b64b00f81c1290748ad31d723f09eaf8"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

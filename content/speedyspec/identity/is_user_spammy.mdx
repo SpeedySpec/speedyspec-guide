@@ -1,0 +1,14 @@
+---
+symbol: "function:is_user_spammy"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port, on multisite only: the prepared release keeps ms-functions.php's `is_user_spammy()`, its docblock and its signature, with a body of one line returning `SpeedySpec\WpUsers\Native\is_user_spammy`. ms-functions.php loads only on multisite, so on a single site the function isn't declared, as in WordPress. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L78-L89" hash="be7ca8f77dd3d08ad6d586256b823e78444b432b89f67410b096bd3b3d9bad3e"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L134-L159" hash="83ca02298b19cbc13637e8c47068281bda08c8a48a97710a4a5ecf4fadd368b3"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1338-L1357" hash="ddbaa4923c54843df082db0cc7e70fcfd914d35c40f25a67f4ace954b99f043d"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+The user is the current one by default, a login (through `get_user_by()`) or a `WP_User`; spam is `'1' === $user->spam`, a string comparison, so the int `1` is not spam. <Ev scenario="membership_multisite" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users::user_caps::membership_rules"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

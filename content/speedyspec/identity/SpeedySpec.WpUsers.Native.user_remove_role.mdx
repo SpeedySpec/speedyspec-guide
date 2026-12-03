@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_remove_role"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::remove_role()](/speedyspec/identity/class/wp_user/#remove_role) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L305" hash="83a38e0b9d2b37502dc5ea6b7976f458326be686611b182438b41a87e3244326"/>
+
+`WP_User::remove_role( $role )`. Only a role the user has; writes the caps, refreshes them through the object's methods, and fires `remove_user_role`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L596-L607" hash="7279670f879b0268cb920880f135aa47e11830da8a5c046b5f7c858b9820c767"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

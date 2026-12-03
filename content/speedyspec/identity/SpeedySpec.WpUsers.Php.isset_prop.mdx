@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\isset_prop"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `isset( $object->$name )` from outside the object, so an undeclared name reaches `__isset`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L116-L120" hash="271eda6938d516c4c0e3ef1efc049239dfff46f36403e7b2efcbf553bde2c77a"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

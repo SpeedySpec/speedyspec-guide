@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User::level_reduction"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_level_reduction`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L313-L316" hash="c02fa3fd7b5a15fb16a21821cb7410803e9a9d192b279f5cf6b5d861d8360411"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L636-L639" hash="f0cb4aeeba13bcbe01508f41eb62fb76fdc40bb3b6d97fa4dff8d3cea7660607"/>
+
+`level_N` names a level; the higher of `$max` and `N` is kept. <Ev scenario="user_levels" area="users-read"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

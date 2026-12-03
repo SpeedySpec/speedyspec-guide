@@ -124,7 +124,7 @@ Users belong to the network, and get a role on each site they join. <Sym id="fun
 user a role on a site, and makes it their primary site if they had none. `remove_user_from_blog()` takes it away
 again. A user with no role on a site has no capabilities there, even when logged in:
 
-<Example id="multisite/add_user_to_blog/add" />
+<Example id="identity/add_user_to_blog/add" />
 
 Super admins manage the whole network. Check what they may do with `current_user_can()` and a capability such as
 `manage_network_options`, not by testing `is_super_admin()`, so the check keeps working if capabilities are mapped

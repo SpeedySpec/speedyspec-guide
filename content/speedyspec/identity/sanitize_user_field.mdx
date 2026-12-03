@@ -1,0 +1,14 @@
+---
+symbol: "function:sanitize_user_field"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `sanitize_user_field()` is a line of PHP over `SpeedySpec\WpUsers\Native\sanitize_user_field`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L419-L422" hash="8baa650cca89cb73e2306230da5d850d60b6c2e817878f0259634ad2177dba4a"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1007-L1019" hash="3141c64d3bab16cf50a9b40a1d25ebb6440150fdb613935ff8c152a78e07b7d5"/>
+
+WordPress's contexts in its order: `raw` answers the value; `edit` runs `edit_{$field}` (or `edit_user_{$field}` for a name without the `user_` prefix) and then escapes it; `db` runs the `pre_` filters; every other context runs the field filter, and `attribute` and `js` escape the result. `ID` is an int in every context. The escapers and `sanitize_user()` are reached through the `Formatting` port. <Ev scenario="field_contexts" area="users-read"/> <Ev scenario="field_filters" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-tests::rules::sanitize_field_quirks"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_for_blog"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::for_blog()](/speedyspec/identity/class/wp_user/#for_blog) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L350" hash="e041da6524b64ccff1eb928940cbfe001ade0bddf1963433e4abef9afad4bc43"/>
+
+`WP_User::for_blog( $blog_id )`. Deprecated since 4.9.0 (the notice is raised): calls the object's `for_site( $blog_id )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L751-L760" hash="8d6981fcad3d053ab0e99d063e4abe4e5e22e1e834867d553a8ae5afa4ba3135"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

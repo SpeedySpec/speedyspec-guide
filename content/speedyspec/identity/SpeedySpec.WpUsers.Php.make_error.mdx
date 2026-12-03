@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\make_error"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `new WP_Error( $code, $message, ...$data )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L200-L204" hash="3f6a17104643170e474650876343b45dcbacdc2bcda1c4a0ca867196ced08a21"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

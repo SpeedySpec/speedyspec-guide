@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\is_user_member_of_blog"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [is_user_member_of_blog()](/speedyspec/identity/is_user_member_of_blog/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L396" hash="7e9d71f518cccf1eab471ceda6c17fa29aa685a4e4711c5a00871f8d0d1a2683"/>
+
+`is_user_member_of_blog( $user_id, $blog_id )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L938-L985" hash="bfbb8ccabc32569a8ed90ae81acb257bb9c548892e33de0e994b90cbb28e5f1b"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

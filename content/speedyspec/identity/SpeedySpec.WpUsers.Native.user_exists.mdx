@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_exists"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::exists()](/speedyspec/identity/class/wp_user/#exists) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L265" hash="276ffc5f2609fcb216d69f2c22a1b8ec7034c73fd13fcb0a8150f8218d4aac9c"/>
+
+`WP_User::exists()`. `! empty( $this->ID )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L462-L465" hash="788ebd5fcea6515d7c6c87194f7c5f9bfc4f7b04cce67a14a8eb2e6f6aa06c57"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

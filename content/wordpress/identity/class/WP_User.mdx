@@ -3,3 +3,5 @@ symbol: "class:WP_User"
 ---
 
 A user on the current site: the user row in `data`, its ID, roles, capabilities and level, with user meta read through magic properties. <Ev source="wp:wp-includes/class-wp-user.php#L46-L919" hash="e82316c9f01429d3fdf07fda2b39b2b85fbd5507ae89336ac81ae1df593cad8e"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-read`: <Ev scenario="user_construct" area="users-read"/> <Ev scenario="user_magic" area="users-read"/> <Ev scenario="user_roles" area="users-read"/> <Ev scenario="user_has_cap" area="users-read"/> <Ev scenario="user_levels" area="users-read"/> <Ev scenario="data_by_fields" area="users-read"/> <Ev scenario="cache_update" area="users-read"/>

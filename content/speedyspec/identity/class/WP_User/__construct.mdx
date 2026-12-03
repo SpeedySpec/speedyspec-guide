@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User::__construct"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user___construct`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L228-L231" hash="1888ad9013eea1b98c007ef3bd726c00ce19fd9bda980da7185d1fbc94e37da8"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L325-L361" hash="cc1ed06e137b839809c7be9deac310fd0f7faea3f3af82f118193982934d1699"/>
+
+An id, a `WP_User` (its `ID`), a data object or a login (`$name`, when the id is empty) is read with `get_data_by()`'s rule, never a subclass's static override, since WordPress calls `self::get_data_by()`; the request's back-compat map is built from `$wpdb->prefix` at the first construction. A user found is passed to the object's own `init()`; none leaves `data` an empty `stdClass` with `ID` 0. <Ev scenario="user_construct" area="users-read"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

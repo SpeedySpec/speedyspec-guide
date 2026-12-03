@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_get_role_caps"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::get_role_caps()](/speedyspec/identity/class/wp_user/#get_role_caps) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L295" hash="c176c82cd1c54b8597dfa45c0d53de60ccf68469cff777f751fc489b33d5ade7"/>
+
+`WP_User::get_role_caps()`: switches only when `get_current_blog_id() !== $this->site_id`, and asks `wp_roles()`' object for each role. Switches only when `get_current_blog_id() !== $this->site_id` (strict); keeps the roles `wp_roles()` knows, merges each role's capabilities with the user's own into `allcaps`, and restores the site. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L517-L565" hash="f55aa8c34a6af03b0ba683baaae6ce78af30dd023b1cd0f4921ee9416accd3a0"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

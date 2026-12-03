@@ -1,0 +1,14 @@
+---
+symbol: "function:add_user_to_blog"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port, on multisite only: the prepared release keeps ms-functions.php's `add_user_to_blog()`, its docblock and its signature, with a body of one line returning `SpeedySpec\WpUsers\Native\add_user_to_blog`. ms-functions.php loads only on multisite, so on a single site the function isn't declared, as in WordPress. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L78-L89" hash="be7ca8f77dd3d08ad6d586256b823e78444b432b89f67410b096bd3b3d9bad3e"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L134-L159" hash="83ca02298b19cbc13637e8c47068281bda08c8a48a97710a4a5ecf4fadd368b3"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1245-L1294" hash="f03abd652dccda1663caa7cc7d59fe9c4d5d4e90991c8674707422e609fc99e0"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+Switches to the site, then: a user `get_userdata()` doesn't find is a `user_does_not_exist` error; `can_add_user_to_blog` may refuse with its own `WP_Error`, or any other value than `true` gives `user_cannot_be_added`. A user with no `primary_blog` gets this site and its domain as `source_domain`. Then the user's `set_role()` through PHP dispatch, `add_user_to_blog` fires, the user's caches are cleaned and the site's `_user_count` entry is deleted, and the site is restored. <Ev scenario="membership_add" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:_wp_get_user_contactmethods"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `_wp_get_user_contactmethods()` is a line of PHP over `SpeedySpec\WpUsers\Native\_wp_get_user_contactmethods`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L444-L447" hash="64256503a6f3e0d45c7b2b4cdcf63f23c3e636751f7847b654f0c8d568f6663b"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1076-L1079" hash="e60a7c6a70dfd6c6ba2932f8e7f250e814e1c328015d8b6e8305d362f356c31a"/>
+
+`wp_get_user_contact_methods( $user )`. <Ev scenario="user_misc" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

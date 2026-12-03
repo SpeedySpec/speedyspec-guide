@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_get_user_contact_methods"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_user_contact_methods()](/speedyspec/identity/wp_get_user_contact_methods/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L441" hash="4f5d324bbf0000aa3cb7368a98774fc417d6c2e17e16c3314c196c79b357c4d3"/>
+
+`wp_get_user_contact_methods( $user )`: `user_contactmethods` over `array()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1067-L1074" hash="ecc7d35a5775cf7656c86baf16d8617f5ffb612f4ef504e85737d7fb308127ff"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\sanitize_user_field"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [sanitize_user_field()](/speedyspec/identity/sanitize_user_field/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L421" hash="5fa9275050772662de7964cbd11505b9530b9c2ff097cbbe1ff3aa55df362430"/>
+
+`sanitize_user_field( $field, $value, $user_id, $context )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1007-L1019" hash="3141c64d3bab16cf50a9b40a1d25ebb6440150fdb613935ff8c152a78e07b7d5"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

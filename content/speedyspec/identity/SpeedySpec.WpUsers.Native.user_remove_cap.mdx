@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_remove_cap"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::remove_cap()](/speedyspec/identity/class/wp_user/#remove_cap) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L330" hash="75eb1eb598f2c20f6f6fe1e4d7ec117a4dc32fcf72274a0150d0029b3ac08edb"/>
+
+`WP_User::remove_cap( $cap )`. Does nothing for a capability the user lacks; otherwise unsets it, writes the caps and refreshes them through the object's methods. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L670-L680" hash="f12f789003e03b9ca7108fb1a1f17b1c163290753e5ae3b47c8d89dbabfefe2f"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

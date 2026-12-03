@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_cache_set_users_last_changed"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `wp_cache_set_users_last_changed()` is a line of PHP over `SpeedySpec\WpUsers\Native\wp_cache_set_users_last_changed`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L434-L437" hash="fe202d19020bfe1aa172ccb1ed6edb6e765443226d9683b299321acfd890c3a6"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1060-L1065" hash="a19a9a50fb37c4313fc22868201eed74633bc2ce0609bca9e21346800dcebee1"/>
+
+`wp_cache_set_last_changed( 'users' )`. A worker doesn't run default-filters.php, so the area hooks it when each request starts on the six actions WordPress does: `added_user_meta`, `updated_user_meta`, `deleted_user_meta`, `add_user_role`, `set_user_role` and `remove_user_role`. <Ev scenario="cache_clean" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
