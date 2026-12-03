@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_get_current_user"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_current_user()](/speedyspec/identity/wp_get_current_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L42" hash="7bd0d13b771d7ce0708b75bb00488514ffc3c47f44ea47c03bb0adb219d3ba6c"/>
+
+`wp_get_current_user()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L252-L258" hash="9d1667ffd488890546b1d8d3b44ad95f6b25d4edc6dfe4c29ff248e38ed85b2a"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

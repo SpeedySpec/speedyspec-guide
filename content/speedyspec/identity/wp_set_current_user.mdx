@@ -1,0 +1,20 @@
+---
+symbol: "function:wp_set_current_user"
+verdict: works-with-differences
+differences:
+  - summary: "A worker adds no listener to `set_current_user`: WordPress's `kses_init` and `_wp_footnotes_kses_init` stay with the kses and block areas, so the kses filters aren't set up again for the new user."
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `wp_set_current_user()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\wp_set_current_user`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L35-L38" hash="5a5727245365ca24bab24106d268a6b873c1702bd75b432d1af641d680cfbd7c"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L244-L250" hash="f3a20cf77ecd2dc908dae5a3c16e23e49833f2495ab9d92a60b180a4f243c645"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+Pluggable as a port: the PHP function always calls the `CurrentUserSetter` bound at `SpeedySpec\WpUsers\CurrentUserSetter`, so a plugin's binding replaces it for every caller, the native ones too; pluggable.php's guarded copy is never declared. The default is WordPress's body: when `$current_user` is a `WP_User` (a subclass too) whose `ID` is `(int) $id`, strictly, and `$id` isn't `null`, it answers that user and fires nothing; otherwise it makes `new WP_User( $id, $name )` the global, runs `setup_userdata()` for its `ID`, fires `set_current_user`, and answers the global as the action left it, so a listener that replaces the global changes the answer. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L107-L124" hash="f6c0987b826b9ea08de59a948f4fb2f5c5f8ee10584139d28f045b7a90bf67aa"/> <Ev scenario="set_current_user" area="users-current"/> <Ev scenario="set_current_user_unset" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+A worker hooks nothing on `set_current_user`: default-filters.php's `kses_init` and `_wp_footnotes_kses_init` belong to the kses and block supports areas, which don't add them yet, so making another user current doesn't set up the kses filters again for that user's `unfiltered_html`. <Ev source="wp:wp-includes/default-filters.php#L623" hash="78b045cdede744c4ca90ccca4a5a2a888271b83bfbe66926b7aec8a1b2022f8e"/> <Ev source="wp:wp-includes/default-filters.php#L688" hash="575956e9deee43c14ad645559b11e6d8cdd4b1b7cc95deaa90385a41a3f9f00e"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L28-L31" hash="4186882b0adf692a088167d9a45d77f2a8f89851cd1f777c9edcc03e44be9437"/>

@@ -26,8 +26,16 @@ mysql: true
 # get_userdata(), get_user_by() and cache_users(), which are ports PHP may rebind, and ms-functions.php's
 # add_user_to_blog(), remove_user_from_blog() and is_user_spammy(), which stay in the prepared ms-functions.php so
 # they exist only on multisite. The table is read through the UserRepository port (speedyspec-wp-users-sql), and the
-# rows are cached in WordPress's four user cache groups. current_user_can(), the user writes, queries, sessions and
-# requests are still WordPress's PHP, so the seam is not ported.
+# rows are cached in WordPress's four user cache groups.
+# The current user is native too (phase 3): pluggable.php's wp_set_current_user(), wp_get_current_user() and
+# is_user_logged_in(), which are ports PHP may rebind, user.php's _wp_get_current_user(), get_current_user_id() and
+# setup_userdata(), and capabilities.php's current_user_can() and current_user_can_for_site(), declared by the area's
+# current.php. PHP's $current_user and the setup_userdata() globals are authoritative: the natives read and write them
+# live. The area adds no determine_current_user callback (the users port's phase 7 adds WordPress's) and nothing on
+# set_current_user (kses and the block supports own theirs). The posts and query areas and the operation, REST,
+# abilities and XML-RPC transports read users through the users area's native adapters (NativePostUsers,
+# NativeQueryUsers and NativeIdentity behind IdentityProxy). The user writes, queries, sessions and requests are still
+# WordPress's PHP, so the seam is not ported.
 ported_symbols:
   - "function:map_meta_cap"
   - "function:wp_roles"
@@ -70,6 +78,14 @@ ported_symbols:
   - "function:add_user_to_blog"
   - "function:remove_user_from_blog"
   - "function:is_user_spammy"
+  - "function:wp_set_current_user"
+  - "function:wp_get_current_user"
+  - "function:is_user_logged_in"
+  - "function:_wp_get_current_user"
+  - "function:get_current_user_id"
+  - "function:setup_userdata"
+  - "function:current_user_can"
+  - "function:current_user_can_for_site"
 crates:
   - speedyspec-wp-users-contracts
   - speedyspec-wp-users
@@ -80,8 +96,15 @@ crates:
 # pluggable.php's get_userdata(), get_user_by() and cache_users() and ms-functions.php's add_user_to_blog(),
 # remove_user_from_blog() and is_user_spammy() are claimed here from the support and multisite seams: they are native
 # with the rest of reading users. Then the natives the classes' and functions' one-line bodies call, the PHP helpers
-# beside them, and the twins of the users contracts' ports a PHP object may implement.
+# beside them, and the twins of the users contracts' ports a PHP object may implement. pluggable.php's
+# wp_set_current_user(), wp_get_current_user() and is_user_logged_in() and the set_current_user and
+# determine_current_user hooks are claimed here from the support seam with the rest of the current user.
 symbols:
+  - "function:wp_set_current_user"
+  - "function:wp_get_current_user"
+  - "function:is_user_logged_in"
+  - "action:set_current_user"
+  - "filter:determine_current_user"
   - "function:get_userdata"
   - "function:get_user_by"
   - "function:cache_users"
@@ -171,6 +194,14 @@ symbols:
   - "function:SpeedySpec\\WpUsers\\Native\\wp_cache_set_users_last_changed"
   - "function:SpeedySpec\\WpUsers\\Native\\wp_get_password_hint"
   - "function:SpeedySpec\\WpUsers\\Native\\wp_get_user_contact_methods"
+  - "function:SpeedySpec\\WpUsers\\Native\\_wp_get_current_user"
+  - "function:SpeedySpec\\WpUsers\\Native\\current_user_can"
+  - "function:SpeedySpec\\WpUsers\\Native\\current_user_can_for_site"
+  - "function:SpeedySpec\\WpUsers\\Native\\get_current_user_id"
+  - "function:SpeedySpec\\WpUsers\\Native\\is_user_logged_in"
+  - "function:SpeedySpec\\WpUsers\\Native\\setup_userdata"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_get_current_user"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_set_current_user"
   - "function:SpeedySpec\\WpUsers\\Php\\vars"
   - "function:SpeedySpec\\WpUsers\\Php\\assign"
   - "function:SpeedySpec\\WpUsers\\Php\\set_entry"
@@ -224,6 +255,9 @@ symbols:
   - "function:SpeedySpec\\WpUsers\\Php\\user_field"
   - "function:SpeedySpec\\WpUsers\\Php\\user_props"
   - "function:SpeedySpec\\WpUsers\\Php\\wpdb_prefix"
+  - "function:SpeedySpec\\WpUsers\\Php\\is_wp_user"
+  - "function:SpeedySpec\\WpUsers\\Php\\set_global"
+  - "function:SpeedySpec\\WpUsers\\Php\\user_exists"
   - "class:SpeedySpec\\WpUsers\\Capabilities"
   - "method:SpeedySpec\\WpUsers\\Capabilities::map_meta_cap"
   - "method:SpeedySpec\\WpUsers\\Capabilities::is_super_admin"
@@ -306,3 +340,18 @@ symbols:
   - "class:SpeedySpec\\WpUsers\\CacheCleaners"
   - "method:SpeedySpec\\WpUsers\\CacheCleaners::clean_bookmark_cache"
   - "method:SpeedySpec\\WpUsers\\CacheCleaners::clean_post_cache"
+  - "class:SpeedySpec\\WpUsers\\CurrentUser"
+  - "method:SpeedySpec\\WpUsers\\CurrentUser::current"
+  - "method:SpeedySpec\\WpUsers\\CurrentUser::id"
+  - "method:SpeedySpec\\WpUsers\\CurrentUser::logged_in"
+  - "method:SpeedySpec\\WpUsers\\CurrentUser::set"
+  - "method:SpeedySpec\\WpUsers\\CurrentUser::can"
+  - "method:SpeedySpec\\WpUsers\\CurrentUser::can_for_site"
+  - "class:SpeedySpec\\WpUsers\\CurrentUserSetter"
+  - "method:SpeedySpec\\WpUsers\\CurrentUserSetter::wp_set_current_user"
+  - "class:SpeedySpec\\WpUsers\\CurrentUserGetter"
+  - "method:SpeedySpec\\WpUsers\\CurrentUserGetter::wp_get_current_user"
+  - "class:SpeedySpec\\WpUsers\\LoggedInCheck"
+  - "method:SpeedySpec\\WpUsers\\LoggedInCheck::is_user_logged_in"
+  - "class:SpeedySpec\\WpUsers\\Identity"
+  - "method:SpeedySpec\\WpUsers\\Identity::can"

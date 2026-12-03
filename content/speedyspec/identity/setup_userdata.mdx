@@ -1,0 +1,20 @@
+---
+symbol: "function:setup_userdata"
+verdict: works-with-differences
+differences:
+  - summary: "Reads the user's six properties before it assigns the globals; WordPress reads each just before assigning it, so a __get that throws leaves the globals as they were rather than half assigned."
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `setup_userdata()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\setup_userdata`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L60-L63" hash="d1b7744bbd7dc3c5f675ee85d56dd15aa792283bd14c95326cbfc39144b81f14"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L277-L281" hash="0030c24f495766528d39366678a9a9420cd5668a79f3b92f91161e965002e514"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+Sets the seven globals WordPress does, `$user_login`, `$userdata`, `$user_level`, `$user_ID`, `$user_email`, `$user_url` and `$user_identity`, in RC2's order, for the user `get_userdata()` (through the `UserById` port) finds for `$for_user_id`, or for the current user when it is empty; when no user is found, they are the empty values WordPress sets. `$userdata` is the very `WP_User` object, and the others are read from it through PHP, so a magic `__get` runs. The order and values are the Rust rules' (`userdata_globals`). <Ev source="ss:crates/speedyspec-wp-users/src/current.rs#L1-L3" hash="9001f04a5a8ef67240e43a41ec9b96b6ff2824192c042087d5230f4706c0a07d"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L175-L207" hash="c6a802bee3e5eafd0bedd899168716476355b342e1612fb61ad9627c6b961950"/> <Ev scenario="logged_in_and_ids" area="users-current"/> <Ev scenario="set_current_user" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users::current::userdata_globals_order"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+SpeedySpec reads the user's six properties first and then assigns the seven globals; WordPress reads each property just before assigning its global. A user whose magic `__get` throws therefore leaves every global as it was, where WordPress leaves the ones before the throw assigned; and a `__get` that reads those globals sees their earlier values. Users without such a `__get` see no difference. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L175-L207" hash="c6a802bee3e5eafd0bedd899168716476355b342e1612fb61ad9627c6b961950"/>

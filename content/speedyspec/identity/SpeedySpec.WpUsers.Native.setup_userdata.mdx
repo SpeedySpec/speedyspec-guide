@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\setup_userdata"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [setup_userdata()](/speedyspec/identity/setup_userdata/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L62" hash="641d54908d720debb085128589eda4032005d32e28910caab0bf1a175815e698"/>
+
+`setup_userdata( $for_user_id = 0 )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L277-L281" hash="0030c24f495766528d39366678a9a9420cd5668a79f3b92f91161e965002e514"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

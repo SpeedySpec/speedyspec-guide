@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\set_global"
+verdict: new-in-speedyspec
+---
+
+A helper the native current-user functions call in PHP; not for plugins. `$GLOBALS[ $name ] = $value`: how the current-user natives write `$current_user` and the `setup_userdata()` globals. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L9-L13" hash="fc4e0d0b8caf89e1fcafb755f6ce109b53a50ed6bd9e89be4d3ec4eeb2eddb7d"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/>

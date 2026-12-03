@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\is_user_logged_in"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [is_user_logged_in()](/speedyspec/identity/is_user_logged_in/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L47" hash="d25597b3f1a9953203f7cfd99bf882825106541814d56d3701e5c07632779eec"/>
+
+`is_user_logged_in()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L260-L267" hash="866bfd561f3ac82dba439699e566d7a8e86d58df892b105764fa14e91c071fb3"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

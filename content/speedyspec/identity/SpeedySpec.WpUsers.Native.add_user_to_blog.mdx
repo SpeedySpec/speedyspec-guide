@@ -5,6 +5,6 @@ verdict: new-in-speedyspec
 
 Used by the prepared release's ms-functions.php [add_user_to_blog()](/speedyspec/identity/add_user_to_blog/), whose body is one line returning it; not for plugins. Call the WordPress function instead.
 
-`add_user_to_blog( $blog_id, $user_id, $role )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1245-L1294" hash="f03abd652dccda1663caa7cc7d59fe9c4d5d4e90991c8674707422e609fc99e0"/>
+`add_user_to_blog( $blog_id, $user_id, $role )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1242-L1291" hash="c859085a69a751a24071d097851c7f0db1c3df186221dc5b8c87de076a216136"/>
 
 It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

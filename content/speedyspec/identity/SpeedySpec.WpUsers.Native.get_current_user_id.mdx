@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\get_current_user_id"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_current_user_id()](/speedyspec/identity/get_current_user_id/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L57" hash="f7b26c68b8c4899d0fe22e66247ceadbe98fa420953a5542b87eab3e23bc6efa"/>
+
+`get_current_user_id()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L273-L275" hash="c1c8b62c6fe420c447c896018da4f4d8b0f69d8f86fbfe3a416a23ccaac05544"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

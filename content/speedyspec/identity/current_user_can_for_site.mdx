@@ -1,0 +1,14 @@
+---
+symbol: "function:current_user_can_for_site"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `current_user_can_for_site()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\current_user_can_for_site`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L70-L73" hash="6c512dae50531808f8baa0ad0e8ad49091fcaafc9d97087bee221067e01eed0c"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L287-L289" hash="b30c3357853220053fe863bba93ea23b6f74ddaccd440b21a0c690f46c413445"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+On multisite, switches with `switch_to_blog()` through the `Sites` port, passing the site as the caller gave it, unvalidated (WordPress compares it with `===`, so the string `'2'` switches in full and a junk value such as `'abc'` switches too), checks `current_user_can()`, and restores the site only when the switch answered truthy. On a single site it checks the site itself. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L217-L233" hash="1ad7f6815caa3ef154193f3dcf70b576bc3b92451c57f446d54e00ed385b067f"/> <Ev scenario="can_for_site" area="users-current"/> <Ev scenario="can_for_site_membership" area="users-current"/> <Ev scenario="can_for_site_string_site" area="users-current"/> <Ev scenario="can_for_site_junk_site" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

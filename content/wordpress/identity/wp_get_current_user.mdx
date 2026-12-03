@@ -1,0 +1,13 @@
+---
+symbol: "function:wp_get_current_user"
+---
+
+## Behaviour
+
+The current user's WP_User, worked out from the request on first use; an empty user when no one is logged in. <Ev source="wp:wp-includes/pluggable.php#L69-L71" hash="14e1777ec7328b1d08b352ce46be558807e1a7fa343b1c945f64663f160bede3"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-current`: <Ev scenario="current_user_shapes" area="users-current"/> <Ev scenario="determine_current_user" area="users-current"/> <Ev scenario="xmlrpc" area="users-current"/>
+
+## Override
+
+Pluggable: a plugin may declare `wp_get_current_user()` before pluggable.php loads, and WordPress then uses the plugin's. <Ev source="wp:wp-includes/pluggable.php#L54" hash="089cec0e06f85b8bd7c81c8b8a8e5b049072faa149da36c1e3e6b8091c4429b8"/>

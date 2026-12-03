@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\user_exists"
+verdict: new-in-speedyspec
+---
+
+A helper the native current-user functions call in PHP; not for plugins. `$user->exists()`, as `is_user_logged_in()` calls it, through PHP dispatch so a subclass's `exists()` runs: an error when `$user` isn't an object. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L21-L25" hash="cf4afcf2d1273a7e5afedcc0f5f48f0d7cb0cfd53970f94b1bc6d3a295cc54d3"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/>

@@ -1,0 +1,20 @@
+---
+symbol: "function:_wp_get_current_user"
+verdict: works-with-differences
+differences:
+  - summary: "A worker adds none of WordPress's determine_current_user callbacks yet (the auth cookie, the logged-in cookie, application passwords): nobody is signed in unless a plugin's callback answers a user."
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `_wp_get_current_user()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\_wp_get_current_user`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L50-L53" hash="801ea96641aeacec41db81a4f73c1727fae9bbec71f4d203308016c9d79c7c73"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L269-L271" hash="3e142fa32cfd6872e2a5c05d86a6bf4a7add58a378eb1850a75190f7efe3d412"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+WordPress's order over the global `$current_user`, decided by the Rust rules (`current_user_step`): a `WP_User` is kept; an object with an `ID` (an old plugin's `stdClass`) is replaced by the `WP_User` of that `ID`; anything else that isn't empty is replaced by user 0; an empty global asks `determine_current_user` once, starting from `false`, and makes that user current, or user 0 when the answer isn't truthy. During an XML-RPC request (`XMLRPC_REQUEST`) the filter is skipped and user 0 is set, as in WordPress. Each `wp_set_current_user()` goes through the `CurrentUserSetter` port. If a `set_current_user` listener unsets the global, it answers the user just set, as WordPress's local variable does. <Ev source="ss:crates/speedyspec-wp-users/src/current.rs#L1-L30" hash="22235268af59d6575bc3cede3533be101f5ec49dcece6b9354f0551d56aa333c"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L126-L161" hash="1809451882726316f20e4d21d35d0dadc3c469dbe48f007f2466cc88d009d72c"/> <Ev scenario="current_user_shapes" area="users-current"/> <Ev scenario="determine_current_user" area="users-current"/> <Ev scenario="xmlrpc" area="users-current"/> <Ev scenario="set_current_user_unset" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users::current::step_order"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+A worker adds none of default-filters.php's `determine_current_user` callbacks (`wp_validate_auth_cookie`, `wp_validate_logged_in_cookie` and `wp_validate_application_password`): the users port's phase 7 brings authentication. Until then nobody is signed in by a cookie or an application password, and only a plugin's own callback names the user. <Ev source="wp:wp-includes/default-filters.php#L534-L536" hash="29fb24a75228f6db8cea4f72cc43b1c6aa5e7871a9e927d7dd3c2f148d95275b"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L28-L31" hash="4186882b0adf692a088167d9a45d77f2a8f89851cd1f777c9edcc03e44be9437"/>
