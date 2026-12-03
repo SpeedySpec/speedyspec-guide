@@ -1,0 +1,27 @@
+---
+symbol: "class:WP_Admin_Page_Redirect"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's `final class WP_Admin_Page_Redirect`, from its `class-wp-admin-page-redirect.php`, which WordPress 7.2-RC2 does not have. Since phase 2 of the admin API every worker declares it natively. <Ev source="ss:crates/speedyspec-admin-php/src/redirect_class.rs#L1-L22" hash="e8c72ef25806cf4c6e9e65e3a50adb72d074f23d1282be519dc788279f02d26b"/>
+
+A registered page's `data_callback` returns one in place of its data to send the admin site to another page, as a classic screen may redirect on its `GET` (the Edit Comment screen, for a comment that no longer exists). The `router` route then answers the page with the redirect target and no data. <Ev test="speedyspec-admin-shell::router::data_redirect_answer"/>
+
+- **`new WP_Admin_Page_Redirect( $path )`**: `$path` is relative to the admin, with its query and fragment (`edit-comments.php?p=3#comment-4`; `''` for the Dashboard), its dot segments resolved. A path that is not a safe admin path, one that could lead out of the admin or to another host, throws `InvalidArgumentException`; a value that is not a string throws `TypeError`. <Ev source="ss:crates/speedyspec-admin-php/src/redirect_class.rs#L36-L56" hash="d7497b1ea00f8afb1d381cd275e9910bfbbb98af59adfe52eb305b52f3f5aa73"/>
+- **`get_path()`**: the path, as resolved. <Ev source="ss:crates/speedyspec-admin-php/src/redirect_class.rs#L58-L64" hash="88bf454c278fd40af8d816f3378e2ae5522091cf45a848c6d84d6939fa5386fa"/>
+
+```php
+<?php
+// A data callback for a page that shows one record: a record that is gone sends the admin back to the list.
+function guide_record_page_data( WP_REST_Request $request ) {
+	$record = get_post( absint( $request->get_param( 'record' ) ) );
+	if ( ! $record instanceof WP_Post || 'guide_record' !== $record->post_type ) {
+		return new WP_Admin_Page_Redirect( 'edit.php?post_type=guide_record' );
+	}
+	return array( 'title' => get_the_title( $record ) );
+}
+```
+
+The class is declared at module start, so it exists in every app, front end included; the prepared release's copy of the reference's file is left out so it is never declared twice. <Ev test="speedyspec-admin-php::php::main"/>

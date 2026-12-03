@@ -595,3 +595,33 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 - **Examples:** `add_role()`, `map_meta_cap()` and `get_super_admins()` gain one each that runs on both sides.
 - **Not yet in a seam:** empty.
 
+
+## The admin API's shell (2026-12-03)
+
+speedyspec-server `33a55d69` (the head of `feat/admin-shell`, phase 2 of the admin API) serves the detached admin's
+shell, and the guide pins speedyspec-platform at `17a5859b` (`feat/admin-shell-contracts`: admin-contracts 0.1.1, the
+screen, scripts and sites contracts, and the users contracts' sign-in, session and nonce ports). Neither commit is
+released or on `main` yet: the PR that merges them re-pins, and re-runs the `reflect` stage. Until then the citations
+were checked against a merge of each branch with the previous pins (`5870b370`, `2d73fa49`), so the users port's pages
+keep theirs.
+
+- **The admin seam:** `wp_admin_redirect_target()` and `WP_Admin_Page_Redirect` have pages (new in SpeedySpec), and the
+  area's 16 private hook callbacks are listed in the seam; the rest-api seam lists the two CORS natives. They are in
+  `inventory-runtime.json` (2,742 symbols) by hand, as the area declares them (natives take `mixed ...$args`), until
+  the runner is re-pinned.
+- **Architecture:** the admin architecture page documents the shell's routes (`router`, `session`, `notices`,
+  `screen-assets`, `screen-preferences`, `screens/{page}`, `translations`, `sites`), JWT sessions over
+  `Authorization: Bearer` with the same-site carrier cookie, plugin screens (`GET` and `POST`, `options.php`,
+  `admin-post.php`), plugin and theme translations, hosting anywhere (`SPEEDYSPEC_ADMIN_ORIGINS`, `X-SS-Admin-Base`,
+  CORS, preflights before PHP, the endpoints that stay on the site), the gate and the public probes (`/healthz`,
+  `/readyz`, `/versionz` and `speedyspec_versionz`), the admin API app's release manifest and fronting it
+  (speedyspec-server by default; the sample Nginx and Apache configs and why they block `gate/changes`), and which areas
+  are contracts only and answer `unavailable` or 501 (sign-in, nonces, the admin user, the screen, scripts, a user's
+  sites).
+- **New contract seams:** `screen`, `scripts` and `sites`, which the platform crates' READMEs link to, hold only their
+  contracts crates; the identity architecture page gains the users contracts' `Authentication`, `SessionTokens`,
+  `SessionChanges` and `Nonces`.
+- **Phase 1's pages:** the menu functions lose their "no core menu" difference (`wp-admin/menu.php`'s items are ported,
+  so hook names and positions are WordPress's), `register_admin_page()` keeps its screen callbacks and any component
+  string, and a `data_callback` gets a `WP_REST_Request`.
+- **Not yet in a seam:** empty.

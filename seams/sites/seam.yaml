@@ -1,0 +1,11 @@
+name: "My sites"
+job: "Lists a user's sites on a network, with their URLs, and switches between them, for Rust callers."
+# Contracts only (speedyspec-platform's speedyspec-wp-sites-contracts, admin API phase 2): the port the admin shell's
+# sites route and session components read a user's network sites through. WordPress's get_blogs_of_user() is the
+# Users and roles seam's, switch_to_blog() the Multisite seam's; nothing implements the port yet, so the sites route
+# answers it as unavailable on a network.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-sites-contracts]
+symbols: []
