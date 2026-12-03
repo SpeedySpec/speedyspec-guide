@@ -1,0 +1,16 @@
+---
+symbol: "function:get_current_user_id"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `get_current_user_id()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\get_current_user_id`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L55-L58" hash="5cf7fd6a3ad2971467457f67eff96504b2ea2810cfa8766583a7f73d12a7c589"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L273-L275" hash="c1c8b62c6fe420c447c896018da4f4d8b0f69d8f86fbfe3a416a23ccaac05544"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+`(int) wp_get_current_user()->ID`, with the user read through the `CurrentUserGetter` port, so a binding there is what it reports. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L163-L167" hash="f5c4501ca46d698d8af39595d6a7b88c3b58ec47518840ec42d3bed83c51b283"/> <Ev scenario="logged_in_and_ids" area="users-current"/> <Ev scenario="determine_current_user" area="users-current"/> <Ev scenario="xmlrpc" area="users-current"/> <Ev scenario="set_current_user_unset" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/>
+
+With nobody signed in it answers `0`, on the runtime as on WordPress. <Ev example="identity/get_current_user_id/nobody-signed-in"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

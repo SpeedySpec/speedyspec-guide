@@ -1,0 +1,14 @@
+---
+symbol: "function:current_user_can"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `current_user_can()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\current_user_can`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L65-L68" hash="6d0998ae670b0c883157f90cdcfa609975403aec051d17d67d7ec3ee6cc63532"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L283-L285" hash="cfbb1560001512c109c9c1021560a740734e1623bb80730d798bc7793db5627a"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+`user_can()` (native since phase 2) with `wp_get_current_user()`'s user, read through the `CurrentUserGetter` port, so `map_meta_cap()` and `user_has_cap` see the same user WordPress gives them. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L209-L215" hash="fc114dbac06cdbd14c21365ebe14707df8c2ca44b6abd3ac2493723352c096ff"/> <Ev scenario="current_user_can" area="users-current"/> <Ev scenario="logged_in_and_ids" area="users-current"/> <Ev scenario="determine_current_user" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

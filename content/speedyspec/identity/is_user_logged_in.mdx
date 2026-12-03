@@ -1,0 +1,22 @@
+---
+symbol: "function:is_user_logged_in"
+verdict: works-with-differences
+differences:
+  - summary: "Answers a bool: WordPress returns what exists() returned, so a subclass whose exists() returns a non-bool gives its truth instead."
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `is_user_logged_in()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\is_user_logged_in`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L45-L48" hash="5764c28e303af03586fa39ab8efb0d398aca839e4f91de3637c530962c03ecfa"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L260-L267" hash="866bfd561f3ac82dba439699e566d7a8e86d58df892b105764fa14e91c071fb3"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+Pluggable as a port: the PHP function always calls the `LoggedInCheck` bound at `SpeedySpec\WpUsers\LoggedInCheck`. The default asks `wp_get_current_user()` (through its port) for the user and calls its `exists()` through PHP, so a subclass's `exists()` runs. pluggable.php's guarded copy is never declared. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L169-L173" hash="1215900641821629e9b57ea4924e115a625f9f37db03c86b54cee0fa91eca185"/> <Ev scenario="logged_in_and_ids" area="users-current"/> <Ev scenario="determine_current_user" area="users-current"/> <Ev scenario="set_current_user_unset" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+With nobody signed in it answers `false`, on the runtime as on WordPress. <Ev example="identity/is_user_logged_in/nobody-signed-in"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+The answer is a bool, as the `LoggedInCheck` contract says. WordPress returns `exists()`'s value as it is, so for a `WP_User` subclass whose `exists()` returns something other than a bool, SpeedySpec gives that value's truth instead. `WP_User::exists()` itself returns a bool, so WordPress's own users answer the same. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/current.rs#L51-L55" hash="c53b91ca8064f7b8f409c54afc752980b7af61bff9117c6e16faca1e9053527e"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\is_wp_user"
+verdict: new-in-speedyspec
+---
+
+A helper the native current-user functions call in PHP; not for plugins. `$value instanceof WP_User`, a subclass included. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L15-L19" hash="571365d2879d103fceae4207dd72b4f0c8914d77ca7890182a9a92f76a61b6e4"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/>

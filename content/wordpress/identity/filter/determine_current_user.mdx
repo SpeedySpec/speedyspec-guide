@@ -5,3 +5,5 @@ symbol: "filter:determine_current_user"
 ## Behaviour
 
 Filters the ID of the current user; WordPress attaches the cookie, the logged-in cookie for front-end requests, and application passwords. <Ev source="wp:wp-includes/user.php#L3876-L3876" hash="9aa6b6020ceab59a927dff6beaf76fd37107715b4d2ab1a53c43f1fafe5bdfad"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-current`: <Ev scenario="determine_current_user" area="users-current"/> <Ev scenario="xmlrpc" area="users-current"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_get_current_user"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the users port: the area's `current.php` declares `wp_get_current_user()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\wp_get_current_user`, and the prepared release no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/current.php#L40-L43" hash="2898e652d5955872647abe751558e825ac48a2906323c7f599837917ff5d53cd"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L252-L258" hash="9d1667ffd488890546b1d8d3b44ad95f6b25d4edc6dfe4c29ff248e38ed85b2a"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+Pluggable as a port: the PHP function always calls the `CurrentUserGetter` bound at `SpeedySpec\WpUsers\CurrentUserGetter`, whose default is `_wp_get_current_user()`. `get_current_user_id()`, `is_user_logged_in()`, `current_user_can()` and `map_meta_cap()` read the current user through the same port, as WordPress calls the function, so a binding is seen everywhere. pluggable.php's guarded copy is never declared. <Ev source="ss:crates/speedyspec-wp-users-php/src/current_native.rs#L126-L161" hash="1809451882726316f20e4d21d35d0dadc3c469dbe48f007f2466cc88d009d72c"/> <Ev scenario="current_user_shapes" area="users-current"/> <Ev scenario="determine_current_user" area="users-current"/> <Ev scenario="xmlrpc" area="users-current"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-current` replay through the natives (8 scenarios, 92 steps, on a single site; 11 scenarios, 105 steps, on multisite), which compares each answer, the global `$current_user` after the call, the seven `setup_userdata()` globals and every `set_current_user`, `determine_current_user`, `user_has_cap`, `map_meta_cap` and `switch_blog` call and notice with its arguments, in order, and by WordPress's own user suites with `Tests_User_wpSetCurrentUser` (copied from 7.2-RC2), which pass on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::current_user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

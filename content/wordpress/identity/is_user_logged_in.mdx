@@ -1,0 +1,13 @@
+---
+symbol: "function:is_user_logged_in"
+---
+
+## Behaviour
+
+Whether a user is logged in: the current user exists. <Ev source="wp:wp-includes/pluggable.php#L1268-L1272" hash="d984572dbac74d0f3b266c38673c2985458b3ef4008610f1cff4e44cb97b98b4"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-current`: <Ev scenario="logged_in_and_ids" area="users-current"/> <Ev scenario="determine_current_user" area="users-current"/> <Ev scenario="set_current_user_unset" area="users-current"/>
+
+## Override
+
+Pluggable: a plugin may declare `is_user_logged_in()` before pluggable.php loads, and WordPress then uses the plugin's. <Ev source="wp:wp-includes/pluggable.php#L1256" hash="a54fb5b07191b9ee2a70978cf5efe6e2deee3e80923c6a3ad597bbfcbb4e0fb5"/>
