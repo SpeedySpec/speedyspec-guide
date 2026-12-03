@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\roles_for_site"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `$wp_roles->for_site( $blog_id )` and its `roles`, calling `wp_roles()` first when `$wp_roles` isn't an object (a documented break: WordPress stops with an `Error` there). <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L106-L114" hash="864297fd914f0f700657ff6ab843b28eb404bd6c9eda391b300fe08b562b937a"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

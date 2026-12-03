@@ -6,6 +6,8 @@ symbol: "function:get_users"
 
 Users through WP_User_Query: by role, search, meta and fields, ordered by login by default; the site's members only. <Ev source="wp:wp-includes/user.php#L885-L893" hash="a082165faa17fef79c9554c08ceac457bc2644c8a96a5cb8a51057000411739e"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-query`: <Ev scenario="get_users" area="users-query"/> <Ev scenario="cache" area="users-query"/> <Ev scenario="callbacks" area="users-query"/> WordPress's own `Tests_User_Query` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 Not overridable.

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\count_many_users_posts"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [count_many_users_posts()](/speedyspec/identity/count_many_users_posts/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L302" hash="3ea32467044be055949403e8542d884d890909a8f84f1288d892872d4c8324f0"/>
+
+`count_many_users_posts( $users, $post_type = 'post', $public_only = false )`: calls the `UserCounts` bound at `SpeedySpec\WpUsers\UserCounts` and hands back its answer. <Ev source="ss:crates/speedyspec-wp-users-php/src/counts_native.rs#L85-L95" hash="443d069aa8beda5544c7550d8e525d99328e1a3a063714ec3a3567cdc378704e"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

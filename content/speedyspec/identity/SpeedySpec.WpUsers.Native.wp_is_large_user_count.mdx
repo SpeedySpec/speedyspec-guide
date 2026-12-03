@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_is_large_user_count"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_is_large_user_count()](/speedyspec/identity/wp_is_large_user_count/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L287" hash="93e6cbf4a909eaa58dbf50e26a8fea9517e9460e6c8d78b08ff3c686a6a33990"/>
+
+`wp_is_large_user_count( $network_id = null )`: calls the `UserCounts` bound at `SpeedySpec\WpUsers\UserCounts` and hands back its answer. <Ev source="ss:crates/speedyspec-wp-users-php/src/counts_native.rs#L28-L34" hash="b9b3e706636b3d03eb28e98a18a385e5b01c1a082627565b830bd246768275d1"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

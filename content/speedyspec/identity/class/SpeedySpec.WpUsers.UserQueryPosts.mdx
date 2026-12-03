@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\UserQueryPosts"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `UserQueryPosts` port: post.php's `get_posts_by_author_sql( $post_type, $full, $author, $public_only )` and `get_post_types( array( 'public' => true ) )`, which the user query's `has_published_posts` and the post counts call. Neutral: `WHERE 1 = 0` and `array()`. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L320-L331" hash="9ce51c7c23a2f4a83ade841536b962799834ea294916ab3be93eb68c77ca871b"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/query_ports.rs#L36-L48" hash="f366e2e7e8ad4d20cd8bb4e21a1e50879b2224e9df225255c1a202b40c5bdd16"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\UserQueryPosts` (the contracts' key, since 0.4.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L64-L65" hash="2792d4fbe98906bc3fd13c0ff81fe6885646dd323122eec1da1035283eccd2b2"/> The default binding is `PhpUserQueryPosts`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L378-L382" hash="e90183ed8df513a54eac721ddb3c62fcbfe96eac08d88fe781fd5d46ab7ab4b4"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L455" hash="f21c7cea076da35e7e4ea5039555f79f0f023a980bcd5195a905e8aa3d983c0a"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

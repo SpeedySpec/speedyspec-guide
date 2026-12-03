@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\date_query_sql"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `( new WP_Date_Query( $date_query, 'user_registered' ) )->get_sql()`: PHP's "Class not found" `Error` when the class isn't declared, as in WordPress. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L93-L98" hash="159b4b72585ce8a5bd76ca4e2d047c72f61a9815bdb08afe618a3ea82087f35a"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

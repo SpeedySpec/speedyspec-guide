@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_query_get_cache_last_changed"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Query::get_cache_last_changed()](/speedyspec/identity/class/wp_user_query/#get_cache_last_changed) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L221" hash="9ff7c78be36ebcc026aa9ab3c076d95e8efb1b92ca107d914859c79dbe9148d6"/>
+
+`WP_User_Query::get_cache_last_changed( $args )`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. The `users` group's `last_changed`, and the `posts` group's too when the query asks about posts (`has_published_posts`, or ordering by `post_count`), read on the query's `blog_id` site (switching there and back when it names another). <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L386-L397" hash="7df3226da91692ca5b01bb6c9aef8f0432908e6ab20fd033929a69e9e51c5c60"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

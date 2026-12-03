@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_query_prepare_query"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Query::prepare_query()](/speedyspec/identity/class/wp_user_query/#prepare_query) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L176" hash="cc8fe57c50bebb5a2e8e18f75738d5e3f78ebf469d4a6a32b7f91cfaf6765061"/>
+
+`WP_User_Query::prepare_query( $query )`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. Builds the five clauses in RC2's order (Builder): `fields` (with `SQL_CALC_FOUND_ROWS` when `count_total` is set), `has_published_posts`, the nicename and login filters, the meta query (a `WP_Meta_Query` PHP makes, through the `UserQueryClauses` port, assigned to `$this->meta_query`), `who`, the roles and capabilities, the order, the limit, the search with `user_search_columns`, `include` and `exclude`, and the date query (a `WP_Date_Query`, through the same port); `pre_get_users` fires after the variables are filled and `pre_user_query` at the end. The object is written before, and read back after, every hook that receives it (`pre_get_users`, `pre_user_query`, `user_search_columns`, `get_meta_sql`), so a callback's change is the one used. Without `WP_Meta_Query` or `WP_Date_Query` declared, a query that needs one stops with PHP's "Class not found" `Error`, as in WordPress. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L290-L299" hash="875e31062425caedae3623fb110673536b05f27ce70057e1201526a504366e7d"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

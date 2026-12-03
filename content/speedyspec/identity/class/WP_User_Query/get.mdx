@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User_Query::get"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L184-L187" hash="9aae0bc89884b80aa9292a54f9c6d20edaef9964a8c6f6ff33179052e79b0170"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L310-L318" hash="5da645849bdc08baa2fa191b1587c6f98f53c2c65ac0ff0835643c5a725aed97"/>
+
+The query variable, or `null` when it isn't set. <Ev scenario="callbacks" area="users-query"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-query` replay through the natives (15 scenarios, 227 steps, on a single site; 16 scenarios, 255 steps, on multisite), which compares each answer, the `WP_User_Query` object's eleven properties and `request`, every statement the `query` filter sees, the `user-queries` and `post-queries` cache entries, the `user_count` option, the `wp_update_user_counts` cron entries, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_User_Query`, `Tests_User_Query_Cache`, `Tests_User_DateQuery`, `Tests_User_CountUsers`, `Tests_User_GetUserCount`, `Tests_User_CountUserPosts` and `Tests_User_wpGetUsersWithNoRole` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,111 and 1,167 tests), two query-cache tests aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

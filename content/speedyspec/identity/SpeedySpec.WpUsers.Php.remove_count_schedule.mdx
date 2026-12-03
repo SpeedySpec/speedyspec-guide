@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\remove_count_schedule"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. Removes `wp_schedule_update_user_counts` from `admin_init` and `wp_update_user_counts`, as ms-default-filters.php does on multisite. The area hooks it on `ms_loaded`; it is named, so a plugin may remove it. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L122-L128" hash="ca578d0a3f4a9f1bd7f188171c09c3e9367875fdc89dfe019efed663455486a2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\make_user_query"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `new WP_User_Query( $args )`, for `get_users()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L63-L67" hash="da35009b8ea87610254c5fe95862b3ead8eab688e422f1fc2a7970540623e8fb"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

@@ -6,6 +6,8 @@ symbol: "function:count_user_posts"
 
 The number of a user's published posts of a type (or types), public ones only unless asked; get_usernumposts filters it. <Ev source="wp:wp-includes/user.php#L616-L646" hash="74c195f0d25d75be1f04dcbba5098bd9ddb6a7ba8213bedee560c91e81927cb3"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-query`: <Ev scenario="counts" area="users-query"/> WordPress's own `Tests_User_CountUserPosts` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 `get_usernumposts` filters it.

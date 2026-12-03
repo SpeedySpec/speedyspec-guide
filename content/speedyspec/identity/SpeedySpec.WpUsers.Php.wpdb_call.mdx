@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\wpdb_call"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. Calls a method of the global `$wpdb`, for the `SqlText` adapter's placeholder escape. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L130-L134" hash="daa30c0701a4cb937c523f1fb87bc22f52b0ceb0131bdfd8e89d57baa7e9828c"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>
