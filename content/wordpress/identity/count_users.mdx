@@ -6,6 +6,8 @@ symbol: "function:count_users"
 
 The number of users and of each role, counted in SQL by default (or in memory); pre_count_users can answer first. <Ev source="wp:wp-includes/user.php#L1384-L1494" hash="814d6b2a5baf4665afdfa6b3af5417dfafd72fd0178755be75021f5a86c414d1"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-query`: <Ev scenario="counts" area="users-query"/> <Ev scenario="no_roles_left" area="users-query"/> <Ev scenario="before_plugins_loaded" area="users-query"/> WordPress's own `Tests_User_CountUsers` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 `pre_count_users` filters it.

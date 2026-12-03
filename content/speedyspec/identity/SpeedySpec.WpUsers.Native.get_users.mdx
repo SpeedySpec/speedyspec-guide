@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\get_users"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_users()](/speedyspec/identity/get_users/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L257" hash="6b77cacdda364be6dbb2d2d99deb06a5c372d6c52a3417dcb136648be770c455"/>
+
+`get_users( $args = array() )`: calls the `UserQueries` bound at `SpeedySpec\WpUsers\UserQueries` and hands back its answer. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L518-L524" hash="685ec35b2950e4c000ecbe67534b327efeea5b0ea8d43aef78a54f5a4e68b6f0"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

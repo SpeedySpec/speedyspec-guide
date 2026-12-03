@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\query_isset"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `isset( $query->$name )` from `WP_User_Query`'s scope, for `__isset()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L45-L49" hash="7d4715d20e2331e20ffdcf82efc4519602f221230268181d5948c2dbc87160e0"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

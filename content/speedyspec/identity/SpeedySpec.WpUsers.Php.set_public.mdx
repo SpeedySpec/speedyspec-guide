@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\set_public"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `$object->$property = $value` from outside, for the meta query's `queries`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L100-L104" hash="8452f71a667704b22215c069221d41650cd65691e82898691579ad744d474f5d"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

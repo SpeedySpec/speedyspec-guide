@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\query_call"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. Calls a method on the object from `WP_User_Query`'s scope, so a protected method runs and a subclass's override wins: how the steps reach a subclass. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L57-L61" hash="2bd568f2becdf41e4e0ef638f6e525fca46921fc6f128d00905cd0aeb3f51859"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

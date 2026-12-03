@@ -34,8 +34,17 @@ mysql: true
 # live. The area adds no determine_current_user callback (the users port's phase 7 adds WordPress's) and nothing on
 # set_current_user (kses and the block supports own theirs). The posts and query areas and the operation, REST,
 # abilities and XML-RPC transports read users through the users area's native adapters (NativePostUsers,
-# NativeQueryUsers and NativeIdentity behind IdentityProxy). The user writes, queries, sessions and requests are still
-# WordPress's PHP, so the seam is not ported.
+# NativeQueryUsers and NativeIdentity behind IdentityProxy).
+# Querying and counting users is native too (phase 4): WP_User_Query (its methods come with the class) and user.php's
+# get_users(), count_users(), get_user_count(), wp_maybe_update_user_counts(), wp_update_user_counts(),
+# wp_schedule_update_user_counts(), wp_is_large_user_count(), wp_get_users_with_no_role(), count_user_posts() and
+# count_many_users_posts(), declared by the area's user-query.php. The meta and date queries are PHP's own
+# WP_Meta_Query and WP_Date_Query, reached through the UserQueryClauses port's PHP adapter, and the count's schedule
+# goes through CountSchedule's PHP adapter over the cron area's functions. The area wires default-filters.php's count
+# actions itself. ms-functions.php's network counts (wp_is_large_network(), wp_update_network_user_counts(),
+# wp_maybe_update_network_user_counts() and ms-default-filters.php's actions for them) stay WordPress's PHP, calling
+# these natives. The user writes, sessions, authentication and requests are still WordPress's PHP, so the seam is not
+# ported.
 ported_symbols:
   - "function:map_meta_cap"
   - "function:wp_roles"
@@ -86,6 +95,17 @@ ported_symbols:
   - "function:setup_userdata"
   - "function:current_user_can"
   - "function:current_user_can_for_site"
+  - "class:WP_User_Query"
+  - "function:get_users"
+  - "function:count_users"
+  - "function:get_user_count"
+  - "function:wp_maybe_update_user_counts"
+  - "function:wp_update_user_counts"
+  - "function:wp_schedule_update_user_counts"
+  - "function:wp_is_large_user_count"
+  - "function:wp_get_users_with_no_role"
+  - "function:count_user_posts"
+  - "function:count_many_users_posts"
 crates:
   - speedyspec-wp-users-contracts
   - speedyspec-wp-users
@@ -98,7 +118,9 @@ crates:
 # with the rest of reading users. Then the natives the classes' and functions' one-line bodies call, the PHP helpers
 # beside them, and the twins of the users contracts' ports a PHP object may implement. pluggable.php's
 # wp_set_current_user(), wp_get_current_user() and is_user_logged_in() and the set_current_user and
-# determine_current_user hooks are claimed here from the support seam with the rest of the current user.
+# determine_current_user hooks are claimed here from the support seam with the rest of the current user. Phase 4 adds
+# the user query's and counts' natives and helpers, the seven new port twins, and the new Sites, Notices and Formatting
+# methods; the query and count hooks are already this seam's.
 symbols:
   - "function:wp_set_current_user"
   - "function:wp_get_current_user"
@@ -288,6 +310,7 @@ symbols:
   - "method:SpeedySpec\\WpUsers\\Notices::deprecated_function"
   - "method:SpeedySpec\\WpUsers\\Notices::deprecated_hook"
   - "method:SpeedySpec\\WpUsers\\Notices::deprecated_argument"
+  - "method:SpeedySpec\\WpUsers\\Notices::trigger_error"
   - "class:SpeedySpec\\WpUsers\\ObjectMeta"
   - "method:SpeedySpec\\WpUsers\\ObjectMeta::subtype"
   - "method:SpeedySpec\\WpUsers\\ObjectMeta::is_protected"
@@ -308,6 +331,8 @@ symbols:
   - "method:SpeedySpec\\WpUsers\\Sites::site"
   - "method:SpeedySpec\\WpUsers\\Sites::sites"
   - "method:SpeedySpec\\WpUsers\\Sites::switch_to_blog"
+  - "method:SpeedySpec\\WpUsers\\Sites::is_main_site"
+  - "method:SpeedySpec\\WpUsers\\Sites::is_large_network_users"
   - "class:SpeedySpec\\WpUsers\\Translator"
   - "method:SpeedySpec\\WpUsers\\Translator::translate"
   - "class:SpeedySpec\\WpUsers\\UserLookup"
@@ -335,6 +360,7 @@ symbols:
   - "method:SpeedySpec\\WpUsers\\Formatting::esc_js"
   - "method:SpeedySpec\\WpUsers\\Formatting::esc_url"
   - "method:SpeedySpec\\WpUsers\\Formatting::sanitize_user"
+  - "method:SpeedySpec\\WpUsers\\Formatting::parse_args"
   - "class:SpeedySpec\\WpUsers\\Microtime"
   - "method:SpeedySpec\\WpUsers\\Microtime::microtime"
   - "class:SpeedySpec\\WpUsers\\CacheCleaners"
@@ -355,3 +381,89 @@ symbols:
   - "method:SpeedySpec\\WpUsers\\LoggedInCheck::is_user_logged_in"
   - "class:SpeedySpec\\WpUsers\\Identity"
   - "method:SpeedySpec\\WpUsers\\Identity::can"
+  - "function:SpeedySpec\\WpUsers\\Native\\count_many_users_posts"
+  - "function:SpeedySpec\\WpUsers\\Native\\count_user_posts"
+  - "function:SpeedySpec\\WpUsers\\Native\\count_users"
+  - "function:SpeedySpec\\WpUsers\\Native\\get_user_count"
+  - "function:SpeedySpec\\WpUsers\\Native\\get_users"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query___call"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query___construct"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query___get"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query___isset"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query___set"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query___unset"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_fill_query_vars"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_generate_cache_key"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_get"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_get_cache_last_changed"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_get_results"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_get_search_sql"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_get_total"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_parse_order"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_parse_orderby"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_prepare_query"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_query"
+  - "function:SpeedySpec\\WpUsers\\Native\\user_query_set"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_get_users_with_no_role"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_is_large_user_count"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_maybe_update_user_counts"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_schedule_update_user_counts"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_update_user_counts"
+  - "function:SpeedySpec\\WpUsers\\Php\\call_or"
+  - "function:SpeedySpec\\WpUsers\\Php\\copy_ids"
+  - "function:SpeedySpec\\WpUsers\\Php\\date_query_sql"
+  - "function:SpeedySpec\\WpUsers\\Php\\make_user_query"
+  - "function:SpeedySpec\\WpUsers\\Php\\new_meta_query"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_assign"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_call"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_get"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_is_exact"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_isset"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_props"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_unset"
+  - "function:SpeedySpec\\WpUsers\\Php\\query_vars_assign"
+  - "function:SpeedySpec\\WpUsers\\Php\\remove_count_schedule"
+  - "function:SpeedySpec\\WpUsers\\Php\\role_names"
+  - "function:SpeedySpec\\WpUsers\\Php\\roles_for_site"
+  - "function:SpeedySpec\\WpUsers\\Php\\set_public"
+  - "function:SpeedySpec\\WpUsers\\Php\\wpdb_call"
+  - "class:SpeedySpec\\WpUsers\\UserQueries"
+  - "method:SpeedySpec\\WpUsers\\UserQueries::fill_query_vars"
+  - "method:SpeedySpec\\WpUsers\\UserQueries::get_search_sql"
+  - "method:SpeedySpec\\WpUsers\\UserQueries::get_users"
+  - "method:SpeedySpec\\WpUsers\\UserQueries::parse_orderby"
+  - "method:SpeedySpec\\WpUsers\\UserQueries::prepare_query"
+  - "method:SpeedySpec\\WpUsers\\UserQueries::query"
+  - "class:SpeedySpec\\WpUsers\\UserCounts"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::count_many_users_posts"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::count_user_posts"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::count_users"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::get_user_count"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::is_large_user_count"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::maybe_update_user_counts"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::schedule_update_user_counts"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::update_user_counts"
+  - "method:SpeedySpec\\WpUsers\\UserCounts::users_with_no_role"
+  - "class:SpeedySpec\\WpUsers\\UserQueryClauses"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::date_query_sql"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::meta_clauses"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::meta_get_sql"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::meta_has_or_relation"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::meta_parse_query_vars"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::meta_queries"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::new_meta_query"
+  - "method:SpeedySpec\\WpUsers\\UserQueryClauses::set_meta_queries"
+  - "class:SpeedySpec\\WpUsers\\UserQueryPosts"
+  - "method:SpeedySpec\\WpUsers\\UserQueryPosts::posts_by_author_sql"
+  - "method:SpeedySpec\\WpUsers\\UserQueryPosts::public_post_types"
+  - "class:SpeedySpec\\WpUsers\\SqlText"
+  - "method:SpeedySpec\\WpUsers\\SqlText::esc_sql"
+  - "method:SpeedySpec\\WpUsers\\SqlText::placeholder_escape"
+  - "method:SpeedySpec\\WpUsers\\SqlText::remove_placeholder_escape"
+  - "class:SpeedySpec\\WpUsers\\ActionCounts"
+  - "method:SpeedySpec\\WpUsers\\ActionCounts::did_action"
+  - "class:SpeedySpec\\WpUsers\\CountSchedule"
+  - "method:SpeedySpec\\WpUsers\\CountSchedule::installing"
+  - "method:SpeedySpec\\WpUsers\\CountSchedule::next_scheduled"
+  - "method:SpeedySpec\\WpUsers\\CountSchedule::schedule_event"
+  - "method:SpeedySpec\\WpUsers\\CountSchedule::time"

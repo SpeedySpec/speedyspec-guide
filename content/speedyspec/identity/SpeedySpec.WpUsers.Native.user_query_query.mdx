@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_query_query"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Query::query()](/speedyspec/identity/class/wp_user_query/#query) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L181" hash="7ec82d8ab08908ef8229c0d47e94311d734a9878d8fa1e290e19f02da5fdddd7"/>
+
+`WP_User_Query::query()`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. Runs the request as RC2 does: `_doing_it_wrong()` before `plugins_loaded`, `cache_results` off when more than three fields are asked for, `users_pre_query` (a non-`null` answer is the results), the statement with RC2's whitespace, the salted `user-queries` cache keyed by the md5 of the request without wpdb's placeholder escape, `found_users_query` and `SELECT FOUND_ROWS()` for `count_total`, then `id` copied onto each row for field lists, or `cache_users()` and a `WP_User` per ID (built in PHP, so `all_with_meta` keys them by ID). <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L301-L308" hash="5d9f056d9911b33b05aad03b2f30959c2233508784bb6b9044b939bd16d3bf19"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

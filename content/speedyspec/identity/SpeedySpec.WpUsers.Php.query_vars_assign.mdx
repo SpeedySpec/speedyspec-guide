@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\query_vars_assign"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. Sets and unsets keys of `$query->query_vars` in place, so a reference a callback holds to the array sees the change. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L26-L35" hash="441a2e1ff95f82a92347cd3ae42aa2b54df8684a30ad163091d55a39e141112a"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

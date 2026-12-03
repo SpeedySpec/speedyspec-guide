@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\query_props"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `get_object_vars( $query )` from `WP_User_Query`'s scope, so the private `results`, `total_users` and `compat_fields` show for a subclass's object too: how the natives read a query's state. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L10-L14" hash="c1235cbb6c7efc16da9b86979d83cb7d67fbf2d76c1109a317230515d86e3c5c"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

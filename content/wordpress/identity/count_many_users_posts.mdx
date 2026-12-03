@@ -6,6 +6,8 @@ symbol: "function:count_many_users_posts"
 
 Published post counts for several users at once, by user ID. <Ev source="wp:wp-includes/user.php#L661-L713" hash="388fa35ac1202aa04f89315a2d3f711a68beaf8ac7de0a35188e801584af36b4"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-query`: <Ev scenario="counts" area="users-query"/> WordPress's own `Tests_User_CountUserPosts` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 `pre_count_many_users_posts` filters it.

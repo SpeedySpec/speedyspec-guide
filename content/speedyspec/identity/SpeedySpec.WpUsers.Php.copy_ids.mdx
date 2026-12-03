@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\copy_ids"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. Copies `ID` to `id` on each row of a field list, on the very objects, as RC2 does after the statement; it runs on a `users_pre_query` answer of live rows too. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L75-L85" hash="d6c24e4d7cf431dcf63650dba2d76774679b62c6aa6fcb4627cc16e8bbb265ce"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User_Query::get_search_sql"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_search_sql`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L194-L197" hash="06bfd936c79e1a799ff00fa58faeccc9b3da0b1fee431c71e2b4b915cc224515"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L340-L351" hash="477c441aa4f288e23fc037c9f2ddd91fefa8ebac1f6398dce48d711a24a9704b"/>
+
+` AND (… OR …)`: `ID` compared with `=` to the search as it is, every other column with `LIKE` to the search escaped with `esc_like()` and given the wildcards `$wild` names (`leading`, `trailing` or `both`), each part through `$wpdb->prepare()`. <Ev source="ss:crates/speedyspec-wp-users/src/user_query/search.rs#L56-L103" hash="47e573183c64e61c36621782a3c3a53c7838f4fd66cf02372107c56ffacde6ef"/> <Ev test="speedyspec-wp-users::user_query::search_columns"/> <Ev scenario="search" area="users-query"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-query` replay through the natives (15 scenarios, 227 steps, on a single site; 16 scenarios, 255 steps, on multisite), which compares each answer, the `WP_User_Query` object's eleven properties and `request`, every statement the `query` filter sees, the `user-queries` and `post-queries` cache entries, the `user_count` option, the `wp_update_user_counts` cron entries, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_User_Query`, `Tests_User_Query_Cache`, `Tests_User_DateQuery`, `Tests_User_CountUsers`, `Tests_User_GetUserCount`, `Tests_User_CountUserPosts` and `Tests_User_wpGetUsersWithNoRole` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,111 and 1,167 tests), two query-cache tests aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

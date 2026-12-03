@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_query_get_results"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Query::get_results()](/speedyspec/identity/class/wp_user_query/#get_results) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L201" hash="e5763bf206f69d3923bf4a521431697ba50b933f601839ad839bfcedca3bea80"/>
+
+`WP_User_Query::get_results()`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. The private `results`, read from `WP_User_Query`'s scope. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L353-L356" hash="c43cf6b25ca960d66a9c1e68a55ebd3a71da2db86785cd9ea5280bc0e68791b9"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

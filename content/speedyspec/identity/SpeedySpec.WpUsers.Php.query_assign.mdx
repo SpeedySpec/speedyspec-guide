@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\query_assign"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. Assigns each property in turn from `WP_User_Query`'s scope: how the natives write a query's state back. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L16-L24" hash="4b6051ab7b788ddacc262a51dc36202eab127228b1da1c7f4cabe82299e26a8e"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

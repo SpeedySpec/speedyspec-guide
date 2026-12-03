@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_query_generate_cache_key"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Query::generate_cache_key()](/speedyspec/identity/class/wp_user_query/#generate_cache_key) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L216" hash="aa4592790d3eceab63e5501addbc9cbaa2878a70e8df5e6f8f8c51a3f05f526c"/>
+
+`WP_User_Query::generate_cache_key( $deprecated, $sql )`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. `'get_users:' . md5( $sql )`, with wpdb's placeholder escape removed from the request first (through the `SqlText` port), as RC2 keys it. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L372-L384" hash="6c89d0c4bafc1bbb25b20ab0fc795662153851183c9e89e4b61760b476950ecd"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>
