@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_set_role"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::set_role()](/speedyspec/identity/class/wp_user/#set_role) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L310" hash="ae25bba5448bdd9c76a9e67fbdc54e73dfcf93aace5854fdfa38920c88d1af79"/>
+
+`WP_User::set_role( $role )`. Does nothing when the user's only role is already the one asked; otherwise removes the old roles, adds the new one (or none for an empty role), refreshes the caps and fires `set_user_role` with the old roles. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L609-L634" hash="f3735fa25966d0d06b2054c11ef25960470d043aa5346138fda2b5f5744294a1"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\ensure_id"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `if ( ! isset( $data->ID ) ) { $data->ID = 0; }`, on the caller's own object. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L90-L96" hash="602620928b817fe187ecb312cccbafb6cf8e7888c35c4c26d6ebaaba96fd93fb"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

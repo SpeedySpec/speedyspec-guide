@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_init"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::init()](/speedyspec/identity/class/wp_user/#init) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L235" hash="2cb2f847c5dd73c439e530bf781d60e8a711741253bf6502f27468c4eeaf191c"/>
+
+`WP_User::init( $data, $site_id )`: `ID` is set on a data object that lacks it, which changes the caller's object. Sets `data` and `ID`, then calls the object's `for_site( $site_id )`. A data object without `ID` gets `ID = 0`, which changes the caller's object, as in WordPress. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L363-L372" hash="59cbb508be6854d5cf37d1a09eadbd2e46dc1910b86c5b9b4aa6a4885494f207"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

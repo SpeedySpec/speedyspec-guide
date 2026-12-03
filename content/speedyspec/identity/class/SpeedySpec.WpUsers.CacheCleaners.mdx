@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\CacheCleaners"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `CacheCleaners` port: `clean_post_cache( $id )` and `clean_bookmark_cache( $id )`, for the posts and links `remove_user_from_blog()` moves to another author. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L218-L223" hash="d4af415f86dc8e3b430850d8bb4899780bf642013a9cf1ae8f843fed4f855086"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/ports.rs#L27-L33" hash="c59284a6a3b64d6044a9f8980df119123b4a261162e26f01993ab48beb978942"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\CacheCleaners` (the contracts' `CACHE_CLEANERS`) in the container. The default binding is `PhpCacheCleaners`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L271-L275" hash="850f5d7b30f5330742f3ad7025e03304a79e165e1684e9221d96bf46c69cf4a0"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

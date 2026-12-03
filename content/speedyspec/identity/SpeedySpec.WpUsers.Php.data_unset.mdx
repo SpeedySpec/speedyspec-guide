@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\data_unset"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `unset( $user->data->$key )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L82-L88" hash="45f8c45c021b5440a88ad2bf8e58accb2167784d6ce18212b22d90f8ea6b4724"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

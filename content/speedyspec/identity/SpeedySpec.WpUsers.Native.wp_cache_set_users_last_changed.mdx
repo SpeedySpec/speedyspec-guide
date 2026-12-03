@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_cache_set_users_last_changed"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_cache_set_users_last_changed()](/speedyspec/identity/wp_cache_set_users_last_changed/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L436" hash="4bc65c166bcdd2fae605917fbc345d40fbc9422348564cf09e0dbc56d6eeda63"/>
+
+`wp_cache_set_users_last_changed()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1060-L1065" hash="a19a9a50fb37c4313fc22868201eed74633bc2ce0609bca9e21346800dcebee1"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

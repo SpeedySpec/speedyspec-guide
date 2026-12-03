@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User::for_site"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_for_site`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L353-L356" hash="f431d0de1c6c7a046a1075af03685d38c3fafcd401f88b933742e3213b345853"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L762-L783" hash="1431b745d7e631f382898a639bfc0294abba4d73d74fe626e6941c7e210d39e8"/>
+
+Sets the private `site_id` (the current site for 0), the `cap_key` from `$wpdb->get_blog_prefix( $site_id )`, the caps from the private `get_caps_data()`, then the object's `get_role_caps()`. <Ev scenario="user_magic" area="users-read"/> <Ev scenario="multisite_caps" area="users-read"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

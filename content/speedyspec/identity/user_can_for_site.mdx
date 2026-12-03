@@ -1,0 +1,14 @@
+---
+symbol: "function:user_can_for_site"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: capabilities.php's `user_can_for_site()` is a line of PHP over `SpeedySpec\WpUsers\Native\user_can_for_site`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L479-L482" hash="9e70cef8b99d8032dce9b721a14ae6495158be3a4adb329308dc8cb6700fb3ac"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1192-L1212" hash="0adea21303ddeddfbc7c3a9ffea1f15fd5450a82deb29888e0be87afadd3f898"/>
+
+Resolves the user as `user_can()` does, then refuses a site id that isn't numeric or is at most 0. On multisite it switches to the site, calls `user_can( $user->ID, … )`, which reads the user again, and restores the site. The site id reaches `switch_to_blog()` as an int, where WordPress passes the value as given; only the global `$blog_id` during the switch can tell. <Ev scenario="user_can" area="users-read"/> <Ev scenario="multisite_caps" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

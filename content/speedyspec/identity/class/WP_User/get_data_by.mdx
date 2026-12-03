@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User::get_data_by"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_get_data_by`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L238-L241" hash="d4c93366bb8d081e58a33ec8a78dc173586a6d0296e79c9cec5027fd1aa79687"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L374-L387" hash="724ec9091d12ab1ac9f251d3316db52b98213291570c67a2df2b3cf6a5ffaad2"/>
+
+The rule itself: the field and value rules of [get_user_by()](/speedyspec/identity/get_user_by/), the user caches first, then the `UserRepository`. <Ev scenario="data_by_fields" area="users-read"/> <Ev scenario="data_by_ids" area="users-read"/> <Ev scenario="data_by_logins" area="users-read"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

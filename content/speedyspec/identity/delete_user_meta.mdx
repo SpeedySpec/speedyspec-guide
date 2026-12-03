@@ -1,0 +1,14 @@
+---
+symbol: "function:delete_user_meta"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `delete_user_meta()` is a line of PHP over `SpeedySpec\WpUsers\Native\delete_user_meta`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L404-L407" hash="e925c67d30526c865d59beaec1cd2249f6552ede69d7899887954ff4dda438f9"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L992-L995" hash="3f8a1397d48923a214e78ec37a52dfc3bf117dd18fb580f5250c79052da35683"/>
+
+`delete_metadata( 'user', … )` through the native metadata API. <Ev scenario="user_meta" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\user_call"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `$this->$method( ...$args )` from `WP_User`'s scope: an override runs, and a private method is `WP_User`'s. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L34-L38" hash="ad0a6977caefdde78de821bb953716252f8a2754cca6a24f5040ca25965936c5"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

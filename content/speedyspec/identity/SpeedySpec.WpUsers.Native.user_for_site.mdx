@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_for_site"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::for_site()](/speedyspec/identity/class/wp_user/#for_site) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L355" hash="4cd01d93b6295cb86fcc515e2906bbde24ec0bf652aa430d620db54cd7cfa001"/>
+
+`WP_User::for_site( $site_id )`. Sets the private `site_id` (the current site for 0), the `cap_key` from `$wpdb->get_blog_prefix( $site_id )`, the caps from the private `get_caps_data()`, then the object's `get_role_caps()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L762-L783" hash="1431b745d7e631f382898a639bfc0294abba4d73d74fe626e6941c7e210d39e8"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

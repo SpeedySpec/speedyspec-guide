@@ -1,0 +1,14 @@
+---
+symbol: "function:get_blogs_of_user"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `get_blogs_of_user()` is a line of PHP over `SpeedySpec\WpUsers\Native\get_blogs_of_user`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L389-L392" hash="751794380191e6812e778aa99f596e7b43bc7c133f06bdb1353283a9ef129f94"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L933-L936" hash="b6202f3db1f0765b7aebabc002101415bc2d2b77cf58694ab5af1028f612dd87"/>
+
+`pre_get_blogs_of_user` may answer first. On a single site an existing user belongs to the one site. On multisite every user meta key ending in `capabilities` names a site, parsed by `$wpdb->base_prefix` (blog 1's unnumbered key counts only when `MULTISITE` is defined); the sites are read with `get_sites()` through the `Sites` port, without archived, spam or deleted ones unless `$all`, and `get_blogs_of_user` filters the list. <Ev scenario="membership_single" area="users-read"/> <Ev scenario="membership_multisite" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users::user_caps::membership_rules"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

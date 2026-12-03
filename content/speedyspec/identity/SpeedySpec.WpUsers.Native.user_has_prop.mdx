@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_has_prop"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::has_prop()](/speedyspec/identity/class/wp_user/#has_prop) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L275" hash="fed3edfc4f39d001adffd90b6ae01f6704fd61c92d996714f85b3aad8fffa371"/>
+
+`WP_User::has_prop( $key )`: `$this->__isset( $key )`. `$this->__isset( $key )`, through PHP dispatch. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L472-L475" hash="d0686a255f882ee68608ac16d3ca669ff7480b3ef3a9832e9d1bb3ca88c9d2b1"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

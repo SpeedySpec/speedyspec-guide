@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\site_facts"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `get_site( $id )`'s stored fields, or null. Not `blogname` or `siteurl`: reading those runs `WP_Site::get_details()`, which `is_user_member_of_blog()` and `add_user_to_blog()` never do. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L142-L165" hash="c7bd1f3c257a2e997a62cf5cd0d6d001ec9cf52971af0abf5689c28884dcfd03"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

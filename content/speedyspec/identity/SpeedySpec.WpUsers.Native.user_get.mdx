@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_get"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::get()](/speedyspec/identity/class/wp_user/#get) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L270" hash="313c354a66176562df82e03f62549d0cd4f19fca962585188d01e449c4644c88"/>
+
+`WP_User::get( $key )`: `$this->__get( $key )`. `$this->__get( $key )`, through PHP dispatch. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L467-L470" hash="51015a0d990f2227d928a056f1393ce5659604c22dfa1f2fdc2b4bc8b043bb49"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

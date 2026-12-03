@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User::init"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_init`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L233-L236" hash="38a5d4c5c91b16b18a908c4b3d91abe2f2b5ba68c4956029100b9d702050c59b"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L363-L372" hash="59cbb508be6854d5cf37d1a09eadbd2e46dc1910b86c5b9b4aa6a4885494f207"/>
+
+Sets `data` and `ID`, then calls the object's `for_site( $site_id )`. A data object without `ID` gets `ID = 0`, which changes the caller's object, as in WordPress. <Ev scenario="user_construct" area="users-read"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

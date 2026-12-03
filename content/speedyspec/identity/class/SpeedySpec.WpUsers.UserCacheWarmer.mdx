@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\UserCacheWarmer"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `UserCacheWarmer` port: pluggable.php's `cache_users( $ids )`. The PHP `cache_users()` always calls the port bound here. Values cross as PHP holds them, and "nothing" is `null` or `false`. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L196-L200" hash="e0a9f098fb3965d91133d6680eff9fc3df23c1f640749a971d60faef06dd09ee"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/pluggable.rs#L19-L23" hash="1b94e811f4f760b7560930a79765434101eef57f850dcfe33331c512d331613b"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\UserCacheWarmer` (the contracts' `USER_CACHE_WARMER`) in the container. The default binding is `NativeUserCacheWarmer`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L286-L290" hash="52cd9981c8910371688c9dc4aa8d6dbfaa22b51d94c63e838f0fb1d834294747"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

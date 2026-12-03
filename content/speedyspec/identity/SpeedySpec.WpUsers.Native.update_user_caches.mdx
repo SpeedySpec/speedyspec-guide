@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\update_user_caches"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [update_user_caches()](/speedyspec/identity/update_user_caches/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L426" hash="870a16dacfacf237f1d20d353fd5fe33c75dedbe848087a1372bd6ed11be9b49"/>
+
+`update_user_caches( $user )`: a `WP_User`'s `data`, unless it doesn't exist. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1021-L1034" hash="ca938e4eb12da1df47cc0b5af7e57a016b77f772e7fc5e8b6a2774f4038f4214"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

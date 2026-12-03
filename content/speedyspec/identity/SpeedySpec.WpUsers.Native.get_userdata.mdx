@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\get_userdata"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_userdata()](/speedyspec/identity/get_userdata/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L456" hash="64ad39a0cb1743bb5eabd9e2474d371edc2b1a0d7006978397bf5d13fb45292b"/>
+
+`get_userdata( $user_id )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1095-L1099" hash="f023cca1d94398bfb62571ee7f18e7d28625c661a7da0a78fa820adc659a80c6"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

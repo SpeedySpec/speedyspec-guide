@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user___get"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::__get()](/speedyspec/identity/class/wp_user/#__get) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L250" hash="f0bc2a7a78fa4843a7c3637c09d8244165aaa8f715e656bbb91771746af4080a"/>
+
+`WP_User::__get( $key )`. `id` raises the deprecated-argument notice and answers `ID`; a field of `data` is answered, else user meta through `get_user_meta()` under the mapped key; with `filter` set, the value runs through `sanitize_user_field()` with that key. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L407-L432" hash="6e32a75278b30fa331c5daf46b125b4a8a3696d0e8ed7c9e8f00aebf822f20ef"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

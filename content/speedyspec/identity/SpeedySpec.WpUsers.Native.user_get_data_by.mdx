@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_get_data_by"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::get_data_by()](/speedyspec/identity/class/wp_user/#get_data_by) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L240" hash="16764fad713275c4fd887017ee5cb1ddaaaf259e607c4d528c9978f646c9c8fc"/>
+
+`WP_User::get_data_by( $field, $value )`: the rule itself. The rule itself: the field and value rules of [get_user_by()](/speedyspec/identity/get_user_by/), the user caches first, then the `UserRepository`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L374-L387" hash="724ec9091d12ab1ac9f251d3316db52b98213291570c67a2df2b3cf6a5ffaad2"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_can_for_site"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [user_can_for_site()](/speedyspec/identity/user_can_for_site/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L481" hash="1d4e8993d338f299852061e3d5a59247c99aec44ed8c6496e98ff75c76414f11"/>
+
+`user_can_for_site( $user, $site_id, $capability, ...$args )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1192-L1212" hash="0adea21303ddeddfbc7c3a9ffea1f15fd5450a82deb29888e0be87afadd3f898"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

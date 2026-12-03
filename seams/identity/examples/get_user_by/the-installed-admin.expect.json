@@ -1,0 +1,8 @@
+{
+  "sides": [
+    "wordpress"
+  ],
+  "output": "",
+  "return": "array (\n  0 => 'WP_User',\n  1 => 1,\n  2 => '1',\n  3 => 'admin',\n  4 => 'Admin',\n  5 => 'admin@example.org',\n  6 => 1,\n  7 => false,\n  8 => false,\n  9 => false,\n)",
+  "error": null
+}

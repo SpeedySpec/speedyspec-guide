@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\set_prop"
+verdict: new-in-speedyspec
+---
+
+A helper the native users functions call in PHP; not for plugins. `$object->$name = $value` from outside the object, so an undeclared name reaches `__set`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L110-L114" hash="c415f51ae5bbee77c91635870e8bb08afe4089bec04ff3ee72be59c11783f9ce"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/>

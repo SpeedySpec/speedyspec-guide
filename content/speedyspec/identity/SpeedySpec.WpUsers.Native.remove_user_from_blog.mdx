@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\remove_user_from_blog"
+verdict: new-in-speedyspec
+---
+
+Used by the prepared release's ms-functions.php [remove_user_from_blog()](/speedyspec/identity/remove_user_from_blog/), whose body is one line returning it; not for plugins. Call the WordPress function instead.
+
+`remove_user_from_blog( $user_id, $blog_id, $reassign )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1296-L1336" hash="e1e384f98689bcd1a64f404c6394fd866af544e58d2d10d0eeb5d0caca647541"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

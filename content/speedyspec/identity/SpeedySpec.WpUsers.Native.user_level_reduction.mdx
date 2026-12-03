@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_level_reduction"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::level_reduction()](/speedyspec/identity/class/wp_user/#level_reduction) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L315" hash="6ac54becfe88c1c254ca99110224d601f969b9269a344892fc39a13ae6a6ec0c"/>
+
+`WP_User::level_reduction( $max, $item )`. `level_N` names a level; the higher of `$max` and `N` is kept. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L636-L639" hash="f0cb4aeeba13bcbe01508f41eb62fb76fdc40bb3b6d97fa4dff8d3cea7660607"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

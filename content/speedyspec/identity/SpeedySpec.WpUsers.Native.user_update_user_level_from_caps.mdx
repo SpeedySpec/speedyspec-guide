@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_update_user_level_from_caps"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User::update_user_level_from_caps()](/speedyspec/identity/class/wp_user/#update_user_level_from_caps) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L320" hash="a03e4ce45e8aae87a5e5e4675e075d4bcd597fd9368dbba1dc67787e7b60003f"/>
+
+`WP_User::update_user_level_from_caps()`: `array_reduce()` over the object's `level_reduction()`, written through `__set`, then stored as read back through `__get`. `array_reduce()` over the capabilities with the object's own `level_reduction()`, written through `__set` and then stored as user meta (`{$prefix}user_level`). <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L641-L658" hash="461e9de7df30c1f5bc7c7fe7ac7a80d7d58987107565e331959e9666c1d4ab7a"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

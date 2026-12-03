@@ -1,0 +1,18 @@
+---
+symbol: "function:get_user_by"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: pluggable.php's `get_user_by()` is a line of PHP over `SpeedySpec\WpUsers\Native\get_user_by`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L459-L462" hash="d5baf239e36b8c82a03f1bb9b36fa7457100008a1d2db85618c47984b7a245c3"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1101-L1108" hash="c92e77c4c706d59a55c2084c7037cef01dedafbd6321d908b138092ae6e3841e"/>
+
+Calls the `UserByField` port bound at `SpeedySpec\WpUsers\UserByField` (`USER_BY_FIELD`). Its default, `NativeUserByField`, runs `WP_User::get_data_by()`'s rule, then makes the user with PHP's `new WP_User()` and calls its `init()`; `false` when no row is found.
+
+- **The field.** `'ID'` is an alias of `'id'`, but `'Id'` and any other name find nothing.
+- **The value.** An id must be `is_numeric()`, is cast with `(int)` and is refused below 1: `'1e1'` is 10, `' 5'` and `'5 '` are 5, `5.9` is 5, and `true`, `'abc'`, `0`, `-1` and `'0x1A'` find nothing. The slug and the email are only `trim()`med. A falsy value is refused, and only then is a login passed through `sanitize_user()` and its filter, so a login of `'0'` or `' '` finds nothing.
+- **The row** comes from the user caches first (`userlogins`, `userslugs` or `useremail` to the id, then `users`), else from the `UserRepository` with WordPress's statement, the id quoted as a string (`SELECT * FROM wp_users WHERE ID = '5' LIMIT 1`), and is then cached with `update_user_caches()`. <Ev scenario="user_can" area="users-read"/> <Ev scenario="data_by_fields" area="users-read"/> <Ev scenario="data_by_ids" area="users-read"/> <Ev scenario="data_by_logins" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-tests::rules::get_data_by_values"/> <Ev test="speedyspec-wp-users-sql::engines::statement_text"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

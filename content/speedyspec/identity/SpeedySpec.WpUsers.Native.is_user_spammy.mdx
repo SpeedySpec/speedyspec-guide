@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\is_user_spammy"
+verdict: new-in-speedyspec
+---
+
+Used by the prepared release's ms-functions.php [is_user_spammy()](/speedyspec/identity/is_user_spammy/), whose body is one line returning it; not for plugins. Call the WordPress function instead.
+
+`is_user_spammy( $user )`: `'1' === $user->spam`, a string. <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1338-L1357" hash="ddbaa4923c54843df082db0cc7e70fcfd914d35c40f25a67f4ace954b99f043d"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

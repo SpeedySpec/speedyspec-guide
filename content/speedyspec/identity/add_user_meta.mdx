@@ -1,0 +1,14 @@
+---
+symbol: "function:add_user_meta"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the users port: user.php's `add_user_meta()` is a line of PHP over `SpeedySpec\WpUsers\Native\add_user_meta`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L399-L402" hash="762d737b44d870565f7693f584f7d09e7dbef85cdfa3fe837f736eaf4f1064d6"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L987-L990" hash="2d10773664c9ea94bc6c231cdcdfdccf8de1c415e6967a093494d8942c43a96f"/>
+
+`add_metadata( 'user', … )` through the native metadata API, past `meta.php`'s argument checks. <Ev scenario="user_meta" area="users-read"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-read` replay through the natives (18 scenarios, 268 steps, on a single site; 22 scenarios, 307 steps, on multisite), by the Rust rules' replay of the same recording, and by WordPress's own `Tests_User`, `Tests_User_AuthorCan`, `Tests_User_SanitizeUserField`, `Tests_User_UpdateUserCaches`, `Tests_User_Multisite` and `Tests_User_GetActiveBlogForUser` (copied from 7.2-RC2), which pass on a single site and on multisite; one of their tests is not run (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_single_site"/> <Ev test="speedyspec-wp-users-tests::read::read_replays_multisite"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

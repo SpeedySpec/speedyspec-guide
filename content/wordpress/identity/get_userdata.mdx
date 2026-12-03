@@ -1,0 +1,13 @@
+---
+symbol: "function:get_userdata"
+---
+
+## Behaviour
+
+A user's WP_User by ID, or false. <Ev source="wp:wp-includes/pluggable.php#L83-L85" hash="c31b518154cc1f0af685de3aab79af169339ad37ef22f0d929cf73ac904a4988"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-read`: <Ev scenario="user_can" area="users-read"/> <Ev scenario="user_construct" area="users-read"/>
+
+## Override
+
+Pluggable: a plugin may declare `get_userdata()` before pluggable.php loads, and WordPress then uses the plugin's. <Ev source="wp:wp-includes/pluggable.php#L74" hash="a5120c6ba6b79d9a4e620f7948b043943407a04a81777e56d5d8f26b45866b27"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\clean_user_cache"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [clean_user_cache()](/speedyspec/identity/clean_user_cache/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user.php#L431" hash="8b5aaaa177d660cc9fcc57201bd146fc6291e36a6c49a6c8a1632bf524d4d1d7"/>
+
+ <Ev source="ss:crates/speedyspec-wp-users-php/src/user_native.rs#L1056-L1058" hash="907fda8f26d5805fefa8cb0f88313c0c073377aff40c27cde25a9c42d1759464"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>
