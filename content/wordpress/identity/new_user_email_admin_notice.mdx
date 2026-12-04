@@ -6,6 +6,8 @@ symbol: "function:new_user_email_admin_notice"
 
 On the profile screen after an email change, prints the notice that a confirmation was sent. <Ev source="wp:wp-includes/user.php#L4021-L4041" hash="c311d50ee05014e4e79c7d73a3123e241c671da5b73ff84adae3a73146912243"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-write`: <Ev scenario="admin_notice" area="users-write"/> WordPress's own `Tests_User_NewUserEmailAdminNotice` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 Not overridable.

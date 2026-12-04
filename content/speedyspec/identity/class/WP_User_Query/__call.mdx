@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::__call"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query___call`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L249-L252" hash="e2c9ded89ccf8e6e36d065b1424550343a144523df3322092db1b6684457a398"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L507-L516" hash="b7e50ecb6c534c123121967754004cf9a89d5250a79954e5fafd44eb36ad12e9"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query___call`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L249-L252" hash="e2c9ded89ccf8e6e36d065b1424550343a144523df3322092db1b6684457a398"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L527-L536" hash="b7e50ecb6c534c123121967754004cf9a89d5250a79954e5fafd44eb36ad12e9"/>
 
 Only `get_search_sql`, which is protected, is called (through PHP dispatch, so an override runs); any other name answers `false`. <Ev scenario="callbacks" area="users-query"/> <Ev scenario="search" area="users-query"/>
 

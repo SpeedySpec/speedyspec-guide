@@ -6,6 +6,8 @@ symbol: "function:wp_register_persisted_preferences_meta"
 
 Registers the persisted_preferences user meta (the block editor's preferences), an object shown in the REST API. <Ev source="wp:wp-includes/user.php#L5274-L5307" hash="2da8e29bbfab5c3c08b509b48a768294229871e030880db52bc97a37181a3a15"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-write`: <Ev scenario="preferences" area="users-write"/> <Ev scenario="preferences_site" area="users-write"/> WordPress's own `Tests_User_WpRegisterPersistedPreferencesMeta` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 Not overridable.

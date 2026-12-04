@@ -1,0 +1,13 @@
+---
+symbol: "function:wp_delete_user"
+---
+
+## Behaviour
+
+Deletes a user from the site, reassigning their posts and links to another user or deleting them; on a network, only removes them from the site. <Ev source="wp:wp-admin/includes/user.php#L351-L472" hash="fb1caf43b257798dfe310ed65b361d30a5995fc5b39ce4a4c751330b9ee8eab2"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-write`: <Ev scenario="delete_inputs" area="users-write"/> <Ev scenario="delete_reassign" area="users-write"/> <Ev scenario="delete_reassign_zero" area="users-write"/> <Ev scenario="delete_reassign_missing" area="users-write"/> <Ev scenario="delete_with_posts" area="users-write"/> <Ev scenario="delete_post_types" area="users-write"/> <Ev scenario="delete_sub" area="users-write"/> <Ev scenario="delete_member_site" area="users-write"/> WordPress's own `Tests_User_wpDeleteUser` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+`post_types_to_delete_with_user` filters it; `delete_user`, `deleted_user` fire.

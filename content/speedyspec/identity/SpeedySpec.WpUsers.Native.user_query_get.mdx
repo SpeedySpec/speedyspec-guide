@@ -5,6 +5,6 @@ verdict: new-in-speedyspec
 
 Used by SpeedySpec's PHP [WP_User_Query::get()](/speedyspec/identity/class/wp_user_query/#get) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L186" hash="312a2262ccd37fb8209d3ca45893bf5efcccc445cbc145896248730839b436bf"/>
 
-`WP_User_Query::get( $query_var )`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. The query variable, or `null` when it isn't set. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L310-L318" hash="5da645849bdc08baa2fa191b1587c6f98f53c2c65ac0ff0835643c5a725aed97"/>
+`WP_User_Query::get( $query_var )`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. The query variable, or `null` when it isn't set. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L330-L338" hash="5da645849bdc08baa2fa191b1587c6f98f53c2c65ac0ff0835643c5a725aed97"/>
 
 It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

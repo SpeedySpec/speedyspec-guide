@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::parse_order"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_parse_order`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L224-L227" hash="d4a47ea25f2cb41a592a18898cc993bf9f6e118e702c70587e567aa592bb8755"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L399-L402" hash="787f7e914621145b48325d1632e38c9674fb9a1ea480d70a18f5a53a3f6f1832"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_parse_order`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L224-L227" hash="d4a47ea25f2cb41a592a18898cc993bf9f6e118e702c70587e567aa592bb8755"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L419-L422" hash="787f7e914621145b48325d1632e38c9674fb9a1ea480d70a18f5a53a3f6f1832"/>
 
 `ASC` or `DESC`: `DESC` unless the value, uppercased, is `ASC`; a non-string is `DESC`. <Ev source="ss:crates/speedyspec-wp-users/src/user_query/vars.rs#L64-L70" hash="e0bcffaf20f8631fc000cc02bdad70c7a3c8778c2d86874fc716f0b0c1d9bb90"/> <Ev scenario="orderby" area="users-query"/>
 

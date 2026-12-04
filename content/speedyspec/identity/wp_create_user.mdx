@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_create_user"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 5 of the users port: the area's `user-write.php` declares `wp_create_user()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\wp_create_user`, and the prepared release's `user.php` no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L137-L144" hash="cf77ecb33d8c2fd2d702dfc90085b07703b273420e57fbca3888021f234ce3b4"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L174-L178" hash="554a4aab484123a8d3d2410a4d5029531dbd2d07cac2065e7feaefdf6bec90ba"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L83-L94" hash="367a0afd62af52e15b2e3c46cd5b37215b0437066f92ab270faa2273e3194cf5"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+The login and the email slashed with `wp_slash()`, the password as given, then `wp_insert_user()`. The PHP declaration keeps `#[\SensitiveParameter]` on `$password`. <Ev source="ss:crates/speedyspec-wp-users/src/writes/password.rs#L10-L24" hash="745aa698d2ea6a1e87f1676ccfd2c8ad603d45567b2e9e0647420bb4fbbb4fe5"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L137-L144" hash="cf77ecb33d8c2fd2d702dfc90085b07703b273420e57fbca3888021f234ce3b4"/> <Ev scenario="create_and_password" area="users-write"/> <Ev scenario="slashes" area="users-write"/> <Ev test="speedyspec-wp-users::user_write::slashes_round_trip"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object; a Rust caller gets `UserError`. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-write` replay through the natives (26 scenarios, 179 steps, on a single site; 28 scenarios, 183 steps, on multisite), which compares each answer, the `wp_users`, `wp_usermeta`, `wp_posts` and `wp_links` rows each step changed, every statement the `query` filter sees, the cache deletes and `last_changed` writes, the mails `wp_mail()` receives, and every hook and notice with its arguments, in order; and by WordPress's own user suites, `Tests_User`, `Tests_User_Slashes`, `Tests_User_wpDeleteUser`, `Tests_User_NewUserEmailAdminNotice` and `Tests_User_WpRegisterPersistedPreferencesMeta` among them (copied from 7.2-RC2), which pass on a single site and on multisite (1,131 and 1,187 tests). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

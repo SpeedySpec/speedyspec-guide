@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\post_type_facts"
+verdict: new-in-speedyspec
+---
+
+A helper the native user write functions call in PHP; not for plugins. What `wp_delete_user()` reads from each registered post type: its name, `delete_with_user`, and whether it supports `author`. The `UserPosts` port's PHP adapter answers these as `UserPostTypeFacts`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L75-L87" hash="4d32ade90857f060e9a4f306a5e0bdbeadbf11040c743fd334efadbe092c7356"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>

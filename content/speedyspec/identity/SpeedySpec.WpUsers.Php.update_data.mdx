@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\update_data"
+verdict: new-in-speedyspec
+---
+
+A helper the native user write functions call in PHP; not for plugins. `wp_update_user()`'s conversion of `$userdata`: an `stdClass`'s properties or a `WP_User`'s `to_array()`; anything else as given. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L39-L49" hash="86fc4e273a9f73516635d991faac13dd23f81cd24705fc289289808372928e5c"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\cookie_value"
+verdict: new-in-speedyspec
+---
+
+A helper the native user write functions call in PHP; not for plugins. `array( isset( $_COOKIE[ $key ] ), $_COOKIE[ $key ] ?? null )`: how `register_new_user()` reads the `wp_lang` cookie. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L63-L67" hash="759819fe11a1238e0979e30bf2e2e3eafceec501f53c4eff90a1686132a2d9c7"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>

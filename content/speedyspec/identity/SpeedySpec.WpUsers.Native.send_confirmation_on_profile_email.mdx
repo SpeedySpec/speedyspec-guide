@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\send_confirmation_on_profile_email"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [send_confirmation_on_profile_email()](/speedyspec/identity/send_confirmation_on_profile_email/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L161-L164" hash="9293914965db20f5d93af3638bc20b8fe35f82f5b4eea7696cc42e177767dd1a"/>
+
+`send_confirmation_on_profile_email( $user_id = 0 )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L124-L131" hash="a5f5887eb95da1e345d038deaae6be04e1156ca06e02545eef0989309b488b65"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

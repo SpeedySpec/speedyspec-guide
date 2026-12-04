@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::get_cache_last_changed"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_cache_last_changed`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L219-L222" hash="f118865ee841cc307e4cc20d10e434a18d08235112bb61a7074b2970dce857c2"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L386-L397" hash="7df3226da91692ca5b01bb6c9aef8f0432908e6ab20fd033929a69e9e51c5c60"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_cache_last_changed`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L219-L222" hash="f118865ee841cc307e4cc20d10e434a18d08235112bb61a7074b2970dce857c2"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L406-L417" hash="7df3226da91692ca5b01bb6c9aef8f0432908e6ab20fd033929a69e9e51c5c60"/>
 
 The `users` group's `last_changed`, and the `posts` group's too when the query asks about posts (`has_published_posts`, or ordering by `post_count`), read on the query's `blog_id` site (switching there and back when it names another). <Ev source="ss:crates/speedyspec-wp-users/src/user_query/cache.rs#L84-L111" hash="e5a2403bedaec016f5b663ff1cebda41c58492ed2150e688852a3cdf13a9f760"/> <Ev test="speedyspec-wp-users::user_query::cache_salt_and_shape"/> <Ev scenario="cache" area="users-query"/>
 
