@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::get_results"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_results`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L199-L202" hash="4a6c54d42dfabc54825d0518b1c8e35751d3da4ad51e5cb3d410e4e3ba8eef67"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L353-L356" hash="c43cf6b25ca960d66a9c1e68a55ebd3a71da2db86785cd9ea5280bc0e68791b9"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_results`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L199-L202" hash="4a6c54d42dfabc54825d0518b1c8e35751d3da4ad51e5cb3d410e4e3ba8eef67"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L373-L376" hash="c43cf6b25ca960d66a9c1e68a55ebd3a71da2db86785cd9ea5280bc0e68791b9"/>
 
 The private `results`, read from `WP_User_Query`'s scope. <Ev scenario="limits" area="users-query"/> <Ev scenario="fields" area="users-query"/>
 

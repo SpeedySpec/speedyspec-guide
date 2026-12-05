@@ -6,6 +6,8 @@ symbol: "function:validate_username"
 
 Whether a login is valid: unchanged by sanitize_user() in strict mode; validate_username filters it. <Ev source="wp:wp-includes/user.php#L2170-L2183" hash="f53b230f318625707c7d5e1782eda983ec42a5cdf65c6a0fdd48a4b9e1c1afb4"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-write`: <Ev scenario="roles_and_exists" area="users-write"/> WordPress's own `Tests_User` covers it. <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 `validate_username` filters it.

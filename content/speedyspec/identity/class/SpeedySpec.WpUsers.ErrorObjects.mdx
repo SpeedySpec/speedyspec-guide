@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\ErrorObjects"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `ErrorObjects` port (since 0.5.0): Live `WP_Error` objects: `new_error()` answers one, and `add( $error, $code, $message, $data )`, `has_errors( $error )` and `is_error( $value )` take it, so `register_new_user()` answers the one object `register_post` and `registration_errors` received and added to. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1533-L1546" hash="bedd0a3fe93a7c702359e2a00c4866c9dedf3dd7a00d66f982b6d743212f42d1"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L90-L109" hash="cf00897a9bb797034522c85ddd24867d26dd47f64204ddc19f156cc415b83578"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\ErrorObjects` (the contracts' `ERROR_OBJECTS`, since 0.5.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L98-L99" hash="fe6239968046d481d74c805daedf07963cf2ff099b115f8b16f759e8f684c4c1"/> The default binding is `PhpErrorObjects`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L502-L506" hash="d06db37826f74a1e4468c8dee91a722276d7114b88345f822f64314dec67ddeb"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L601-L601" hash="199966b1c54ac97ce518b0034508f0a94820d58e2755e7f928fbb844e3aca251"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::write_keys_are_the_contracts"/>

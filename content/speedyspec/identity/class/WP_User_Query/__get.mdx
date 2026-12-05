@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::__get"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query___get`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L229-L232" hash="c3ace696b069ec49245b5999c40ed76885a72cf37f18289d3db87e3064efbbfe"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L435-L449" hash="c2b5c32dd362da143408d7c129156ba58045df9973f9c15f94e6d83a40ae897b"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query___get`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L229-L232" hash="c3ace696b069ec49245b5999c40ed76885a72cf37f18289d3db87e3064efbbfe"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L455-L469" hash="c2b5c32dd362da143408d7c129156ba58045df9973f9c15f94e6d83a40ae897b"/>
 
 A name in `compat_fields` (`results`, `total_users`) is read from `WP_User_Query`'s scope; any other raises `wp_trigger_error()` with `E_USER_DEPRECATED` through the `Notices` port and answers `null`. <Ev scenario="callbacks" area="users-query"/>
 

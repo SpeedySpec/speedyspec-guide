@@ -1,5 +1,5 @@
 <?php
-// Updates a user's fields (hashing a new password and logging out other sessions), keeping the rest; a changed email or password sends a notice. profile_update fires.
+// Updates a user's fields (hashing a new password), keeping the rest; a changed email or password sends a notice. It ends no sessions. profile_update fires.
 $grace = guide_user();
 function guide_print_profile_update( $user_id ) {
 	echo "profile_update\n";

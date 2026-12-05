@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Mailer"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Mailer` port (since 0.5.0): pluggable.php's `wp_mail( $to, $subject, $message, $headers )`, which sends the password and email change mails and the profile email confirmation. The default adapter calls PHP's `wp_mail()`, so `pre_wp_mail` and a plugin's pluggable run; `false` when it isn't declared. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1490-L1500" hash="516f01c39e08bc2049119391edea244b9955e419601a0a5d06be6fb828c09ae3"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L21-L33" hash="e71114110fee135d2b311ff7c1048b4d7bfbc7337f8fe8df6c2ab61559e29fa2"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Mailer` (the contracts' `MAILER`, since 0.5.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L88-L89" hash="c7240f61a60a40b09e26f45be62c6f9822887cbcb7d20ecab25c26391008aaf9"/> The default binding is `PhpMailer`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L477-L481" hash="9e7418d57722668952540017f59ca724a0cde15b5deff2ddb616431a3b31045f"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L596-L596" hash="c058591e2ab25f22b4b264e46447745b3da180a06f82bca48c94d4184a005e4c"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::write_keys_are_the_contracts"/>

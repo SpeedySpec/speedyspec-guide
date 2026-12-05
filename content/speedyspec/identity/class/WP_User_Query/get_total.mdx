@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::get_total"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_total`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L204-L207" hash="3ab3c0a60a5487080ae86327c5e854c3b4d3154dfc2d77b7eb23ef39d00788c2"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L358-L360" hash="ac36c7ee81b20c209ff38ba564360a2c8eea4cf0a5577266c723586340eb9947"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_total`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L204-L207" hash="3ab3c0a60a5487080ae86327c5e854c3b4d3154dfc2d77b7eb23ef39d00788c2"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L378-L380" hash="ac36c7ee81b20c209ff38ba564360a2c8eea4cf0a5577266c723586340eb9947"/>
 
 The private `total_users`, read from `WP_User_Query`'s scope. <Ev scenario="limits" area="users-query"/>
 

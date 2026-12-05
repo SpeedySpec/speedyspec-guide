@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::get_search_sql"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_search_sql`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L194-L197" hash="06bfd936c79e1a799ff00fa58faeccc9b3da0b1fee431c71e2b4b915cc224515"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L340-L351" hash="477c441aa4f288e23fc037c9f2ddd91fefa8ebac1f6398dce48d711a24a9704b"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_get_search_sql`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L194-L197" hash="06bfd936c79e1a799ff00fa58faeccc9b3da0b1fee431c71e2b4b915cc224515"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L360-L371" hash="477c441aa4f288e23fc037c9f2ddd91fefa8ebac1f6398dce48d711a24a9704b"/>
 
 ` AND (… OR …)`: `ID` compared with `=` to the search as it is, every other column with `LIKE` to the search escaped with `esc_like()` and given the wildcards `$wild` names (`leading`, `trailing` or `both`), each part through `$wpdb->prepare()`. <Ev source="ss:crates/speedyspec-wp-users/src/user_query/search.rs#L56-L103" hash="47e573183c64e61c36621782a3c3a53c7838f4fd66cf02372107c56ffacde6ef"/> <Ev test="speedyspec-wp-users::user_query::search_columns"/> <Ev scenario="search" area="users-query"/>
 

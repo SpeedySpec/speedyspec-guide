@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\MetaRegistration"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `MetaRegistration` port (since 0.5.0): meta.php's `register_meta( $object_type, $meta_key, $args )`, which `wp_register_persisted_preferences_meta()` calls. `false` when it isn't declared. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1564-L1573" hash="74be71dab87539e6dd048654a85081442c00eeb7b12f035302f413e2a46abcc3"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L134-L145" hash="ab6a3441a48c04df6a52b9e9aa6009884f552ce1505014c3fe13a6555d734f64"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\MetaRegistration` (the contracts' `META_REGISTRATION`, since 0.5.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L104-L105" hash="71af633593c8da5f6b1f900207fe8067c2bd3e16ec5502d93b2c4513eecd3f99"/> The default binding is `PhpMetaRegistration`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L517-L521" hash="b2b389c339c38d03c7b97e251cf815acbf8a1f26b9606f978e306cc8478b05a3"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L604-L604" hash="50c0fa4f1095d1cc0897c65da2866c0527d8b933501e4b65a7f6e8465aa865ae"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::write_keys_are_the_contracts"/>

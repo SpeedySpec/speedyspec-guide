@@ -5,3 +5,5 @@ symbol: "filter:wp_pre_insert_user_data"
 ## Behaviour
 
 Filters the user row before it is inserted or updated, with whether it is an update, the ID and the data given. <Ev source="wp:wp-includes/user.php#L2593-L2593" hash="db20ad140965f3f7e3e7343d84ff400995b1441cd1ad180cbeb44a293de6fa9d"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-write`: <Ev scenario="insert_fields" area="users-write"/> <Ev scenario="filters_odd" area="users-write"/>

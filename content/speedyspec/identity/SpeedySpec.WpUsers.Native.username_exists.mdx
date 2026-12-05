@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\username_exists"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [username_exists()](/speedyspec/identity/username_exists/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L112-L115" hash="19c356ded82c732718ba40814f0c069363a6d09c2f30f8a4b3c5fe1758603918"/>
+
+`username_exists( $username )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L101-L103" hash="7a4a77075478e1b1878f586897b710580d61f0b8f8cbd62db7ca1b81f0dff93f"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

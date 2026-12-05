@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::fill_query_vars"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_fill_query_vars`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L169-L172" hash="b724fb12f272be5e376dfeb95d77c606db8f59a73b58a6d3693558ede6756345"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L281-L288" hash="205832044ce6e7c047c26d14cc6c7a602e3e0d9578a97844cd537d53c6a6c024"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query_fill_query_vars`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L169-L172" hash="b724fb12f272be5e376dfeb95d77c606db8f59a73b58a6d3693558ede6756345"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L301-L308" hash="205832044ce6e7c047c26d14cc6c7a602e3e0d9578a97844cd537d53c6a6c024"/>
 
 RC2's 29 defaults (with `blog_id` the current site) under the arguments parsed with `wp_parse_args()`, through the `Formatting` port. <Ev source="ss:crates/speedyspec-wp-users/src/user_query/vars.rs#L20-L62" hash="fbdbab27fd5e644164c54388c585e0b5afb2a2b6ddf79db9ee63e7bc8ff02e28"/> <Ev test="speedyspec-wp-users::user_query::fill_defaults"/> <Ev scenario="fields" area="users-query"/> <Ev scenario="callbacks" area="users-query"/>
 

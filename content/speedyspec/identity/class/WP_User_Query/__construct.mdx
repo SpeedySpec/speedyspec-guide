@@ -3,7 +3,7 @@ symbol: "method:WP_User_Query::__construct"
 verdict: works-as-wordpress
 ---
 
-SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query___construct`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L164-L167" hash="a33b0cd664d7f6486da291a75b45924a02c905ea67db4d27c344807c5da0d163"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L258-L269" hash="2a6e9378f94795aeaf0f8ed102ef788afcccd88df6370819cf338df1c55a348b"/>
+SpeedySpec declares `WP_User_Query` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\user_query___construct`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L164-L167" hash="a33b0cd664d7f6486da291a75b45924a02c905ea67db4d27c344807c5da0d163"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L278-L289" hash="2a6e9378f94795aeaf0f8ed102ef788afcccd88df6370819cf338df1c55a348b"/>
 
 When `$query` isn't empty, calls `$this->prepare_query( $query )` and `$this->query()` through PHP dispatch, so a subclass's overrides run. <Ev scenario="fields" area="users-query"/> <Ev scenario="callbacks" area="users-query"/>
 
