@@ -127,7 +127,7 @@ A diff is a list of fields, `{name, base, current, offline, merged?, conflict, h
 
 On either, an id that is not one of the user's held entries is 404 `ss_admin_journal_not_found` (another user's entry included), and one being applied now is 409 `ss_admin_journal_in_progress`. <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L708-L740" hash="d1b1e87a2bb5ee7b3ca5833ddb97a5ff242000da37c7e861ee7c364fcfaeff89"/> <Ev test="speedyspec-admin-journal::replay::resolve_other_user_404"/> <Ev test="speedyspec-admin-journal::routes::resolve_in_progress_409"/>
 
-**The error codes** an entry's `error` or a route's answer carries; the first fourteen are `ss_admin_journal_<code>`:
+**The error codes** an entry's `error` or a route's answer carries; the first fifteen are `ss_admin_journal_<code>`:
 
 | Code | Status | When |
 |------|--------|------|
@@ -145,11 +145,13 @@ On either, an id that is not one of the user's held entries is 404 `ss_admin_jou
 | `unmergeable` | 501, held `refused` | the entry has a `base`, but the route has no field source |
 | `panic` | 500 | the route stopped unexpectedly; rolled back |
 | `store` | 500 | the journal's store or its transaction failed; nothing saved |
+| `failed` | 500, or as below | the journal's own fault: a resolve that hits an unexpected error, or an entry the batch left unanswered (500); an admin error that is neither a handler's nor `Unavailable`, such as a method the route lacks (400); a failing route reply with no `code` of its own (the reply's status) |
 | `ss_admin_unavailable` | 501, held `refused` | the route, or an area it needs, is not here yet; an unknown name inside `ss-admin-api/` gets `data.area` `route`, since a later release may bring it |
 | `rest_not_logged_in` | 401 | no user |
+| `rest_invalid_param` | 400 | a request argument is wrong: `entries` not a list, `status`, `page` or `per_page` out of range, or a resolve body without exactly one of `action` (`accept-merge`) and `values` (an object); `data.params` names it |
 | the route's own | its own | the replayed route failed, a 403 for a capability the user lost while offline included |
 
-<Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L282-L334" hash="d64b7e87850a439c5396042cf3216856cda4f02c7e51b250b13c7da0e00b4a95"/> <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L349-L401" hash="69d4bde9da414ebda6569da0f8fe6c50a24c556fafc64e47309db3821c8b21f6"/> <Ev test="speedyspec-admin-journal::replay::journal_route_never_replayed"/> <Ev test="speedyspec-admin-journal::replay::session_route_never_replayed"/> <Ev test="speedyspec-admin-journal::replay::get_entry_read_only"/> <Ev test="speedyspec-admin-journal::replay::expired_entry_failed"/> <Ev test="speedyspec-admin-journal::replay::resource_mismatch_failed"/> <Ev test="speedyspec-admin-journal::replay::base_field_missing_from_body_invalid"/> <Ev test="speedyspec-admin-journal::replay::base_field_missing_from_source_fails"/> <Ev test="speedyspec-admin-journal::replay::id_taken_hides_other_user"/> <Ev test="speedyspec-admin-journal::replay::unmergeable_refused"/> <Ev test="speedyspec-admin-journal::replay::unknown_route_refused"/> <Ev test="speedyspec-admin-journal::replay::unknown_route_with_base_refused"/> <Ev test="speedyspec-admin-journal::replay::permission_checked_now"/>
+<Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L136-L150" hash="990dbb3e04e4cddab75069e8605d078f05f3fb1d1194e76c58653829dabc60e2"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L182-L197" hash="28d038715a7031fad82b26a51ec09217834f3c047a50341fa89713e3aec3cc34"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L246-L259" hash="4ba6f62bf89d8bfd14af768041fc353c0d20b8886ca9e9f5f8815fc095df6bab"/> <Ev source="ss:crates/speedyspec-admin-journal/src/outcome.rs#L112-L139" hash="798d399af7d7c18290045e44c0b067dd2affcd435322dc249c314dd771d34e45"/> <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L282-L334" hash="d64b7e87850a439c5396042cf3216856cda4f02c7e51b250b13c7da0e00b4a95"/> <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L349-L401" hash="69d4bde9da414ebda6569da0f8fe6c50a24c556fafc64e47309db3821c8b21f6"/> <Ev test="speedyspec-admin-journal::replay::journal_route_never_replayed"/> <Ev test="speedyspec-admin-journal::replay::session_route_never_replayed"/> <Ev test="speedyspec-admin-journal::replay::get_entry_read_only"/> <Ev test="speedyspec-admin-journal::replay::expired_entry_failed"/> <Ev test="speedyspec-admin-journal::replay::resource_mismatch_failed"/> <Ev test="speedyspec-admin-journal::replay::base_field_missing_from_body_invalid"/> <Ev test="speedyspec-admin-journal::replay::base_field_missing_from_source_fails"/> <Ev test="speedyspec-admin-journal::replay::id_taken_hides_other_user"/> <Ev test="speedyspec-admin-journal::replay::unmergeable_refused"/> <Ev test="speedyspec-admin-journal::replay::unknown_route_refused"/> <Ev test="speedyspec-admin-journal::replay::unknown_route_with_base_refused"/> <Ev test="speedyspec-admin-journal::replay::permission_checked_now"/>
 
 ### How an entry is replayed
 
@@ -253,13 +255,24 @@ impl FieldSource for GuideSettingsFields {
     }
 }
 
-/// Registers the source where the journal runs; elsewhere nothing binds `FieldSources`, and there is nothing to do.
+/// Registers the source where the journal runs. Where nothing binds `FieldSources` there is nothing to do; a binding
+/// the container cannot make is an error, returned to the caller.
 pub fn register_guide_field_source(
     container: &Container,
     settings: Rc<dyn GuideSettings>,
 ) -> Result<(), AdminError> {
-    let Ok(Some(sources)) = optional_port::<dyn FieldSources>(container, FIELD_SOURCES) else {
-        return Ok(());
+    let sources = match optional_port::<dyn FieldSources>(container, FIELD_SOURCES) {
+        Ok(Some(sources)) => sources,
+        // Not the admin API worker: no journal is bound, so there is nothing to merge.
+        Ok(None) => return Ok(()),
+        // A binding that is there but cannot be made is a fault: report it, never skip it silently.
+        Err(failure) => {
+            return Err(AdminError::Handler {
+                code: "guide_field_source".into(),
+                message: failure.to_string(),
+                status: 500,
+            });
+        }
     };
     let route = RouteName::new("ss-admin-api/guide-settings")?;
     sources.register(route, Rc::new(GuideSettingsFields::new(settings)));
@@ -267,7 +280,7 @@ pub fn register_guide_field_source(
 }
 ```
 
-It reads only the fields its route edits, never a storage key taken from the body, and reports a failed read as an error rather than an absent value, which would leave the journal nothing to merge against. The client sends `base: {resource: "settings:guide", fields: {…}}` with the values it last showed, as in the entry above. A later registration under the same route name replaces this one, so another implementation can take its place.
+It reads only the fields its route edits, never a storage key taken from the body, and reports a failed read as an error rather than an absent value, which would leave the journal nothing to merge against. Registering skips only when no journal is bound; a container error is returned, not dropped. The client sends `base: {resource: "settings:guide", fields: {…}}` with the values it last showed, as in the entry above. A later registration under the same route name replaces this one, so another implementation can take its place.
 
 ### Storage and retention
 
