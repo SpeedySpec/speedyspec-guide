@@ -1,0 +1,16 @@
+---
+symbol: "function:_wp_admin_answer_guard_serve"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's answer guard callback for the `rest_pre_serve_request` filter, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, like the admin menu functions, and PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the parameters below. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L128-L142" hash="892117a40f96344e0c717713a9c85907a392f60373a2a367c6be5f3bd811b19f"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/> <Ev test="speedyspec-admin-php::php::case_functions_declared"/>
+
+`_wp_admin_answer_guard_serve( $served, $result, $request, $server )` closes the extension routes' answer guard when the REST server will not echo the answer: `$served` is true (a filter before it served the request itself) or the request is a `HEAD` request, which WordPress answers with no body. It returns `$served` unchanged. <Ev source="ss:crates/speedyspec-admin-php/src/exit_answer.rs#L171-L184" hash="a4a7a9492af304cc6b254b21c4e0768456ecafdb59d3df6fd1e51c648f64f195"/>
+
+It goes on `rest_pre_serve_request` at `PHP_INT_MAX`, taking its four arguments, when an extension route first arms the guard in a request, beside [`_wp_admin_answer_guard_echo()`](/speedyspec/admin/_wp_admin_answer_guard_echo/), which closes it on the usual path. <Ev source="ss:crates/speedyspec-admin-php/src/exit_answer.rs#L131-L157" hash="7a768cdad1d39b51938a82e73d8b11c35e9155bf75fcdf28044e464f83d79eb4"/> <Ev test="speedyspec-admin-php::extensions_edge::case_armed_answer"/>
+
+**For plugins:** nothing to call. A `rest_pre_serve_request` filter that serves the answer itself keeps working: its `true` is passed on, and the guard does not answer over it.
+
+How the extension routes guard extension code is on [the architecture page](/speedyspec/architecture/admin/#extension-code-that-ends-the-request).

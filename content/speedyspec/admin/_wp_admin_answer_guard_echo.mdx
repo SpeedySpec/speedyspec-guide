@@ -1,0 +1,16 @@
+---
+symbol: "function:_wp_admin_answer_guard_echo"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's answer guard callback for the `rest_pre_echo_response` filter, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, like the admin menu functions, and PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the parameters below. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L128-L142" hash="892117a40f96344e0c717713a9c85907a392f60373a2a367c6be5f3bd811b19f"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/> <Ev test="speedyspec-admin-php::php::case_functions_declared"/>
+
+`_wp_admin_answer_guard_echo( $result )` closes the extension routes' answer guard and returns `$result` unchanged. <Ev source="ss:crates/speedyspec-admin-php/src/exit_answer.rs#L164-L170" hash="a1c534dfcb0d68dd48b3024853a633e821482a781d8d79608b7414b96bf0e7a3"/>
+
+An extension route arms the guard once the extension code it ran (an activation, a resume, a bulk handler, a builder) has ended: from then on, a request that ends before the REST server sends the answer (a fatal error in a later hook) answers the route's armed JSON instead of HTML or an empty body. Arming adds this function to `rest_pre_echo_response` at `PHP_INT_MAX`, once a request, so it runs after every plugin's filter, as the server is about to echo the answer; from there the answer is the server's own. <Ev source="ss:crates/speedyspec-admin-php/src/exit_answer.rs#L131-L157" hash="7a768cdad1d39b51938a82e73d8b11c35e9155bf75fcdf28044e464f83d79eb4"/> <Ev test="speedyspec-admin-php::extensions_edge::case_armed_answer"/> <Ev test="speedyspec-admin-php::extensions_edge::case_unarmed_fatal"/>
+
+**For plugins:** nothing to call. A `rest_pre_echo_response` filter still sees and changes the answer, since this one runs last and changes nothing. [`_wp_admin_answer_guard_serve()`](/speedyspec/admin/_wp_admin_answer_guard_serve/) closes the guard when the answer is served without the echo.
+
+How the extension routes guard extension code is on [the architecture page](/speedyspec/architecture/admin/#extension-code-that-ends-the-request).
