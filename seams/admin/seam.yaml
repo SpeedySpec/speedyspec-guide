@@ -70,8 +70,11 @@ mysql: true
 # lists. Phase 1 of the admin API (speedyspec-server #169) makes plugin.php's 19 menu functions (add_menu_page() to
 # get_plugin_page_hookname()) native in every worker, declared by speedyspec-admin-php over the registries in
 # speedyspec-admin, which implement speedyspec-admin-contracts; the admin API app also serves ss-admin-api/v1 through
-# speedyspec-admin-rest. The rest of wp-admin is WordPress's PHP, so this seam stays unported.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-parity]
+# speedyspec-admin-rest. Phase 8 (People) serves the users and privacy request routes from speedyspec-admin-users and
+# speedyspec-admin-privacy, plain Rust over contracts (admin, users, sites, privacy) whose PHP adapters live in
+# speedyspec-admin-php; the privacy contracts are the privacy seam's. The rest of wp-admin is WordPress's PHP, so this
+# seam stays unported.
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-parity, speedyspec-admin-users, speedyspec-admin-privacy]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.

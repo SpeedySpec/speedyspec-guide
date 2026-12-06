@@ -595,3 +595,26 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 - **Examples:** `add_role()`, `map_meta_cap()` and `get_super_admins()` gain one each that runs on both sides.
 - **Not yet in a seam:** empty.
 
+
+## The people routes (admin API phase 8, 2026-12-06)
+
+speedyspec-server `f3a28a1f` (the `feat/admin-people` branch, not merged yet) serves the admin API's users and personal
+data request routes, and the guide pins speedyspec-platform at `139bec31` (the `feat/admin-people-contracts` branch: the
+admin contracts' write-side ports, the users contracts' people ports, the sites contracts' membership, signups and
+language packs, and speedyspec-wp-privacy-contracts 0.1.0, none on crates.io yet). Both pins move to their merge and
+release commits once they land.
+
+- **Admin stays an unported seam.** The 19 routes are Rust over contracts; the seam lists `speedyspec-admin-users` and
+  `speedyspec-admin-privacy`.
+- **Architecture:** the admin architecture page gains "The people routes": the crates, `WriteScope`, `BulkActions` and
+  `PrivacyStep`, the area contracts the routes read (the sites ports in full), the check order, a table per area
+  (method and path, what it does, permission, the area an unbound port names, the hooks), and which classic hooks
+  still fire from the JavaScript admin. The seam page points to it. The identity architecture page gains the users
+  contracts' people ports (`UserSessions`, `ApplicationPasswords`, `PasswordReset`, `RoleWrites`).
+- **A new seam, `privacy`:** contracts only (`speedyspec-wp-privacy-contracts`: `UserRequests`, `PersonalDataPages`,
+  `RequestType`, `PortError`), with no symbols.
+- **Validation at this pin:** run with `--offline`: the runner can't be built at this pin, since the platform crates it
+  needs are not on crates.io. The people section's 174 citations (sources and tests) all hold. The pin also takes in
+  phase 2 (the shell), so the phase 1 citations it moved (177 failures, the `backend` route among them) wait for phase
+  2's guide work, which re-points them and lists the PHP functions phase 2 and phase 8 declare (`_ss_admin_privacy_*`
+  among them).
