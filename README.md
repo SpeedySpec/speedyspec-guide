@@ -595,3 +595,22 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 - **Examples:** `add_role()`, `map_meta_cap()` and `get_super_admins()` gain one each that runs on both sides.
 - **Not yet in a seam:** empty.
 
+
+## The offline journal (admin API phase 5, 2026-12-05)
+
+speedyspec-server `bd1df820` (the `feat/admin-journal` branch, not merged yet) adds the admin API's offline journal, and
+the guide pins speedyspec-platform at `0d648b6d`, the merge of #67 with speedyspec-admin-journal-contracts 0.1.0 (not on
+crates.io yet). Both pins move to their merge and release commits once they land.
+
+- **Admin stays an unported seam.** The journal is Rust routes over Rust contracts and adds no PHP symbol, so the
+  inventory and the symbol pages are unchanged; the seam lists the three new crates (`speedyspec-admin-journal-contracts`,
+  `speedyspec-admin-journal`, `speedyspec-admin-journal-sql`).
+- **Architecture:** the admin architecture page gains "The offline journal": the four routes, the entry, result and
+  diff JSON, the statuses and error codes, the review flag, the replay's steps, clock skew and the as-of clock, the
+  field and diff3 merges with loose equality, the `FieldSource` contract with a named-type example, storage and
+  retention, the migrate path (`/ss-admin-api/v1/migrate`) and fronting it, the container keys, and the patterns as
+  built (Command, Template Method, Unit of Work, Repository and Data Mapper, Strategy, Registry, Memento, Context
+  Object, Factory, Chain of Responsibility). The seam page points to it.
+- **Validation at this pin:** the journal section's 162 citations (sources and tests) all hold. The pin also takes in phase 2 (the shell), so the
+  phase 1 admin pages' citations it moved (177 failures, the `backend` route among them) wait for phase 2's guide work,
+  which re-points them.
