@@ -5,6 +5,16 @@ files:
   - wp-admin/**
 # Functions no example can run on WordPress; the coverage gate asks only for their pages.
 unrunnable:
+  - symbol: "function:_ss_admin_privacy_export_page"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_erasure_page"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_default_first_exporters"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_default_exporters"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_default_erasers"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
   - symbol: "function:wp_ajax_fetch_list"
     reason: "It ends the request with exit."
   - symbol: "function:wp_ajax_rest_nonce"
@@ -85,6 +95,13 @@ symbols:
   - "function:register_admin_help_tab"
   - "function:unregister_admin_help_tab"
   - "function:register_admin_help_sidebar"
+  # Phase 8's internal privacy callbacks (core's exporters, erasers and page steps under SpeedySpec names), declared
+  # by speedyspec-admin-php in every worker; WordPress does not have them.
+  - "function:_ss_admin_privacy_export_page"
+  - "function:_ss_admin_privacy_erasure_page"
+  - "function:_ss_admin_privacy_default_first_exporters"
+  - "function:_ss_admin_privacy_default_exporters"
+  - "function:_ss_admin_privacy_default_erasers"
   # Symbols whose file belongs to another seam.
   - "action:customize_controls_enqueue_scripts"
   - "action:customize_controls_head"

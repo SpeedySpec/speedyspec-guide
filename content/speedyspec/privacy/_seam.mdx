@@ -1,7 +1,7 @@
 ---
 ---
 
-Personal data requests and the exporter and eraser steps, as contracts Rust code reads and writes through. WordPress keeps a request as a `user_request` post and drives it from `wp-admin/includes/privacy-tools.php` and the Export and Erase Personal Data screens; this seam is the port the admin API's privacy request routes go through instead of calling those functions. <Ev source="ss:crates/speedyspec-wp-privacy-contracts/src/lib.rs#L1-L20" hash="a91ca0d8ac2b0356f585910f5af6b57172ba559922a4e6cb7c2be7d53f90fbb2"/>
+This seam holds contracts only: personal data requests and the exporter and eraser steps, as ports Rust code reads and writes through, with nothing in SpeedySpec implementing them yet. WordPress keeps a request as a `user_request` post and drives it from `wp-admin/includes/privacy-tools.php` and the Export and Erase Personal Data screens; this seam is the port the admin API's privacy request routes go through instead of calling those functions. <Ev source="ss:crates/speedyspec-wp-privacy-contracts/src/lib.rs#L1-L20" hash="a91ca0d8ac2b0356f585910f5af6b57172ba559922a4e6cb7c2be7d53f90fbb2"/>
 
 It is contracts only: `speedyspec-wp-privacy-contracts`, in speedyspec-platform, holds the ports and their plain values, and nothing in speedyspec-server implements them yet. At this pin the crate is on speedyspec-platform's `feat/admin-people-contracts` branch, not on crates.io.
 

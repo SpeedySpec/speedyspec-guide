@@ -605,16 +605,25 @@ language packs, and speedyspec-wp-privacy-contracts 0.1.0, none on crates.io yet
 release commits once they land.
 
 - **Admin stays an unported seam.** The 19 routes are Rust over contracts; the seam lists `speedyspec-admin-users` and
-  `speedyspec-admin-privacy`.
+  `speedyspec-admin-privacy`, and the five internal PHP functions phase 8 declares (`_ss_admin_privacy_export_page`,
+  `_ss_admin_privacy_erasure_page`, `_ss_admin_privacy_default_first_exporters`, `_ss_admin_privacy_default_exporters`,
+  `_ss_admin_privacy_default_erasers`: core's exporters, erasers and page steps under SpeedySpec names), each with a
+  page and on the `unrunnable:` list, since WordPress has none of them. Without a runner, `generated/inventory-runtime.json`
+  and `generated/speedyspec-history.json` gain these five entries by hand, in the form `reflect` writes for the admin's
+  other natives (`name(mixed ...$args): mixed`, `since: unreleased`); a `reflect` at a released pin replaces them.
 - **Architecture:** the admin architecture page gains "The people routes": the crates, `WriteScope`, `BulkActions` and
-  `PrivacyStep`, the area contracts the routes read (the sites ports in full), the check order, a table per area
-  (method and path, what it does, permission, the area an unbound port names, the hooks), and which classic hooks
-  still fire from the JavaScript admin. The seam page points to it. The identity architecture page gains the users
-  contracts' people ports (`UserSessions`, `ApplicationPasswords`, `PasswordReset`, `RoleWrites`).
+  `PrivacyStep`, the area contracts the routes read (the sites ports in full), the check order with its two exceptions
+  (a `check_user_edit()` route answers 501 `users` before the `edit_user` 403; Retry without a `type` answers 501
+  `posts` after only the sign-in check), a table per area (method and path, what it does, permission, the area an
+  unbound port names, the hooks), and which classic hooks still fire from the JavaScript admin, with the privacy
+  callbacks' SpeedySpec names. The seam page points to it. The identity architecture page gains the users contracts'
+  people ports (`UserSessions`, `ApplicationPasswords`, `PasswordReset`, `RoleWrites`).
+- **No symbol pages for the Rust ports.** The guide's symbol kinds are PHP only, and the people, sites and privacy
+  ports have no PHP twin at this pin, so they are documented in the architecture pages.
 - **A new seam, `privacy`:** contracts only (`speedyspec-wp-privacy-contracts`: `UserRequests`, `PersonalDataPages`,
   `RequestType`, `PortError`), with no symbols.
 - **Validation at this pin:** run with `--offline`: the runner can't be built at this pin, since the platform crates it
-  needs are not on crates.io. The people section's 174 citations (sources and tests) all hold. The pin also takes in
-  phase 2 (the shell), so the phase 1 citations it moved (177 failures, the `backend` route among them) wait for phase
-  2's guide work, which re-points them and lists the PHP functions phase 2 and phase 8 declare (`_ss_admin_privacy_*`
-  among them).
+  needs are not on crates.io. Every citation phase 8 adds holds (222: 96 source, 126 test), and phase 8 re-points the admin contracts' `NAMESPACE`
+  citation its `write` module moved. The pin also takes in phase 2 (the shell), so the citations it moved (176
+  failures, the `backend` route among them) wait for phase 2's guide work, which re-points them and lists the PHP
+  functions phase 2 declares.
