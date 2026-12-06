@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\new_meta_query"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `new WP_Meta_Query()`: PHP's "Class not found" `Error` when the class isn't declared, as in WordPress. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L87-L91" hash="a505e3dac2cac4b9c23bbbe5ddf60d80741cd384a066dd47eefc4d1663cc0e45"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

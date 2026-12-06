@@ -1,0 +1,16 @@
+---
+symbol: "function:get_editable_roles"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 5 of the users port, where WordPress loads it: the prepared release keeps wp-admin/includes/user.php's `get_editable_roles()`, its docblock and its signature, with a body of one line returning `SpeedySpec\WpUsers\Native\get_editable_roles`, so it exists only where WordPress loads that file (the admin), as in WordPress. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L128-L131" hash="0f839a2c25557358d7fbe19b4bd1c0297f436bb0858ddf183e6603b6ce85b7a5"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L281-L285" hash="233def16aed68acf18331a76d5eecd2c49067259dfc5ade7450d343fb602d0a0"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+`wp_roles()->roles`, read from the `$wp_roles` PHP holds (no `for_site()` switch), through the `editable_roles` filter. <Ev source="ss:crates/speedyspec-wp-users/src/writes/delete.rs#L59-L66" hash="c266400cf985c8e799513a69dc9b8c8c4123dc8b29f452f2c348e63ace6521a3"/> <Ev scenario="roles_and_exists" area="users-write"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object; a Rust caller gets `UserError`. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+The example runs on the WordPress side only, where wp-admin/includes/user.php is loaded over an installed site.
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-write` replay through the natives (26 scenarios, 179 steps, on a single site; 28 scenarios, 183 steps, on multisite), which compares each answer, the `wp_users`, `wp_usermeta`, `wp_posts` and `wp_links` rows each step changed, every statement the `query` filter sees, the cache deletes and `last_changed` writes, the mails `wp_mail()` receives, and every hook and notice with its arguments, in order; and by WordPress's own user suites, `Tests_User`, `Tests_User_Slashes`, `Tests_User_wpDeleteUser`, `Tests_User_NewUserEmailAdminNotice` and `Tests_User_WpRegisterPersistedPreferencesMeta` among them (copied from 7.2-RC2), which pass on a single site and on multisite (1,131 and 1,187 tests). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

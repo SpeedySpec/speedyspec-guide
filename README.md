@@ -598,18 +598,18 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 
 ## The admin API's shell (2026-12-03)
 
-speedyspec-server `fecaa8ab` (the head of `feat/admin-shell`, phase 2 of the admin API) serves the detached admin's
-shell, and the guide pins speedyspec-platform at `8fa971c6` (`feat/admin-shell-contracts` with `main` merged in:
-admin-contracts 0.1.1, the screen, scripts and sites contracts, and users-contracts 0.4.1 with the admin shell's
-sign-in, session, nonce and `UserProfiles` ports beside the users port's `Users` read surface). Neither commit is
-released or on `main` yet: the PR that merges them re-pins, and re-runs the `reflect` stage. Until then the server's
-citations were checked against a merge of its branch with the previous server pin (`5870b370`), so the users port's
-pages keep theirs.
+speedyspec-server `a463543c` (`main` after the admin API shell, SpeedySpec/speedyspec-server#205, and
+SpeedySpec/speedyspec-server#208, which restored the shell's
+dependencies a stale release PR had dropped) serves the detached admin's shell, and the guide pins speedyspec-platform
+at `0d648b6d` (`main`: admin-contracts with the screen, scripts and sites contracts, and users-contracts with the admin
+shell's sign-in, session, nonce and `UserProfiles` ports beside the users port's `Users` read surface). Re-pinning
+moved 46 server citations whose text moved unchanged and re-read 23 whose text changed; the runner's copies
+(`ports.rs`, `database.rs`, and the new `admin_operations.rs`) match the pin, and its runtime side boots the admin area
+as the worker does (CORS and hosting from the environment, the shell's ports, the gate, the session tokens area).
 
 - **The admin seam:** `wp_admin_redirect_target()` and `WP_Admin_Page_Redirect` have pages (new in SpeedySpec), and the
-  area's 16 private hook callbacks are listed in the seam; the rest-api seam lists the two CORS natives. They are in
-  `inventory-runtime.json` (2,742 symbols) by hand, as the area declares them (natives take `mixed ...$args`), until
-  the runner is re-pinned.
+  area's 16 private hook callbacks are listed in the seam; the rest-api seam lists the two CORS natives. `reflect` lists
+  them in `inventory-runtime.json` (2,963 symbols).
 - **Architecture:** the admin architecture page documents the shell's routes (`router`, `session`, `notices`,
   `screen-assets`, `screen-preferences`, `screens/{page}`, `translations`, `sites`), JWT sessions over
   `Authorization: Bearer` with the same-site carrier cookie, plugin screens (`GET` and `POST`, `options.php`,

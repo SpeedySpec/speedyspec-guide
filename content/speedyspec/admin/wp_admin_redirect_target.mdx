@@ -5,7 +5,7 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-SpeedySpec's own: the detached admin's `wp_admin_redirect_target()`, which WordPress 7.2-RC2 does not have. Since phase 2 of the admin API the admin area (`speedyspec-admin-php`) declares it natively in every worker, over the Rust algorithm in `speedyspec-admin`. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L578-L595" hash="7b9c53b9a6f6845b232478e63bc4edc90626cb15d1a5bd3a48b34385aef9bb16"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+SpeedySpec's own: the detached admin's `wp_admin_redirect_target()`, which WordPress 7.2-RC2 does not have. Since phase 2 of the admin API the admin area (`speedyspec-admin-php`) declares it natively in every worker, over the Rust algorithm in `speedyspec-admin`. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L579-L596" hash="7b9c53b9a6f6845b232478e63bc4edc90626cb15d1a5bd3a48b34385aef9bb16"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
 
 `wp_admin_redirect_target( $url, $fallback )` says where a redirect leads when the static admin, not the browser, follows it. It answers `array( 'redirect' => …, 'location' => … )` with exactly one of them a string and the other `null`: <Ev source="ss:crates/speedyspec-admin/src/redirect.rs#L66-L109" hash="f2d55c253915b2ac2cb79a7d476640dd77c728291d063acdb8d6d2fd6efab442"/>
 

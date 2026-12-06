@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\insert_data"
+verdict: new-in-speedyspec
+---
+
+A helper the native user write functions call in PHP; not for plugins. `wp_insert_user()`'s conversion of `$userdata`, as RC2 makes it before its first step: an `stdClass`'s properties, a `WP_User`'s `to_array()`, a `Traversable`'s items, the known keys of an `ArrayAccess`, anything else cast with `(array)`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L8-L37" hash="4736701e302c323b0638026c799478ab511448dc34c64dab2338cf046d0348c9"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>

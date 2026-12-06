@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\new_error"
+verdict: new-in-speedyspec
+---
+
+A helper the native user write functions call in PHP; not for plugins. `new WP_Error()`: how the `ErrorObjects` port's PHP adapter makes the live error `register_new_user()` collects into. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L89-L93" hash="5398b9d4dde470e3e7a855b48d6f3cc29bd39c5c1bd4069d126f7cb28df59e21"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>

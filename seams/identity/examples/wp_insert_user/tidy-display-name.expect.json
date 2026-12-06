@@ -1,0 +1,8 @@
+{
+  "sides": [
+    "wordpress"
+  ],
+  "output": "",
+  "return": "array (\n  0 => 'Ada Lovelace',\n  1 => 'ada',\n  2 => \n  array (\n    0 => 'author',\n  ),\n)",
+  "error": null
+}

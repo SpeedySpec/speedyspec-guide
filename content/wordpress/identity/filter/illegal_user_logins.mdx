@@ -5,3 +5,5 @@ symbol: "filter:illegal_user_logins"
 ## Behaviour
 
 Filters the logins no user may take, none by default. <Ev source="wp:wp-includes/user.php#L2367-L2367" hash="f525cc9330dadfde7e2e241add88307ad0b60a1738ca335dd16800a2cddb3ce8"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-write`: <Ev scenario="insert_errors" area="users-write"/> <Ev scenario="filters_odd" area="users-write"/> <Ev scenario="register_errors" area="users-write"/>

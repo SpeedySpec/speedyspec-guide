@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_delete_user"
+verdict: new-in-speedyspec
+---
+
+Used by the prepared wp-admin/includes/user.php's [wp_delete_user()](/speedyspec/identity/wp_delete_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L128-L131" hash="0f839a2c25557358d7fbe19b4bd1c0297f436bb0858ddf183e6603b6ce85b7a5"/>
+
+`wp_delete_user( $id, $reassign = null )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L271-L279" hash="d302e79c660d1729542d4f89dd53d258a91439def20c0eb7ead0a87508f83f74"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

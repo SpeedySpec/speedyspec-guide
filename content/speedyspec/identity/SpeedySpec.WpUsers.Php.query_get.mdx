@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\query_get"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. `$query->$name` from `WP_User_Query`'s scope, for `get_results()`, `get_total()` and `__get()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L51-L55" hash="99015f54d062a291c631a50a6e805d00bcfecbee589054c81c74138fe0233dd9"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

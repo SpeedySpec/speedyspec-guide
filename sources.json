@@ -8,10 +8,10 @@
   },
   "server": {
     "repo": "https://github.com/SpeedySpec/speedyspec-server.git",
-    "commit": "fecaa8abdae4400ef74091de792e1e70c5a0dc73"
+    "commit": "a463543c5553d45437eacdcf53acb5f2d8011633"
   },
   "platform": {
     "repo": "https://github.com/SpeedySpec/speedyspec-platform.git",
-    "commit": "8fa971c63a295893a98a370ce601c409eba021c0"
+    "commit": "0d648b6d0591ece827a9612f94b6c2ed500f394d"
   }
 }

@@ -63,3 +63,25 @@ fn secrets_match_the_runtime() {
         "runner/src/secrets.rs no longer matches the pinned runtime's; copy it again"
     );
 }
+
+/// `runner/src/admin_operations.rs` is the runtime's `admin_operations.rs` after a five-line header naming it a copy.
+#[test]
+fn admin_operations_match_the_runtime() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let copy = fs::read_to_string(root.join("src/admin_operations.rs")).unwrap();
+    let upstream = fs::read_to_string(
+        root.join("server/crates/speedyspec-php-runtime/src/admin_operations.rs"),
+    )
+    .unwrap();
+    let header: Vec<&str> = copy.lines().take(5).collect();
+    assert!(
+        header[0].starts_with("//! A copy of speedyspec-php-runtime's `admin_operations.rs`")
+            && header[3] == "//! Upstream's description follows.",
+        "the copy's header changed: {header:?}"
+    );
+    let body: String = copy.split_inclusive('\n').skip(5).collect();
+    assert_eq!(
+        body, upstream,
+        "runner/src/admin_operations.rs no longer matches the pinned runtime's; copy it again"
+    );
+}

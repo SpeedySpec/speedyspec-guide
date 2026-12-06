@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\query_is_exact"
+verdict: new-in-speedyspec
+---
+
+A helper the native user query and count functions call in PHP; not for plugins. Whether the object is exactly `WP_User_Query`, not a subclass: the steps are the Rust rules' only then. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L69-L73" hash="2536d57ade68ea3f7d11635616df94eb9f1476fe87ccbd001bf762e611634096"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>

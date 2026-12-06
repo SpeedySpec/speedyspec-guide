@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_query_set"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Query::set()](/speedyspec/identity/class/wp_user_query/#set) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L191" hash="59115d7c5bf88e135d03b9663f8c7b7a4444b37c8101cd0d97c4da1d86f128cb"/>
+
+`WP_User_Query::set( $query_var, $value )`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. Sets the query variable on the object's `query_vars`. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L340-L358" hash="240d86957a43bee400abbdd38868a4c80d5bccd7245dbacf33308ca87fbaa291"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

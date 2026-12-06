@@ -1,0 +1,16 @@
+---
+symbol: "function:validate_username"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 5 of the users port: the area's `user-write.php` declares `validate_username()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\validate_username`, and the prepared release's `user.php` no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L122-L125" hash="864ff3a2afb78a7b08afe509179216ff7e71c5e45a3113b856bd6b61f96702d9"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L107-L109" hash="861d28711f247cecf2f4ee5a8dc239ff580136e1b780e10135d90116a4191dd7"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L83-L94" hash="367a0afd62af52e15b2e3c46cd5b37215b0437066f92ab270faa2273e3194cf5"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+`sanitize_user( $username, true )` through the `Formatting` port; the login is valid when the answer is identical to it and not empty. The `validate_username` filter gets that answer and the login, and its answer is returned. It reads no user. <Ev source="ss:crates/speedyspec-wp-users/src/writes/exists.rs#L52-L66" hash="6c3b58272670fe18be6a0f96047b3910b8ecc713ad97cc0623c278f2d7335ebb"/> <Ev scenario="roles_and_exists" area="users-write"/> <Ev test="speedyspec-wp-users::user_write::exists_and_validate"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object; a Rust caller gets `UserError`. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+The example with a named `guide_` filter reserving two logins runs on the WordPress side only: the native asks PHP's `sanitize_user()` (formatting.php, WordPress's own PHP), which the runtime side, running no WordPress, doesn't declare, so the run there stops with PHP's `Error` from the `Formatting` port's adapter.
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-write` replay through the natives (26 scenarios, 179 steps, on a single site; 28 scenarios, 183 steps, on multisite), which compares each answer, the `wp_users`, `wp_usermeta`, `wp_posts` and `wp_links` rows each step changed, every statement the `query` filter sees, the cache deletes and `last_changed` writes, the mails `wp_mail()` receives, and every hook and notice with its arguments, in order; and by WordPress's own user suites, `Tests_User`, `Tests_User_Slashes`, `Tests_User_wpDeleteUser`, `Tests_User_NewUserEmailAdminNotice` and `Tests_User_WpRegisterPersistedPreferencesMeta` among them (copied from 7.2-RC2), which pass on a single site and on multisite (1,131 and 1,187 tests). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:new_user_email_admin_notice"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 5 of the users port: the area's `user-write.php` declares `new_user_email_admin_notice()` at the start of every request, a line of PHP over `SpeedySpec\WpUsers\Native\new_user_email_admin_notice`, and the prepared release's `user.php` no longer has WordPress's copy. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L166-L169" hash="149835b78797c11331bf4d584c2ac1654b232b19bafaf184265e9d2f8c555d1a"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L132-L134" hash="ee37e6382d145a0711ae1daf11a5282725ec47ef81a5c0fa1a869bbfc31df329"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L83-L94" hash="367a0afd62af52e15b2e3c46cd5b37215b0437066f92ab270faa2273e3194cf5"/> <Ev test="speedyspec-wp-users-php::release::main"/>
+
+On `profile.php` only (`$pagenow`), when the current user has a pending `_new_email`: the pending address and a cancel link made with `wp_nonce_url()` (phase 6's nonces, WordPress's own until then), printed through `wp_admin_notice()`. RC2 hooks it nowhere (user-edit.php calls it), and neither does the area. <Ev source="ss:crates/speedyspec-wp-users/src/writes/profile_email.rs#L157-L206" hash="c83449285e4f5b4df0dd2910054d1b3a13295741a16da2746b02b6ec289e8349"/> <Ev scenario="admin_notice" area="users-write"/> <Ev test="speedyspec-wp-users::user_write::admin_notice"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object; a Rust caller gets `UserError`. <Ev test="speedyspec-wp-users-php::errors::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-write` replay through the natives (26 scenarios, 179 steps, on a single site; 28 scenarios, 183 steps, on multisite), which compares each answer, the `wp_users`, `wp_usermeta`, `wp_posts` and `wp_links` rows each step changed, every statement the `query` filter sees, the cache deletes and `last_changed` writes, the mails `wp_mail()` receives, and every hook and notice with its arguments, in order; and by WordPress's own user suites, `Tests_User`, `Tests_User_Slashes`, `Tests_User_wpDeleteUser`, `Tests_User_NewUserEmailAdminNotice` and `Tests_User_WpRegisterPersistedPreferencesMeta` among them (copied from 7.2-RC2), which pass on a single site and on multisite (1,131 and 1,187 tests). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

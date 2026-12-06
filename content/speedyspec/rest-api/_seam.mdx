@@ -1,7 +1,7 @@
 ---
 ---
 
-Native: every runtime worker declares SpeedySpec's REST transport (`speedyspec-rest`, `speedyspec-rest-contracts`, `speedyspec-rest-php`), so `WP_REST_Server` is the port's shim. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L69-L118" hash="32eb785224d20af9e6f98dd75f1db47c04cca5a2fb960d6f5c379827f99acb40"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/> How the port is built is on [the architecture page](/speedyspec/architecture/rest-api/). The same REST server also serves the admin API's namespace, `ss-admin-api/v1`, in the admin API app only; every other app hides it (see the [Admin seam](/speedyspec/admin/)). <Ev test="speedyspec-php-runtime::admin_api::other_apps_do_not_serve_admin_routes"/>
+Native: every runtime worker declares SpeedySpec's REST transport (`speedyspec-rest`, `speedyspec-rest-contracts`, `speedyspec-rest-php`), so `WP_REST_Server` is the port's shim. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L81-L141" hash="2557999d4805978a598154de9e517cfe2e7214f5d445fbacafec7f051a7a1c2c"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/> How the port is built is on [the architecture page](/speedyspec/architecture/rest-api/). The same REST server also serves the admin API's namespace, `ss-admin-api/v1`, in the admin API app only; every other app hides it (see the [Admin seam](/speedyspec/admin/)). <Ev test="speedyspec-php-runtime::admin_api::other_apps_do_not_serve_admin_routes"/>
 
 ## What the port covers
 

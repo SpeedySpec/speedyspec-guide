@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\SqlText"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `SqlText` port: wpdb's `placeholder_escape()` and `remove_placeholder_escape( $text )`, and `esc_sql( $data )`, the text helpers the wpdb contract lacks. The cache key is the md5 of the request with the placeholder escape removed, as RC2's is. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L348-L354" hash="79695c57cc1c3845151a555ac12d34672057360843462537e8970ec9c3556479"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/query_ports.rs#L51-L60" hash="042d682ceb6f3a2192db1a6e2d60b4c58e5110be6b3a7d4224b374e049c33cdf"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\SqlText` (the contracts' key, since 0.4.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L66-L67" hash="3441923c1c93f55887ded2cc6a39a32035e515f20edbdd0a40dbdaa6d3eff030"/> The default binding is `PhpSqlText`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L447-L451" hash="166cd46444792c8422e0561b15d6e1bb0eb2deeaf4140f397e3db06db4a74755"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L590" hash="1e2ba6154245fd39de204bdb205fa44c60a050a2c596f628a2b172a2576c5279"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

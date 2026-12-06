@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\get_user_count"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_user_count()](/speedyspec/identity/get_user_count/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L267" hash="023948ce13a3bd2d81e9657dc020ef4796078a29b04c11ea1eb357f012fa5ec1"/>
+
+`get_user_count( $network_id = null )`: calls the `UserCounts` bound at `SpeedySpec\WpUsers\UserCounts` and hands back its answer. <Ev source="ss:crates/speedyspec-wp-users-php/src/counts_native.rs#L18-L26" hash="cb5c127a5ee140c4ad0e2c1b0f45ffc1d95535bb2b33717c30f89f68ef77509d"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

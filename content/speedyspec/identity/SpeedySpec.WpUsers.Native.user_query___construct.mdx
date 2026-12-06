@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\user_query___construct"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Query::__construct()](/speedyspec/identity/class/wp_user_query/#__construct) to reach the native users rules; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-query.php#L166" hash="d0eb6913c9d24245b33bcd7fbecbd44cae9b31243735978fa6d64d25f7683e13"/>
+
+`WP_User_Query::__construct( $query )`: the object's properties are read from `WP_User_Query`'s scope into a `UserQueryState` where the method needs them, and what changed is written back, also when it fails. When `$query` isn't empty, calls `$this->prepare_query( $query )` and `$this->query()` through PHP dispatch, so a subclass's overrides run. <Ev source="ss:crates/speedyspec-wp-users-php/src/query_native.rs#L278-L289" hash="2a6e9378f94795aeaf0f8ed102ef788afcccd88df6370819cf338df1c55a348b"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_query::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

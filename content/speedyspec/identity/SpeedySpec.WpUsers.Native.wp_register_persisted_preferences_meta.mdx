@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_register_persisted_preferences_meta"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_register_persisted_preferences_meta()](/speedyspec/identity/wp_register_persisted_preferences_meta/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L171-L174" hash="9daa264fd8b7d56f5b43a36544a5b839ae8f404e77e785b83bb78d205353a85b"/>
+
+`wp_register_persisted_preferences_meta()`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L252-L259" hash="e538a1eeb501712bd508f49bea3f9e2948402c0e0d13d4d367574fdec29260e6"/>
+
+It runs in `guarded()`, so an exception a callback or a port throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

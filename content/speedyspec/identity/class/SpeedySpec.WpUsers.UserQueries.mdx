@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\UserQueries"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `UserQueries`: `WP_User_Query` and `get_users()` from Rust, `fill_query_vars( $args )`, `prepare_query( $state, $owner, $query )`, `query( $state, $owner )`, `get_search_sql( $search, $columns, $wild )`, `parse_orderby( $state, $orderby )` and `get_users( $args )`. A query's state crosses as an array of its eleven properties, and `$owner` is the `WP_User_Query` object hooks receive as `$this`; `prepare_query()` and `query()` answer the new state, and `parse_orderby()` answers `array( $term, $state )`. Every `WP_User_Query` method and `get_users()` call the port bound here, so a binding replaces the query for every caller. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L276-L291" hash="c361e514b22a5aaa760ea0a49865fde1fe0f5b4a1ea8e704770ef0561467918d"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/query.rs#L76-L113" hash="de1ab807e1dede3dbcd0e96daa91e6c37b8a1746a9082fd1c4f17dea7628d7fb"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\UserQueries` (the contracts' key, since 0.4.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L58-L59" hash="e700c7466029d8996f902eae368332431c35ec0880e5913ab4825d972a2b3fdf"/> The default binding is `NativeUserQueries`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L427-L431" hash="10c263c338f9b09e78f0306a8d6a03402215eac0dd2c74746b022992bc35bba3"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L586" hash="92d241a0f099789669198a9a6fa0e748397a27d7691b797a5b1ddf10cb2bb1d3"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>
