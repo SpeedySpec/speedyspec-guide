@@ -600,7 +600,7 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 
 The shell is speedyspec-server `a463543c` (`main` after SpeedySpec/speedyspec-server#205 and
 SpeedySpec/speedyspec-server#208, which restored the shell's dependencies a stale release PR had dropped). The guide
-pins speedyspec-server at `939b92a5`, phase 9's head, which contains it, and speedyspec-platform at `0d648b6d` (`main`
+pins speedyspec-server at `9d15a1a0`, the squash merge of phase 9 (SpeedySpec/speedyspec-server#215), which contains it, and speedyspec-platform at `0d648b6d` (`main`
 after phase 9's contracts release: admin-contracts with the screen, scripts and sites contracts, and users-contracts
 with the admin shell's sign-in, session, nonce and `UserProfiles` ports beside the users port's `Users` read surface).
 Re-pinning re-pointed the server citations whose text moved unchanged, including the 176 phase 9's section below
@@ -631,10 +631,11 @@ area, the connected installations routes and phase 9's extension routes).
 
 ## The extension routes (admin API phase 9, 2026-12-06)
 
-speedyspec-server `939b92a5` (the head of PR #215, `feat/admin-extensions` merged with main; not merged yet) serves the
-admin API's plugin, theme, package, file editor and filesystem credentials routes, and the guide pins
-speedyspec-platform at `62cd1b3c`, the release of the six contracts crates it adds at 0.1.0 (plugins, themes,
-filesystem, upgrader, updates and extension directory). The server pin moves to the squash commit once the PR lands.
+speedyspec-server `9d15a1a0` (the squash merge of SpeedySpec/speedyspec-server#215; its tree is the same as the
+branch head `939b92a5` the guide pinned before it landed) serves the admin API's plugin, theme, package, file editor
+and filesystem credentials routes. The six contracts crates it adds at 0.1.0 (plugins, themes, filesystem, upgrader,
+updates and extension directory) were released in speedyspec-platform `62cd1b3c`, which the platform pin `0d648b6d`
+contains.
 
 - **Admin stays an unported seam.** The 28 routes are Rust over contracts; the seam lists `speedyspec-admin-extensions`
   and the five internal PHP functions phase 9 declares (`_wp_admin_answer_guard_echo`, `_wp_admin_answer_guard_serve`,
