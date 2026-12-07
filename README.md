@@ -598,10 +598,10 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 
 ## The extension routes (admin API phase 9, 2026-12-06)
 
-speedyspec-server `ef174405` (the `feat/admin-extensions` branch, not merged yet) serves the admin API's plugin, theme,
-package, file editor and filesystem credentials routes, and the guide pins speedyspec-platform at `62cd1b3c`, the
-release of the six contracts crates it adds at 0.1.0 (plugins, themes, filesystem, upgrader, updates and extension
-directory). The server pin moves to the merge commit once the branch lands.
+speedyspec-server `939b92a5` (the head of PR #215, `feat/admin-extensions` merged with main; not merged yet) serves the
+admin API's plugin, theme, package, file editor and filesystem credentials routes, and the guide pins
+speedyspec-platform at `62cd1b3c`, the release of the six contracts crates it adds at 0.1.0 (plugins, themes,
+filesystem, upgrader, updates and extension directory). The server pin moves to the squash commit once the PR lands.
 
 - **Admin stays an unported seam.** The 28 routes are Rust over contracts; the seam lists `speedyspec-admin-extensions`
   and the five internal PHP functions phase 9 declares (`_wp_admin_answer_guard_echo`, `_wp_admin_answer_guard_serve`,
