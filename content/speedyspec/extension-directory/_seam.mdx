@@ -1,0 +1,16 @@
+---
+---
+
+The WordPress.org plugin and theme directory, `plugins_api()` and `themes_api()`, as a contract Rust code calls. WordPress keeps them in `wp-admin/includes/plugin-install.php` and `theme-install.php`, which the [upgrader seam](/speedyspec/app-upgrader/) holds; this seam is the port the admin API's installers, the plugin information dialog and the theme directory go through instead. <Ev source="ss:crates/speedyspec-wp-extension-directory-contracts/src/lib.rs#L1-L15" hash="8fa0e9ceab8c3695246f11c6197fa01a1006f836cc4534550c1aa9a3e5f760b7"/>
+
+It is contracts only: `speedyspec-wp-extension-directory-contracts`, in speedyspec-platform, and nothing in speedyspec-server implements it yet.
+
+## The contract
+
+- **`ExtensionDirectory`**: `plugin_information()` (`plugins_api( 'plugin_information', … )`), `query_themes()` (`themes_api( 'query_themes', $args )`) and `theme_information()`. An implementation fires `plugins_api_args`, `plugins_api` and `plugins_api_result`, or `themes_api_args`, `themes_api` and `themes_api_result`; a plugin can answer from any of them with any PHP object or array, so the arguments and answers are PHP values that keep an object apart from an array. <Ev source="ss:crates/speedyspec-wp-extension-directory-contracts/src/directory.rs#L7-L22" hash="29608081a2a8842cee1c15d892ab63d9c78cfc02457e5f5614eee2cb84863706"/>
+- **`DirectoryError`** is a `WP_Error`'s code (`plugins_api_failed`, `themes_api_failed` or a plugin's own), message and data. <Ev source="ss:crates/speedyspec-wp-extension-directory-contracts/src/error.rs#L5-L16" hash="08e790f3d8984c0c5b4e190083de3746da9241e90654d522ee3be051897b709c"/>
+- **The key**: `EXTENSION_DIRECTORY`, `SpeedySpec\WpExtensionDirectory\ExtensionDirectory`. <Ev source="ss:crates/speedyspec-wp-extension-directory-contracts/src/keys.rs#L1-L4" hash="67ee5ac920f453ecd68a1f06632c92d7a216ccabd9f432aaa169544b2d3f3201"/> <Ev test="speedyspec-wp-extension-directory-contracts::surface::ports_are_object_safe_and_keyed"/>
+
+## While nothing implements it
+
+The admin API resolves the port as its `extension-directory` area. Unbound, Install Now answers 501 with `data.area` `extension-directory`, and the plugin information dialog and the theme directory answer their empty reads with `"unavailable": ["extension-directory"]`. <Ev test="speedyspec-admin-extensions::plugin_install::information_without_directory_is_unavailable"/> <Ev test="speedyspec-admin-extensions::theme_install::directory_without_directory_port_is_unavailable"/> The routes are on the [admin architecture page](/speedyspec/architecture/admin/#the-installers-and-uploads).

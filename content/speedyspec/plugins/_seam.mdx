@@ -1,0 +1,28 @@
+---
+---
+
+Not in SpeedySpec yet: this seam's functions are WordPress's PHP. What SpeedySpec adds is the plugin API as a contract Rust code calls, for the admin API's extension routes.
+
+## The plugins contracts
+
+`speedyspec-wp-plugins-contracts`, in speedyspec-platform, holds one port, `Plugins`, over WordPress's plugin API (`get_plugins()`, `validate_plugin()`, `activate_plugin()`, `delete_plugins()` and the rest). Nothing in speedyspec-server implements it yet. <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/lib.rs#L1-L16" hash="f1ad2cfa2430dcb95e667a148f0e9f9f0ceec785ef0bfb383504f650efa8da57"/>
+
+- **`Plugins`**: each method names the WordPress function it stands for and the hooks an implementation must fire inside it, so a Rust implementation keeps plugins' callbacks running. <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/plugin.rs#L104-L179" hash="c18a5b2b78f6768b8f66b12765dceeaeb3dcc979e5292b88a39aa17e11cae862"/>
+  - `all()` and `in_folder()`: `get_plugins()`, firing `extra_plugin_headers`, but not `all_plugins`, which belongs to the list and which the routes fire themselves.
+  - `data()`: `get_plugin_data()` with its defaults, firing `extra_plugin_headers`.
+  - `validate()`: `validate_plugin()`, with WordPress's codes (`plugin_invalid`, `plugin_not_found`, `no_plugin_header`); no hook.
+  - `is_active()`, `is_active_for_network()`, `is_network_only()`: no hook.
+  - `activate()`: `activate_plugin( $file, '', $network_wide )`, which runs the plugin's code and fires `activate_plugin`, `activate_{plugin}`, `activated_plugin`, `validate_plugin_requirements` and the `active_plugins` option hooks.
+  - `deactivate()`: `deactivate_plugins()`, firing `deactivate_plugin`, `deactivate_{plugin}`, `deactivated_plugin` and the `active_plugins` and `recently_activated` option hooks.
+  - `resume()`: `plugin_sandbox_scrape()` then `resume_plugin()`, with `activate()`'s hooks and the plugin's own load-time hooks.
+  - `delete()`: `delete_plugins()`, given the credentials the admin resolved; its `request_filesystem_credentials` call still fires and is answered with them, then `pre_uninstall_plugin`, `uninstall_{plugin}`, `delete_plugin` and `deleted_plugin`. It answers `Deleted`, `Failed`, `CredentialsNeeded` (the `null` of credentials that did not work) or the `WP_Error`.
+  - `clean_cache()`: `wp_clean_plugins_cache()`; `files()`: `get_plugin_files()` (`plugin_files_exclusions`); `editable_extensions()`: `wp_get_plugin_file_editable_extensions()` (`editable_extensions`).
+- **`PluginFile`** (Value Object): a plugin path that `Plugins::validate()` accepted, such as `akismet/akismet.php`. Its field is private, so no other method ever sees a path like `../../wp-config.php`; only an implementation (behind the `implement` feature) wraps one. `slug()` is the directory, or a single-file plugin's name without `.php`. <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/plugin.rs#L7-L52" hash="b07d4bbd572ab934b0148e57bf1c2b9084cd220e890fe99d51db578420e46853"/>
+- **`PluginData`** is a plugin's header with snake-case keys, and **`PluginError`** a `WP_Error`'s code, message and data, in WordPress's English. <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/plugin.rs#L54-L56" hash="af44311189bb45fa46f821fcd1b7d1b285447870eba99f2755a0127c0735e3cc"/> <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/error.rs#L5-L16" hash="2873447c71fca23925067fff92a1b5aec58441a0892d0128bfc341abe18bf641"/>
+- **The key**: `PLUGINS`, `SpeedySpec\WpPlugins\Plugins`, under which an implementation is bound in the container. <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/keys.rs#L1-L4" hash="d234656cf76aa121eafe23407e585fac2537a4693a26c457d81be960d2d1475d"/>
+
+## While nothing implements it
+
+The admin API resolves the port per request, as the `plugins` area. Unbound, the plugin writes (activate, deactivate, resume, the bulk actions, update, delete) answer 501 `ss_admin_unavailable` with `data.area` `plugins` after their argument and permission checks, and a read or a screen's part leaves the plugins empty. <Ev test="speedyspec-admin-extensions::plugins_guarded::unbound_plugins_is_501_and_nothing_changes"/> <Ev test="speedyspec-admin-extensions::plugins_list_writes::deactivate_needs_the_plugins_area"/> <Ev test="speedyspec-admin-extensions::builders_lists::plugins_part_with_plugins_unbound_is_empty"/>
+
+The routes, their checks and the hooks they fire are on the [admin architecture page](/speedyspec/architecture/admin/#the-extension-routes).

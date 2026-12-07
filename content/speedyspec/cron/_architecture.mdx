@@ -34,7 +34,7 @@ Each expected order in the tests was produced by PHP 8.5.12's own `ksort()`: tim
 
 ## The adapters and how they are wired
 
-The worker builds `CronArea` over its Hook API and options API, with the request's wake slot, after the database, object cache and options areas. <Ev source="ss:crates/speedyspec-php-runtime/src/database.rs#L106-L107" hash="3ee40a650aea016c9373f544e31559eaed9086a1511bcc7768e6513a9a8640ef"/> `CronArea` fills `CronParts` with `OptionCronStore` and the PHP adapters (`PhpArgsKeyer`, `PhpTranslator`, `PhpEventObjects`, `PhpDoingCron`, `PhpErrorReporter`, `PhpNetworkSites`, `PhpSiteSwitcher`, `SystemClock`). <Ev source="ss:crates/speedyspec-wp-cron-php/src/lib.rs#L60-L115" hash="876660d7fb763eee643934a3711e5004df231442709298c5d5f9b98671fb43e4"/>
+The worker builds `CronArea` over its Hook API and options API, with the request's wake slot, after the database, object cache and options areas. <Ev source="ss:crates/speedyspec-php-runtime/src/database.rs#L108-L109" hash="3ee40a650aea016c9373f544e31559eaed9086a1511bcc7768e6513a9a8640ef"/> `CronArea` fills `CronParts` with `OptionCronStore` and the PHP adapters (`PhpArgsKeyer`, `PhpTranslator`, `PhpEventObjects`, `PhpDoingCron`, `PhpErrorReporter`, `PhpNetworkSites`, `PhpSiteSwitcher`, `SystemClock`). <Ev source="ss:crates/speedyspec-wp-cron-php/src/lib.rs#L60-L115" hash="876660d7fb763eee643934a3711e5004df231442709298c5d5f9b98671fb43e4"/>
 
 Cron registers nothing in the service container: there is no container key, and no PHP port. To replace a part:
 

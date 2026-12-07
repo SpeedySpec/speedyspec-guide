@@ -3,7 +3,7 @@
 
 ## theme.json
 
-Native: every runtime worker declares WordPress's theme.json engine in Rust, so `WP_Theme_JSON` and the classes below are the port's. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L54-L68" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/>
+Native: every runtime worker declares WordPress's theme.json engine in Rust, so `WP_Theme_JSON` and the classes below are the port's. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/>
 
 The port covers four of this seam's five classes: `WP_Theme_JSON`, `WP_Theme_JSON_Schema`, `WP_Theme_JSON_Data` and `WP_Theme_JSON_Resolver`. It declares every public method and constant of each, 40 of their 119 methods; the other 79 are protected or private and have no PHP counterpart in the port (a difference, below). <Ev source="ss:crates/speedyspec-wp-theme-json-php/src/release.rs#L9-L15" hash="f823725f6515b856d7ba4670775cb95e10e7e6fdd2e8492749c76e252778147d"/> The same crate also ports the global styles functions of `global-styles-and-settings.php`, which belong to the Resources seam, all but 7.2's new `wp_get_viewport_media_queries()`, which stays WordPress's PHP and calls the native class. <Ev source="ss:crates/speedyspec-wp-theme-json-php/src/release.rs#L17-L31" hash="046b16179178ed35e56be7c467ff60dd3820bf74723ae65da132e04618e3b9fa"/>
 
@@ -18,3 +18,20 @@ How it is checked:
 The documented differences, none of them recorded as a compat break: arrays are equal to WordPress's by `==`, not `===`; protected members don't exist and overriding one in a subclass changes nothing; a failing `wp_theme_json_get_style_nodes` callback surfaces as an `Error`; duotone filters are always the compact markup; the resolver hands out new objects instead of its statics; and the deprecated `get_custom_css()` reads computed block selectors. <Ev source="ss:crates/speedyspec-wp-theme-json/README.md#L62-L76" hash="21d9498ea8d0660cc10abbad074c7b4d6fb5d558a156523d7e1cc2f39e54b908"/>
 
 The rest of this seam, `WP_Theme` and the template, template-tag, theme-loading and theme-support functions, has no Rust port. It is WordPress's PHP.
+
+## The themes contracts
+
+For the admin API's extension routes, `speedyspec-wp-themes-contracts`, in speedyspec-platform, puts WordPress's theme API (`wp_get_theme()`, `wp_get_themes()`, `switch_theme()`, `delete_theme()` and the rest) behind one port, `Themes`. Nothing in speedyspec-server implements it yet. <Ev source="ss:crates/speedyspec-wp-themes-contracts/src/lib.rs#L1-L15" hash="6c59894a6827b98e9ed51ddf159c1aa2626decf9c307d41efd976c4043b435fd"/>
+
+- **`Themes`**: each method names the WordPress function it stands for and the hooks an implementation must fire inside it. <Ev source="ss:crates/speedyspec-wp-themes-contracts/src/theme.rs#L55-L127" hash="558bbaf0d2efc40082f7b9db076c661a7f24c2430efe917616d64c37225838fb"/>
+  - `get()`: `wp_get_theme()`, only when the theme exists; `all()` and `broken()`: `wp_get_themes()` without and with errors, firing `wp_cache_themes_persistently`; `installed_folders()`: `search_theme_directories()`.
+  - `stylesheet()` and `template()`: `get_stylesheet()` and `get_template()`, firing `stylesheet` and `template` and the option read hooks.
+  - `validate_requirements()`: `validate_theme_requirements()` (`validate_theme_requirements`).
+  - `switch()`: `wp_get_sidebars_widgets()` when the sidebars are unset, then `switch_theme()`, firing `validate_theme_requirements`, `switch_theme` and the option hooks of the `template`, `stylesheet`, `current_theme` and `theme_mods_*` writes. `after_switch_theme` fires on the next load.
+  - `resume()`: `resume_theme( $stylesheet, $redirect )`, which loads the paused theme's `functions.php` to see whether it is fatal; it does not switch themes.
+  - `delete()`: `delete_theme()`, given the credentials the admin resolved; `request_filesystem_credentials` still fires, then `delete_theme` and `deleted_theme`. It answers `Deleted`, `Failed`, `CredentialsNeeded` or the `WP_Error`.
+  - `clean_cache()`: `wp_clean_themes_cache()`; `editable_files()`: `WP_Theme::get_files()` over the editable extensions (`wp_theme_editor_filetypes`, `theme_scandir_exclusions`).
+- **`ThemeData`** is a theme as `WP_Theme` describes it, read once (its stylesheet, template, headers, screenshot, tags, whether the network allows it, whether it is a block theme, its errors and its parent); **`ThemeError`** is a `WP_Error`'s code, message and data. <Ev source="ss:crates/speedyspec-wp-themes-contracts/src/theme.rs#L7-L9" hash="5cbe82ffbda19b61990cc09893d392e35325ceb597138f394c308c6457b32b40"/>
+- **The key**: `THEMES`, `SpeedySpec\WpThemes\Themes`. <Ev source="ss:crates/speedyspec-wp-themes-contracts/src/keys.rs#L1-L4" hash="ef481d99c7a5e3f2560353d3050f6ccb0c6706850fa6c6223418810c9ed034fc"/> <Ev test="speedyspec-wp-themes-contracts::surface::themes_port_is_object_safe_and_keyed"/>
+
+Unbound, the theme writes answer 501 `ss_admin_unavailable` with `data.area` `themes`, and the Themes and Add Themes reads and pages leave the themes empty with `unavailable`. <Ev test="speedyspec-admin-extensions::themes_activate::unbound_themes_is_501"/> <Ev test="speedyspec-admin-extensions::builders_lists::themes_part_with_themes_unbound_is_empty"/> <Ev test="speedyspec-admin-extensions::pages::themes_unbound_areas_are_unavailable"/> The routes are on the [admin architecture page](/speedyspec/architecture/admin/#the-themes-routes).

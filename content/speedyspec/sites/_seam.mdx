@@ -13,6 +13,6 @@ It is contracts only: `speedyspec-wp-sites-contracts`, in speedyspec-platform, h
 
 ## While nothing implements it
 
-`GET sites` on a single site answers the current site and needs no `MySites`; on a network it answers `[]` and names `sites` in its `X-SS-Admin-Unavailable` header, since the list is the whole body. <Ev source="ss:crates/speedyspec-admin-shell/src/sites.rs#L1-L9" hash="27f5a17b889e2563a552f1cb5e9ccd4ddc3fa64b1be9e52aace46c00f6215766"/> <Ev test="speedyspec-admin-shell::sites::sites_unbound_header"/> <Ev test="speedyspec-admin-shell::sites::single_site_list"/>
+`GET sites` on a single site answers the current site and needs no `MySites`; on a network it answers `[]` and names `sites` in its `X-SS-Admin-Unavailable` header, since the list is the whole body. <Ev source="ss:crates/speedyspec-admin-shell/src/sites.rs#L1-L7" hash="7cd03cac63fae968165ce0f39d11533f67ae7444ddfd5c78da166e9440cb6f45"/> <Ev test="speedyspec-admin-shell::sites::sites_unbound_header"/> <Ev test="speedyspec-admin-shell::sites::single_site_list"/>
 
 How the shell uses the port is on the [admin architecture page](/speedyspec/architecture/admin/).
