@@ -1,0 +1,18 @@
+---
+symbol: "function:_wp_admin_answer_guard_serve"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's answer guard callback for the `rest_pre_serve_request` filter, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, like the admin menu functions, and PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the parameters below. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L137-L151" hash="892117a40f96344e0c717713a9c85907a392f60373a2a367c6be5f3bd811b19f"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/> <Ev test="speedyspec-admin-php::php::case_functions_declared"/>
+
+`_wp_admin_answer_guard_serve( $served, $result, $request, $server )` closes the extension routes' answer guard whenever the REST server reaches `rest_pre_serve_request`: the dispatch ended without an `exit`, and the answer is about to be served, whether a filter before it served the request itself, it is a `HEAD` request, or the server sends its own answer. The native Rust REST server fires `rest_pre_serve_request` but never `rest_pre_echo_response`, so an answer guard left open there would replace its answer at shutdown. It returns `$served` unchanged. <Ev source="ss:crates/speedyspec-admin-php/src/exit_answer.rs#L173-L180" hash="97c47e6bc5ff7269bb616358a3cbe1227584e65201aab56be2f458eb0e23f439"/>
+
+It goes on `rest_pre_serve_request` at `PHP_INT_MAX`, taking its four arguments, when an extension route first arms the guard in a request, beside [`_wp_admin_answer_guard_echo()`](/speedyspec/admin/_wp_admin_answer_guard_echo/), which closes it on the usual path. <Ev source="ss:crates/speedyspec-admin-php/src/exit_answer.rs#L134-L159" hash="645679c9e02eb8cccea64d28d1d36dda3dd7470d7fe1f14a2114bf9dc4fcacc2"/> <Ev test="speedyspec-admin-php::extensions_edge::case_armed_answer"/> <Ev test="speedyspec-admin-php::extensions_edge::case_native_server_answer_once"/>
+
+One difference from the reference follows: WordPress's own `serve_request()` embeds linked resources between `rest_pre_serve_request` and `rest_pre_echo_response`, and a fatal error there is not answered by the guard.
+
+**For plugins:** nothing to call. A `rest_pre_serve_request` filter that serves the answer itself keeps working: its `true` is passed on, and the guard does not answer over it.
+
+How the extension routes guard extension code is on [the architecture page](/speedyspec/architecture/admin/#extension-code-that-ends-the-request).

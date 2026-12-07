@@ -5,6 +5,16 @@ files:
   - wp-admin/**
 # Functions no example can run on WordPress; the coverage gate asks only for their pages.
 unrunnable:
+  - symbol: "function:_wp_admin_answer_guard_echo"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_wp_admin_answer_guard_serve"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_ss_admin_core_page_data_callback"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_ss_admin_guard_after_switch_theme"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_ss_admin_end_after_switch_theme_guard"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
   - symbol: "function:wp_ajax_fetch_list"
     reason: "It ends the request with exit."
   - symbol: "function:wp_ajax_rest_nonce"
@@ -70,8 +80,12 @@ mysql: true
 # lists. Phase 1 of the admin API (speedyspec-server #169) makes plugin.php's 19 menu functions (add_menu_page() to
 # get_plugin_page_hookname()) native in every worker, declared by speedyspec-admin-php over the registries in
 # speedyspec-admin, which implement speedyspec-admin-contracts; the admin API app also serves ss-admin-api/v1 through
-# speedyspec-admin-rest. The rest of wp-admin is WordPress's PHP, so this seam stays unported.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-parity]
+# speedyspec-admin-rest. Phase 9 (extensions) serves the plugin, theme, package, file editor and filesystem
+# credentials routes from speedyspec-admin-extensions, plain Rust over contracts (plugins, themes, filesystem,
+# upgrader, updates, extension directory) whose PHP adapters live in speedyspec-admin-php; those contracts are the
+# plugins, theme, filesystem, app-upgrader, updates and extension-directory seams'. The rest of wp-admin is
+# WordPress's PHP, so this seam stays unported.
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-parity, speedyspec-admin-extensions]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
@@ -82,6 +96,13 @@ symbols:
   - "function:register_admin_help_tab"
   - "function:unregister_admin_help_tab"
   - "function:register_admin_help_sidebar"
+  # Phase 9's internal hook callbacks (the answer guard, the after_switch_theme guard and the Rust page data
+  # filter), declared by speedyspec-admin-php in every worker; WordPress does not have them.
+  - "function:_wp_admin_answer_guard_echo"
+  - "function:_wp_admin_answer_guard_serve"
+  - "function:_ss_admin_core_page_data_callback"
+  - "function:_ss_admin_guard_after_switch_theme"
+  - "function:_ss_admin_end_after_switch_theme_guard"
   # Symbols whose file belongs to another seam.
   - "action:customize_controls_enqueue_scripts"
   - "action:customize_controls_head"

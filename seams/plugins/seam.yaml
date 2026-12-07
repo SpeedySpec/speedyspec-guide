@@ -1,6 +1,9 @@
 name: "Plugins"
 job: "Locates plugin files and URLs, records activation, deactivation and uninstall callbacks, and tracks plugin dependencies and paused extensions."
 ported: false
+# speedyspec-platform's speedyspec-wp-plugins-contracts (admin API phase 9) puts the plugin API behind a port the
+# admin's extension routes call; nothing in speedyspec-server implements it yet, so the functions stay WordPress's.
+crates: [speedyspec-wp-plugins-contracts]
 files:
   - 'wp-includes/default-filters.php'
   - 'wp-includes/class-wp-paused-extensions-storage.php'

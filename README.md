@@ -595,3 +595,33 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 - **Examples:** `add_role()`, `map_meta_cap()` and `get_super_admins()` gain one each that runs on both sides.
 - **Not yet in a seam:** empty.
 
+
+## The extension routes (admin API phase 9, 2026-12-06)
+
+speedyspec-server `939b92a5` (the head of PR #215, `feat/admin-extensions` merged with main; not merged yet) serves the
+admin API's plugin, theme, package, file editor and filesystem credentials routes, and the guide pins
+speedyspec-platform at `62cd1b3c`, the release of the six contracts crates it adds at 0.1.0 (plugins, themes,
+filesystem, upgrader, updates and extension directory). The server pin moves to the squash commit once the PR lands.
+
+- **Admin stays an unported seam.** The 28 routes are Rust over contracts; the seam lists `speedyspec-admin-extensions`
+  and the five internal PHP functions phase 9 declares (`_wp_admin_answer_guard_echo`, `_wp_admin_answer_guard_serve`,
+  `_ss_admin_core_page_data_callback`, `_ss_admin_guard_after_switch_theme`, `_ss_admin_end_after_switch_theme_guard`),
+  each with a page and on the `unrunnable:` list, since WordPress has none of them. Without a runner,
+  `generated/inventory-runtime.json` and `generated/speedyspec-history.json` gain these five entries by hand, in the form
+  `reflect` writes (`name(mixed ...$args): mixed`, `since: unreleased`).
+- **Architecture:** the admin architecture page gains "The extension routes": the crates and wiring, the check order and
+  what an unbound area answers, a table per family (route, what it does, arguments, permission, area, hooks), the
+  filesystem credentials (the `credentials` body field, the form, redaction), the answer builders
+  (`wp_admin_plugin_answer_builders`, `wp_admin_theme_answer_builders`) with a named `guide_` callback example, uploads
+  (multipart, REST only), the guards around extension code, the page data of `themes.php` and `theme-install.php` with
+  the amended R12 mechanism (`wp_admin_core_page_data_callback`), which classic hooks still fire, what works today and
+  the patterns. The admin seam page points to it.
+- **Contracts:** the plugins seam (with a new seam page), the theme seam and the app-upgrader seam list their contracts
+  crate and document its ports, the hooks each method must fire, the value objects and keys, and what the routes answer
+  while nothing is bound. Three new contracts-only seams, `filesystem`, `updates` and `extension-directory`, have no
+  symbols.
+- **No symbol pages for the Rust ports.** The guide's symbol kinds are PHP only, so the ports are documented on the
+  seam and architecture pages.
+- **Validation at this pin:** run with `--offline`, as for phase 8. Every citation phase 9 adds holds (95 source, 171
+  test). The pin also takes in phase 2 (the shell), so the 176 citations it moved, which fail before this change too,
+  wait for phase 2's guide work.

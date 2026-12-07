@@ -1,0 +1,11 @@
+name: "Update checks"
+job: "Checks for plugin and theme updates, reads what the checks stored, and reads the auto-update settings, for Rust callers."
+# Contracts only (speedyspec-platform's speedyspec-wp-updates-contracts, admin API phase 9): the ports the admin's
+# extension routes (speedyspec-admin-extensions, the admin seam's) read through. WordPress's wp-includes/update.php
+# and wp-admin/includes/update.php stay in the app-upgrader seam; nothing in speedyspec-server implements these ports
+# yet, so the routes that need them answer as unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-updates-contracts]
+symbols: []
