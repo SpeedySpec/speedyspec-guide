@@ -8,6 +8,7 @@ use std::process::ExitCode;
 use speedyspec_hooks::Value;
 use speedyspec_php::Php;
 
+mod admin_operations;
 mod database;
 mod manifest;
 mod ports;

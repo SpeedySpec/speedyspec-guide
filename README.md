@@ -596,6 +596,39 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 - **Not yet in a seam:** empty.
 
 
+## The admin API's shell (2026-12-03)
+
+The shell is speedyspec-server `a463543c` (`main` after SpeedySpec/speedyspec-server#205 and
+SpeedySpec/speedyspec-server#208, which restored the shell's dependencies a stale release PR had dropped). The guide
+pins speedyspec-server at `939b92a5`, phase 9's head, which contains it, and speedyspec-platform at `0d648b6d` (`main`
+after phase 9's contracts release: admin-contracts with the screen, scripts and sites contracts, and users-contracts
+with the admin shell's sign-in, session, nonce and `UserProfiles` ports beside the users port's `Users` read surface).
+Re-pinning re-pointed the server citations whose text moved unchanged, including the 176 phase 9's section below
+waited on, and re-read the ones whose text changed. The runner's copies (`ports.rs`, `database.rs`, `secrets.rs`,
+`scheduling.rs` and the new `admin_operations.rs`) match the pin, and its runtime side boots the admin area as the worker
+does (CORS and hosting from the environment, the shell's ports behind `IdentityProxy`, the gate, the session tokens
+area, the connected installations routes and phase 9's extension routes).
+
+- **The admin seam:** `wp_admin_redirect_target()` and `WP_Admin_Page_Redirect` have pages (new in SpeedySpec), and the
+  area's 16 private hook callbacks are listed in the seam; the rest-api seam lists the two CORS natives. `reflect` lists
+  them in `inventory-runtime.json` (2,970 symbols).
+- **Architecture:** the admin architecture page documents the shell's routes (`router`, `session`, `notices`,
+  `screen-assets`, `screen-preferences`, `screens/{page}`, `translations`, `sites`), JWT sessions over
+  `Authorization: Bearer` with the same-site carrier cookie, plugin screens (`GET` and `POST`, `options.php`,
+  `admin-post.php`), plugin and theme translations, hosting anywhere (`SPEEDYSPEC_ADMIN_ORIGINS`, `X-SS-Admin-Base`,
+  CORS, preflights before PHP, the endpoints that stay on the site), the gate and the public probes (`/healthz`,
+  `/readyz`, `/versionz` and `speedyspec_versionz`), the admin API app's release manifest and fronting it
+  (speedyspec-server by default; the sample Nginx and Apache configs and why they block `gate/changes`), and which areas
+  are contracts only and answer `unavailable` or 501 (sign-in, nonces, the admin user, the screen, scripts, a user's
+  sites).
+- **New contract seams:** `screen`, `scripts` and `sites`, which the platform crates' READMEs link to, hold only their
+  contracts crates; the identity architecture page gains the users contracts' `Authentication`, `SessionTokens`,
+  `SessionChanges`, `Nonces` and `UserProfiles` (the display name comes from the users port's `Users`).
+- **Phase 1's pages:** the menu functions lose their "no core menu" difference (`wp-admin/menu.php`'s items are ported,
+  so hook names and positions are WordPress's), `register_admin_page()` keeps its screen callbacks and any component
+  string, and a `data_callback` gets a `WP_REST_Request`.
+- **Not yet in a seam:** empty.
+
 ## The extension routes (admin API phase 9, 2026-12-06)
 
 speedyspec-server `939b92a5` (the head of PR #215, `feat/admin-extensions` merged with main; not merged yet) serves the
@@ -624,4 +657,4 @@ filesystem, upgrader, updates and extension directory). The server pin moves to 
   seam and architecture pages.
 - **Validation at this pin:** run with `--offline`, as for phase 8. Every citation phase 9 adds holds (95 source, 171
   test). The pin also takes in phase 2 (the shell), so the 176 citations it moved, which fail before this change too,
-  wait for phase 2's guide work.
+  wait for phase 2's guide work, which re-points them at this pin.

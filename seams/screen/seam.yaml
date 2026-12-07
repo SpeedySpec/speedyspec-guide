@@ -1,0 +1,10 @@
+name: "Admin screen"
+job: "Sets and reads the current admin screen for Rust callers, over WordPress's WP_Screen and set_current_screen()."
+# Contracts only (speedyspec-platform's speedyspec-wp-screen-contracts, admin API phase 2): the port the admin shell
+# reads the current screen through. WordPress's WP_Screen and get_current_screen() are the Admin seam's symbols; nothing
+# implements the port yet, so the shell's screen routes answer it as unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-screen-contracts]
+symbols: []

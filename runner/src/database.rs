@@ -32,7 +32,11 @@ use crate::scheduling::CronScheduling;
 /// other areas build on (the Secrets API's options storage).
 pub struct WorkerDatabase {
     pub registry: Rc<EngineRegistry>,
+    /// The native wpdb, for the hub's members tables.
+    pub wpdb: Rc<speedyspec_wp_db::NativeWpdb>,
     pub options: Rc<speedyspec_wp_options::OptionsApi>,
+    /// The metadata API, for the admin shell's user meta.
+    pub meta: Rc<dyn speedyspec_wp_meta_contracts::Metadata>,
     pub network_options: Rc<speedyspec_wp_options::NetworkOptionsApi>,
     pub sitemeta: Rc<dyn speedyspec_wp_options::SitemetaRepository>,
 }
@@ -53,6 +57,15 @@ impl BootFailure {
             BootFailure::Config(message) => ("php_worker_boot_failed", message),
             BootFailure::Unreachable(message) => ("php_worker_database_unreachable", message),
         }
+    }
+}
+
+/// Whether the `default` engine answers a trivial query now (`/readyz`).
+pub struct EngineHealth(pub Rc<EngineRegistry>);
+
+impl speedyspec_admin_shell::DatabaseHealth for EngineHealth {
+    fn answers(&self) -> bool {
+        check(&self.0).is_ok()
     }
 }
 
@@ -142,7 +155,9 @@ pub fn boot_database(
     let rewrite = crate::ports::rewrite_area(container, hook_api, Some(options.api()));
     let database = WorkerDatabase {
         registry,
+        wpdb: wpdb.api(),
         options: options.api(),
+        meta: meta.api(),
         network_options: options.network_api(),
         sitemeta: options.sitemeta(),
     };

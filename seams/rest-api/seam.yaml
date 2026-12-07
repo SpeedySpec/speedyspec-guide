@@ -87,6 +87,9 @@ symbols:
   - "function:SpeedySpec\\Rest\\Native\\request_set"
   - "function:SpeedySpec\\Rest\\Native\\response_get"
   - "function:SpeedySpec\\Rest\\Native\\bind"
+  # The admin API's CORS answer on rest_pre_serve_request and JSONP off for ss-admin-api/v1 (admin API phase 2).
+  - "function:SpeedySpec\\Rest\\Native\\admin_cors"
+  - "function:SpeedySpec\\Rest\\Native\\admin_jsonp"
   - "class:SpeedySpec\\Rest\\Rest"
   - "method:SpeedySpec\\Rest\\Rest::bind"
   - "class:SpeedySpec\\Rest\\RestBinder"
