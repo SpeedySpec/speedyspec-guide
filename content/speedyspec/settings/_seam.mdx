@@ -3,7 +3,7 @@
 
 WordPress's settings API as contracts Rust code reads: the allowed options a settings save may write, the settings errors a save collects, the sections and fields plugins add to a settings screen, and the options table's rows. WordPress keeps them in globals (`$allowed_options`, `$new_allowed_options`, `$wp_settings_errors`, `$wp_settings_sections`, `$wp_settings_fields`) that its functions fill; those functions are the [Admin seam](/speedyspec/admin/)'s, and `register_setting()` is the [Options seam](/speedyspec/options/)'s. This seam is the ports the admin API's [settings routes](/speedyspec/architecture/admin/#the-settings-routes) reach them through.
 
-The contracts are `speedyspec-wp-settings-contracts`, in speedyspec-platform, added in [speedyspec-platform #79](https://github.com/SpeedySpec/speedyspec-platform/pull/79) and not released yet. <Ev source="ss:crates/speedyspec-wp-settings-contracts/README.md#L1-L22" hash="fa46396d10b9613f9941d9f20f6ee53dad5a5d2eb9fc45ab3d2bf0e10c4a254a"/> <Ev test="speedyspec-wp-settings-contracts::surface::every_port_is_object_safe"/>
+The contracts are `speedyspec-wp-settings-contracts`, in speedyspec-platform, added in [speedyspec-platform #79](https://github.com/SpeedySpec/speedyspec-platform/pull/79) and released in platform release #80 (0.1.0). <Ev source="ss:crates/speedyspec-wp-settings-contracts/README.md#L1-L22" hash="fa46396d10b9613f9941d9f20f6ee53dad5a5d2eb9fc45ab3d2bf0e10c4a254a"/> <Ev test="speedyspec-wp-settings-contracts::surface::every_port_is_object_safe"/>
 
 ## The contracts
 

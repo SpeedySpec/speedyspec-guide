@@ -704,8 +704,9 @@ users lane's to write.
 speedyspec-server `e8b392ca` (the head of `feat/admin-settings`, SpeedySpec/speedyspec-server#227, not yet merged)
 serves the admin API's Settings screens, and speedyspec-platform `2ec1037c` (main after #79, the settings contracts, and
 the release PR #80) provides the contracts they read; the server's `Cargo.toml` now takes them from the released crates.
-The server pin is the PR #227 head: when Jacob merges the PR, repin it to the squash merge. The citations will not
-move, since the squash's content equals the branch's. The platform pin is on main already.
+The server pin is the PR #227 head: when Jacob merges the PR, repin it to the squash merge. After repinning, run
+`bun run guide validate --offline` and fix any citation that moved (it should not: the squash's content equals the
+branch's). The platform pin is on main already.
 
 - **A new contracts-only seam, `settings`** (Settings API), lists `speedyspec-wp-settings-contracts` and documents its
   ports, keys and what is bound. Its implementation crates, `speedyspec-wp-settings` and `speedyspec-wp-settings-php`,
@@ -721,7 +722,7 @@ move, since the squash's content equals the branch's. The platform pin is on mai
   its fast path, the `$_POST` bridge (only settings saves fill it), a plugin example with named `guide_` callbacks, and
   what each unbound area answers today. The admin seam page points to it.
 - **Contracts on other seams:** `PageChoices` and `PostFormats` (query), `TermChoices` (taxonomy), `SiteIcons` (media),
-  `Avatars` (identity), `AvailableTranslations` (i18n) and `MySites::network_name()` (sites), all unreleased and unbound.
+  `Avatars` (identity), `AvailableTranslations` (i18n) and `MySites::network_name()` (sites), all released with #79 (platform release #80) and unbound in the server.
 - **Re-pinning** from phase 4's pins (`8233f019`, `732ad1c6`, which both of these contain) re-pointed the citations
   whose text moved unchanged, phase 3's changes to the worker and the shell among them.
 - **The final review's fixes (`2258c08d`) are documented:** the `$_POST` bridge posts `option_page`, `action=update` and
