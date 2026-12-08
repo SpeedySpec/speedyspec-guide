@@ -62,6 +62,10 @@ bun run runner:test
 bun run runner:build
 ```
 
+The copied list must match the server's at the pin. `bun run runner:check` names every speedyspec crate that is
+missing or at another version; CI and the nightly run it before building PHP. After a re-pin, copy what it names and
+update `runner/Cargo.lock`.
+
 `GUIDE_RUNNER` points the pipeline at another binary. With `--offline` and no binary, the runner stages are skipped.
 
 The runtime side boots every native area the runtime worker boots (`runner/src/sides.rs`; `tests/areas.rs` fails
