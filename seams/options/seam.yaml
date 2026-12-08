@@ -28,7 +28,9 @@ wordpress:
   - wp-includes/link-template.php
 setup: setup.php
 mysql: true
-crates: [speedyspec-wp-options, speedyspec-wp-options-sql, speedyspec-wp-options-memory, speedyspec-wp-options-php, speedyspec-wp-options-tests, speedyspec-php-serialize]
+# Admin API phase 3: the settings API (speedyspec-wp-settings, speedyspec-wp-settings-php) implements the Settings API
+# seam's contracts; its Cargo metadata names this seam.
+crates: [speedyspec-wp-options, speedyspec-wp-options-sql, speedyspec-wp-options-memory, speedyspec-wp-options-php, speedyspec-wp-options-tests, speedyspec-php-serialize, speedyspec-wp-settings, speedyspec-wp-settings-php]
 symbols:
   - "function:SpeedySpec\\WpOptions\\Native\\get_option"
   - "function:SpeedySpec\\WpOptions\\Native\\add_option"

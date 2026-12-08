@@ -1,0 +1,22 @@
+---
+symbol: "function:settings_errors"
+verdict: works-with-differences
+differences:
+  - summary: "Declared in every request of every app, the front end included; WordPress declares it only once wp-admin/includes/template.php is loaded."
+  - summary: "Native, with one variadic parameter in Reflection; too few arguments still raise WordPress's ArgumentCountError."
+---
+
+## Behaviour
+
+Native since phase 3 of the admin API: WordPress's `settings_errors()` from `wp-admin/includes/template.php`, declared by the settings API's area (`speedyspec-wp-settings-php`), which the prepared release's `template.php` no longer declares. Its state stays in WordPress's globals, so a plugin that reads or edits them directly keeps working. <Ev source="ss:crates/speedyspec-wp-settings-php/src/lib.rs#L1-L15" hash="afa154aa26cb00c7a4551bbf93eef00773332bcf565853e95750c343898478f2"/> <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L41-L65" hash="6a0ee48a095081a3b466bf55964684059c3a7c3068115b8ec3c613eabfb2a155"/> <Ev test="speedyspec-admin-php::release::settings_functions_stripped_from_the_pinned_release"/>
+
+`settings_errors( $setting = '', $sanitize = false, $hide_on_update = false )` prints the errors as WordPress's notices, with the same markup and classes, and prints nothing for `$hide_on_update` when the request's query has `settings-updated`. <Ev source="ss:crates/speedyspec-wp-settings-php/src/functions.rs#L184-L235" hash="c1cf2168865a065b4d387911061f8122df852bb602936840063ffe977ace7cfd"/> <Ev test="speedyspec-wp-settings-php::php::case_settings_errors_prints"/>
+
+**Tested, not recorded:** `speedyspec-wp-settings-php`'s PHP cases check its globals, output and hooks against WordPress's code. No compat area records the settings API, so nothing replays WordPress 7.2-RC2 against it yet.
+
+## Differences
+
+- **Declared everywhere.** The settings area declares it in every request of every app, so `function_exists( 'settings_errors' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/template.php` is loaded. <Ev test="speedyspec-wp-settings-php::php::case_functions_declared"/>
+- **One variadic parameter.** A native function takes `mixed ...$args`, so Reflection shows no named parameters; the PHPStorm stub, `stubs/speedyspec-wp-settings.php`, gives editors WordPress's. Too few arguments still raise `ArgumentCountError` with WordPress's message. <Ev test="speedyspec-wp-settings-php::php::case_too_few_arguments"/> <Ev test="speedyspec-wp-settings-php::stubs::stubs_up_to_date"/>
+
+WordPress's own behaviour is on [settings_errors()](/wordpress/admin/settings_errors/); the settings API is on [the Settings API seam](/speedyspec/settings/).
