@@ -659,3 +659,42 @@ contains.
 - **Validation at this pin:** run with `--offline`, as for phase 8. Every citation phase 9 adds holds (95 source, 171
   test). The pin also takes in phase 2 (the shell), so the 176 citations it moved, which fail before this change too,
   wait for phase 2's guide work, which re-points them at this pin.
+
+## Live transports (admin API phase 4, 2026-12-07)
+
+The guide pins speedyspec-server at `8233f019`, the squash merge of SpeedySpec/speedyspec-server#218 (the admin API's
+live transports), and speedyspec-platform at `732ad1c6`, the release of `speedyspec-runtime-contract` 0.7.0 and
+`speedyspec-live-contracts` 0.1.0 (with admin-contracts 0.3.0 and rest-contracts 0.4.0). The server pin also takes in
+the live mounts (#212) and users phase 6 (#214, #216, #217: the keys and nonces, native), whose own pages are the
+users lane's to write.
+
+- **Architecture:** the admin architecture page gains "Live transports": what a live session is (one WebSocket over
+  HTTP/1.1 or HTTP/2 extended CONNECT, or one WebTransport session over HTTP/3, carrying JSON-RPC 2.0 to the same
+  `ss-admin-api/v1` routes at `{rest root}/ss-admin-api/v1/live`), the server relaying each frame to PHP over FastCGI,
+  `features` naming `live`, REST as the fallback, the crates and their patterns; then the protocol (method names,
+  `params`, batches and notifications, the error codes, the limits and close codes, the handshake, the credentials
+  and the per-call check), a named `guide_` `rest_pre_dispatch` example that reads `x_ss_live` (shown on the page,
+  not run: the runner cannot open a live session), and the latency table from `speedyspec-admin-live-e2e`'s
+  `latency.rs`. The site renders only symbol pages and each seam's `_seam`, `_porting` and `_architecture` pages, so
+  the protocol is a section of the architecture page, not a page of its own. "The release manifest and fronting the
+  app" gains `php.live`, `requires.server` and the server's `[live]` table; the install guide's server page gains
+  `[live]`. The admin seam page and `seam.yaml` name the live crates.
+- **Re-pin:** of the 249 citations the pin moved, 227 kept their text and were re-pointed (10 of them single lines),
+  and 22 changed and were re-read. The 22: `ports.rs`'s `transport_areas` (now handing the REST service to the live dispatch), `worker.rs`'s
+  admin wiring, `database.rs`'s `boot_database` (a log for the users area), the shell's router header (`features`),
+  `speedyspec-wp-users`'s crate header and its PHP twins of `Constants`, `Sites` and `RequestValues` (each gained a
+  method for phase 6), and the Secrets API's `bind_defaults` and `swap`. Their claims still hold, except the users
+  crate's dependencies (it now depends on the secrets contracts and the hash crates) and the three twins' method
+  lists, which were brought up to date.
+- **Runner:** `ports.rs`, `secrets.rs` and `database.rs` are copied again; `live.rs` and `members_secrets.rs`, which the
+  copied `ports.rs` now names, are new copies under the same five-line header, each with its check in
+  `tests/copies.rs`. The runtime side registers the live routes and hands `transport_areas` the REST service slot as
+  the worker does, and passes the users area and the Secrets API a log (stderr). `Cargo.toml` copies the server's
+  workspace dependencies again and adds `speedyspec-transport-live`, `speedyspec-live-contracts`, `speedyspec-rest`,
+  `speedyspec-rest-contracts` and `speedyspec-admin-members-contracts`. `bun run runner:test` passes.
+- **Validation at this pin:** `bun run guide validate --offline` passes with no failures; the new sections add 42
+  source and 51 test citations. `crates`, `coverage` and `evidence` were run again (`compat.json` lists
+  `speedyspec-live-contracts` and `speedyspec-wp-privacy-contracts` among the platform's crates). `conversion` was not:
+  it needs the PHP extractor's Composer dependencies, which this checkout does not have. Nor were `reflect` and
+  `runtime-history`: the live routes add no PHP symbol, and phase 6's new PHP port twins (the keys, nonces and
+  referer checks) are for the users lane to reflect and document.
