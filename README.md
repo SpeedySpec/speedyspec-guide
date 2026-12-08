@@ -701,9 +701,11 @@ users lane's to write.
 
 ## The settings routes (admin API phase 3, 2026-12-07)
 
-speedyspec-server `c3e94a0a` (the head of `feat/admin-settings`, not yet pushed or merged) serves the admin API's
-Settings screens, and speedyspec-platform `1860bcfc` (the head of SpeedySpec/speedyspec-platform#79, not yet released)
-adds the contracts they read. Both pins are branch heads: repin them to the squash merges when the pull requests land.
+speedyspec-server `e8b392ca` (the head of `feat/admin-settings`, SpeedySpec/speedyspec-server#227, not yet merged)
+serves the admin API's Settings screens, and speedyspec-platform `2ec1037c` (main after #79, the settings contracts, and
+the release PR #80) provides the contracts they read; the server's `Cargo.toml` now takes them from the released crates.
+The server pin is the PR #227 head: when Jacob merges the PR, repin it to the squash merge. The citations will not
+move, since the squash's content equals the branch's. The platform pin is on main already.
 
 - **A new contracts-only seam, `settings`** (Settings API), lists `speedyspec-wp-settings-contracts` and documents its
   ports, keys and what is bound. Its implementation crates, `speedyspec-wp-settings` and `speedyspec-wp-settings-php`,
@@ -722,4 +724,10 @@ adds the contracts they read. Both pins are branch heads: repin them to the squa
   `Avatars` (identity), `AvailableTranslations` (i18n) and `MySites::network_name()` (sites), all unreleased and unbound.
 - **Re-pinning** from phase 4's pins (`8233f019`, `732ad1c6`, which both of these contain) re-pointed the citations
   whose text moved unchanged, phase 3's changes to the worker and the shell among them.
+- **The final review's fixes (`2258c08d`) are documented:** the `$_POST` bridge posts `option_page`, `action=update` and
+  (with a referer) `_wp_http_referer`, `$_REQUEST` is `array_merge( $_GET, $_POST )`, values are strings, and a `legacy`
+  pair named like a field is not posted; the fast path is left for any callback on the options' write hooks
+  (`option_write_hooks()`); the allowed options are read once per save; a `wp_die()` in an option write is answered as
+  the die (`GuardedOptions`); All Settings' rows that are not valid UTF-8 are not editable (`not_utf8`); the discussion
+  avatar-list printer is hooked and removed by name.
 - **Validation at this pin:** run with `--offline`, as for phases 8 and 9.
