@@ -698,3 +698,38 @@ users lane's to write.
   it needs the PHP extractor's Composer dependencies, which this checkout does not have. Nor were `reflect` and
   `runtime-history`: the live routes add no PHP symbol, and phase 6's new PHP port twins (the keys, nonces and
   referer checks) are for the users lane to reflect and document.
+
+## The people routes (admin API phase 8, 2026-12-06)
+
+speedyspec-server's `feat/admin-people` branch (SpeedySpec/speedyspec-server#213, not merged yet) serves the admin API's
+users and personal data request routes. The guide pins speedyspec-server at `2ec697f9`, that branch after merging `main`
+up to `8233f019` (live transports), so it holds both the sections above and these routes, and moves to #213's squash
+merge once it lands. speedyspec-platform stays at `732ad1c6`, which released the people contracts
+(SpeedySpec/speedyspec-platform#75): the admin contracts' write-side ports (admin-contracts 0.3.0), the users contracts'
+people ports (users-contracts 0.6.0), the sites contracts' membership, signups and language packs (sites-contracts
+0.2.0), and speedyspec-wp-privacy-contracts 0.1.0.
+
+- **Admin stays an unported seam.** The 19 routes are Rust over contracts; the seam lists `speedyspec-admin-users` and
+  `speedyspec-admin-privacy`, and the five internal PHP functions phase 8 declares (`_ss_admin_privacy_export_page`,
+  `_ss_admin_privacy_erasure_page`, `_ss_admin_privacy_default_first_exporters`, `_ss_admin_privacy_default_exporters`,
+  `_ss_admin_privacy_default_erasers`: core's exporters, erasers and page steps under SpeedySpec names), each with a
+  page and on the `unrunnable:` list, since WordPress has none of them. Without a runner, `generated/inventory-runtime.json`
+  and `generated/speedyspec-history.json` gain these five entries by hand, in the form `reflect` writes for the admin's
+  other natives (`name(mixed ...$args): mixed`, `since: unreleased`); a `reflect` at a released pin replaces them.
+- **Architecture:** the admin architecture page gains "The people routes": the crates, `WriteScope`, `BulkActions` and
+  `PrivacyStep`, the area contracts the routes read (the sites ports in full), the check order with its two exceptions
+  (a `check_user_edit()` route answers 501 `users` before the `edit_user` 403; Retry without a `type` answers 501
+  `posts` after only the sign-in check), a table per area (method and path, what it does, permission, the area an
+  unbound port names, the hooks), and which classic hooks still fire from the JavaScript admin, with the privacy
+  callbacks' SpeedySpec names. The seam page points to it. The identity architecture page gains the users contracts'
+  people ports (`UserSessions`, `ApplicationPasswords`, `PasswordReset`, `RoleWrites`).
+- **No symbol pages for the Rust ports.** The guide's symbol kinds are PHP only, and the people, sites and privacy
+  ports have no PHP twin at this pin, so they are documented in the architecture pages.
+- **A new seam, `privacy`:** contracts only (`speedyspec-wp-privacy-contracts`: `UserRequests`, `PersonalDataPages`,
+  `RequestType`, `PortError`), with no symbols.
+- **Validation at this pin:** `bun run guide validate --offline` passes with no failures. Phase 8's merge of `main` moved
+  lines that 88 citations named: 52 whose text only moved are re-pointed, and 36 whose text changed were re-read and
+  re-hashed. The pages now say the people, sites and privacy contracts are released, `chunk_password()` keeps its groups
+  `Redacted`, and Retry without a `type` runs the check that needs no type (either screen allowed) before it answers 501
+  `posts`. The five hand-added `_ss_admin_privacy_*` entries stay in `generated/` until a `reflect` at #213's merge
+  replaces them.

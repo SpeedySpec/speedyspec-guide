@@ -1,0 +1,11 @@
+name: "Privacy requests"
+job: "Creates, sends, completes and reads personal data requests, and runs core's exporter and eraser steps, for Rust callers."
+# Contracts only (speedyspec-platform's speedyspec-wp-privacy-contracts, admin API phase 8): the ports the admin's
+# privacy request routes (speedyspec-admin-privacy, the admin seam's) read and write through. WordPress's
+# wp_create_user_request(), the WP_User_Request class and wp-admin/includes/privacy-tools.php stay in their own seams;
+# nothing in speedyspec-server implements these ports yet, so the routes that need them answer as unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-privacy-contracts]
+symbols: []
