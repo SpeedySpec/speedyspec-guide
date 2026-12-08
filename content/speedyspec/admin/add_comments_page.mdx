@@ -8,9 +8,9 @@ differences:
 
 ## Behaviour
 
-Native since phase 1 of the admin API: WordPress's `add_comments_page()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+Native since phase 1 of the admin API: WordPress's `add_comments_page()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L10-L31" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
 
-`add_submenu_page()` under `edit-comments.php` (Comments), with the same arguments after the parent and the same answer: the hook name, or `false` when the current user lacks the capability. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L625-L627" hash="c40f53f2f006ff6bc884943fc091e88151e8d1400b73c95bfb57e53e5674a2dc"/> <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L320-L325" hash="cd2fb3178df35e65f4a00011aaa9e38af93d9da60d22406a26e72f583f1dde1d"/> See [add_submenu_page()](/speedyspec/admin/add_submenu_page/).
+`add_submenu_page()` under `edit-comments.php` (Comments), with the same arguments after the parent and the same answer: the hook name, or `false` when the current user lacks the capability. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L656-L658" hash="c40f53f2f006ff6bc884943fc091e88151e8d1400b73c95bfb57e53e5674a2dc"/> <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L320-L325" hash="cd2fb3178df35e65f4a00011aaa9e38af93d9da60d22406a26e72f583f1dde1d"/> See [add_submenu_page()](/speedyspec/admin/add_submenu_page/).
 
 **Tested, not recorded:** `speedyspec-admin-php`'s PHP cases check that it records `edit-comments.php` as the page's parent in `$_parent_pages`, with small stand-ins for the WordPress functions it calls. No compat area records the menu functions, so nothing replays WordPress 7.2-RC2 against them yet. <Ev test="speedyspec-admin-php::php::main"/>
 
