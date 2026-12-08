@@ -701,13 +701,13 @@ users lane's to write.
 
 ## The people routes (admin API phase 8, 2026-12-06)
 
-speedyspec-server's `feat/admin-people` branch (SpeedySpec/speedyspec-server#213, not merged yet) serves the admin API's
-users and personal data request routes. The guide pins speedyspec-server at `2ec697f9`, that branch after merging `main`
-up to `8233f019` (live transports), so it holds both the sections above and these routes, and moves to #213's squash
-merge once it lands. speedyspec-platform stays at `732ad1c6`, which released the people contracts
-(SpeedySpec/speedyspec-platform#75): the admin contracts' write-side ports (admin-contracts 0.3.0), the users contracts'
-people ports (users-contracts 0.6.0), the sites contracts' membership, signups and language packs (sites-contracts
-0.2.0), and speedyspec-wp-privacy-contracts 0.1.0.
+speedyspec-server's `feat/admin-people` branch (SpeedySpec/speedyspec-server#213) serves the admin API's users and
+personal data request routes. It was written against `2ec697f9`, that branch after merging `main` up to `8233f019`
+(live transports), and is now squash-merged as `9b6c9162`; the guide pins speedyspec-server at `5031f96b`, server main
+after #213, #228 (live transports' phase 4 rulings) and #227 (the settings routes below). speedyspec-platform is pinned at
+`2ec1037c`, which contains `732ad1c6`, the release of the people contracts (SpeedySpec/speedyspec-platform#75): the admin
+contracts' write-side ports (admin-contracts 0.3.0), the users contracts' people ports (users-contracts 0.6.0), the sites
+contracts' membership, signups and language packs (sites-contracts 0.2.0), and speedyspec-wp-privacy-contracts 0.1.0.
 
 - **Admin stays an unported seam.** The 19 routes are Rust over contracts; the seam lists `speedyspec-admin-users` and
   `speedyspec-admin-privacy`, and the five internal PHP functions phase 8 declares (`_ss_admin_privacy_export_page`,
@@ -731,17 +731,16 @@ people ports (users-contracts 0.6.0), the sites contracts' membership, signups a
   lines that 88 citations named: 52 whose text only moved are re-pointed, and 36 whose text changed were re-read and
   re-hashed. The pages now say the people, sites and privacy contracts are released, `chunk_password()` keeps its groups
   `Redacted`, and Retry without a `type` runs the check that needs no type (either screen allowed) before it answers 501
-  `posts`. The five hand-added `_ss_admin_privacy_*` entries stay in `generated/` until a `reflect` at #213's merge
+  `posts`. The five hand-added `_ss_admin_privacy_*` entries stay in `generated/` until a `reflect` at a released pin
   replaces them.
 
 ## The settings routes (admin API phase 3, 2026-12-07)
 
-speedyspec-server `e8b392ca` (the head of `feat/admin-settings`, SpeedySpec/speedyspec-server#227, not yet merged)
-serves the admin API's Settings screens, and speedyspec-platform `2ec1037c` (main after #79, the settings contracts, and
-the release PR #80) provides the contracts they read; the server's `Cargo.toml` now takes them from the released crates.
-The server pin is the PR #227 head: when Jacob merges the PR, repin it to the squash merge. After repinning, run
-`bun run guide validate --offline` and fix any citation that moved (it should not: the squash's content equals the
-branch's). The platform pin is on main already.
+speedyspec-server `5031f96b` (SpeedySpec/speedyspec-server#227, `feat/admin-settings` squash-merged on main after
+#213 and #228) serves the admin API's Settings screens, and speedyspec-platform `2ec1037c` (main after #79, the settings
+contracts, and the release PR #80) provides the contracts they read; the server's `Cargo.toml` takes them from the
+released crates. Phase 3 was written at `e8b392ca`, the PR head; merging the guide's `main` (phase 8's people routes and
+phase 4's live transports) and repinning to the squash merge re-derived every citation of both phases at `5031f96b`.
 
 - **A new contracts-only seam, `settings`** (Settings API), lists `speedyspec-wp-settings-contracts` and documents its
   ports, keys and what is bound. Its implementation crates, `speedyspec-wp-settings` and `speedyspec-wp-settings-php`,
@@ -766,4 +765,14 @@ branch's). The platform pin is on main already.
   (`option_write_hooks()`); the allowed options are read once per save; a `wp_die()` in an option write is answered as
   the die (`GuardedOptions`); All Settings' rows that are not valid UTF-8 are not editable (`not_utf8`); the discussion
   avatar-list printer is hooked and removed by name.
-- **Validation at this pin:** run with `--offline`, as for phases 8 and 9.
+- **Merging `main` and repinning to `5031f96b`:** the merge kept both phases (people and settings sections, seam lists,
+  the hand-added `generated/` entries of both). The new pin moved 68 citations. 39 kept their text and were re-pointed.
+  20 cite `speedyspec-admin-php`'s `FUNCTION_NAMES` (whole, or its internal functions) and its `request_start`, whose
+  text at the pin is the text phase 8 cited, so they take phase 8's text at its new lines. 9 (six ranges) changed and were
+  re-read: the posts writes in `database.rs`'s `boot_database` (now shared with the privacy routes), `speedyspec-admin`'s
+  crate header (it names `text`), the shell's `sites.rs` header, the worker's admin and live wiring, and the live
+  resolver. #228's rulings are documented: a live call's `params.site` may be absent, `null` or the hub's installation
+  id (`SPEEDYSPEC_INSTALLATION_ID`), `sites` answers `{"sites", "unavailable"}` over live, and the admin API's release
+  template declares `php.live` and requires server `>=0.5.0`; the renamed resolver test is cited by its new name.
+- **Validation at this pin:** `bun run guide validate --offline` passes with no failures (`generated/validation.json` is
+  `[]`).

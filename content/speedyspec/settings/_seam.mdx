@@ -23,8 +23,8 @@ Both crates are listed on the Options seam, as their Cargo metadata names it.
 
 ## What is bound
 
-- **Every worker** pushes `SettingsArea` and binds `AllowedOptions`, `SettingsErrors` and `SettingsSections` (`bind_defaults()`). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L601-L605" hash="96ef43cd6592f363079776d6b7ba58d8262f910238f75284fc7adaf9c62f10ee"/> <Ev test="speedyspec-wp-settings-php::php::case_ports_bound"/>
-- **`OptionRows`** is bound only in a worker with a database. <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L548-L557" hash="7dfa569527bdb6ffd4ca744467df06c9e55a63661db38e80174a094ee45efd45"/>
+- **Every worker** pushes `SettingsArea` and binds `AllowedOptions`, `SettingsErrors` and `SettingsSections` (`bind_defaults()`). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L642-L646" hash="96ef43cd6592f363079776d6b7ba58d8262f910238f75284fc7adaf9c62f10ee"/> <Ev test="speedyspec-wp-settings-php::php::case_ports_bound"/>
+- **`OptionRows`** is bound only in a worker with a database. <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L588-L597" hash="7dfa569527bdb6ffd4ca744467df06c9e55a63661db38e80174a094ee45efd45"/>
 
 With the allowed options or the settings errors unbound, every settings save answers 501 `ss_admin_unavailable` with `data.area: "settings"` and writes nothing; with the sections unbound a read's `legacySections` is empty and lists `settings` as unavailable; with the rows unbound, All Settings has no rows. <Ev test="speedyspec-admin-settings::controller::settings_unbound_save_501_nothing_written"/> <Ev test="speedyspec-admin-settings::capture::sections_unbound_unavailable"/> <Ev test="speedyspec-admin-settings::all::unbound_rows"/> <Ev test="speedyspec-admin-settings::all::unbound_settings"/>
 
