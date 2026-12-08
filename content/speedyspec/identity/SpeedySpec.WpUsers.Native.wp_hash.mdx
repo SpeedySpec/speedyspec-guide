@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_hash"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_hash()](/speedyspec/identity/wp_hash/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L67-L70" hash="bf49dc5182cba82ce6b74b21832ee2f00d257cc5eb917c34d387c126298d938e"/>
+
+`wp_hash( $data, $scheme, $algo )`: calls the `KeyedHasher` bound at `SpeedySpec\WpUsers\KeyedHasher` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L400-L405" hash="c37d07ee3eceba66cf0b26d69e86b1e1024c3acaad8f3f95c4b94865a8c2c974"/>
+
+An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L379-L383" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

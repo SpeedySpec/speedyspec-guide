@@ -1,0 +1,13 @@
+---
+symbol: "function:wp_create_nonce"
+---
+
+## Behaviour
+
+A nonce for an action, tied to the current user (or, logged out, the ID `nonce_user_logged_out` answers), their session token and the tick: the ten characters of `wp_hash( "$tick|$action|$uid|$token", 'nonce' )` before its last two. <Ev source="wp:wp-includes/pluggable.php#L2572-L2584" hash="7850b89be02289798528c6485235a6af6bba6679deba46b6662271902c03c235"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-keys`: <Ev scenario="keys_fixed" area="users-keys"/> <Ev scenario="keys_none" area="users-keys"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+`nonce_user_logged_out` filters the logged-out user's ID, and `nonce_life` the tick. It is pluggable.

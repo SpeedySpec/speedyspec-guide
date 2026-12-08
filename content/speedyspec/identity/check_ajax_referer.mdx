@@ -1,0 +1,12 @@
+---
+symbol: "function:check_ajax_referer"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 6 of the users port: the area's `keys.php` declares `check_ajax_referer()`, and its one line calls `SpeedySpec\WpUsers\Native\check_ajax_referer`, which always calls the `AjaxRefererCheck` bound at `SpeedySpec\WpUsers\AjaxRefererCheck`. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L42-L45" hash="637873515066f4fcbec5b46bb0189ef4dfae099196ef7159f9319c6f63b8c989"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L238-L259" hash="fffe9286ce8d8252c43e7c322377acfe930d7a7c2125d34d040ad0b93e7e84f9"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+In RC2's order: `_doing_it_wrong()` (version `4.7.0`) for the int `-1`; the nonce from `$query_arg` when it is truthy and set, else `_ajax_nonce`, else `_wpnonce`, else `''`; verified through the `NonceVerifier` port; `check_ajax_referer` with `( $action, $result )`; then a `false` result with `$stop` ends the request through the `Die` port: `wp_die( -1, 403 )` when `wp_doing_ajax()`, else `die( '-1' )`. <Ev source="ss:crates/speedyspec-wp-users/src/keys/referer.rs#L57-L100" hash="93a2f1d5b7bd783db97bbd5ea099a3fd87c23e11af11c09fea942a4d6f04f5c1"/> <Ev test="speedyspec-wp-users::keys_nonces::ajax_referer_paths"/> <Ev test="speedyspec-php-runtime::database::users_keys_declared"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-keys` replay through the natives and WordPress's own `Tests_Auth`. <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

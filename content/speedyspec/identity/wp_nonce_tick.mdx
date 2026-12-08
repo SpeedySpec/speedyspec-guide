@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_nonce_tick"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 6 of the users port: the area's `keys.php` declares `wp_nonce_tick()`, and its one line calls `SpeedySpec\WpUsers\Native\wp_nonce_tick`, which always calls the `NonceTick` bound at `SpeedySpec\WpUsers\NonceTick`; the nonces read the tick through the same port. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L47-L50" hash="54b7eb84d3120527ee2ab74fcbbd7d154eb9b904034fdda34449e9d9eeab1328"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L178-L188" hash="00db57146bbaf2a85b07e7b8e71be456aaab67694724501a5027261badabfbdb"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+`ceil( time() / ( $nonce_life / 2 ) )` after the `nonce_life` filter, with PHP 8's arithmetic: always a float; a life of `0`, `null` or `false` is a `DivisionByZeroError`, a non-numeric string, an array or an object a `TypeError` ("Unsupported operand types: string / int"), and a leading-numeric string warns, then counts. The time comes from the clock port's `microtime()`; an answer without whole seconds is an error, never 1970. <Ev source="ss:crates/speedyspec-wp-users/src/keys/nonce.rs#L24-L47" hash="16ecc886e30fc536c512852b0f67d3b016a0d3411256a69d2be403735ed2cc8a"/> <Ev test="speedyspec-wp-users::keys_nonces::tick_arithmetic_as_php"/> <Ev test="speedyspec-wp-users::keys_nonces::clock_must_parse"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-keys` replay through the natives and WordPress's own `Tests_Auth`. <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

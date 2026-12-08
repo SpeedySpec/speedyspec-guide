@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Stops"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Die` port (since 0.6.0): How a failed referer check ends the request: functions.php's `wp_nonce_ays( $action )` and `wp_die( $message, '', $status )`, PHP's `die` and load.php's `wp_doing_ajax()`, as `nonce_ays()`, `wp_die()`, `stop()` and `doing_ajax()`. It is the PHP interface of the contracts' `Die` port: PHP reserves `die` as a class and method name, so the interface is `SpeedySpec\WpUsers\Stops` and its `die()` is `stop()`, while the container key stays `SpeedySpec\WpUsers\Die`. The default adapter, `PhpDie`, calls WordPress's functions and, for `die`, the area's private `SpeedySpec\WpUsers\Php\stop()`; undeclared, `wp_nonce_ays()` and `wp_die()` fall back to `die`, and `wp_doing_ajax()` to `false`. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L2003-L2012" hash="02a38562fb4cc74a429f7276cfccd3afb940ebc0973a6bfdf76ecf8e615015df"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L90-L105" hash="b7e410df4022183c1d7a9417cd02ce6ce0d971fc94fe96ce00c4041abd0b7495"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Die` (the contracts' `DIE`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L132-L133" hash="2bb364ba71745122bfdb6718e78db95b7cb6456401b411387d3a73d57f483bee"/> The default binding is `PhpDie`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L656" hash="03eb58cb7dfbea48670b2bd76a36af9a6607084227511c1006a92499da404814"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

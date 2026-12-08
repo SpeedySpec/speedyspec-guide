@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_hash"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 6 of the users port: the area's `keys.php` declares `wp_hash()`, and its one line calls `SpeedySpec\WpUsers\Native\wp_hash`, which always calls the `KeyedHasher` bound at `SpeedySpec\WpUsers\KeyedHasher`, so a PHP binding replaces it for every caller, the nonces included. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L67-L70" hash="bf49dc5182cba82ce6b74b21832ee2f00d257cc5eb917c34d387c126298d938e"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L160-L176" hash="6a7fc5288777eb21a738eacab91a4ed9e52b040417ca5c19e8b277dc0edd690b"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+The default reads the salt through the `SaltSource` port, as RC2 calls `wp_salt()`, so a rebound `wp_salt()` is honoured. The algorithm must be strictly in the running PHP's `hash_hmac_algos()`, asked through the `HashHmac` port; otherwise it throws RC2's `InvalidArgumentException`, with the translated message and the list joined with `', '`. The HMAC has a Rust fast path for `md5`, `sha1` and `sha256`, byte for byte what `hash_hmac()` computes, with the `HashHmac` port (PHP's `hash_hmac()`) for every other algorithm and for an argument PHP would convert first. <Ev source="ss:crates/speedyspec-wp-users/src/keys/hash.rs#L16-L68" hash="cf600065e2c45a6dfaee68899e8cd2ab606bfecfe13021bfb3d64e240e1cc4d6"/> <Ev test="speedyspec-wp-users::keys_nonces::hash_algorithms"/> <Ev test="speedyspec-wp-users::keys_nonces::hash_calls_the_salt_port"/>
+
+When the Secrets API can't answer, it hashes with `wp_salt()`'s per-request stand-in, as PHP callers expect an answer; the Rust `Keys::hash()` refuses instead. Neither the data nor the salt is logged. <Ev test="speedyspec-wp-users-php::keys_nonces::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-keys` replay through the natives (11 scenarios, 426 steps, on a single site and on multisite), and by WordPress's own `Tests_Functions_wpHash` and `Tests_Auth`. <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

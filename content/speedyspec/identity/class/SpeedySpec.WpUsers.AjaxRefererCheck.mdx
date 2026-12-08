@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\AjaxRefererCheck"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `AjaxRefererCheck` port (since 0.6.0): pluggable.php's `check_ajax_referer( $action, $query_arg, $stop )`, as a port PHP may rebind: `check_ajax_referer( $action, $query_arg, $stop )` answers `1`, `2` or `false`, or ends the request. The default is `NativeAjaxRefererCheck`. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1972-L1981" hash="0d7c54140aa4a6526df8c4cb8e5184d5cd3c6152a675dbc6b614e9af99dd0119"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L54-L64" hash="6cff127a36c6f2d5cf6e0b7f21959ce2aa6453b266a4ba499f76296c6218dc42"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\AjaxRefererCheck` (the contracts' `AJAX_REFERER_CHECK`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L124-L125" hash="79a07fc1ccc2c9e91be8a7491897490e67751b03a15fbc84ba734e144ecf1226"/> The default binding is `NativeAjaxRefererCheck`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L636-L640" hash="576e2844c579adfd757f76a03884384594b40521b65c38164ba3a60fbd3dea6a"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

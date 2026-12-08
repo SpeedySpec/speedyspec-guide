@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\stop"
+verdict: new-in-speedyspec
+---
+
+A helper the native keys and nonces call in PHP; not for plugins. PHP's `die`, as `check_admin_referer()` and `check_ajax_referer()` end a request: `0` is a bare `die()`, anything else `die( $status )`. The `Die` port's default adapter, `PhpDie`, calls it, since a native can't run `die` itself. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L8-L15" hash="e9d538d5555d84837fb761acc463896661e68230ec0ad0281931637a5508c4d2"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/>

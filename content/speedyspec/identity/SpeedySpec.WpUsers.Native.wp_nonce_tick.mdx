@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_nonce_tick"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_nonce_tick()](/speedyspec/identity/wp_nonce_tick/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L47-L50" hash="54b7eb84d3120527ee2ab74fcbbd7d154eb9b904034fdda34449e9d9eeab1328"/>
+
+`wp_nonce_tick( $action )`: calls the `NonceTick` bound at `SpeedySpec\WpUsers\NonceTick` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L407-L410" hash="218133780323282b9ba7d2b1d892657e54d0c6a731713936523d321a2261fda0"/>
+
+An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L379-L383" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

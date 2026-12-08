@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_create_nonce"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 6 of the users port: the area's `keys.php` declares `wp_create_nonce()`, and its one line calls `SpeedySpec\WpUsers\Native\wp_create_nonce`, which always calls the `NonceCreator` bound at `SpeedySpec\WpUsers\NonceCreator`. The admin shell's Rust `Nonces` (`NativeNonces`, bound at `SpeedySpec\WpUsers\Nonces`) creates through the same port. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L57-L60" hash="51da84412b5f660c5ae3d4981f33b33bf3103544145ecc349afbb02b8e08ea7f"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L190-L200" hash="f06443abbe4929dd2a857ab300a5df50d1acf9f8d9f8b048d74458a409cdd061"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+In RC2's order, through the ports of the pluggables RC2 calls: `wp_get_current_user()` (`CurrentUserGetter`) and `(int) $user->ID`, read by PHP; for uid 0 only, `nonce_user_logged_out`; `wp_get_session_token()` (`SessionTokenSource`); `wp_nonce_tick()` (`NonceTick`); and the ten characters of `wp_hash( "$tick|$action|$uid|$token", 'nonce' )` (`KeyedHasher`) before its last two, with the tick concatenated as PHP prints a float. <Ev source="ss:crates/speedyspec-wp-users/src/keys/nonce.rs#L49-L56" hash="29f8d8fc27547106b9f07238309800e4d37d9d5d5ab7b3e93ebdd207d4141aeb"/> <Ev test="speedyspec-wp-users::keys_nonces::nonce_uses_ports"/> <Ev test="speedyspec-wp-users::keys_nonces::nonce_matches_recording"/>
+
+When the Secrets API can't answer, the nonce is made with the request's stand-in key, so it never verifies, in this request or a later one. A nonce the admin shell's `Nonces::create()` can't make is `""`, and `users_nonce_failed` goes to the worker's log with the error's message. <Ev test="speedyspec-wp-users-php::keys_nonces::main"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-keys` replay through the natives and WordPress's own `Tests_Auth`. <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/> <Ev test="speedyspec-php-runtime::database::users_keys_declared"/>

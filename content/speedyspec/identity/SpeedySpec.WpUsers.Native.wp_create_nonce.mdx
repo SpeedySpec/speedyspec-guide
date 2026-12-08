@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_create_nonce"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_create_nonce()](/speedyspec/identity/wp_create_nonce/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L57-L60" hash="51da84412b5f660c5ae3d4981f33b33bf3103544145ecc349afbb02b8e08ea7f"/>
+
+`wp_create_nonce( $action )`: calls the `NonceCreator` bound at `SpeedySpec\WpUsers\NonceCreator` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L412-L415" hash="222a7afb8c5db5835cffb1fe2e4cd003be986b5af951527acc633ac726752a45"/>
+
+An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L379-L383" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

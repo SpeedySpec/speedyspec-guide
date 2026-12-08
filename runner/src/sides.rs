@@ -240,11 +240,48 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
             )
         })
     };
+    // The People routes: users over the same identity, options and metadata; privacy over the posts API (none, without
+    // a database: they answer 501 `posts` then), as the worker builds them.
+    let users_ports: speedyspec_admin_users::UsersPortsFactory = {
+        let admin = admin.clone();
+        let identity: Rc<dyn speedyspec_operation_contracts::Identity> =
+            Rc::new(speedyspec_wp_users_php::IdentityProxy::new(
+                &container,
+                Rc::new(speedyspec_operation_php::PhpIdentity::new()),
+            ));
+        let (options, meta) = (shell_options.clone(), shell_meta.clone());
+        Rc::new(move || admin.users_ports(identity.clone(), options.clone(), meta.clone()))
+    };
+    let privacy_ports: speedyspec_admin_privacy::PrivacyPortsFactory = {
+        let admin = admin.clone();
+        let identity: Rc<dyn speedyspec_operation_contracts::Identity> =
+            Rc::new(speedyspec_wp_users_php::IdentityProxy::new(
+                &container,
+                Rc::new(speedyspec_operation_php::PhpIdentity::new()),
+            ));
+        let (posts, post_writes): (Option<Rc<dyn speedyspec_wp_posts_contracts::Posts>>, _) =
+            match &database {
+                Some(database) => (
+                    Some(database.posts.clone()),
+                    Some(database.post_writes.clone()),
+                ),
+                None => (None, None),
+            };
+        Rc::new(move || admin.privacy_ports(identity.clone(), posts.clone(), post_writes.clone()))
+    };
     admin.add_registrar(speedyspec_admin_shell::shell_registrar(shell_ports.clone()));
+    admin.add_registrar(speedyspec_admin_users::users_registrar(users_ports.clone()));
+    admin.add_registrar(speedyspec_admin_privacy::privacy_registrar(
+        privacy_ports.clone(),
+    ));
     // Connected installations: the members routes and ports, in the admin API app only.
     crate::ports::serve_members(&admin, &env, database.as_ref(), secrets_api)?;
     let mut admin_operations = Vec::new();
-    for operation in speedyspec_admin_shell::shell_operations(shell_ports.clone()) {
+    for operation in speedyspec_admin_shell::shell_operations(shell_ports.clone())
+        .into_iter()
+        .chain(speedyspec_admin_users::users_operations(users_ports))
+        .chain(speedyspec_admin_privacy::privacy_operations(privacy_ports))
+    {
         crate::admin_operations::bind_admin_operation(
             &container,
             operation.spec.name.as_str(),
@@ -297,6 +334,7 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         admin.add_registrar(crate::live::live_registrar(
             &container,
             admin.routes(),
+            admin.hub_installation().map(|id| id.to_string()),
             rest_slot.clone(),
             cors.origins.clone(),
         ));

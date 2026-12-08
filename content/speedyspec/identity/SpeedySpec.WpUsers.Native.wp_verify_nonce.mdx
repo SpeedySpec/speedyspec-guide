@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_verify_nonce"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_verify_nonce()](/speedyspec/identity/wp_verify_nonce/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L52-L55" hash="f07594ef0d60441860e7601d5a78051e58dfea29fb1c7e5377c415fd987c615f"/>
+
+`wp_verify_nonce( $nonce, $action )`: calls the `NonceVerifier` bound at `SpeedySpec\WpUsers\NonceVerifier` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L417-L420" hash="369fe516e561dc055da79c1e298cad2ef458ca8b747bae4723887a6ba86c18e7"/>
+
+An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L379-L383" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

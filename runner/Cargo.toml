@@ -69,6 +69,7 @@ speedyspec-wp-options-contracts = "0.2.0"
 speedyspec-wp-password-contracts = "0.4.0"
 speedyspec-wp-plugins-contracts = "0.1.0"
 speedyspec-wp-posts-contracts = "0.4.0"
+speedyspec-wp-privacy-contracts = "0.1.0"
 speedyspec-wp-query-contracts = "0.2.2"
 speedyspec-wp-screen-contracts = "0.1.0"
 speedyspec-wp-scripts-contracts = "0.1.0"
@@ -160,6 +161,8 @@ speedyspec-admin-rest = { path = "server/crates/speedyspec-admin-rest" }
 # admin_operations.rs).
 speedyspec-admin = { path = "server/crates/speedyspec-admin" }
 speedyspec-admin-shell = { path = "server/crates/speedyspec-admin-shell" }
+speedyspec-admin-users = { path = "server/crates/speedyspec-admin-users" }
+speedyspec-admin-privacy = { path = "server/crates/speedyspec-admin-privacy" }
 speedyspec-admin-extensions = { path = "server/crates/speedyspec-admin-extensions" }
 speedyspec-wp-auth-jwt = { path = "server/crates/speedyspec-wp-auth-jwt" }
 speedyspec-operation-dispatch = { path = "server/crates/speedyspec-operation-dispatch" }

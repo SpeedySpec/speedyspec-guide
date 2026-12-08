@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\request_value"
+verdict: new-in-speedyspec
+---
+
+A helper the native keys and nonces call in PHP; not for plugins. `array( isset( $_REQUEST[ $key ] ), $_REQUEST[ $key ] ?? null )`: how the referer checks read the nonce (`RequestValues::request()`). <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L17-L21" hash="d00cd1759db13016f9e93b26b80ae1c2b07d474e7deaa0672f901a5a3b7a6ec3"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/>

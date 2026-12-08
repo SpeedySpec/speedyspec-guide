@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\SaltSource"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `SaltSource` port (since 0.6.0): pluggable.php's `wp_salt( $scheme )`, as a port PHP may rebind: `wp_salt( $scheme )` answers what `wp_salt()` returns, as the caller passed `$scheme`. The default, `NativeSaltSource`, runs the Rust key lookup over the Secrets API. `wp_hash()`, and the Rust `Keys` surface, call `wp_salt()` through this port, so a PHP object bound here is honoured by every caller, as defining the pluggable is in WordPress. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1936-L1940" hash="208a529efbe7529ce76118bff501a54e363e7902292c7d0e16527aafdb5f34cf"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/salts.rs#L27-L32" hash="eb35c07257c19776f7794aa881ed7bf7109cc4278d2470d20380e8afea63e384"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\SaltSource` (the contracts' `SALT_SOURCE`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L112-L113" hash="93cbe4a0deba91c185b3cb3ee1b73b155530f024d4a1efed0f436a2f3b426fd4"/> The default binding is `NativeSaltSource`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L606-L610" hash="fbaea92e424d940c5f9d9e88c07ee6fdbded1b293a08ca46662329426ea1d542"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>
