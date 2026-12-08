@@ -52,3 +52,6 @@ setup: setup.php
 mysql: true
 # SpeedySpec answers wp_trusted_keys() and verify_file_signature() natively, from the Passwords and crypto seam's
 # crates (speedyspec-wp-crypto*), which that seam lists; the rest of this seam is WordPress's PHP, so it stays unported.
+# speedyspec-platform's speedyspec-wp-upgrader-contracts (admin API phase 9) puts Plugin_Upgrader, Theme_Upgrader, the
+# upgrader skin and the uploaded packages behind ports the admin's package writes call; nothing implements them yet.
+crates: [speedyspec-wp-upgrader-contracts]

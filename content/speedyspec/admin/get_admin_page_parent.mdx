@@ -4,7 +4,6 @@ verdict: works-with-differences
 differences:
   - summary: "Declared in every request of every app, the front end included; WordPress declares it only once wp-admin/includes/plugin.php is loaded."
   - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, and Reflection shows (mixed ...$args)."
-  - summary: "A worker never runs wp-admin/menu.php, so $menu, $submenu and $admin_page_hooks hold none of core's menus: a screen under a core menu finds no parent unless a plugin added a page under it."
 ---
 
 ## Behaviour
@@ -15,10 +14,11 @@ As WordPress's: a `$parent_page` other than empty, `'0'` or `admin.php` is mappe
 
 **Tested, not recorded:** `speedyspec-admin-php`'s PHP cases reach it only as the first step of `get_plugin_page_hookname()`; none calls it on its own, with small stand-ins for the WordPress functions it calls. No compat area records the menu functions, so nothing replays WordPress 7.2-RC2 against them yet. <Ev test="speedyspec-admin-php::php::main"/>
 
+**Core's menu.** Since phase 2 of the admin API the classic menu is built as WordPress builds it, whenever a route reads it: `wp-admin/menu.php`'s items, ported to Rust (core's file never runs), go into `$menu` and `$submenu` with WordPress's keys, labels, capabilities and submenu order, `$admin_page_hooks` is filled from them, and only then do `_admin_menu` and `admin_menu` fire. So a page added on `admin_menu` gets WordPress's hook name (`tools_page_<slug>` under Tools), a core menu position gets the collision avoider, and a core item can be removed, as in WordPress. <Ev source="ss:crates/speedyspec-admin-php/src/core_menu/mod.rs#L1-L8" hash="29638b55bbc0494658b06ed5fbf52ad9839278bf04be8d2350fc34cf5168295d"/> <Ev source="ss:crates/speedyspec-admin-php/src/classic_menu.rs#L150-L165" hash="97c7ee980bd9f14f5f7a0db5bee493abc666755892ff6a4eb4b62e77165de67c"/> <Ev test="speedyspec-admin-php::php::main"/>
+
 ## Differences
 
-- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'get_admin_page_parent' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L387-L388" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'get_admin_page_parent' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L400-L401" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
 - **One variadic parameter.** A native function takes `mixed ...$args`: a missing argument reads as `null` instead of raising `ArgumentCountError`, and Reflection shows no named parameters. The PHPStorm stub, `stubs/speedyspec-admin.php`, gives editors WordPress's parameters. <Ev source="ss:crates/speedyspec-php/src/native.rs#L67-L73" hash="3e0b844928139803308103ad6c6dc207a9888d74ce152b48b90eae7906c5bf63"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
-- **No core menu.** A worker never runs `wp-admin/menu.php`, so `$menu`, `$submenu` and `$admin_page_hooks` hold only what plugins add. <Ev source="ss:crates/speedyspec-admin-php/src/classic_menu.rs#L269-L271" hash="680f40f77c7b01af1b52f6b8e8d80644a51c42b784725fe0ed48d6fab2e812f2"/> A core screen (`$pagenow` `options-writing.php`, say) is in no submenu, so its parent is `''` where WordPress finds `options-general.php`. <Ev test="speedyspec-admin-php::php::main"/>
 
 WordPress's own behaviour is on [get_admin_page_parent()](/wordpress/admin/get_admin_page_parent/); how the area is built is on [the architecture page](/speedyspec/architecture/admin/).

@@ -1,0 +1,11 @@
+name: "Filesystem"
+job: "Picks the filesystem method, connects with the credentials a request resolved, and edits theme and plugin files, for Rust callers."
+# Contracts only (speedyspec-platform's speedyspec-wp-filesystem-contracts, admin API phase 9): the ports the admin's
+# package writes and file editor (speedyspec-admin-extensions, the admin seam's) go through. WordPress's
+# wp-admin/includes/file.php and the WP_Filesystem classes stay in the app-upgrader seam; nothing in
+# speedyspec-server implements these ports yet, so the routes that need them answer as unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-filesystem-contracts]
+symbols: []

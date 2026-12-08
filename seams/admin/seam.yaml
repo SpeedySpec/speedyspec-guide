@@ -5,6 +5,16 @@ files:
   - wp-admin/**
 # Functions no example can run on WordPress; the coverage gate asks only for their pages.
 unrunnable:
+  - symbol: "function:_wp_admin_answer_guard_echo"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_wp_admin_answer_guard_serve"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_ss_admin_core_page_data_callback"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_ss_admin_guard_after_switch_theme"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_ss_admin_end_after_switch_theme_guard"
+    reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
   - symbol: "function:_ss_admin_privacy_export_page"
     reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
   - symbol: "function:_ss_admin_privacy_erasure_page"
@@ -79,12 +89,22 @@ mysql: true
 # wp_get_media_creation_timestamp() natively, from the Media seam's crates (speedyspec-wp-media*), which that seam
 # lists. Phase 1 of the admin API (speedyspec-server #169) makes plugin.php's 19 menu functions (add_menu_page() to
 # get_plugin_page_hookname()) native in every worker, declared by speedyspec-admin-php over the registries in
-# speedyspec-admin, which implement speedyspec-admin-contracts; the admin API app also serves ss-admin-api/v1 through
-# speedyspec-admin-rest. Phase 8 (People) serves the users and privacy request routes from speedyspec-admin-users and
-# speedyspec-admin-privacy, plain Rust over contracts (admin, users, sites, privacy) whose PHP adapters live in
-# speedyspec-admin-php; the privacy contracts are the privacy seam's. The rest of wp-admin is WordPress's PHP, so this
-# seam stays unported.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-parity, speedyspec-admin-users, speedyspec-admin-privacy]
+# speedyspec-admin, which implement speedyspec-admin-contracts. Phase 2 (the shell) adds wp_admin_redirect_target() and
+# WP_Admin_Page_Redirect, the shell's routes in speedyspec-admin-shell (router, session, notices, screen assets, screen
+# preferences, plugin screens, translations, sites), the gate and the public probes at the admin API app's root, and
+# the admin's JWT session tokens (speedyspec-wp-auth-jwt). Only the admin API app serves ss-admin-api/v1, through
+# speedyspec-admin-rest. Phase 9 (extensions) serves the plugin, theme, package, file editor and filesystem
+# credentials routes from speedyspec-admin-extensions, plain Rust over contracts (plugins, themes, filesystem,
+# upgrader, updates, extension directory) whose PHP adapters live in speedyspec-admin-php; those contracts are the
+# plugins, theme, filesystem, app-upgrader, updates and extension-directory seams'. The rest of wp-admin is
+# WordPress's PHP, so this seam stays unported. Phase 4 (live transports) answers every ss-admin-api/v1 route as
+# JSON-RPC 2.0 over WebSocket and WebTransport: the frame run in speedyspec-transport-live over the
+# speedyspec-live-contracts ports, the handshake and per-call check in speedyspec-admin-php, and the end-to-end tests
+# and latency table in speedyspec-admin-live-e2e (a development crate, like speedyspec-admin-parity). Phase 8 (People)
+# serves the users and privacy request routes from speedyspec-admin-users and speedyspec-admin-privacy, plain Rust over
+# contracts (admin, users, sites, privacy) whose PHP adapters live in speedyspec-admin-php; the privacy contracts are the
+# privacy seam's.
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
@@ -95,6 +115,37 @@ symbols:
   - "function:register_admin_help_tab"
   - "function:unregister_admin_help_tab"
   - "function:register_admin_help_sidebar"
+  # Phase 2: the detached admin's redirect target and its data callbacks' redirect answer.
+  - "function:wp_admin_redirect_target"
+  - "class:WP_Admin_Page_Redirect"
+  - "method:WP_Admin_Page_Redirect::__construct"
+  - "method:WP_Admin_Page_Redirect::get_path"
+  # The PHP callbacks speedyspec-admin-php puts on WordPress's hooks (private: plugins never call them): admin_init's
+  # guard, the exit and die handlers, the hosting filters, the bearer authenticator, the never-batchable filter, the
+  # admin's forced locale and the gate's parse_request dispatch.
+  - "function:_wp_admin_remember_admin_init_redirect"
+  - "function:_wp_admin_admin_init_exit_response"
+  - "function:_wp_admin_exit_handler"
+  - "function:_wp_admin_die_handler"
+  - "function:_wp_admin_throw_die"
+  - "function:_wp_admin_redirect_filter"
+  - "function:_ss_admin_allowed_http_origins"
+  - "function:_ss_admin_base_admin_url"
+  - "function:_ss_admin_base_network_admin_url"
+  - "function:_ss_admin_base_user_admin_url"
+  - "function:_ss_admin_allowed_redirect_hosts"
+  - "function:_ss_admin_bearer_determine_current_user"
+  - "function:_ss_admin_bearer_authentication_errors"
+  - "function:_ss_admin_no_batch"
+  - "function:_ss_admin_forced_locale"
+  - "function:_ss_admin_gate_dispatch"
+  # Phase 9's internal hook callbacks (the answer guard, the after_switch_theme guard and the Rust page data
+  # filter), declared by speedyspec-admin-php in every worker; WordPress does not have them.
+  - "function:_wp_admin_answer_guard_echo"
+  - "function:_wp_admin_answer_guard_serve"
+  - "function:_ss_admin_core_page_data_callback"
+  - "function:_ss_admin_guard_after_switch_theme"
+  - "function:_ss_admin_end_after_switch_theme_guard"
   # Phase 8's internal privacy callbacks (core's exporters, erasers and page steps under SpeedySpec names), declared
   # by speedyspec-admin-php in every worker; WordPress does not have them.
   - "function:_ss_admin_privacy_export_page"

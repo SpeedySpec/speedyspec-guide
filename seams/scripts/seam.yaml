@@ -1,0 +1,11 @@
+name: "Script and style dependencies"
+job: "Reads the script and style queues, registrations, load order, URLs and translations, and script module URLs, for Rust callers."
+# Contracts only (speedyspec-platform's speedyspec-wp-scripts-contracts, admin API phase 2): the ports the admin shell
+# reads wp_scripts(), wp_styles() and the script modules through. WordPress's WP_Scripts, WP_Styles and
+# WP_Script_Modules are the Resources seam's symbols; nothing implements the ports yet, so the shell answers them as
+# unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-scripts-contracts]
+symbols: []

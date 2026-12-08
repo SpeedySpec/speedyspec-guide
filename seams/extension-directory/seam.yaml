@@ -1,0 +1,11 @@
+name: "Extension directory"
+job: "Asks the WordPress.org plugin and theme directory for information and theme lists, for Rust callers."
+# Contracts only (speedyspec-platform's speedyspec-wp-extension-directory-contracts, admin API phase 9): the port the
+# admin's installers, plugin information dialog and theme directory (speedyspec-admin-extensions, the admin seam's)
+# go through. WordPress's plugins_api() and themes_api() stay in the app-upgrader seam; nothing in speedyspec-server
+# implements this port yet, so the routes that need it answer as unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-extension-directory-contracts]
+symbols: []
