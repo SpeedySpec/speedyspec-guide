@@ -179,6 +179,14 @@ speedyspec-transport-live = { path = "server/crates/speedyspec-transport-live" }
 # The members area's connection secrets over the Secrets API (members_secrets.rs), as the worker binds them.
 speedyspec-admin-members-contracts.workspace = true
 speedyspec-xmlrpc-php = { path = "server/crates/speedyspec-xmlrpc-php" }
+# The admin's People and settings routes, and the settings API and its option rows, wired as the worker wires them
+# (sides.rs).
+speedyspec-admin-privacy = { path = "server/crates/speedyspec-admin-privacy" }
+speedyspec-admin-settings = { path = "server/crates/speedyspec-admin-settings" }
+speedyspec-admin-users = { path = "server/crates/speedyspec-admin-users" }
+speedyspec-wp-settings = { path = "server/crates/speedyspec-wp-settings" }
+speedyspec-wp-settings-contracts.workspace = true
+speedyspec-wp-settings-php = { path = "server/crates/speedyspec-wp-settings-php" }
 
 [dev-dependencies]
 tempfile = "3"
