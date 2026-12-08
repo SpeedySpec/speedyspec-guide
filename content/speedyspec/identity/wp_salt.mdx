@@ -4,6 +4,7 @@ verdict: works-with-differences
 differences:
   - summary: "Keys live in the Secrets API as speedyspec.salt.{scheme}_{type}, never in an option row: WordPress's row is imported once and never written or read again, and generating a key fires no random_password filter."
   - summary: "Once a key's secret exists, the {scheme}_{type} and secret_key site options are never read, so pre_site_option_*, default_site_option_* and site_option_* don't fire for them; generating fires no pre_update_site_option_*, update_site_option_* or add_site_option* hook, and wp_prime_site_option_caches() doesn't run."
+  - summary: "On a single site, get_site_option(), update_site_option() and add_site_option() go through get_option(), update_option() and add_option(), so WordPress also fires pre_option_{name}, pre_option, default_option_{name}, option_{name}, pre_update_option_{name}, pre_update_option, update_option, update_option_{name}, updated_option, add_option, add_option_{name} and added_option for the key option names; once the secret exists the port fires none of them."
   - summary: "When the Secrets API can't answer, each missing half is a per-request random 64-character stand-in, never stored, so nothing made with it verifies in a later request."
 ---
 
@@ -36,6 +37,6 @@ No key or salt is logged or put in an error: in Rust they are `Redacted` or the 
 
 ## Differences
 
-Documented breaks, recorded in `compat/users-keys/breaks.json`: a generated key writes no `{scheme}_{type}` option row (it is sealed as the secret), and generating fires no `random_password` filter. Plugin-visible besides: once the secret exists the `{scheme}_{type}` and `secret_key` site options are never read, so `pre_site_option_*`, `default_site_option_*` and `site_option_*` don't fire for them; generating fires no `pre_update_site_option_*`, `update_site_option_*` or `add_site_option*` hook; and `wp_prime_site_option_caches()` doesn't run. <Ev break="keys_none" step="1" area="users-keys"/>
+Documented breaks, recorded in `compat/users-keys/breaks.json`: a generated key writes no `{scheme}_{type}` option row (it is sealed as the secret), and generating fires no `random_password` filter. Plugin-visible besides: once the secret exists the `{scheme}_{type}` and `secret_key` site options are never read, so `pre_site_option_*`, `default_site_option_*` and `site_option_*` don't fire for them; generating fires no `pre_update_site_option_*`, `update_site_option_*` or `add_site_option*` hook; and `wp_prime_site_option_caches()` doesn't run. On a single site, `get_site_option()`, `update_site_option()` and `add_site_option()` go through `get_option()`, `update_option()` and `add_option()`, so WordPress also fires `pre_option_{name}`, `pre_option`, `default_option_{name}`, `option_{name}`, `pre_update_option_{name}`, `pre_update_option`, `update_option`, `update_option_{name}`, `updated_option`, `add_option`, `add_option_{name}` and `added_option` for the key option names; once the secret exists the port fires none of them. <Ev break="keys_none" step="1" area="users-keys"/>
 
 The fail-closed stand-in above is SpeedySpec's own: WordPress has no Secrets API to fail.
