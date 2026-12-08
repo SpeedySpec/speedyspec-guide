@@ -733,3 +733,27 @@ people ports (users-contracts 0.6.0), the sites contracts' membership, signups a
   `Redacted`, and Retry without a `type` runs the check that needs no type (either screen allowed) before it answers 501
   `posts`. The five hand-added `_ss_admin_privacy_*` entries stay in `generated/` until a `reflect` at #213's merge
   replaces them.
+
+## Live transports match the phase 4 rulings (2026-12-08)
+
+The guide pins speedyspec-server at `4fbb97be`, the squash merge of SpeedySpec/speedyspec-server#228, which brought
+the live transports in line with the phase 4 plan's rulings. speedyspec-platform stays at `732ad1c6`. The pin also
+takes in the People routes' squash merge (#213); the guide already documented them from their branch (`2ec697f9`),
+and the tree is the same.
+
+- **Architecture:** the admin API's release template now declares `php.live` (`ss-jsonrpc.v1`) and requires server
+  `>=0.5.0`, so "The release manifest and fronting the app" and "Live connections" no longer say the template lacks
+  them. The protocol's `params.site` is accepted when absent, `null` or the hub's own installation id (any other
+  value is still `-32602` `site`). `sites` over live answers `{"sites": [...], "unavailable": [...]}`, since a live
+  call carries no `X-SS-Admin-Unavailable` header; the sites seam page says so too. The extension routes'
+  `X-SS-Admin-Unavailable` is still lost over live, and the page says that.
+- **Re-pin:** 2 citations moved with unchanged text and were re-pointed (1 single line); the 5 whose text changed
+  (`sites.rs`'s header, twice; `resolve.rs`'s `resolve`; two `worker.rs` ranges around the live wiring) were re-read
+  and re-hashed. The resolver's old site test is replaced by its three new ones.
+- **Runner:** `live.rs` is copied again (its `live_registrar` takes the hub's installation id), and the runtime side
+  passes `admin.hub_installation()` as the worker does. `Cargo.toml` gains the server's
+  `speedyspec-wp-privacy-contracts` workspace dependency, without which the runner no longer built at the People
+  routes' pin. `bun run runner:test` passes except `areas::the_runtime_side_boots_every_worker_area`, which fails at
+  guide main's pin too: the runtime side does not yet boot the People routes' `AdminArea.privacy_ports`,
+  `AdminArea.users_ports`, `PostsArea.api` and `PostsArea.writes`.
+- **Validation at this pin:** `bun run guide validate --offline` passes with no failures; `bun run typecheck` passes.

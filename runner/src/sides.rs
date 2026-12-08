@@ -297,6 +297,7 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         admin.add_registrar(crate::live::live_registrar(
             &container,
             admin.routes(),
+            admin.hub_installation().map(|id| id.to_string()),
             rest_slot.clone(),
             cors.origins.clone(),
         ));
