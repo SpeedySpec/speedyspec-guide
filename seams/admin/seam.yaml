@@ -15,6 +15,16 @@ unrunnable:
     reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
   - symbol: "function:_ss_admin_end_after_switch_theme_guard"
     reason: "SpeedySpec's own internal hook callback; WordPress does not have it, and it acts only inside an admin API request's extension routes or page registration."
+  - symbol: "function:_ss_admin_privacy_export_page"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_erasure_page"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_default_first_exporters"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_default_exporters"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_privacy_default_erasers"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
   - symbol: "function:wp_ajax_fetch_list"
     reason: "It ends the request with exit."
   - symbol: "function:wp_ajax_rest_nonce"
@@ -93,8 +103,11 @@ mysql: true
 # Settings API seam's contracts. Phase 4 (live transports) answers every ss-admin-api/v1 route as
 # JSON-RPC 2.0 over WebSocket and WebTransport: the frame run in speedyspec-transport-live over the
 # speedyspec-live-contracts ports, the handshake and per-call check in speedyspec-admin-php, and the end-to-end tests
-# and latency table in speedyspec-admin-live-e2e (a development crate, like speedyspec-admin-parity).
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-settings]
+# and latency table in speedyspec-admin-live-e2e (a development crate, like speedyspec-admin-parity). Phase 8 (People)
+# serves the users and privacy request routes from speedyspec-admin-users and speedyspec-admin-privacy, plain Rust over
+# contracts (admin, users, sites, privacy) whose PHP adapters live in speedyspec-admin-php; the privacy contracts are the
+# privacy seam's.
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy, speedyspec-admin-settings]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
@@ -139,6 +152,13 @@ symbols:
   - "function:_ss_admin_core_page_data_callback"
   - "function:_ss_admin_guard_after_switch_theme"
   - "function:_ss_admin_end_after_switch_theme_guard"
+  # Phase 8's internal privacy callbacks (core's exporters, erasers and page steps under SpeedySpec names), declared
+  # by speedyspec-admin-php in every worker; WordPress does not have them.
+  - "function:_ss_admin_privacy_export_page"
+  - "function:_ss_admin_privacy_erasure_page"
+  - "function:_ss_admin_privacy_default_first_exporters"
+  - "function:_ss_admin_privacy_default_exporters"
+  - "function:_ss_admin_privacy_default_erasers"
   # Symbols whose file belongs to another seam.
   - "action:customize_controls_enqueue_scripts"
   - "action:customize_controls_head"
