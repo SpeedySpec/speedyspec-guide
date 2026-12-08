@@ -1,0 +1,22 @@
+---
+symbol: "function:add_allowed_options"
+verdict: works-with-differences
+differences:
+  - summary: "Declared in every request of every app, the front end included; WordPress declares it only once wp-admin/includes/plugin.php is loaded."
+  - summary: "Native, with one variadic parameter in Reflection; too few arguments still raise WordPress's ArgumentCountError."
+---
+
+## Behaviour
+
+Native since phase 3 of the admin API: WordPress's `add_allowed_options()` from `wp-admin/includes/plugin.php`, declared by the settings API's area (`speedyspec-wp-settings-php`), which the prepared release's `plugin.php` no longer declares. Its state stays in WordPress's globals, so a plugin that reads or edits them directly keeps working. <Ev source="ss:crates/speedyspec-wp-settings-php/src/lib.rs#L1-L15" hash="afa154aa26cb00c7a4551bbf93eef00773332bcf565853e95750c343898478f2"/> <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L41-L65" hash="6a0ee48a095081a3b466bf55964684059c3a7c3068115b8ec3c613eabfb2a155"/> <Ev test="speedyspec-admin-php::release::settings_functions_stripped_from_the_pinned_release"/>
+
+`add_allowed_options( $new_options, $options = '' )` adds each group's options to the allowed options, once each, as WordPress does; with `$options` empty it starts from the global `$allowed_options`. <Ev source="ss:crates/speedyspec-wp-settings-php/src/functions.rs#L246-L253" hash="7cd8e737a8d5d1ff70eace0fc4eedd71d6e5415ecfdb4d415e1fd9c8d2017175"/> <Ev test="speedyspec-wp-settings-php::php::case_add_allowed_options"/>
+
+**Tested, not recorded:** `speedyspec-wp-settings-php`'s PHP cases check its globals, output and hooks against WordPress's code. No compat area records the settings API, so nothing replays WordPress 7.2-RC2 against it yet.
+
+## Differences
+
+- **Declared everywhere.** The settings area declares it in every request of every app, so `function_exists( 'add_allowed_options' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded. <Ev test="speedyspec-wp-settings-php::php::case_functions_declared"/>
+- **One variadic parameter.** A native function takes `mixed ...$args`, so Reflection shows no named parameters; the PHPStorm stub, `stubs/speedyspec-wp-settings.php`, gives editors WordPress's. Too few arguments still raise `ArgumentCountError` with WordPress's message. <Ev test="speedyspec-wp-settings-php::php::case_too_few_arguments"/> <Ev test="speedyspec-wp-settings-php::stubs::stubs_up_to_date"/>
+
+WordPress's own behaviour is on [add_allowed_options()](/wordpress/admin/add_allowed_options/); the settings API is on [the Settings API seam](/speedyspec/settings/).

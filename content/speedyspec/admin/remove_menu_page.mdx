@@ -9,7 +9,7 @@ differences:
 
 ## Behaviour
 
-Native since phase 1 of the admin API: WordPress's `remove_menu_page()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+Native since phase 1 of the admin API: WordPress's `remove_menu_page()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L10-L31" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
 
 As WordPress's: removes the first `$menu` item whose slug is `$menu_slug` and returns it, or returns `false`. <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L337-L350" hash="fd53086c5404dcc1d6bae1a7e0097d12be47b8b4f9ca546658f86228ebd86882"/>
 
@@ -19,7 +19,7 @@ As WordPress's: removes the first `$menu` item whose slug is `$menu_slug` and re
 
 ## Differences
 
-- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'remove_menu_page' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L391-L392" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'remove_menu_page' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L400-L401" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
 - **One variadic parameter.** A native function takes `mixed ...$args`: a missing argument reads as `null` instead of raising `ArgumentCountError`, and Reflection shows no named parameters. The PHPStorm stub, `stubs/speedyspec-admin.php`, gives editors WordPress's parameters. <Ev source="ss:crates/speedyspec-php/src/native.rs#L67-L73" hash="3e0b844928139803308103ad6c6dc207a9888d74ce152b48b90eae7906c5bf63"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
 - **No `$menu`.** WordPress's `foreach` over an unset `$menu` raises a warning; the native one reads it as empty, answers `false`, and writes `$menu` back as an empty array. <Ev source="ss:crates/speedyspec-admin-php/src/php_array.rs#L139-L146" hash="fe1a4b03348fc62c83e4774a68f1a679706c98a07b3f28b340c46ee0cb2f1c09"/>
 

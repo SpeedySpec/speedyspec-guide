@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_get_allowed_options"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's `wp_get_allowed_options()`, from its `wp-includes/admin/options.php`, which WordPress 7.2-RC2 does not have. The settings API's area (`speedyspec-wp-settings-php`) declares it natively in every worker. <Ev source="ss:crates/speedyspec-wp-settings-php/src/lib.rs#L1-L15" hash="afa154aa26cb00c7a4551bbf93eef00773332bcf565853e95750c343898478f2"/> <Ev source="ss:crates/speedyspec-wp-settings-php/src/functions.rs#L255-L258" hash="3c40f8e23b1a4cd65ae502108c69dc92d7b730ff7273d576c07bf840d587ab65"/> <Ev test="speedyspec-wp-settings-php::php::case_functions_declared"/>
+
+`wp_get_allowed_options()` answers the allowed options as `options.php` builds them before a save, by option group: WordPress's core list, with the site's conditions (the post by email options when `enable_post_by_email_configuration` allows them, `blog_charset` on a site not in UTF-8, the smilies and balance tags options on an old install, and, on a single site, `siteurl` and `home` unless their constants are defined, registration, `ping_sites` on a public site and the upload paths), then the deprecated `whitelist_options` filter and the `allowed_options` filter, through which `option_update_filter()` adds what `register_setting()` registered. It answers whatever the filters made of the list. <Ev source="ss:crates/speedyspec-wp-settings/src/allowed.rs#L239-L241" hash="6cec50219903ff4cc8267accd269188f26c9b0847381eb92b4323bd491e469e6"/> <Ev source="ss:crates/speedyspec-wp-settings/src/allowed.rs#L241-L304" hash="a81c661b367526087b0b265f387807edd542742de69229d9645d9f2c61915fc5"/> <Ev test="speedyspec-wp-settings::allowed::allowed_options_core_groups_single_site"/> <Ev test="speedyspec-wp-settings::allowed::registered_groups_merged"/> <Ev test="speedyspec-wp-settings-php::php::case_whitelist_deprecated"/> <Ev test="speedyspec-wp-settings-php::php::case_allowed_reads_site"/>
+
+The admin API's settings saves read the same list, through the `AllowedOptions` port, after `admin_init`, leaving out settings registered for the REST API only. See [the settings routes](/speedyspec/architecture/admin/#the-settings-routes). <Ev test="speedyspec-wp-settings::allowed::classic_list_leaves_out_rest_registrations"/>

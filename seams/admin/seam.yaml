@@ -86,9 +86,11 @@ mysql: true
 # speedyspec-admin-rest. Phase 9 (extensions) serves the plugin, theme, package, file editor and filesystem
 # credentials routes from speedyspec-admin-extensions, plain Rust over contracts (plugins, themes, filesystem,
 # upgrader, updates, extension directory) whose PHP adapters live in speedyspec-admin-php; those contracts are the
-# plugins, theme, filesystem, app-upgrader, updates and extension-directory seams'. The rest of wp-admin is
-# WordPress's PHP, so this seam stays unported.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions]
+# plugins, theme, filesystem, app-upgrader, updates and extension-directory seams'. Phase 3 (settings) serves the
+# Settings screens from speedyspec-admin-settings, and the settings API's functions (template.php's seven, plugin.php's
+# three and wp_get_allowed_options()) are native in every worker, declared by speedyspec-wp-settings-php over the
+# Settings API seam's contracts. The rest of wp-admin is WordPress's PHP, so this seam stays unported.
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-admin-settings]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
@@ -104,6 +106,9 @@ symbols:
   - "class:WP_Admin_Page_Redirect"
   - "method:WP_Admin_Page_Redirect::__construct"
   - "method:WP_Admin_Page_Redirect::get_path"
+  # Phase 3: the detached admin's wp_get_allowed_options() (its wp-includes/admin/options.php), which WordPress
+  # 7.2-RC2 does not have, declared by speedyspec-wp-settings-php in every worker.
+  - "function:wp_get_allowed_options"
   # The PHP callbacks speedyspec-admin-php puts on WordPress's hooks (private: plugins never call them): admin_init's
   # guard, the exit and die handlers, the hosting filters, the bearer authenticator, the never-batchable filter, the
   # admin's forced locale and the gate's parse_request dispatch.

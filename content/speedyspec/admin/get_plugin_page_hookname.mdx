@@ -8,7 +8,7 @@ differences:
 
 ## Behaviour
 
-Native since phase 1 of the admin API: WordPress's `get_plugin_page_hookname()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+Native since phase 1 of the admin API: WordPress's `get_plugin_page_hookname()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L10-L31" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
 
 As WordPress's: the parent from `get_admin_page_parent( $parent_page )`, then `toplevel` when `$admin_page_hooks` names the page, else the parent's entry there, else `admin`; then `_page_` and the page with every `.php` removed. <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L121-L150" hash="8a888dcd96923774dda8a8e5dc089578aea96c07a382e1fca7314e1a58dd0277"/>
 
@@ -18,7 +18,7 @@ As WordPress's: the parent from `get_admin_page_parent( $parent_page )`, then `t
 
 ## Differences
 
-- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'get_plugin_page_hookname' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L391-L392" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+- **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'get_plugin_page_hookname' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L400-L401" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
 - **One variadic parameter.** A native function takes `mixed ...$args`: a missing argument reads as `null` instead of raising `ArgumentCountError`, and Reflection shows no named parameters. The PHPStorm stub, `stubs/speedyspec-admin.php`, gives editors WordPress's parameters. <Ev source="ss:crates/speedyspec-php/src/native.rs#L67-L73" hash="3e0b844928139803308103ad6c6dc207a9888d74ce152b48b90eae7906c5bf63"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
 
 WordPress's own behaviour is on [get_plugin_page_hookname()](/wordpress/admin/get_plugin_page_hookname/); how the area is built is on [the architecture page](/speedyspec/architecture/admin/).

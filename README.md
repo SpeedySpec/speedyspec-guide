@@ -659,3 +659,29 @@ contains.
 - **Validation at this pin:** run with `--offline`, as for phase 8. Every citation phase 9 adds holds (95 source, 171
   test). The pin also takes in phase 2 (the shell), so the 176 citations it moved, which fail before this change too,
   wait for phase 2's guide work, which re-points them at this pin.
+
+## The settings routes (admin API phase 3, 2026-12-07)
+
+speedyspec-server `c3e94a0a` (the head of `feat/admin-settings`, not yet pushed or merged) serves the admin API's
+Settings screens, and speedyspec-platform `1860bcfc` (the head of SpeedySpec/speedyspec-platform#79, not yet released)
+adds the contracts they read. Both pins are branch heads: repin them to the squash merges when the pull requests land.
+
+- **A new contracts-only seam, `settings`** (Settings API), lists `speedyspec-wp-settings-contracts` and documents its
+  ports, keys and what is bound. Its implementation crates, `speedyspec-wp-settings` and `speedyspec-wp-settings-php`,
+  are listed on the options seam, as their Cargo metadata names it.
+- **The admin seam** lists `speedyspec-admin-settings` and `wp_get_allowed_options()` (the detached admin's, which
+  WordPress 7.2-RC2 does not have). The ten WordPress settings functions now native (`template.php`'s seven,
+  `plugin.php`'s three) and `wp_get_allowed_options()` have SpeedySpec pages. Without a runner,
+  `generated/inventory-runtime.json` and `generated/speedyspec-history.json` gain these eleven entries by hand, in the
+  form `reflect` writes (`name(mixed ...$args): mixed`, `since: unreleased`).
+- **Architecture:** the admin architecture page gains "The settings routes": the crates and wiring, the routes table,
+  the check order, the read bodies (`unshown`, `choices`, `legacySections`, `unavailable`, All Settings' rows, privacy),
+  the save (`legacy`, `legacyNames`, `changed`) and its answer (`admin_settings_errors`, `notices`), `WritePipeline` and
+  its fast path, the `$_POST` bridge (only settings saves fill it), a plugin example with named `guide_` callbacks, and
+  what each unbound area answers today. The admin seam page points to it.
+- **Contracts on other seams:** `PageChoices` and `PostFormats` (query), `TermChoices` (taxonomy), `SiteIcons` (media),
+  `Avatars` (identity), `AvailableTranslations` (i18n) and `MySites::network_name()` (sites), all unreleased and unbound.
+- **Re-pinning** from `9d15a1a0`/`0d648b6d` re-pointed the citations whose text moved unchanged (main's users, live
+  transports and secrets changes as well as phase 3's), and re-read the ones whose text changed: the router's
+  `features`, the users crate's dependencies, and the `Constants`, `Sites` and `RequestValues` ports' new methods.
+- **Validation at this pin:** run with `--offline`, as for phases 8 and 9.

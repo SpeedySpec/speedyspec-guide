@@ -16,6 +16,7 @@
 
 - **`MediaReader::read(source, limits)`**: read a file, given as a path or an open descriptor, within the limits. Bound under `SpeedySpec\WpMedia\MediaReader`, which is also the PHP twin's name. <Ev source="ss:crates/speedyspec-wp-media-contracts/src/reader.rs#L10-L11" hash="38f3c42f9880e2605173652a5138f8e7ee42ccf551ed7a2383a6f23ce02dec39"/> <Ev source="ss:crates/speedyspec-wp-media-contracts/src/reader.rs#L102-L105" hash="e052085821b859ebcef12e223d22fa85029bb2c8ad371863e323f16dfa42d8ee"/> <Ev test="speedyspec-wp-media-contracts::contracts::media_reader_key_is_the_php_interface"/>
 - **`ReadError`** is a Special Case each rule maps to `false` or a partial array: not found, unrecognized, truncated, a limit exceeded, timed out, I/O, crashed.
+- **`SiteIcons`** (unreleased, [speedyspec-platform #79](https://github.com/SpeedySpec/speedyspec-platform/pull/79)): `get_site_icon_url()` at a size and an attachment's alt text, as the General screen shows the site icon, bound at `SpeedySpec\WpMedia\SiteIcons`. Nothing binds it yet, so the admin API's [settings routes](/speedyspec/architecture/admin/#the-settings-routes) answer `media` as unavailable. <Ev source="ss:crates/speedyspec-wp-media-contracts/src/site_icon.rs#L1-L10" hash="3ebcde0bdba2266a4e3d4623b1905f1df6c082e9b09b1cad64ad31cdba87d66f"/> <Ev test="speedyspec-wp-media-contracts::site_icon::the_port_is_object_safe"/> <Ev test="speedyspec-wp-media-contracts::site_icon::the_key_is_the_container_name"/>
 
 ## The use cases
 
