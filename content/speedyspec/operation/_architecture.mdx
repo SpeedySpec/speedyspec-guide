@@ -1,7 +1,7 @@
 ---
 ---
 
-WordPress exposes the same features three times: the REST API, XML-RPC and the Abilities API, each with its own registration, arguments, permission checks and errors. The unified operation API declares an operation once, as a specification; binds one handler to it; and lets each transport expose it. REST, XML-RPC and Abilities are transports. None of these crates is linked into the runtime worker yet. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L36-L86" hash="c4c11f46c8978912bfd99a78ee966dc8c6d948b10a53677f07163c600cd1346a"/>
+WordPress exposes the same features three times: the REST API, XML-RPC and the Abilities API, each with its own registration, arguments, permission checks and errors. The unified operation API declares an operation once, as a specification; binds one handler to it; and lets each transport expose it. REST, XML-RPC and Abilities are transports. The runtime worker links them all except `speedyspec-transport-hooks-wp`, which nothing links yet. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L107-L129" hash="d436651fcb080e50db786aff020cc2c8e5af017d52480ad3f39eaf9d3ef6e390"/> Every worker builds the operation area, and the Abilities, REST and XML-RPC areas over it, in `transport_areas()`; only the admin API app serves `ss-admin-api/v1` and the admin's own operations. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L81-L148" hash="25d1d5b1b8ef49a6e2b03dbbaf6d53e179593803c2d4ab47ee976b1469a7d1cb"/>
 
 ## The crates
 
