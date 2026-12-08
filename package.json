@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "guide": "bun packages/cli/src/main.ts",
     "runner:link": "bun scripts/link-server.ts",
+    "runner:check": "bun scripts/check-runner-deps.ts",
     "runner:build": "cd runner && cargo build --release",
     "runner:test": "cd runner && cargo test",
     "site:dev": "cd site && bun run dev",

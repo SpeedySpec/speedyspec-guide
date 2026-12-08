@@ -78,6 +78,15 @@ jobs:
           ref: ${{ steps.pins.outputs.server }}
           path: .cache/speedyspec-server
 
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      # The runner's [workspace.dependencies] is a hand copy of the server's; a stale copy fails the runner's build
+      # only after the static PHP is built, so check it first.
+      - name: Check the runner's platform versions
+        run: bun run runner:check
+
       # speedyspec-server's static PHP is built for musl, so it and the runner that links it are built in a musl
       # container; on this glibc host the link fails on musl-only symbols.
       - name: Cache the static PHP
@@ -100,10 +109,6 @@ jobs:
           path: runner/target
           key: runner-musl-${{ runner.os }}-${{ steps.pins.outputs.server }}-${{ hashFiles('runner/Cargo.toml', 'runner/src/**') }}
           restore-keys: runner-musl-${{ runner.os }}-${{ steps.pins.outputs.server }}-
-
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.3"
 
       - uses: shivammathur/setup-php@v2
         with:
