@@ -147,8 +147,10 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     let database = match database_config {
         Some(config) => {
             let (database, database_areas) =
-                boot_database(config, &container, &hook_api, next_wake.clone())
-                    .map_err(|failure| failure.event().1.to_string())?;
+                boot_database(config, &container, &hook_api, next_wake.clone(), |event: &str, message: &str| {
+                    eprintln!("{event}: {message}")
+                })
+                .map_err(|failure| failure.event().1.to_string())?;
             areas.extend(database_areas);
             Some(database)
         }
@@ -177,7 +179,9 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         eprintln!("the Secrets API is unavailable: {why}");
     }
     let secrets_api = secrets.api.clone();
-    areas.push(Rc::new(secrets.area));
+    areas.push(Rc::new(secrets.area.with_log(|event, message| {
+        eprintln!("{event}: {message}");
+    })));
     // The text, content and transport ports: WordPress never runs in the runtime, so every worker declares them.
     areas.extend(crate::ports::text_areas(&container, &hook_api));
     // The admin route API: its PHP functions in every app, its routes served only by the admin API app, which the
@@ -286,7 +290,16 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     }
     // The gate's endpoints, in the admin API app only. The runner serves no HTTP, so the worker's preflight and probe
     // answers before PHP have nothing to answer here.
+    // The live routes (`GET` and `POST /live`), in the admin API app only, their calls dispatched through the REST
+    // service once `transport_areas` builds it, as the worker wires them.
+    let rest_slot = crate::live::RestSlot::default();
     if serves_admin {
+        admin.add_registrar(crate::live::live_registrar(
+            &container,
+            admin.routes(),
+            rest_slot.clone(),
+            cors.origins.clone(),
+        ));
         admin.serve_gate(shell_ports.clone());
     }
     areas.extend(crate::ports::transport_areas(
@@ -295,6 +308,7 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         admin_operations,
         serves_admin,
         cors,
+        &rest_slot,
     ));
     // The admin's session tokens, bound per request only while something binds `Authentication`.
     areas.push(Rc::new(crate::ports::SessionTokensArea::new(

@@ -1,7 +1,7 @@
 ---
 ---
 
-The admin API is the backend of SpeedySpec's detached admin: a static site, served from any host, that draws WordPress's admin from JSON. Phase 1 laid its foundation: the registries the admin's pages and routes live in, the menu built from them, the PHP functions plugins register through, and the REST namespace `ss-admin-api/v1`, which only the admin API app serves. Phase 2 is the shell: the routes the admin site starts from (`router`, `session`, `notices`, `screen-assets`, `screen-preferences`, `translations`, `sites`), classic plugin screens run and posted over JSON (`screens/{page}`), JWT session tokens, hosting the admin on another origin, and the gate's endpoints and public probes at the app's root. Phase 3 is [the settings routes](#the-settings-routes): the Settings screens read and saved over JSON, with what plugins add to them. The rest of `wp-admin` is WordPress's PHP.
+The admin API is the backend of SpeedySpec's detached admin: a static site, served from any host, that draws WordPress's admin from JSON. Phase 1 laid its foundation: the registries the admin's pages and routes live in, the menu built from them, the PHP functions plugins register through, and the REST namespace `ss-admin-api/v1`, which only the admin API app serves. Phase 2 is the shell: the routes the admin site starts from (`router`, `session`, `notices`, `screen-assets`, `screen-preferences`, `translations`, `sites`), classic plugin screens run and posted over JSON (`screens/{page}`), JWT session tokens, hosting the admin on another origin, and the gate's endpoints and public probes at the app's root. Phase 3 is [the settings routes](#the-settings-routes): the Settings screens read and saved over JSON, with what plugins add to them. Phase 4 adds the live transports: every route callable as JSON-RPC 2.0 over one WebSocket or WebTransport session, through speedyspec-server, with REST as the fallback. The rest of `wp-admin` is WordPress's PHP.
 
 ## The crates
 
@@ -61,7 +61,7 @@ The registrar that registers them runs at the start of every request, over ports
 
 ### router
 
-`GET router` (`WP_REST_Admin_Router_Controller::get_item()`) answers the menu, the script modules the admin may load, the component replacements and slot modules plugins registered, the router's version, the user's locale and `features`: `["live"]` while the live transports' route is registered (the admin API app registers it), else `[]`; the journal is a later phase. For a `path` it resolves the page in the reference's order: the admin area must exist (the network and user admins only on multisite); a registered page wins, checked with its capability, refused with the classic screen's own message from `admin_page_access_denied`, and answered with its data, help and current menu item; then an importer screen; then a classic screen the classic menu lets the user open (`core/legacy`; a plugin page also names its `screens/<page>` route); else 404 `rest_admin_page_not_found`. A refused or missing page answers before the manifest is read. <Ev source="ss:crates/speedyspec-admin-shell/src/router.rs#L1-L15" hash="58adb8b98b903ba3d05394a021646dd5e209410d266d3cde03fedc488250dbe9"/> <Ev test="speedyspec-admin-shell::router::manifest_shape"/> <Ev test="speedyspec-admin-shell::router::registered_page_forbidden_403_with_markup"/> <Ev test="speedyspec-admin-shell::router::legacy_plugin_page_names_screen"/> <Ev test="speedyspec-admin-shell::router::hook_order_as_the_reference"/>
+`GET router` (`WP_REST_Admin_Router_Controller::get_item()`) answers the menu, the script modules the admin may load, the component replacements and slot modules plugins registered, the router's version, the user's locale and `features` (`["live"]` while the live routes are registered, so in the admin API app; see Live transports below; the journal is a later phase). For a `path` it resolves the page in the reference's order: the admin area must exist (the network and user admins only on multisite); a registered page wins, checked with its capability, refused with the classic screen's own message from `admin_page_access_denied`, and answered with its data, help and current menu item; then an importer screen; then a classic screen the classic menu lets the user open (`core/legacy`; a plugin page also names its `screens/<page>` route); else 404 `rest_admin_page_not_found`. A refused or missing page answers before the manifest is read. <Ev source="ss:crates/speedyspec-admin-shell/src/router.rs#L1-L15" hash="58adb8b98b903ba3d05394a021646dd5e209410d266d3cde03fedc488250dbe9"/> <Ev test="speedyspec-admin-shell::router::manifest_shape"/> <Ev test="speedyspec-admin-shell::router::registered_page_forbidden_403_with_markup"/> <Ev test="speedyspec-admin-shell::router::legacy_plugin_page_names_screen"/> <Ev test="speedyspec-admin-shell::router::hook_order_as_the_reference"/>
 
 A page's `data_callback` gets a `WP_REST_Request` for the router call; its array is the page's data, a `WP_Admin_Page_Redirect` a redirect, and a callback that exits still gets the router's answer shape. <Ev test="speedyspec-php-runtime::admin_api::router_page_data_through_the_rest_request"/> <Ev test="speedyspec-php-runtime::admin_api::router_data_callback_exit_answers_the_router_shape"/>
 
@@ -194,6 +194,19 @@ Each runtime release carries the admin API app's release manifest, `admin-api-sp
 
 **speedyspec-server is the default front.** It reads the manifest: it calls the gate as the server (no client address), probes `live` and `ready`, mounts the app (`SPEEDYSPEC_MOUNT`) and never forwards an `internal` path from a client. The probes and the gate are matched under the mount, as the server builds its calls. <Ev test="speedyspec-php-runtime::admin_api::probes_and_gate_under_a_mount"/> <Ev test="speedyspec-php-runtime::admin_api::preflight_under_a_mount"/>
 
+**Live connections** are opt-in per app, in the release manifest: an app accepts WebSocket and WebTransport sessions on its mount when its active release declares `php.live`, `{"protocols": ["ss-jsonrpc.v1"]}` (a non-empty list of HTTP tokens, none starting with `bearer.`). Every manifest struct refuses unknown fields, so a server older than the live mounts refuses such a release: one that declares `live` names the first server release that reads it in `requires.server`. On an app without `live`, an HTTP/1.1 `Upgrade` is served as the plain `GET` it also is and an extended CONNECT answers 501. At this pin the admin API's own template, `release/admin-api/speedyspec-release.json`, does not declare `live` yet; the end-to-end tests add `"live": {"protocols": ["ss-jsonrpc.v1"]}` and `"requires": {"server": ">=0.4.5"}` to the release they serve. <Ev source="ss:crates/speedyspec-server-domain/src/manifest.rs#L125-L165" hash="8ffc3cf80ede7422e6342f491f98267c57f05c2601c6571ad7dcb8e78682508b"/> <Ev source="ss:crates/speedyspec-admin-live-e2e/tests/support/server.rs#L367-L376" hash="20838cd88b5d84c9095190e7fa6216e328c5683f99c4cb4e0f0031deec23cdbc"/> <Ev test="speedyspec-server::live::non_live_app_ignores_upgrade"/> <Ev test="speedyspec-server::live::extended_connect_to_an_app_without_live_answers_501"/> <Ev test="speedyspec-server::live::wt_on_non_live_app_is_501"/>
+
+The server's own configuration gains a `[live]` table, for every live app it serves: `max_in_flight`, how many messages of one connection may be relayed or waiting for a worker at once (default 4, at least 1). The other limits (1 MiB, the 30 s ping, the 120 s idle close) are fixed by the runtime contract.
+
+```toml
+[live]
+max_in_flight = 4
+```
+
+<Ev source="ss:crates/speedyspec-server/src/config.rs#L228-L245" hash="a878be62e53562d515fbb9f2d834759c3fa036538c279ef99d4ac2a42764b7c2"/> <Ev source="ss:crates/speedyspec-server/src/config.rs#L336-L354" hash="58a78f2141cbd79666af9e2f997c7d96d7c8f8166fd9e2eec6bb871773a09a3e"/>
+
+Behind the sample Nginx and Apache fronts, `POST /live` still answers JSON-RPC over plain HTTP, but there are no live sessions: the WebSocket and WebTransport mounts, the handshake and the relay are speedyspec-server's.
+
 **Another front** works too: the sample [Nginx](https://github.com/SpeedySpec/speedyspec-server/blob/fecaa8abdae4400ef74091de792e1e70c5a0dc73/examples/admin-api/nginx.conf) and [Apache HTTPD 2.4](https://github.com/SpeedySpec/speedyspec-server/blob/fecaa8abdae4400ef74091de792e1e70c5a0dc73/examples/admin-api/apache-httpd.conf) configs put the app behind the worker's FastCGI socket:
 
 - the gate's endpoints and the probes at the root, and `/wp-json/`, go to the front controller with `REQUEST_URI` as sent, since the gate matches the raw path; only `index.php` runs, any other `.php` is 404;
@@ -202,6 +215,136 @@ Each runtime release carries the admin API app's release manifest, `admin-api-sp
 - `X-SS-Admin-Base` and `Authorization` reach PHP as `HTTP_X_SS_ADMIN_BASE` and `HTTP_AUTHORIZATION` with the other request headers, only when the client sent them (Nginx passes request headers on; Apache needs `CGIPassAuth On` for `Authorization`).
 
 `examples/admin-api/check-fronts.sh` runs each sample in Docker in front of a stub upstream and checks that `gate/changes` never reaches it while the rest does, with their raw `REQUEST_URI` and `X-SS-Admin-Base`.
+
+## Live transports
+
+Phase 4 makes every `ss-admin-api/v1` route callable over a live session as well as over REST. A live session is one WebSocket (HTTP/1.1 `Upgrade`, or HTTP/2 extended CONNECT) or one WebTransport session (HTTP/3), opened at `{rest root}/ss-admin-api/v1/live` (by default `/wp-json/ss-admin-api/v1/live`), carrying JSON-RPC 2.0 calls whose method is a route's name. A call's result or error is that route's REST answer. Nothing lists routes: a call is resolved through the route registry and dispatched through the REST server, so a route added later is callable live with no change. <Ev source="ss:crates/speedyspec-transport-live/src/lib.rs#L1-L12" hash="cf500e364096bfc586b82ccc85362b94357c577c41e2f035aed881c767eb1286"/> <Ev test="speedyspec-php-runtime::worker_live::every_route_answers_live_as_over_rest"/>
+
+speedyspec-server never reads a call. It asks the app whether to upgrade by sending it the upgrade as an ordinary `GET` of the same URL (the handshake), then relays each client message as an ordinary `POST` to that URL over the app's FastCGI pool, and sends back the answer's body. A frame is one PHP request, so plugins load and WordPress's per-request hooks fire for each frame, as for any REST request; frames of one session may go to different workers. <Ev source="ss:crates/speedyspec-server/src/php/live.rs#L1-L3" hash="a6f57e5588e887f81bb15242d40102f7c1227f54acfe7956b97e894e2540e12c"/> <Ev source="ss:crates/speedyspec-server-presentation/src/live_session.rs#L1-L6" hash="4bb42b663a67c2c0180dedbaa5a3f6392a741afb41cc3188aef11e74bba827cd"/> <Ev source="ss:crates/speedyspec-admin-live-e2e/tests/support/cases.rs#L180-L198" hash="cd670a39fc1bc55887d0dca0a6728ade486a4b5e59e40ce548647a29796e8276"/>
+
+The router's `features` names `live` while the live routes are registered, which is only in the admin API app, so the admin site knows it may open a session. REST stays the fallback: every route answers over REST as before, and a client whose upgrade fails (an older server, a front that does not pass upgrades, a refused handshake) keeps calling REST. <Ev source="ss:crates/speedyspec-admin-shell/src/router.rs#L196-L210" hash="1c37ea96b0830d80860aa43b10479c792e45d6d83c4f74dc6002fd929a48bc0b"/> <Ev test="speedyspec-admin-shell::router::features_name_live_while_the_live_route_is_registered"/> <Ev test="speedyspec-php-runtime::worker_live::other_roles_have_no_live_route"/>
+
+The protocol, its limits and its credentials are under [The live protocol](#the-live-protocol) below; the server's side, `php.live` and `[live]`, under [The release manifest and fronting the app](#the-release-manifest-and-fronting-the-app).
+
+### The crates
+
+- **`speedyspec-live-contracts`** (in speedyspec-platform): the JSON-RPC values of a frame (`RpcCall`, `LiveParams`, `RpcId`, `RpcError`, `RpcReply`, `Frame`), a call resolved to a route (`ResolvedCall`) and its answer (`LiveOutcome`), the credential a frame arrived with (`LiveCredential`, whose `Debug` never prints the secret), the error codes, the two route names and `LIVE_FEATURE`, and the ports `LiveDispatch` and `LiveGuard`. <Ev source="ss:crates/speedyspec-live-contracts/src/lib.rs#L1-L17" hash="b14efba7279bd31b3fd184a748119c0d1b1a86390c5ba58752f17ba74a325c60"/> <Ev source="ss:crates/speedyspec-live-contracts/src/ports.rs#L58-L68" hash="c0bed204cc627dcaec03b1f6fba9be1255e419728dfd0fbe5f4301dea8ef9f6a"/>
+- **`speedyspec-runtime-contract`**'s `live` module (in speedyspec-platform): what the server and the runtime agree on, and all the server knows of the protocol: the protocol name `ss-jsonrpc.v1`, the `bearer.` prefix, the headers `X-SS-Live`, `X-SS-Live-Protocols` and `X-SS-Live-Accept`, the 1 MiB limit, the default `max_in_flight`, the idle and ping times and the close codes. <Ev source="ss:crates/speedyspec-runtime-contract/src/live.rs#L1-L36" hash="e92bcf1492311d883c8df5a1f286b277c92f4237003ab7633b41cb7265dd4afa"/>
+- **`speedyspec-transport-live`**: the codec, the call resolver, the frame run and the two routes at `/live` (`ss-admin-api/live`, `GET`, the handshake; `ss-admin-api/live-frame`, `POST`, one frame). It depends on contracts and `speedyspec-admin` only. <Ev source="ss:crates/speedyspec-transport-live/src/routes.rs#L51-L76" hash="104bca662929e0530d6bced10a6900561c1f4bd99dc315ee6db953ca058b5c2b"/>
+- **`speedyspec-admin-php`**: the handshake, `AdminHandshake` (the origin and the protocol), and the per-call check, `SessionLiveGuard`, over the users contracts. Nothing PHP-visible is added. <Ev source="ss:crates/speedyspec-admin-php/src/live.rs#L1-L9" hash="b13354cd223b45969400dcc41d29ea5c8e4eebabf9f361e0e42624a851f214c2"/> <Ev test="speedyspec-admin-php::live::nothing_php_visible_is_added"/>
+- **`speedyspec-php-runtime`**: `RestLiveDispatch`, which runs each call through the REST server's `dispatch_batched` (WordPress's `serve_batch_request_v1` steps: `rest_pre_dispatch` through `rest_post_dispatch` and `_fields`, with no second authentication), and the wiring, in the admin API app only. <Ev source="ss:crates/speedyspec-php-runtime/src/live.rs#L28-L30" hash="40e3ef06f9fb09cbd45dea036add560c157d74abc3b112182f0edf32dfe16c39"/> <Ev source="ss:crates/speedyspec-rest/src/server.rs#L209-L213" hash="2a7fbaae76f72ee84ebaf886ae9a2a1891faa2cca47cf309158e954120f4fd86"/> <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L558-L565" hash="6fb1815237011cf5ab8cc31a64a6947fa687e21bb8954a2871c9f3f9a2102481"/> <Ev test="speedyspec-rest::batched::post_dispatch_applies"/> <Ev test="speedyspec-rest::batched::no_authentication_and_no_pre_serve"/>
+- **speedyspec-server**: the live mounts (`LiveEndpoint`, the WebSocket and WebTransport sessions, `FastCgiLiveRelay`), app-agnostic: an app opts in through its release manifest's `php.live` (see the release manifest below). <Ev source="ss:crates/speedyspec-server-domain/src/manifest.rs#L125-L137" hash="4b7c5536ecbc6ee48a822a05ea9b990b71994f91b7a6cfd83a6a05407dabaddd"/>
+- **`speedyspec-admin-live-e2e`**: a development crate, not part of any worker: end-to-end tests through the real server over WebSocket on HTTP/1.1 and HTTP/2 and over WebTransport, and the latency table. <Ev source="ss:crates/speedyspec-admin-live-e2e/src/lib.rs#L1-L3" hash="7d0a97eed78dcfc6316426d0b9bc47e001f39caf689095de2614fd556bc9e776"/>
+
+### The live protocol
+
+**Method and params.** `method` is the route's name (`ss-admin-api/settings-update`, `ss-admin-api/screen-preferences`); `params` is an object, or absent:
+
+- `path`: the route's path parameters by name (strings, or numbers); each is filled into the route's pattern, and a value that is missing, empty, `.` or `..`, or holds `/`, `?`, `#` or `%` is refused. The filled path is matched through the admin router again and must name the same route, so a parameter never reaches another route;
+- `query`: the query arguments; `body`: the body, a JSON object, sent to the route as a JSON request;
+- `method`: the HTTP method, needed only when one name covers several (`ss-admin-api/session` is `GET` and `DELETE`); a method the route does not take is refused;
+- `site`: reserved for multisite; any value other than `null` is refused today.
+
+<Ev source="ss:crates/speedyspec-transport-live/src/codec.rs#L101-L146" hash="79d9b1c0cdd22b7b0db14f8bb5e7bac2d95e0d4fe60c70c682f4531e44bd8159"/> <Ev source="ss:crates/speedyspec-transport-live/src/resolve.rs#L28-L60" hash="d609a8a6007ca56efb6a0a2b0a58b4d64f12665dcbbe457da336d67e15f6234d"/> <Ev source="ss:crates/speedyspec-transport-live/src/resolve.rs#L78-L79" hash="9c4c86586e39a6ea992df5d87911730c6b20ab224557c240f97a62a7f4959e0c"/> <Ev test="speedyspec-transport-live::resolve::a_route_with_several_methods_needs_one"/> <Ev test="speedyspec-transport-live::resolve::bad_path_values_are_refused"/> <Ev test="speedyspec-transport-live::resolve::an_overlapping_earlier_route_refuses_the_call"/> <Ev test="speedyspec-transport-live::resolve::a_site_is_refused_until_multisite_lands"/>
+
+```json
+{"jsonrpc": "2.0", "id": 4, "method": "ss-admin-api/screen-preferences",
+ "params": {"path": {"screen": "dashboard"}, "body": {}}}
+```
+
+**Batches and notifications.** A frame is one call (answered with one object) or a non-empty array of calls (answered with an array, in order). A batch runs one call at a time and holds at most `rest_get_max_batch_size()` calls (WordPress's filter, 25 by default); a longer one is refused whole, with nothing run. A call without an `id` is a notification: it runs, and is never answered; a frame of only notifications answers 204 with no body, and the server sends nothing back. <Ev source="ss:crates/speedyspec-transport-live/src/frame.rs#L28-L47" hash="8fd738956cde9225721c46e67da9ba7c0d0bb7d9f8f7782284542e6d65439c00"/> <Ev source="ss:crates/speedyspec-admin-php/src/live.rs#L35-L43" hash="c8ed899bbc7a8f750bf2e31878cc6f4d886e7e4d254c14d1c7dbdda71601d572"/> <Ev test="speedyspec-transport-live::frame::a_batch_with_a_notification_answers_two_replies_in_order"/> <Ev test="speedyspec-transport-live::frame::a_batch_over_the_limit_dispatches_nothing"/> <Ev test="speedyspec-php-runtime::worker_live::notifications_only_answer_204_without_a_body"/>
+
+**Errors.**
+
+| Code | When | `data` |
+|------|------|--------|
+| `-32700` | The frame is not JSON (answered with a `null` id; the session goes on) | |
+| `-32600` | The frame is neither an object nor an array, the batch is empty or too long, or a call lacks `"jsonrpc": "2.0"`, a string `method` or a valid id | `reason` (`empty batch`, `batch size`, `jsonrpc`, `method`, `id`) when known |
+| `-32601` | No route has that name, or it names one of the live routes themselves | |
+| `-32602` | `params` or one of its members has the wrong shape, or the route cannot take the method, path or site | `reason`: `params`, `method`, `path`, `query`, `body` or `site` |
+| `-32000` | The route answered a status of 400 or more | `{status, code, data}` from WordPress's error body, with its `message` as the error's message; a body of another shape is `{status, body}`, message `route error` |
+| `-32001` | The per-call check refused the caller (below); this call and every later one in the frame | `{status, code}`, e.g. 401 `ss_admin_invalid_session` |
+
+A route's 2xx or 3xx answer is the call's `result` (`null` for 204). Response headers are not carried, so a header a route answers with (`X-WP-Total`, `X-SS-Admin-Unavailable` on `sites`, a `Set-Cookie`) is lost over live. <Ev source="ss:crates/speedyspec-live-contracts/src/codes.rs#L1-L16" hash="5b4d5a1c5f03d4626c8d3bcf5f8d12eeaec20721397792b229eba1d93dafb7c3"/> <Ev source="ss:crates/speedyspec-transport-live/src/codec.rs#L27-L43" hash="77f82ba5857c29ab535cac8f985af2304d0bdd82d618d2fa9acd1dd550fcfb1a"/> <Ev source="ss:crates/speedyspec-transport-live/src/rest_map.rs#L6-L34" hash="c9680616991733b6df5602a3aa25fed7e4fc6c9029c2b213d3b5cb19ec4e6f95"/> <Ev test="speedyspec-transport-live::codec::broken_json_is_a_parse_error"/> <Ev test="speedyspec-transport-live::frame::undecodable_frames_answer_a_null_id_error"/> <Ev test="speedyspec-transport-live::resolve::unknown_routes_and_the_live_routes_are_not_found"/> <Ev test="speedyspec-transport-live::frame::a_404_outcome_maps_to_a_route_error"/> <Ev test="speedyspec-php-runtime::worker_live::a_batch_answers_what_rest_answers"/>
+
+**Limits and close codes.** The server enforces them; the app only answers. <Ev source="ss:crates/speedyspec-server-presentation/src/live_session.rs#L305-L318" hash="12251a5a14e9fc1b0602c9af46ad71ce6234d648e370e02fb39f82af119a3d43"/> <Ev source="ss:crates/speedyspec-server-presentation/src/live_session.rs#L355-L430" hash="292d6e2a75533e41a06fa14f19198c91bd199b647576cbd049215a079965f0a6"/>
+
+- A message over 1 MiB, in either direction, closes the connection with `1009`; a binary WebSocket message closes it with `1003`. <Ev test="speedyspec-server::live::oversized_closes_1009"/> <Ev test="speedyspec-server::live::binary_message_closes_1003"/> <Ev test="speedyspec-server::live::wt_oversized_closes_1009"/>
+- Back-pressure, not a queue: at most `max_in_flight` messages of one connection (4 by default, the server's `[live]` table) are being relayed or waiting for a worker; the server reads the next only when one finishes. Answers may come back out of order, so pair them by `id`. Over WebTransport each bidirectional stream carries one frame and its answer. <Ev test="speedyspec-server::live::in_flight_is_bounded"/> <Ev test="speedyspec-server::live::wt_concurrent_streams"/>
+- The server pings every 30 seconds; a connection with no traffic for 120 seconds closes with `1001`. <Ev test="speedyspec-server::live::idle_closes"/>
+- The app's answer to a frame decides the rest: 200 is sent back, 204 sends nothing, 401 closes the connection with `4401`, 403 with `4403`, and anything else (another status, a timeout, a crashed worker) with `1011`. A frame's own request answers 401 or 403 when WordPress's REST authentication refuses its credential, for example a bearer whose session ended after sign-out. <Ev test="speedyspec-server::live::answers_map_to_close_codes"/> <Ev test="speedyspec-server::live::logout_closes_4401"/> <Ev test="speedyspec-server::live::wt_logout_closes_4401"/>
+- When the server's generation drains (a restart or a release switch), every live connection closes with `1012` once its relays in flight have answered, and an upgrade arriving meanwhile is refused with 503 and `Retry-After: 1`. Reconnect. <Ev source="ss:crates/speedyspec-server-presentation/src/live_session.rs#L569-L576" hash="b6cd06f8b5fa6342f8dff50de3b9be3173e2a3682a0adb97b016c33636b9008c"/> <Ev test="speedyspec-server::live::drain_closes_1012"/> <Ev test="speedyspec-server::live::wt_drain_closes_1012"/>
+- A frame that is not JSON, or a call that fails, never ends the session: the worker serves the next frame. <Ev source="ss:crates/speedyspec-admin-live-e2e/tests/support/cases.rs#L166-L178" hash="8a75ea6bf2fe26f0c28f33bf3e659f9f7a17efdd3fe40488d4af91f3355baa2c"/>
+
+**The handshake.** The upgrade passes the same checks as any request on its mount (the mount's access check first), then the app answers the `GET /live` WordPress's REST authentication already ran on: a foreign `Origin` is 403 `ss_admin_live_origin`; an offer without `ss-jsonrpc.v1` is 400 `ss_admin_live_protocol`; otherwise 200 `{protocols, maxBatch, user}` (`user` 0 when signed out) with `X-SS-Live-Accept: ss-jsonrpc.v1` and `Cache-Control: no-store`. Only that answer upgrades; any other answer reaches the client as the refused upgrade's response. Signed-out sessions are allowed: each call then answers as REST does for a signed-out caller. <Ev source="ss:crates/speedyspec-admin-php/src/live.rs#L154-L243" hash="019e53a684fbae2c243199d8b6d8dd4fcbd8ca690c9a972daf3b668d6b9c9477"/> <Ev test="speedyspec-admin-php::live::the_protocol_is_required"/> <Ev test="speedyspec-admin-php::live::no_origin_and_no_user_is_a_signed_out_handshake"/> <Ev test="speedyspec-server::live::refused_handshake_is_relayed"/> <Ev test="speedyspec-server::live::access_check_runs_first"/> <Ev source="ss:crates/speedyspec-admin-live-e2e/tests/support/cases.rs#L48-L65" hash="53408864f12fa331c70d7cbd3ac6f057f17138d0c9cc99684ef74392c49b9c52"/>
+
+**Credentials.** Browsers cannot set `Authorization` on a WebSocket or a WebTransport session, so:
+
+- **Same site**: the admin's cookies go with the upgrade, and the `wp_rest` nonce goes in the URL, `…/ss-admin-api/v1/live?_wpnonce=<nonce>`, which every frame's `POST` repeats; without the nonce WordPress treats the cookie as signed out, as for any REST request.
+- **Any origin**: offer `bearer.<jwt>` beside `ss-jsonrpc.v1`, as a WebSocket subprotocol or a WebTransport protocol (`new WebSocket(url, ["ss-jsonrpc.v1", "bearer." + token])`). The server turns it into `Authorization: Bearer <jwt>` on the handshake and on every frame, never selects or echoes it (only `ss-jsonrpc.v1` comes back), never logs it, and it never goes in a URL. A bearer the session tokens refuse is answered at the upgrade with 401 `ss_admin_invalid_session`, so no connection opens.
+- **The origin**: a request with an `Origin` header must come from the site's own origin (that of `home_url( '/' )`) or one `SPEEDYSPEC_ADMIN_ORIGINS` allows; anything else is 403. Browsers apply no CORS to WebSocket, so this is the check against cross-site WebSocket hijacking. A client that sends no `Origin` (not a browser) is not checked.
+
+<Ev source="ss:crates/speedyspec-server-presentation/src/live_session.rs#L245-L268" hash="0f3bd6a6d8e668ef316ff3b6199e07ca0a7097e828db63d759ed683b047add7a"/> <Ev source="ss:crates/speedyspec-runtime-contract/src/live.rs#L47-L61" hash="8d70e18b57f5cb0a9c2994ee33a99ee7be5b950815ed8e31575042d16532ed7f"/> <Ev test="speedyspec-server::live::bearer_is_relayed_not_echoed"/> <Ev test="speedyspec-server::live::wt_bearer_is_relayed_not_echoed"/> <Ev test="speedyspec-server::live::client_live_headers_are_stripped"/> <Ev test="speedyspec-admin-php::live::a_foreign_origin_is_refused"/> <Ev test="speedyspec-admin-php::live::the_sites_own_and_an_allow_listed_origin_are_accepted"/> <Ev source="ss:crates/speedyspec-admin-live-e2e/tests/support/cases.rs#L116-L164" hash="2f89a7de3862c02a029f17c8341b21121004dc4a7cc70148b14843fa6421a4ad"/>
+
+**Re-checked per call.** The first call of a frame runs as whoever the frame's own WordPress authentication found. Before each later call, `SessionLiveGuard` checks the credential still names that user: a bearer through `SessionTokens::verify()` and `Authentication::session_active()`, the cookie through `Authentication::validate_logged_in()` on the `logged_in` cookie. A refusal answers that call and the rest of the frame `-32001`, never the old user's answer. A `Basic` application password is not re-checked between calls (asking would start a session); WordPress authenticates each frame by it again, so a revoked one is caught at the next frame. A signed-out frame stays signed out. With `Authentication` or `SessionTokens` unbound, every credential but none is refused. <Ev source="ss:crates/speedyspec-admin-php/src/live.rs#L45-L115" hash="ea8c79eccf2a033c5498495749e505338349f7113b22b3c561aee5795a765479"/> <Ev source="ss:crates/speedyspec-transport-live/src/frame.rs#L108-L126" hash="72418fddedab733a00198d2352be42df48af42148b6a3b02dac822e96c30e8dd"/> <Ev test="speedyspec-transport-live::frame::a_refusal_on_the_second_call_ends_the_rest_of_the_frame"/> <Ev test="speedyspec-transport-live::frame::a_single_call_is_not_rechecked"/> <Ev test="speedyspec-admin-php::live::bearer_recheck_follows_the_session"/> <Ev test="speedyspec-admin-php::live::cookie_recheck_names_the_user_by_the_logged_in_cookie"/> <Ev test="speedyspec-admin-php::live::basic_rides_on_the_frames_own_authentication"/> <Ev test="speedyspec-admin-php::live::unbound_ports_fail_closed"/>
+
+**JSON-RPC over plain HTTP.** `POST /live` is an ordinary admin route: any HTTP client may send a frame to it and gets the same answer, with the same authentication, CORS and batch limit. <Ev source="ss:crates/speedyspec-admin-live-e2e/tests/latency.rs#L94-L96" hash="c890b0be32d5d7063a2b4430234774a4fcc3167ffc78ba6e35215d9f68f9e771"/>
+
+### For plugin authors
+
+A frame is one PHP request, so whatever runs once per REST request runs once per frame. Each call in it is a REST dispatch, as WordPress's `batch/v1` runs each request of a batch: `rest_pre_dispatch`, `rest_request_before_callbacks`, the permission check, `rest_dispatch_request`, the handler and its hooks, `rest_request_after_callbacks`, `rest_post_dispatch` and `_fields` run for each call; the authentication step and `rest_pre_serve_request` do not, since the frame's own request already authenticated and nothing is served per call. The call's `WP_REST_Request` carries the frame's headers (`Authorization`, `Origin`, `X-SS-Admin-Base` and the rest), so a callback can tell a live call by `$request->get_header( 'x_ss_live' )`: `websocket` or `webtransport`, empty over REST. <Ev source="ss:crates/speedyspec-rest/src/server.rs#L25-L35" hash="e412723730008b31847c4594ac0580bda402ff9d2d82a715a9acc9fc9c6c404f"/> <Ev source="ss:crates/speedyspec-php-runtime/src/live.rs#L42-L67" hash="59b6802e865145193297cb807685dd5fb476011986a6f6ad5e2711f7715c2611"/> <Ev test="speedyspec-rest::batched::fields_filter_after_post_dispatch"/> <Ev test="speedyspec-rest::batched::no_authentication_and_no_pre_serve"/>
+
+The header says how a call arrived, nothing more: it is not a credential, and a plain HTTP client can send it, so never grant or refuse access by it. Use it for what a live call cannot carry. A call's body is a JSON object, so the upload routes find no file there; this answers a clear error instead:
+
+```php
+<?php
+function guide_uploads_need_rest( $result, $server, $request ) {
+	if ( null !== $result || '' === (string) $request->get_header( 'x_ss_live' ) ) {
+		return $result;
+	}
+	$upload_routes = array( '/ss-admin-api/v1/plugins/upload', '/ss-admin-api/v1/themes/upload' );
+	if ( ! in_array( $request->get_route(), $upload_routes, true ) ) {
+		return $result;
+	}
+	return new WP_Error(
+		'guide_upload_needs_rest',
+		__( 'Upload the package over REST.', 'guide' ),
+		array( 'status' => 400 )
+	);
+}
+add_filter( 'rest_pre_dispatch', 'guide_uploads_need_rest', 10, 3 );
+```
+
+Over live the call then answers `-32000` with `data.status` 400 and `data.code` `guide_upload_needs_rest`. The example needs a live session, which the guide's examples runner cannot open, so it is shown here rather than run.
+
+### Latency
+
+`speedyspec-admin-live-e2e`'s latency test times the same two calls over each transport through the real server to one `admin-api` worker: a release build, 50 warm-up calls then 1000 sequential ones per row, signed out (nothing binds `Authentication`), so every answer, REST or live, is the route's 401, checked each time. It is a measurement, not a gate. <Ev source="ss:crates/speedyspec-admin-live-e2e/tests/latency.rs#L1-L21" hash="41b438b7ec7aa45e1d83ef9052ed7306cadca3f2513a266e75398bb5332da439"/>
+
+| Case | Transport | p50 µs | p95 µs | p99 µs | mean µs |
+|------|-----------|-------:|-------:|-------:|--------:|
+| `router` | REST, HTTP/1.1 keep-alive | 3817 | 4222 | 4520 | 3837 |
+| `router` | REST, HTTP/3 | 3684 | 4524 | 4721 | 3814 |
+| `router` | JSON-RPC `POST /live`, HTTP/1.1 keep-alive | 3941 | 4686 | 5184 | 4066 |
+| `router` | WebSocket (HTTP/1.1) | 3859 | 4415 | 4669 | 3926 |
+| `router` | WebTransport (HTTP/3) | 3986 | 4887 | 5121 | 4137 |
+| `screen-preferences/dashboard` POST | REST, HTTP/1.1 keep-alive | 3728 | 4222 | 4463 | 3809 |
+| `screen-preferences/dashboard` POST | REST, HTTP/3 | 3712 | 4114 | 4285 | 3796 |
+| `screen-preferences/dashboard` POST | JSON-RPC `POST /live`, HTTP/1.1 keep-alive | 3932 | 4203 | 4507 | 3997 |
+| `screen-preferences/dashboard` POST | WebSocket (HTTP/1.1) | 3802 | 4112 | 4461 | 3863 |
+| `screen-preferences/dashboard` POST | WebTransport (HTTP/3) | 3824 | 4170 | 4541 | 3887 |
+
+Live is 1–8% slower than REST at p50 (40–300 µs). The cost is the JSON-RPC run inside the PHP request (decode, resolve, encode): the plain `POST /live` row has no relay at all and is as slow as WebSocket and WebTransport, so the server's relay adds nothing measurable. Runs vary by about 5%.
+
+### Patterns
+
+- **Ports and Adapters**: `LiveDispatch` and `LiveGuard` are ports; `RestLiveDispatch` (the REST server) and `SessionLiveGuard` (the users contracts) are adapters at the edge; on the server, `LiveEndpoint` is a port and `FastCgiLiveRelay` adapts it to the FastCGI pool.
+- **Front Controller**: `/live` is the one entry for every call of every transport, dispatched to the route each call names, as WordPress's `batch/v1` dispatches its requests.
+- **Template Method**: `FrameRun::run` (decode, limit, re-check, resolve, dispatch, map, encode); the server's relay loop (read, limit, relay, answer, close).
+- **Strategy**: the session kind on the server, `WsSession` (HTTP/1.1 or HTTP/2) or `WtSession` (HTTP/3), behind one `LiveSession`.
+- **Adapter**: `reply_for`, a route's REST answer to a JSON-RPC reply; `AdminHandshake`, the origin allow list to the handshake.
+- **Registry**: the admin `RouteRegistry` is the method table; `CallResolver` reads it, never copies it.
+- **Value Objects**: `RpcCall`, `RpcId`, `RpcReply`, `RpcError`, `Frame`, `ResolvedCall`, `LiveOutcome`, `LiveCredential` and `LiveSection`.
 
 ## In the runtime
 
@@ -242,7 +385,8 @@ The shell reaches every WordPress area through its contract, and an area nothing
 
 - **The settings routes** (phase 3): a page's `writes` are always empty, and `_wp_update_options_page()`'s `general` branch is not here yet.
 - **Multisite's network and user admins**: a classic screen of the network or user admin is not resolved yet.
-- **The journal and live updates**: the router's `features` is empty.
+- **The journal and server push**: `features` names only `live`; a live session answers calls, and the server pushes nothing on its own yet (revocations included: a session learns of a sign-out at its next frame).
+- **Signed-in live runs**: the end-to-end tests and the latency table run signed out, since nothing binds `Authentication` yet.
 - **Release preparation**: `speedyspec-admin-php`'s `prepare_release()` (which leaves the ported functions and `WP_Admin_Page_Redirect` out of a prepared release) has no caller in a release pipeline yet.
 
 ## The extension routes
@@ -396,7 +540,7 @@ A builder that prints has its output discarded; one that calls `wp_die()` answer
 
 ### Uploads: multipart, over REST only
 
-`plugins/upload` and `themes/upload` read the file PHP already parsed from a `multipart/form-data` request, `$_FILES['pluginzip']` or `$_FILES['themezip']` (a field sent as `name[]` is not a file), through the `RequestFiles` port, so the admin call itself does not change. The `credentials` object goes in the same form as `credentials[hostname]` and the rest, which PHP parses into an array. The upload routes are REST only: how the live transports carry a file is for phase 4 to decide. <Ev source="ss:crates/speedyspec-admin-php/src/extensions/files.rs#L12-L37" hash="70af38a969146cbab7b3ad9df4c3091b04df7bb2c59965916a03b27136fabebd"/> <Ev test="speedyspec-admin-php::extensions_edge::case_files"/> <Ev test="speedyspec-admin-extensions::uploads::missing_file_is_400_upload_missing"/> <Ev test="speedyspec-admin-extensions::uploads::operation_routes_declare_their_parameters"/>
+`plugins/upload` and `themes/upload` read the file PHP already parsed from a `multipart/form-data` request, `$_FILES['pluginzip']` or `$_FILES['themezip']` (a field sent as `name[]` is not a file), through the `RequestFiles` port, so the admin call itself does not change. The `credentials` object goes in the same form as `credentials[hostname]` and the rest, which PHP parses into an array. The upload routes are REST only: a live call's `body` is a JSON object, so a live call carries no file (see [For plugin authors](#for-plugin-authors) under Live transports). <Ev source="ss:crates/speedyspec-admin-php/src/extensions/files.rs#L12-L37" hash="70af38a969146cbab7b3ad9df4c3091b04df7bb2c59965916a03b27136fabebd"/> <Ev test="speedyspec-admin-php::extensions_edge::case_files"/> <Ev test="speedyspec-admin-extensions::uploads::missing_file_is_400_upload_missing"/> <Ev test="speedyspec-admin-extensions::uploads::operation_routes_declare_their_parameters"/>
 
 - **Stored before installed**: the `upgrader` area is checked before anything is stored (501 `upgrader` with nothing written); the package becomes a private `upgrader` attachment of the current user, cleaned up two hours later by `upgrader_scheduled_cleanup`, and is deleted once installed or once the install failed (200, the failure in `result`). <Ev test="speedyspec-admin-extensions::uploads::unbound_upgrader_is_501_before_storing"/> <Ev test="speedyspec-admin-extensions::uploads::installed_deletes_the_package"/> <Ev test="speedyspec-admin-extensions::uploads::failed_install_deletes_the_package_and_answers_200_failed"/>
 - **Only your own package**: `upload/{package}` with another user's package, a public attachment, an attachment without the `upgrader` context, an unknown id or `0` is 403 `package_forbidden`, "Please select a file", before anything is installed or deleted. <Ev test="speedyspec-admin-extensions::uploads::another_users_package_is_403"/> <Ev test="speedyspec-admin-extensions::uploads::public_attachment_is_403"/> <Ev test="speedyspec-admin-extensions::uploads::non_upgrader_attachment_is_403"/> <Ev test="speedyspec-admin-extensions::uploads::unknown_package_is_403"/> <Ev test="speedyspec-admin-extensions::uploads::package_zero_is_403"/>

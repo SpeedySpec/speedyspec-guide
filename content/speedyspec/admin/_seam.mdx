@@ -44,9 +44,10 @@ The REST namespace `ss-admin-api/v1` is served only by the admin API app (`SPEED
 - **Plugin screens:** `GET screens/{page}` runs a classic plugin page as `wp-admin/admin.php` does and answers its parts; `POST screens/{page}` posts its form to the page, to `options.php` or to `admin-post.php`. <Ev test="speedyspec-php-runtime::admin_api::plugin_screens_through_worker"/>
 - **Hosting anywhere:** the admin may be served from any origin on `SPEEDYSPEC_ADMIN_ORIGINS`; `X-SS-Admin-Base` moves `admin_url()` to it, CORS answers only those origins, and `admin-ajax.php`, `admin-post.php`, `async-upload.php`, `load-scripts.php` and `load-styles.php` stay on the site. <Ev source="ss:crates/speedyspec-admin-php/src/hosting.rs#L1-L9" hash="a1285b0de51b94a605a91d038c59b1871b65ae27333ceae52b0d3f8fdfcffb3d"/>
 - **The gate and the probes:** `/ss-admin-api/v1/gate/{site,session,changes}`, `/healthz`, `/readyz` and `/versionz` (filtered by `speedyspec_versionz`) at the app's root, named by the admin API app's release manifest; speedyspec-server fronts the app by default, and sample Nginx and Apache configs block `gate/changes`. <Ev source="ss:crates/speedyspec-admin-shell/src/gate.rs#L1-L16" hash="ba803046d87aa8f1ee94ebd3fc625535206b9cd159de64b164bbb25d6de3bf92"/>
+- **Live transports:** every route is also callable as JSON-RPC 2.0 over one WebSocket (HTTP/1.1 or HTTP/2) or WebTransport (HTTP/3) session at `{rest root}/ss-admin-api/v1/live`, relayed by speedyspec-server to the admin API's workers over FastCGI; the router's `features` names `live`, and REST stays the fallback. <Ev test="speedyspec-php-runtime::worker_live::every_route_answers_live_as_over_rest"/> <Ev test="speedyspec-admin-shell::router::features_name_live_while_the_live_route_is_registered"/>
 - **Contracts only:** sign-in, sessions, nonces, the admin user, the screen, scripts and a user's sites are reached through contracts nothing binds yet, so their routes answer `unavailable` or 501 `ss_admin_unavailable`.
 
-The whole API is on [the architecture page](/speedyspec/architecture/admin/).
+The whole API is on [the architecture page](/speedyspec/architecture/admin/), the live protocol under [Live transports](/speedyspec/architecture/admin/#live-transports).
 
 ## The extension routes
 

@@ -86,11 +86,15 @@ mysql: true
 # speedyspec-admin-rest. Phase 9 (extensions) serves the plugin, theme, package, file editor and filesystem
 # credentials routes from speedyspec-admin-extensions, plain Rust over contracts (plugins, themes, filesystem,
 # upgrader, updates, extension directory) whose PHP adapters live in speedyspec-admin-php; those contracts are the
-# plugins, theme, filesystem, app-upgrader, updates and extension-directory seams'. Phase 3 (settings) serves the
+# plugins, theme, filesystem, app-upgrader, updates and extension-directory seams'. The rest of wp-admin is
+# WordPress's PHP, so this seam stays unported. Phase 3 (settings) serves the
 # Settings screens from speedyspec-admin-settings, and the settings API's functions (template.php's seven, plugin.php's
 # three and wp_get_allowed_options()) are native in every worker, declared by speedyspec-wp-settings-php over the
-# Settings API seam's contracts. The rest of wp-admin is WordPress's PHP, so this seam stays unported.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-admin-settings]
+# Settings API seam's contracts. Phase 4 (live transports) answers every ss-admin-api/v1 route as
+# JSON-RPC 2.0 over WebSocket and WebTransport: the frame run in speedyspec-transport-live over the
+# speedyspec-live-contracts ports, the handshake and per-call check in speedyspec-admin-php, and the end-to-end tests
+# and latency table in speedyspec-admin-live-e2e (a development crate, like speedyspec-admin-parity).
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-settings]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
