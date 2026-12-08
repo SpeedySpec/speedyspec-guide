@@ -757,8 +757,8 @@ phase 4's live transports) and repinning to the squash merge re-derived every ci
   what each unbound area answers today. The admin seam page points to it.
 - **Contracts on other seams:** `PageChoices` and `PostFormats` (query), `TermChoices` (taxonomy), `SiteIcons` (media),
   `Avatars` (identity), `AvailableTranslations` (i18n) and `MySites::network_name()` (sites), all released with #79 (platform release #80) and unbound in the server.
-- **Re-pinning** from phase 4's pins (`8233f019`, `732ad1c6`, which both of these contain) re-pointed the citations
-  whose text moved unchanged, phase 3's changes to the worker and the shell among them.
+- **Re-pinning** from phase 4's pins (`8233f019`, `732ad1c6`) to the PR head `e8b392ca` re-pointed the citations whose
+  text moved unchanged, phase 3's changes to the worker and the shell among them; both are ancestors of the current pins.
 - **The final review's fixes (`2258c08d`) are documented:** the `$_POST` bridge posts `option_page`, `action=update` and
   (with a referer) `_wp_http_referer`, `$_REQUEST` is `array_merge( $_GET, $_POST )`, values are strings, and a `legacy`
   pair named like a field is not posted; the fast path is left for any callback on the options' write hooks

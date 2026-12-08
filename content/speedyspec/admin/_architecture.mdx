@@ -207,7 +207,7 @@ max_in_flight = 4
 
 Behind the sample Nginx and Apache fronts, `POST /live` still answers JSON-RPC over plain HTTP, but there are no live sessions: the WebSocket and WebTransport mounts, the handshake and the relay are speedyspec-server's.
 
-**Another front** works too: the sample [Nginx](https://github.com/SpeedySpec/speedyspec-server/blob/fecaa8abdae4400ef74091de792e1e70c5a0dc73/examples/admin-api/nginx.conf) and [Apache HTTPD 2.4](https://github.com/SpeedySpec/speedyspec-server/blob/fecaa8abdae4400ef74091de792e1e70c5a0dc73/examples/admin-api/apache-httpd.conf) configs put the app behind the worker's FastCGI socket:
+**Another front** works too: the sample [Nginx](https://github.com/SpeedySpec/speedyspec-server/blob/5031f96be0ab757a5b841f7b350518a8fde71675/examples/admin-api/nginx.conf) and [Apache HTTPD 2.4](https://github.com/SpeedySpec/speedyspec-server/blob/5031f96be0ab757a5b841f7b350518a8fde71675/examples/admin-api/apache-httpd.conf) configs put the app behind the worker's FastCGI socket:
 
 - the gate's endpoints and the probes at the root, and `/wp-json/`, go to the front controller with `REQUEST_URI` as sent, since the gate matches the raw path; only `index.php` runs, any other `.php` is 404;
 - `/ss-admin-api/v1/gate/changes` (and with a trailing `/`) is answered 404 by the front itself, never forwarded: behind another front there is no gate caller, and the endpoint is the server's alone. PHP answers it 404 too whenever `REMOTE_ADDR` is set, as it always is behind Nginx or Apache: two locks;
@@ -383,7 +383,7 @@ The shell reaches every WordPress area through its contract, and an area nothing
 
 ## Not done yet
 
-- **The settings routes** (phase 3): a page's `writes` are always empty, and `_wp_update_options_page()`'s `general` branch is not here yet.
+- **A page's `writes`**: `register_admin_page()` leaves them empty, and no route reads them; the settings routes (phase 3) save through their own operations, `_wp_update_options_page()`'s `general` branch included.
 - **Multisite's network and user admins**: a classic screen of the network or user admin is not resolved yet.
 - **The journal and server push**: `features` names only `live`; a live session answers calls, and the server pushes nothing on its own yet (revocations included: a session learns of a sign-out at its next frame).
 - **Signed-in live runs**: the end-to-end tests and the latency table run signed out, since nothing binds `Authentication` yet.

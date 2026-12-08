@@ -26,6 +26,6 @@ A registration lasts one request: the registry is emptied when the request ends,
 
 ## Not done yet
 
-- A page's `writes` are always empty: the settings routes that read them are phase 3. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L347-L365" hash="16d9856f283d1b855ce0068894dc7e1110afee5542adaec8ed6ad3ecdee56f6f"/>
+- A page's `writes` are always empty, and no route reads them: the settings routes save through their own operations, not a registered page's writes. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L347-L365" hash="16d9856f283d1b855ce0068894dc7e1110afee5542adaec8ed6ad3ecdee56f6f"/>
 
 How the registry and the menu are built is on [the architecture page](/speedyspec/architecture/admin/).
