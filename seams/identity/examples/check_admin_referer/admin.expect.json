@@ -2,7 +2,7 @@
  "sides": [
   "wordpress"
  ],
- "output": "save: 1\n",
- "return": "1",
+ "output": "save: 1\nsave: false\n",
+ "return": "array (\n  0 => 1,\n  1 => \n  array (\n    0 => 'The link you followed has expired.',\n    1 => 403,\n  ),\n)",
  "error": null
 }

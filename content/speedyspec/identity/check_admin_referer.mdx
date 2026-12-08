@@ -11,6 +11,6 @@ In RC2's order: `_doing_it_wrong()` (version `3.2.0`) for the int `-1`; `admin_u
 
 A `die` reached this way ends the request as RC2's does: nothing after the call runs, and shutdown functions and destructors still get every error PHP raises. <Ev test="speedyspec-wp-users-php::keys_nonces::main"/>
 
-The example runs on the WordPress side only: the runtime side has no master key, so its nonces never verify (see [wp_verify_nonce()](/speedyspec/identity/wp_verify_nonce/)).
+The example runs on the WordPress side only: the guide runner's bare runtime has no translation functions, and the nonce reaches `wp_salt()`, which translates its default phrase.
 
 **Verified against WordPress 7.2-RC2** by the `compat/users-keys` replay through the natives and WordPress's own `Tests_Auth`. <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
