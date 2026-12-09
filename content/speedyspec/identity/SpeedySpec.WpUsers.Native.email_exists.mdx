@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\email_exists"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [email_exists()](/speedyspec/identity/email_exists/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L117-L120" hash="09a42b4991d23ad60f9189ee287bd736a4afd94d880783481e8437d295dfb249"/>
+Used by SpeedySpec's PHP [email_exists()](/speedyspec/identity/email_exists/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L129-L132" hash="09a42b4991d23ad60f9189ee287bd736a4afd94d880783481e8437d295dfb249"/>
 
 `email_exists( $email )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L104-L106" hash="3d0564cc2fe166721cfe0323b5fcb5befd117e1f77bebd5c3e8ae62b8405c4c2"/>
 

@@ -3,8 +3,8 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\check_ajax_referer"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [check_ajax_referer()](/speedyspec/identity/check_ajax_referer/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L42-L45" hash="637873515066f4fcbec5b46bb0189ef4dfae099196ef7159f9319c6f63b8c989"/>
+Used by SpeedySpec's PHP [check_ajax_referer()](/speedyspec/identity/check_ajax_referer/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L30-L33" hash="637873515066f4fcbec5b46bb0189ef4dfae099196ef7159f9319c6f63b8c989"/>
 
-`check_ajax_referer( $action, $query_arg, $stop )`: calls the `AjaxRefererCheck` bound at `SpeedySpec\WpUsers\AjaxRefererCheck` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L429-L434" hash="5c19fec5350cb07af3513c1265d769f9aac3155e0ae6d88b45140c920bb520a1"/>
+`check_ajax_referer( $action, $query_arg, $stop )`: calls the `AjaxRefererCheck` bound at `SpeedySpec\WpUsers\AjaxRefererCheck` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L497-L502" hash="5c19fec5350cb07af3513c1265d769f9aac3155e0ae6d88b45140c920bb520a1"/>
 
-An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L379-L383" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>
+An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L447-L451" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

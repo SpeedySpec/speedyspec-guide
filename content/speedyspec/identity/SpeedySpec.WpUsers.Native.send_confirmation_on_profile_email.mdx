@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\send_confirmation_on_profile_emai
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [send_confirmation_on_profile_email()](/speedyspec/identity/send_confirmation_on_profile_email/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L161-L164" hash="9293914965db20f5d93af3638bc20b8fe35f82f5b4eea7696cc42e177767dd1a"/>
+Used by SpeedySpec's PHP [send_confirmation_on_profile_email()](/speedyspec/identity/send_confirmation_on_profile_email/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L173-L176" hash="9293914965db20f5d93af3638bc20b8fe35f82f5b4eea7696cc42e177767dd1a"/>
 
 `send_confirmation_on_profile_email( $user_id = 0 )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L124-L131" hash="a5f5887eb95da1e345d038deaae6be04e1156ca06e02545eef0989309b488b65"/>
 

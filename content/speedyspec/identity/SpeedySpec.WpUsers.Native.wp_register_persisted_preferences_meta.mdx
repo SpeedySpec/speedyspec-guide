@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_register_persisted_preferences
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [wp_register_persisted_preferences_meta()](/speedyspec/identity/wp_register_persisted_preferences_meta/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L171-L174" hash="9daa264fd8b7d56f5b43a36544a5b839ae8f404e77e785b83bb78d205353a85b"/>
+Used by SpeedySpec's PHP [wp_register_persisted_preferences_meta()](/speedyspec/identity/wp_register_persisted_preferences_meta/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L183-L186" hash="9daa264fd8b7d56f5b43a36544a5b839ae8f404e77e785b83bb78d205353a85b"/>
 
 `wp_register_persisted_preferences_meta()`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L252-L259" hash="e538a1eeb501712bd508f49bea3f9e2948402c0e0d13d4d367574fdec29260e6"/>
 

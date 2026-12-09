@@ -783,7 +783,8 @@ phase 4's live transports) and repinning to the squash merge re-derived every ci
 
 ## Keys and nonces, native (2026-12-08)
 
-speedyspec-server `4fbb97be` (main after #217, phase 6 of the users port, and #218, #213 and #228, which the guide
+speedyspec-server `906e86a9` (SpeedySpec/speedyspec-server#229, the phase's final-review fixes, on main after #217)
+is the pin; the pages were written at `4fbb97be` (main after #217, phase 6 of the users port, and #218, #213 and #228, which the guide
 already documents) makes pluggable.php's `wp_salt()`, `wp_hash()`, `wp_nonce_tick()`, `wp_create_nonce()`,
 `wp_verify_nonce()`, `check_admin_referer()` and `check_ajax_referer()` native. speedyspec-platform stays at `732ad1c6`,
 the release of speedyspec-secrets-contracts 0.2.0 (`SecretsStore`) and speedyspec-wp-users-contracts 0.6.0 (the keys
@@ -794,8 +795,8 @@ and nonces ports).
   `check_ajax_referer`), their WordPress pages and their examples. Each has a SpeedySpec page with its verdict, citing
   the `compat/users-keys` replay (11 scenarios and 426 steps on a single site, as many on multisite), the rules' and the
   PHP area's tests, WordPress's `Tests_Auth`, `Tests_Functions_wpHash` and `Tests_Pluggable_Signatures`, and the
-  runtime's `users_keys_declared` and `users_keys_fail_closed`. The seven natives, `keys.php`'s three helpers, the eleven
-  port twins (`Die`'s PHP interface is `Stops`) and the new `Constants::value()`, `Sites::current_network_id()` and
+  runtime's `users_keys_declared` and `users_keys_fail_closed`. The seven natives, `keys.php`'s `stop()` and `user-write.php`'s
+  `request_value()` and `constant_value()`, the eleven port twins (`Die`'s PHP interface is `Stops`) and the new `Constants::value()`, `Sites::current_network_id()` and
   `RequestValues::request()` are listed in the seam and have pages.
 - **Where the keys come from** (on `wp_salt()`'s page): the constants WordPress accepts, the secret
   `speedyspec.salt.{scheme}_{type}` (network scope on multisite, site scope otherwise), a one-time import of WordPress's
@@ -810,3 +811,11 @@ and nonces ports).
 - **The runner** follows the pin: `speedyspec-wp-privacy-contracts` in its workspace list, `database.rs` and `live.rs`
   copied again, and the People routes (`users_ports`, `privacy_ports`) and the live routes' hub wired as the worker
   wires them.
+- **The final review's fixes (#229) are documented:** `Keys::available()` computes the uncached schemes without the
+  `salt` filter (`ensure`) and answers true when PHP has rebound `SaltSource`; `SpeedySpec\WpUsers\Native\engine_error()`
+  is private to the area (any other call throws `Error`); `request_value()` and `constant_value()` moved to
+  `user-write.php`, leaving `keys.php` only `stop()`; the replay's breaks are scoped to `options` and `option_hooks`,
+  with `random_password` normalised in the log instead of broken.
+- **Merging `main` and repinning to `906e86a9`** (platform `2ec1037c`, from `main`): the admin-lane conflicts took
+  `main`'s side, `generated/`'s hand-added entries of both branches were kept, 190 citations whose text only moved were
+  re-pointed, and the 9 whose text changed (all in the users crates, from #229) were re-read.

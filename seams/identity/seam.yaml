@@ -165,7 +165,7 @@ crates:
 # write hooks are already this seam's. Phase 6 claims pluggable.php's seven key and nonce functions and the six hooks
 # they fire (salt, nonce_life, nonce_user_logged_out, wp_verify_nonce_failed, check_admin_referer and
 # check_ajax_referer) from the support seam, with their pages and examples, and adds the seven key natives, keys.php's
-# three helpers, the eleven key port twins (Die's PHP interface is Stops, since PHP reserves die) and the new Constants,
+# stop() and user-write.php's request_value() and constant_value(), the eleven key port twins (Die's PHP interface is Stops, since PHP reserves die) and the new Constants,
 # Sites and RequestValues methods.
 symbols:
   - "function:wp_salt"

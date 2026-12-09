@@ -3,8 +3,8 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_salt"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [wp_salt()](/speedyspec/identity/wp_salt/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L62-L65" hash="ed08ee9761d1cefeab0d5186e103d049344107c328f619c587304f2a95d304ef"/>
+Used by SpeedySpec's PHP [wp_salt()](/speedyspec/identity/wp_salt/) to reach the native keys and nonces; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L50-L53" hash="ed08ee9761d1cefeab0d5186e103d049344107c328f619c587304f2a95d304ef"/>
 
-`wp_salt( $scheme )`: calls the `SaltSource` bound at `SpeedySpec\WpUsers\SaltSource` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L395-L398" hash="8244279dc4cf2edb3bb39e1edb4163d957716d5bdc2f972c6a90077deffaca2c"/>
+`wp_salt( $scheme )`: calls the `SaltSource` bound at `SpeedySpec\WpUsers\SaltSource` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L463-L466" hash="8244279dc4cf2edb3bb39e1edb4163d957716d5bdc2f972c6a90077deffaca2c"/>
 
-An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L379-L383" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>
+An exception a callback or a port throws reaches the caller as the same object; while PHP's `die` unwinds, the native throws nothing over it. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L447-L451" hash="7421b3a6fa713b24638a19ec775a72964daa9fd3d83c6297b66d75207813f80b"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>
