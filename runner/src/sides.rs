@@ -244,6 +244,7 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     // a database: they answer 501 `posts` then), as the worker builds them.
     let users_ports: speedyspec_admin_users::UsersPortsFactory = {
         let admin = admin.clone();
+        // The same identity as the shell's: the users key's, else `user_can()` through PHP.
         let identity: Rc<dyn speedyspec_operation_contracts::Identity> =
             Rc::new(speedyspec_wp_users_php::IdentityProxy::new(
                 &container,
@@ -254,11 +255,13 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     };
     let privacy_ports: speedyspec_admin_privacy::PrivacyPortsFactory = {
         let admin = admin.clone();
+        // The same identity as the shell's: the users key's, else `user_can()` through PHP.
         let identity: Rc<dyn speedyspec_operation_contracts::Identity> =
             Rc::new(speedyspec_wp_users_php::IdentityProxy::new(
                 &container,
                 Rc::new(speedyspec_operation_php::PhpIdentity::new()),
             ));
+        // The posts area is the database's: without one, the privacy routes that read a post answer 501 `posts`.
         let (posts, post_writes): (Option<Rc<dyn speedyspec_wp_posts_contracts::Posts>>, _) =
             match &database {
                 Some(database) => (
@@ -325,6 +328,37 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
             admin_operations.push(operation.spec);
         }
     }
+    // The settings screens' routes, over the shell's ports and the settings areas' ports, resolved for each request.
+    // Registered in every app, as the worker registers them: the transport serves `ss-admin-api/v1` only where
+    // `serves_admin`, so elsewhere they change nothing.
+    let settings_ports: speedyspec_admin_settings::SettingsPortsFactory = {
+        let admin = admin.clone();
+        let shell_ports = shell_ports.clone();
+        let hooks: Rc<dyn speedyspec_wp_hooks_contracts::HookApi> = hook_api.clone();
+        Rc::new(move || admin.settings_ports(shell_ports(), hooks.clone()))
+    };
+    admin.add_registrar(speedyspec_admin_settings::settings_registrar(
+        settings_ports.clone(),
+    ));
+    for operation in speedyspec_admin_settings::settings_operations(settings_ports) {
+        crate::admin_operations::bind_admin_operation(
+            &container,
+            operation.spec.name.as_str(),
+            operation.route,
+            Rc::new(speedyspec_admin_rest::PlainAsOperation(operation.handler)),
+        );
+        admin_operations.push(operation.spec);
+    }
+    // The settings screens' option rows read the native database; without one they stay unbound.
+    if let Some(database) = &database {
+        let rows: Rc<dyn speedyspec_wp_settings_contracts::OptionRows> = Rc::new(
+            speedyspec_wp_settings::SqlOptionRows::new(database.wpdb.clone()),
+        );
+        container.bind_port::<dyn speedyspec_wp_settings_contracts::OptionRows>(
+            speedyspec_wp_settings_contracts::keys::OPTION_ROWS,
+            move |_, _| Ok(rows.clone()),
+        );
+    }
     // The gate's endpoints, in the admin API app only. The runner serves no HTTP, so the worker's preflight and probe
     // answers before PHP have nothing to answer here.
     // The live routes (`GET` and `POST /live`), in the admin API app only, their calls dispatched through the REST
@@ -334,6 +368,7 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         admin.add_registrar(crate::live::live_registrar(
             &container,
             admin.routes(),
+            // A live call's `params.site` may name `hub`, this installation's id when it is a hub.
             admin.hub_installation().map(|id| id.to_string()),
             rest_slot.clone(),
             cors.origins.clone(),
@@ -358,6 +393,11 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     areas.push(Rc::new(password));
     areas.push(Rc::new(text_diff));
     areas.push(Rc::new(media));
+    // The settings API (`add_settings_section()` and the rest), its ports bound for the admin API's settings routes.
+    let settings =
+        speedyspec_wp_settings_php::SettingsArea::new(hook_api.clone(), container.clone());
+    settings.bind_defaults();
+    areas.push(Rc::new(settings));
     Ok((areas, database))
 }
 

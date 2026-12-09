@@ -8,7 +8,7 @@ differences:
 
 ## Behaviour
 
-Native since phase 1 of the admin API: WordPress's `menu_page_url()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+Native since phase 1 of the admin API: WordPress's `menu_page_url()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L10-L31" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
 
 As WordPress's: for a slug in `$_parent_pages`, `admin_url()` of `add_query_arg( 'page', $menu_slug, $parent_slug )` when the page has a parent that is not itself in `$_parent_pages`, else of `admin.php?page=<slug>`; for any other slug an empty string. The URL goes through `esc_url()`, is printed when `$display` is true (the default), and is returned. <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L368-L399" hash="8925ff459dc7cddce6e407a0b62e88306e172acd6e51ebf08dd031cb3ed91bb5"/>
 

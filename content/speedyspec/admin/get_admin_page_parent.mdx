@@ -8,7 +8,7 @@ differences:
 
 ## Behaviour
 
-Native since phase 1 of the admin API: WordPress's `get_admin_page_parent()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+Native since phase 1 of the admin API: WordPress's `get_admin_page_parent()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L10-L31" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
 
 As WordPress's: a `$parent_page` other than empty, `'0'` or `admin.php` is mapped through `$_wp_real_parent_file`. Otherwise it reads `$pagenow`, `$typenow` and `$plugin_page` against `$menu`, `$_wp_menu_nopriv`, `$_wp_submenu_nopriv` and `$submenu`, in WordPress's order, sets `$parent_file` to what it finds, and returns it, or an empty string. <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L53-L119" hash="b9adbd9bb381f099269205a3a4624e089d6524235e9afd7cab5a4fa31efc8e5f"/>
 

@@ -8,7 +8,7 @@ differences:
 
 ## Behaviour
 
-Native since phase 1 of the admin API: WordPress's `remove_submenu_page()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L8-L29" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
+Native since phase 1 of the admin API: WordPress's `remove_submenu_page()` from `wp-admin/includes/plugin.php`, declared by the admin area (`speedyspec-admin-php`), which the prepared release's `plugin.php` no longer declares. <Ev source="ss:crates/speedyspec-admin-php/src/release.rs#L10-L31" hash="a6096dcedbd62e9fa040f83c021bc0a6419e521da595689bbe629763f1f52114"/> <Ev test="speedyspec-admin-php::release::prepared_release_has_no_ported_functions"/>
 
 As WordPress's: `false` when `$submenu[ $menu_slug ]` is not set; else removes the first item whose slug is `$submenu_slug` and returns it, or returns `false`. <Ev source="ss:crates/speedyspec-admin-php/src/menu_functions.rs#L352-L366" hash="0781d2704c8da28608294e8996f60ddcc859412f58c8a52dc15bf9f0fd0cbbaa"/>
 

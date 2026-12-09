@@ -122,6 +122,33 @@ fn a_pushed_area_is_read() {
     );
 }
 
+/// rustfmt moves a long binding's value to the next line (`let settings =\n    path::Type::new(…);`): the pushed
+/// variable is still read, and so are the wiring calls on it.
+#[test]
+fn a_binding_whose_value_is_on_the_next_line_is_read() {
+    let w = worker(
+        BASE,
+        "let settings =\n        speedyspec_wp_settings_php::SettingsArea::new(hook_api.clone());\n        settings.bind_defaults();",
+        "areas.push(Rc::new(settings));",
+    );
+    assert_eq!(
+        check(&w, DATABASE_OK, SIDES_OK),
+        vec!["SettingsArea".to_string()]
+    );
+    let sides = format!(
+        "{SIDES_OK}\nfn more() {{ let settings =\n    SettingsArea::new(hook_api.clone());\n    areas.push(Rc::new(settings)); }}"
+    );
+    assert_eq!(
+        check(&w, DATABASE_OK, &sides),
+        vec!["SettingsArea.bind_defaults".to_string()]
+    );
+    let sides = sides.replace(
+        "areas.push(Rc::new(settings));",
+        "settings.bind_defaults();\n    areas.push(Rc::new(settings));",
+    );
+    assert_eq!(check(&w, DATABASE_OK, &sides), Vec::<String>::new());
+}
+
 #[test]
 fn a_pushed_entry_it_cannot_read_is_a_failure() {
     let w = worker(BASE, "", "areas.push(make_area());");
