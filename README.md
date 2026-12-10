@@ -835,3 +835,9 @@ SpeedySpec/speedyspec-platform#67, which the platform pin `2ec1037c` contains.
   retention, the migrate path (`/ss-admin-api/v1/migrate`) and fronting it, the container keys, and the patterns as
   built (Command, Template Method, Unit of Work, Repository and Data Mapper, Strategy, Registry, Memento, Context
   Object, Factory, Chain of Responsibility). The seam page points to it.
+- **Re-pinning from `906e86a9` to `d9e21541`** re-pointed the 112 citations whose text only moved and re-read the 69
+  whose text changed. Six sentences changed to match the code: the router's `features` now include `journal`; a
+  connected installation's worker (`admin-api-member`) also serves `ss-admin-api/v1` and the journal; the release
+  manifest's `switch` and the internal migrate path; purging covers `refused` and stale `applying` rows; and
+  `SPEEDYSPEC_SECRETS_KEY_GENERATE=never`. Four renamed tests are cited by their new names. `guide validate --offline`
+  passes.
