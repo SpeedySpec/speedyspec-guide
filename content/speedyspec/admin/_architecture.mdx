@@ -1028,7 +1028,7 @@ Most of the WordPress areas under these routes (post editing, the screen, attach
 - **`speedyspec-admin-posts`**, **`speedyspec-admin-media`**, **`speedyspec-admin-terms`**, **`speedyspec-admin-comments`**, **`speedyspec-admin-links`** and **`speedyspec-admin-dashboard`**: one crate per area. Each exports `<area>_registrar( ports )`, which registers its routes at the start of every request, and `<area>_operations( ports )`, the routes that fire hooks of their own as operations for the runtime to bind. They depend inward only: on the contracts crates, `speedyspec-admin`, the shell's error helpers and `speedyspec-admin-content`, never on PHP or another seam's implementation. <Ev source="ss:crates/speedyspec-admin-posts/README.md#L1-L20" hash="842c81295a38ade3a60413f20251e1bb48bcbea7fd9b4287aa92d95298e04b14"/> <Ev source="ss:crates/speedyspec-admin-media/README.md#L1-L12" hash="224abfc9cf95815593a926314fa1147d65c556d294119504b9bc8be726b146a6"/> <Ev source="ss:crates/speedyspec-admin-terms/README.md#L1-L21" hash="7ff919110d52506ede5a7253bcbb2afd6a3fb0f8e7c0a59f7d5df3f59b151770"/> <Ev source="ss:crates/speedyspec-admin-comments/README.md#L1-L23" hash="8d210acc202669717cfad0208ac4b3ed9037c8580e7074a5eeb0668ba5ceaff8"/> <Ev source="ss:crates/speedyspec-admin-links/README.md#L1-L27" hash="e046993d519a1aae0e74d13748cbfb33456c320c63bf44b7f1dedea6f9472659"/> <Ev source="ss:crates/speedyspec-admin-dashboard/README.md#L1-L32" hash="d091e38162116010c4c8f49373945dcec41db0b66babc0008f83c34196224025"/>
 - **`speedyspec-admin-content-testing`**: the fakes the areas' tests share; a dev-dependency only. <Ev source="ss:crates/speedyspec-admin-content-testing/README.md#L1-L4" hash="916e4fa51e4e27e2d68a3cf4ae0db6b4601228ee179726204ab9a21a2a69eb9e"/>
 - **`speedyspec-admin-php`** gains the PHP edge: `PhpContentHelpers` (the WordPress helpers the routes still call), `PhpContentAnswerBuilders` (the answer builder filters), `PhpDieCapture` (`wp_die()` as an error) and `AdminArea::content_ports()`, which resolves every area port from the container at its contract's key. <Ev source="ss:crates/speedyspec-admin-php/src/content.rs#L1-L12" hash="fd77b8d983658f326ac18459c2e377a3b2ee56c1db0f07c1209918125ee3a376"/> <Ev source="ss:crates/speedyspec-admin-php/src/answers.rs#L1-L15" hash="4f47c094a914249d544782ba8deb1fc45f4abfce0c371381592f03ece65259e0"/>
-- **The runtime** mounts every area in the admin API worker (`content.rs`): each registrar is added to the admin area and each operation bound as the shell's are, over one ports factory sharing the shell's identity, options and metadata. The posts area's read port is bound at `POSTS` beside its writes, so with a database the routes read posts natively. <Ev source="ss:crates/speedyspec-php-runtime/src/content.rs#L83-L106" hash="257ceab13ad0d87e1fddd7d7aad74696d0b54d155697551a90f657332cd0163f"/> <Ev test="speedyspec-php-runtime::content_bindings::posts_ports_bound_with_a_database"/>
+- **The runtime** mounts every area in the admin API worker (`content.rs`): each registrar is added to the admin area and each operation bound as the shell's are, over one ports factory sharing the shell's identity, options and metadata. <Ev source="ss:crates/speedyspec-php-runtime/src/content.rs#L83-L106" hash="257ceab13ad0d87e1fddd7d7aad74696d0b54d155697551a90f657332cd0163f"/> The posts area's read port is bound at `POSTS` beside its writes, so with a database the routes read posts natively. <Ev source="ss:crates/speedyspec-php-runtime/src/database.rs#L146-L148" hash="bdae55b1c8db4b7f72f071a0807b43614f18a3a8687f2dbcb20d2468c268d54b"/> <Ev test="speedyspec-php-runtime::content_bindings::posts_ports_bound_with_a_database"/>
 
 The new contracts live on their own seams: [List tables](/speedyspec/list-tables/), [Comments](/speedyspec/comments/), [Links](/speedyspec/links/) and [Dashboard](/speedyspec/dashboard/), and, on existing seams, post editing on the [Query seam](/speedyspec/architecture/query/), terms on the [Taxonomies seam](/speedyspec/architecture/taxonomy/) and attachments and uploads on the [Media seam](/speedyspec/architecture/media/). The admin contracts gain the answer builders, the die capture and the bulk handlers, below.
 
@@ -1179,11 +1179,12 @@ function guide_acme_post_answer( $args ) {
 	if ( ! $post ) {
 		return array();
 	}
+	$status = get_post_status_object( get_post_status( $post ) );
 	return array(
 		'acmeCard' => array(
 			'id'     => $post_id,
 			'title'  => esc_html( get_the_title( $post ) ),
-			'status' => esc_html( get_post_status_object( get_post_status( $post ) )->label ),
+			'status' => $status ? esc_html( $status->label ) : esc_html__( 'Unknown', 'guide-acme' ),
 			'label'  => esc_html__( 'Saved', 'guide-acme' ),
 		),
 	);
@@ -1267,7 +1268,7 @@ Stock `wp-admin/v1` in Docker against an `ss-admin-api` worker over FastCGI, on 
 
 | Area | Route | Stock warm | Stock cold | ss warm | ss cold | Ratio |
 |---|---|---|---|---|---|---|
-| posts | POST posts/find | 16.41 / 18.63 | 636.7 | 28.16 / 31.79 | 73.6 | 1.72 |
+| posts | GET posts/find | 16.41 / 18.63 | 636.7 | 28.16 / 31.79 | 73.6 | 1.72 |
 | posts | GET posts/locks | 16.53 / 19.48 | 648.9 | unavailable (post-editing) | — | — |
 | posts | POST posts/bulk, no action | 14.64 / 16.05 | 655.5 | 22.77 / 25.42 | 75.5 | 1.56 |
 | posts | POST posts/17/untrash | 20.12 / 22.36 | 649.4 | 30.45 / 34.07 | 77.8 | 1.51 |
@@ -1280,7 +1281,7 @@ Stock `wp-admin/v1` in Docker against an `ss-admin-api` worker over FastCGI, on 
 | comments | POST comments/bulk, -1 | 15.71 / 17.93 | 680.97 | 24.35 / 27.17 | 76.62 | 1.55 |
 | comments | POST comments/3/status, approve | 19.25 / 22.33 | 690.37 | unavailable (comments) | — | — |
 | links | POST links/bulk, no ids | 15.81 / 18.69 | 679.45 | 24.45 / 26.82 | 75.96 | 1.55 |
-| links | GET links/categories | 18.80 / 20.87 | 681.86 | unavailable (terms) | — | — |
+| links | POST links/categories | 18.80 / 20.87 | 681.86 | unavailable (terms) | — | — |
 | dashboard | GET dashboard, signed out (401) | 14.48 / 15.67 | 619.15 | 21.98 / 25.05 | 74.58 | 1.52 |
 | dashboard | POST dashboard/quick-draft, signed out (401) | 14.85 / 16.28 | 623.54 | 22.88 / 24.70 | 74.45 | 1.54 |
 | dashboard | GET dashboard/events, signed out (401) | 14.51 / 16.77 | 632.18 | 22.49 / 24.18 | 68.39 | 1.55 |
@@ -1296,7 +1297,7 @@ The Dashboard's bench also times its pure Rust parts in process, over the shared
 
 1. **The SpeedySpec side is not production.** It is the parity replay's stand-in front controller, which reads and strips files on every request; stock is a real WordPress boot with cookie and nonce auth. Most of the warm gap is that stand-in's overhead, so these are not production numbers.
 2. **Cold is not like for like.** For stock it is a php-fpm restart plus a boot; for SpeedySpec it is the time from spawn to the first answer, with the binary already cached.
-3. **Marks.** "unavailable" means SpeedySpec answers 501 for an area not bound in the worker yet, and is not timed. "PARTIAL" means it answers the unbound default (the frame, the enter-city view, the defaults with `unavailable`), so the two sides do different work and no ratio is given.
+3. **Marks.** "unavailable" means SpeedySpec answers 501, or answers only `unavailable`, for an area not bound in the worker yet, so that side is not timed. "PARTIAL" means it answers the unbound default (the frame, the enter-city view, the defaults with `unavailable`), so the two sides do different work and no ratio is given.
 4. **The Dashboard runs load the HTTP stub.** Both sides load the Dashboard HTTP stub plugin on every request. Stock's warm events and news rows are cache hits after the first sample; the SpeedySpec news row is a cache hit only when a stock run has stored the transient first.
 5. **Signed-in rows come later.** They join once their areas (`post-editing`, `screen`, `terms`, `comments`, `list-tables`, `dashboard`, `community-events`, `feeds`) and `Authentication` are bound in the worker.
 
