@@ -928,6 +928,10 @@ SpeedySpec/speedyspec-platform#86).
   taxonomy 0.3.0, the list tables, comments, links and Dashboard contracts 0.1.0, journal and live 0.1.1). The content
   registration in `worker.rs` is not mirrored, so examples do not reach the content routes. `bun run runner:test`
   passes.
+- **Root-relative URLs** (2026-12-10, superseding phase 2's Ruling R5): the admin page's hosting list says the classic
+  captures' asset URLs, `ajaxurl` and the router's import map are root-relative on the site's origin with no admin
+  base, a refused one or a same-origin one, and stay absolute with a base on another origin or when `site_url()` has no
+  origin; `admin_url()` is unchanged (server commit `72a4e328`, in #261).
 - **Re-pinning** from `39e2865a`/`2169659c` (main) and `5c15be91`/`fb958b3f` (this branch's first pins) re-pointed 146
   source citations: 106 kept their text and only moved, and the 40 whose text changed were re-read and re-hashed. Three
   sentences changed to match the code: a plugin's bulk handler `WP_Error` is a fatal on the posts, media, comments and
