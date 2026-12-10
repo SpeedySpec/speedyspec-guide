@@ -1,0 +1,12 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\engine_error"
+verdict: new-in-speedyspec
+---
+
+Used by the users area's `Notices` adapter to raise a PHP warning, notice or deprecation the way PHP's engine raises its own; not for plugins. PHP's `trigger_error()` takes only the `E_USER_*` levels, so a rule that must warn as PHP does ("A non-numeric value encountered", "Array to string conversion") comes through here. <Ev source="ss:crates/speedyspec-wp-users-php/src/adapters.rs#L648-L660" hash="5c9b507dbfc7f64c308f9e40d13febfd206723f9eb9488fa87ae2c9de5426fe4"/>
+
+`engine_error( $level, $message )` raises `$level` when it is `E_WARNING`, `E_NOTICE` or `E_DEPRECATED`, else `E_WARNING`, with `$message` (its NUL bytes dropped) as the error's text and no function prefix. The message is always the format's argument, never the format. It returns `null`.
+
+It is private to the users area: the adapter arms it for its one call, and the arming is spent on entry, so any other call, a plugin's or an error handler's that the raised error reaches, throws `Error` ("SpeedySpec\WpUsers\Native\engine_error() is private to the users area"). <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L504-L555" hash="97b361da9dd2fbee8c019c7f2f86956ebbf6d1184fc4049c0464d3bb1ac51747"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L558-L567" hash="d37fb0bf6788a0333c4e5a24b811bd800c2d46cf748b39c937031f14a6806ab1"/>
+
+**For plugins:** don't call it. Raise your own notices with `wp_trigger_error()` or `trigger_error()` and an `E_USER_*` level.

@@ -1,0 +1,13 @@
+---
+symbol: "function:check_ajax_referer"
+---
+
+## Behaviour
+
+Checks an Ajax request's nonce, from the field named, else `_ajax_nonce`, else `_wpnonce`: 1 or 2 when it is valid, false otherwise. `check_ajax_referer` fires either way, with the action and the result. A false result with `$stop` ends the request: `wp_die( -1, 403 )` during an Ajax request, else `die( '-1' )`. Without an action it calls `_doing_it_wrong()` (since 4.7.0). <Ev source="wp:wp-includes/pluggable.php#L1427-L1464" hash="f11d64808ccfd3bad39e3cad2127f1eb92a87075b3ea8d8641268dece0b3c3ea"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-keys`: <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+`check_ajax_referer` fires. It is pluggable.

@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\NonceTick"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `NonceTick` port (since 0.6.0): pluggable.php's `wp_nonce_tick( $action )`, as a port PHP may rebind: `wp_nonce_tick( $action )` answers the tick, a float. The default, `NativeNonceTick`, applies `nonce_life` and PHP 8's arithmetic. The nonces read the tick through this port. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1948-L1952" hash="fbc453029867ed49f057ad6ef10eb184e3d842c928710565530cee8dc302364e"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L18-L23" hash="9ee127d1370ad9240b528e53b160939bffcc08351894111612cc7fcf6d7ebc02"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\NonceTick` (the contracts' `NONCE_TICK`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L118-L119" hash="d36a391071812ae8ae7f334c0c2bcd660003716f3c9118d111f5f6ff75793577"/> The default binding is `NativeNonceTick`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L651-L655" hash="5f30903024c1bfb937a24b5a928dbdb00e95407a9cb00f51a8cfccfd55b69f8b"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

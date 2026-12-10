@@ -1,0 +1,13 @@
+---
+symbol: "function:wp_salt"
+---
+
+## Behaviour
+
+The secret for a scheme: a key and a salt joined. For `auth`, `secure_auth`, `logged_in` and `nonce`, each half is the scheme's `_KEY` or `_SALT` constant from `wp-config.php` when it is defined, truthy and used by no other constant (nor the placeholder `put your unique phrase here`); otherwise `SECRET_KEY` (and, for `auth`, `SECRET_SALT`); otherwise the `{scheme}_{type}` network option, made with `wp_generate_password( 64, true, true )` and stored when it is missing. Any other scheme has one key, `SECRET_KEY` or the `secret_key` option, salted with `hash_hmac( 'md5', $scheme, $key )`. Each answer is kept for the request; the `salt` filter runs on every call. <Ev source="wp:wp-includes/pluggable.php#L2620-L2733" hash="5be167c0267ae229c560d89787aa85eb88a7c327af638edfcf9f1bdea40f344f"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-keys`, with every key defined, with none, with the placeholder, with duplicated, empty and `'0'` constants, with only `SECRET_KEY` and `SECRET_SALT`, and with stored option rows to read: <Ev scenario="keys_fixed" area="users-keys"/> <Ev scenario="keys_none" area="users-keys"/> <Ev scenario="keys_default_phrase" area="users-keys"/> <Ev scenario="keys_duplicated" area="users-keys"/> <Ev scenario="keys_empty_and_zero" area="users-keys"/> <Ev scenario="keys_secret_only" area="users-keys"/> <Ev scenario="keys_import" area="users-keys"/> <Ev scenario="keys_translated_phrase" area="users-keys"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+`salt` filters it. It is pluggable: a plugin may define `wp_salt()` first.

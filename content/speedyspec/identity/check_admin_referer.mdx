@@ -1,0 +1,16 @@
+---
+symbol: "function:check_admin_referer"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 6 of the users port: the area's `keys.php` declares `check_admin_referer()`, and its one line calls `SpeedySpec\WpUsers\Native\check_admin_referer`, which always calls the `AdminRefererCheck` bound at `SpeedySpec\WpUsers\AdminRefererCheck`. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L25-L28" hash="a33de746e0da155b091f7d8f311d7d64cf05e68492de8d5d9e8b5fc90f313719"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L221-L236" hash="0414149538e47551891f61d04d28affc5d3f141ca17e5dd8935f4c7050788b9c"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+In RC2's order: `_doing_it_wrong()` (version `3.2.0`) for the int `-1`; `admin_url()` and `wp_get_referer()` lowercased (the `Redirects` port); `$_REQUEST[ $query_arg ]` (`RequestValues::request()`) verified through the `NonceVerifier` port, so a rebound `wp_verify_nonce()` is honoured; `check_admin_referer` with `( $action, $result )`; then, on a failure, `wp_nonce_ays( $action )` and `die()` through the `Die` port (PHP interface `Stops`), unless `-1 === $action` and the referer starts with `admin_url()`. <Ev source="ss:crates/speedyspec-wp-users/src/keys/referer.rs#L20-L55" hash="aae21358d9ff486a3e6612c7bf4a9e8bc807186fb5557e4384e1343a405e01c8"/> <Ev test="speedyspec-wp-users::keys_nonces::admin_referer_paths"/>
+
+A `die` reached this way ends the request as RC2's does: nothing after the call runs, and shutdown functions and destructors still get every error PHP raises. <Ev test="speedyspec-wp-users-php::keys_nonces::main"/>
+
+The example runs on the WordPress side only: the guide runner's bare runtime has no translation functions, and the nonce reaches `wp_salt()`, which translates its default phrase.
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-keys` replay through the natives and WordPress's own `Tests_Auth`. <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

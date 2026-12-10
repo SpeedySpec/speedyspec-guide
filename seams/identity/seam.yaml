@@ -54,8 +54,13 @@ mysql: true
 # the code the users port doesn't own (passwords, mail, links, posts, locales, URLs, WP_Error, the request, admin
 # notices, meta registration, the auth cookies and the new-user notification) is reached through PHP adapters at the
 # write ports' keys. The area wires default-filters.php's register_new_user, edit_user_created_user and init lines
-# itself, and on multisite ms-default-filters.php's network notifications from a named ms_loaded listener. Sessions,
-# authentication and requests are still WordPress's PHP, so the seam is not ported.
+# itself, and on multisite ms-default-filters.php's network notifications from a named ms_loaded listener.
+# Keys and nonces are native too (phase 6): pluggable.php's wp_salt(), wp_hash(), wp_nonce_tick(), wp_create_nonce(),
+# wp_verify_nonce(), check_admin_referer() and check_ajax_referer(), ports PHP may rebind, declared by the area's
+# keys.php. The keys live in the Secrets API as the secrets speedyspec.salt.{scheme}_{type} (through its SecretsStore,
+# bound at SECRETS_STORE), after the wp-config.php constants WordPress accepts; WordPress's option rows are imported
+# once and never written. When the Secrets API can't answer, wp_salt() answers per-request stand-ins and no nonce
+# verifies. Sessions, authentication and requests are still WordPress's PHP, so the seam is not ported.
 ported_symbols:
   - "function:map_meta_cap"
   - "function:wp_roles"
@@ -132,6 +137,13 @@ ported_symbols:
   - "function:wp_set_password"
   - "function:wp_delete_user"
   - "function:get_editable_roles"
+  - "function:wp_salt"
+  - "function:wp_hash"
+  - "function:wp_nonce_tick"
+  - "function:wp_create_nonce"
+  - "function:wp_verify_nonce"
+  - "function:check_admin_referer"
+  - "function:check_ajax_referer"
 crates:
   - speedyspec-wp-users-contracts
   - speedyspec-wp-users
@@ -150,8 +162,25 @@ crates:
 # the support seam, and wp-admin/includes/user.php's wp_delete_user() and get_editable_roles() with the hooks they fire
 # (delete_user, deleted_user, editable_roles and post_types_to_delete_with_user) from the admin seam, and adds the write
 # natives and helpers, the fourteen write port twins, and the new UserRepository and Formatting methods; user.php's
-# write hooks are already this seam's.
+# write hooks are already this seam's. Phase 6 claims pluggable.php's seven key and nonce functions and the six hooks
+# they fire (salt, nonce_life, nonce_user_logged_out, wp_verify_nonce_failed, check_admin_referer and
+# check_ajax_referer) from the support seam, with their pages and examples, and adds the seven key natives, keys.php's
+# stop() and user-write.php's request_value() and constant_value(), the eleven key port twins (Die's PHP interface is Stops, since PHP reserves die) and the new Constants,
+# Sites and RequestValues methods.
 symbols:
+  - "function:wp_salt"
+  - "function:wp_hash"
+  - "function:wp_nonce_tick"
+  - "function:wp_create_nonce"
+  - "function:wp_verify_nonce"
+  - "function:check_admin_referer"
+  - "function:check_ajax_referer"
+  - "filter:salt"
+  - "filter:nonce_life"
+  - "filter:nonce_user_logged_out"
+  - "action:wp_verify_nonce_failed"
+  - "action:check_admin_referer"
+  - "action:check_ajax_referer"
   - "function:wp_set_password"
   - "function:wp_delete_user"
   - "function:get_editable_roles"
@@ -596,3 +625,41 @@ symbols:
   - "method:SpeedySpec\\WpUsers\\AuthCookieRefresh::set"
   - "class:SpeedySpec\\WpUsers\\NewUserNotification"
   - "method:SpeedySpec\\WpUsers\\NewUserNotification::notify"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_salt"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_hash"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_nonce_tick"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_create_nonce"
+  - "function:SpeedySpec\\WpUsers\\Native\\wp_verify_nonce"
+  - "function:SpeedySpec\\WpUsers\\Native\\check_admin_referer"
+  - "function:SpeedySpec\\WpUsers\\Native\\check_ajax_referer"
+  - "function:SpeedySpec\\WpUsers\\Native\\engine_error"
+  - "function:SpeedySpec\\WpUsers\\Php\\stop"
+  - "function:SpeedySpec\\WpUsers\\Php\\request_value"
+  - "function:SpeedySpec\\WpUsers\\Php\\constant_value"
+  - "class:SpeedySpec\\WpUsers\\SaltSource"
+  - "method:SpeedySpec\\WpUsers\\SaltSource::wp_salt"
+  - "class:SpeedySpec\\WpUsers\\KeyedHasher"
+  - "method:SpeedySpec\\WpUsers\\KeyedHasher::wp_hash"
+  - "class:SpeedySpec\\WpUsers\\NonceTick"
+  - "method:SpeedySpec\\WpUsers\\NonceTick::wp_nonce_tick"
+  - "class:SpeedySpec\\WpUsers\\NonceCreator"
+  - "method:SpeedySpec\\WpUsers\\NonceCreator::wp_create_nonce"
+  - "class:SpeedySpec\\WpUsers\\NonceVerifier"
+  - "method:SpeedySpec\\WpUsers\\NonceVerifier::wp_verify_nonce"
+  - "class:SpeedySpec\\WpUsers\\AdminRefererCheck"
+  - "method:SpeedySpec\\WpUsers\\AdminRefererCheck::check_admin_referer"
+  - "class:SpeedySpec\\WpUsers\\AjaxRefererCheck"
+  - "method:SpeedySpec\\WpUsers\\AjaxRefererCheck::check_ajax_referer"
+  - "class:SpeedySpec\\WpUsers\\SessionTokenSource"
+  - "method:SpeedySpec\\WpUsers\\SessionTokenSource::token"
+  - "class:SpeedySpec\\WpUsers\\HashHmac"
+  - "method:SpeedySpec\\WpUsers\\HashHmac::algos"
+  - "method:SpeedySpec\\WpUsers\\HashHmac::hmac"
+  - "class:SpeedySpec\\WpUsers\\Redirects"
+  - "method:SpeedySpec\\WpUsers\\Redirects::admin_url"
+  - "method:SpeedySpec\\WpUsers\\Redirects::referer"
+  - "class:SpeedySpec\\WpUsers\\Stops"
+  - "method:SpeedySpec\\WpUsers\\Stops::nonce_ays"
+  - "method:SpeedySpec\\WpUsers\\Stops::wp_die"
+  - "method:SpeedySpec\\WpUsers\\Stops::stop"
+  - "method:SpeedySpec\\WpUsers\\Stops::doing_ajax"

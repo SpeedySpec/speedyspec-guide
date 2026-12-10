@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_verify_nonce"
+verdict: works-with-differences
+differences:
+  - summary: "When this request's nonce key is a stand-in (the Secrets API couldn't answer), no nonce verifies: the answer is false, after the same hooks a plain failure fires."
+---
+
+## Behaviour
+
+Native since phase 6 of the users port: the area's `keys.php` declares `wp_verify_nonce()`, and its one line calls `SpeedySpec\WpUsers\Native\wp_verify_nonce`, which always calls the `NonceVerifier` bound at `SpeedySpec\WpUsers\NonceVerifier`; `check_admin_referer()`, `check_ajax_referer()` and the admin shell's `Nonces::verify()` verify through the same port. <Ev source="ss:crates/speedyspec-wp-users-php/src/keys.php#L40-L43" hash="f07594ef0d60441860e7601d5a78051e58dfea29fb1c7e5377c415fd987c615f"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/keys_native.rs#L202-L219" hash="3619e5edc9b80eb45d9d58d75ade3604311b7324824aac27f6fe5845bdffaab0"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+`(string) $nonce` first; the current user and, for uid 0 only, `nonce_user_logged_out`; an empty nonce (`''` or `'0'`) is `false` before anything is hashed, with no `wp_verify_nonce_failed`; then the session token and the tick, and each expected nonce compared in constant time (`subtle`'s `ConstantTimeEq`, as `hash_equals()`): `1` for this tick, `2` for the one before; otherwise `wp_verify_nonce_failed` fires with `( $nonce, $action, $user, $token )`, the `WP_User` as the very object, and the answer is `false`. <Ev source="ss:crates/speedyspec-wp-users/src/keys/nonce.rs#L58-L106" hash="b2e71f1870697893f607cb06960150712db07e008ba975ee2377e64b0746fe8c"/> <Ev test="speedyspec-wp-users::keys_nonces::verify_edges"/> <Ev test="speedyspec-wp-users::keys_nonces::failure_action_args"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-keys` replay through the natives and WordPress's own `Tests_Auth`. <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/> <Ev test="speedyspec-php-runtime::database::users_keys_declared"/>
+
+## Differences
+
+Fails closed: while this request's `nonce` key is a per-request stand-in, nothing verifies, so a nonce made before the Secrets API failed, or in this request with the stand-in, is refused. The flag is read from the request's key cache without the `salt` filter, so the hooks a refused verify fires are exactly those of a plain failure: the same `salt` calls, then `wp_verify_nonce_failed`. <Ev test="speedyspec-wp-users::keys_nonces::refused_when_stand_in"/> <Ev test="speedyspec-php-runtime::database::users_keys_fail_closed"/>

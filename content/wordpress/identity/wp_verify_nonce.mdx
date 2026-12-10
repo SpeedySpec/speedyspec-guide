@@ -1,0 +1,13 @@
+---
+symbol: "function:wp_verify_nonce"
+---
+
+## Behaviour
+
+Whether a nonce is right for an action and the current user and session: 1 when made in this tick, 2 in the one before, false otherwise, after `wp_verify_nonce_failed` fires with the nonce, the action, the user and the token. An empty nonce (`''` or `'0'`) is false before anything is hashed, and fires nothing. The nonce is compared with `hash_equals()`. <Ev source="wp:wp-includes/pluggable.php#L2507-L2556" hash="b17e2db7d06e38b165a1dc216e23c9d9203d84eb5af95e5ae1a9647e1040a3bf"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-keys`: <Ev scenario="keys_fixed" area="users-keys"/> <Ev scenario="keys_none" area="users-keys"/> <Ev scenario="keys_import" area="users-keys"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+`nonce_user_logged_out` filters the logged-out user's ID; `wp_verify_nonce_failed` fires on a failure. It is pluggable.

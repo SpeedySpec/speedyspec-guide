@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\NonceVerifier"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `NonceVerifier` port (since 0.6.0): pluggable.php's `wp_verify_nonce( $nonce, $action )`, as a port PHP may rebind: `wp_verify_nonce( $nonce, $action )` answers `1`, `2` or `false`. The default, `NativeNonceVerifier`, refuses every nonce while this request's `nonce` key is a stand-in. `check_admin_referer()`, `check_ajax_referer()` and the admin shell's `Nonces::verify()` verify through this port. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1960-L1964" hash="cd0f22ba14567caa180122282a1323af1b0f252976ce72728f07183f85c2c06e"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L32-L41" hash="7539c7025cca0b65d8de5fc9be430f71dcc0cebbcdb53eb198897267f5c8adbe"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\NonceVerifier` (the contracts' `NONCE_VERIFIER`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L122-L123" hash="3b4f6b35116ba396e3a51e7f9ddaff12ad9a5f243050aa0872a4bf5663218f4f"/> The default binding is `NativeNonceVerifier`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L661-L665" hash="d299477fde9464c27c69d3de1b84679706d20734af36abed6be2922516ac4115"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

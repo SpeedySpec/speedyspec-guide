@@ -1,0 +1,13 @@
+---
+symbol: "function:check_admin_referer"
+---
+
+## Behaviour
+
+Checks the nonce in `$_REQUEST[ $query_arg ]` (`_wpnonce` by default) for an action: 1 or 2 by its age when it is valid. `check_admin_referer` fires either way, with the action and the result. On a failure, `wp_nonce_ays()` shows the are-you-sure page and `die()` ends the request, unless the action is `-1` and the referer starts with `admin_url()`. Without an action it calls `_doing_it_wrong()` (since 3.2.0). <Ev source="wp:wp-includes/pluggable.php#L1380-L1406" hash="b9692de87547c04e0b3ffadd12b4286119acfa0f1f8f60f173f3617bf52ebbde"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-keys`: <Ev scenario="keys_fixed" area="users-keys"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+`check_admin_referer` fires. It is pluggable.

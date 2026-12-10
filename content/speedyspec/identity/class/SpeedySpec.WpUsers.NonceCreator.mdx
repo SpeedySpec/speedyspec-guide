@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\NonceCreator"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `NonceCreator` port (since 0.6.0): pluggable.php's `wp_create_nonce( $action )`, as a port PHP may rebind: `wp_create_nonce( $action )` answers the ten-character nonce. The default is `NativeNonceCreator`; the admin shell's `Nonces::create()` calls it too. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1954-L1958" hash="2ceca5901f1a562f1cbc2a655214f892df8db1bb742db7b8a1a84517bbf9af92"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L25-L30" hash="2710a3df7a33d6d29c82b753ecb3c5f58d7df9a62a331558aae4a175def10d2e"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\NonceCreator` (the contracts' `NONCE_CREATOR`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L120-L121" hash="1f5aedbfd0f38a5cc6e086fa9792124d3f9989924573333204aaf5fc2f8dee87"/> The default binding is `NativeNonceCreator`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L656-L660" hash="215773ada4516074799e3ea2de1446395b4bf0573c5e6115c25f9096e77ecf57"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

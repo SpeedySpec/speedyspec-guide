@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\SessionTokenSource"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `SessionTokenSource` port (since 0.6.0): user.php's `wp_get_session_token()`, which the nonces read: `token()` answers the session token, or `''` for none. The default adapter, `PhpSessionTokenSource`, calls PHP's `wp_get_session_token()`, and answers `''` when it isn't declared. Its target is unported code (the users port's phase 7). Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1983-L1987" hash="2bc6deb883cf5f3922879d49a1620ad118f11bd17290e0d7a06b78dfe7040296"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L66-L71" hash="10990fa4c3f6b185c0f4a0153b089bdf7c7149ee19714b24ec1bf6358d8365db"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\SessionTokenSource` (the contracts' `SESSION_TOKEN_SOURCE`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L128-L129" hash="7259b5113bd9da5b3d653dc1ce925c2fa37f1401744871c86a339d41ad7ee14e"/> The default binding is `PhpSessionTokenSource`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L676-L680" hash="e97c426f0540c1fdccc5a607b055dbbcb4d8394af0a6b598d3dcd663f634babb"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

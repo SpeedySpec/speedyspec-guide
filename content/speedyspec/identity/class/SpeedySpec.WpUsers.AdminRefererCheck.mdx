@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\AdminRefererCheck"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `AdminRefererCheck` port (since 0.6.0): pluggable.php's `check_admin_referer( $action, $query_arg )`, as a port PHP may rebind: `check_admin_referer( $action, $query_arg )` answers `1`, `2` or `false`, or ends the request. The default is `NativeAdminRefererCheck`. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1966-L1970" hash="8cbcd34627386ef898b090194146a1f5a9e9b325c7ee138d873719053ac6d781"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L43-L52" hash="85fe5ad44f54b7da6d24fb5cef5e505d6ede5e232de3070f594a98f8e37f2b27"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\AdminRefererCheck` (the contracts' `ADMIN_REFERER_CHECK`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L124-L125" hash="8a19359bbb7b0952159f670f3575cbaab2d8966616e2ab3117b995d63075d9a3"/> The default binding is `NativeAdminRefererCheck`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L666-L670" hash="4d2782a24a8833c1c86e838a6405b9084263340b084b43bd1080677116d8179b"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

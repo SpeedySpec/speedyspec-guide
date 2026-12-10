@@ -3,4 +3,4 @@ symbol: "function:SpeedySpec\\WpUsers\\Php\\global_get"
 verdict: new-in-speedyspec
 ---
 
-A helper the native user write functions call in PHP; not for plugins. `$GLOBALS[ $name ] ?? null`: how the `RequestValues` port's PHP adapter reads `$errors`, `$pagenow` and the other globals the writes use. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L69-L73" hash="30659686e4fd799ae13227af62bb629e9046a374acab4b1bfaf715ee8d12848e"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+A helper the native user write functions call in PHP; not for plugins. `$GLOBALS[ $name ] ?? null`: how the `RequestValues` port's PHP adapter reads `$errors`, `$pagenow` and the other globals the writes use. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L81-L85" hash="30659686e4fd799ae13227af62bb629e9046a374acab4b1bfaf715ee8d12848e"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>

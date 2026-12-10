@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\validate_username"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [validate_username()](/speedyspec/identity/validate_username/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L122-L125" hash="864ff3a2afb78a7b08afe509179216ff7e71c5e45a3113b856bd6b61f96702d9"/>
+Used by SpeedySpec's PHP [validate_username()](/speedyspec/identity/validate_username/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L134-L137" hash="864ff3a2afb78a7b08afe509179216ff7e71c5e45a3113b856bd6b61f96702d9"/>
 
 `validate_username( $username )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L107-L109" hash="861d28711f247cecf2f4ee5a8dc239ff580136e1b780e10135d90116a4191dd7"/>
 

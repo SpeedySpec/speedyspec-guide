@@ -25,6 +25,12 @@ unrunnable:
     reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
   - symbol: "function:_ss_admin_privacy_default_erasers"
     reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it acts only while the personal data pages port is bound."
+  - symbol: "function:_ss_admin_members_deleted_user"
+    reason: "SpeedySpec's own internal action callback; WordPress does not have it, and it acts only on a hub's members tables, which no example creates."
+  - symbol: "function:_ss_admin_members_wpmu_delete_user"
+    reason: "SpeedySpec's own internal action callback; WordPress does not have it, and it acts only on a hub's members tables, which no example creates."
+  - symbol: "function:_ss_admin_form_filter_text"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it answers only while a users route's multisite signup has swapped its text in."
   - symbol: "function:wp_ajax_fetch_list"
     reason: "It ends the request with exit."
   - symbol: "function:wp_ajax_rest_nonce"
@@ -159,6 +165,11 @@ symbols:
   - "function:_ss_admin_privacy_default_first_exporters"
   - "function:_ss_admin_privacy_default_exporters"
   - "function:_ss_admin_privacy_default_erasers"
+  # The connected installations' cleanup callbacks and the users routes' text filter, declared by speedyspec-admin-php
+  # in every worker; WordPress does not have them.
+  - "function:_ss_admin_members_deleted_user"
+  - "function:_ss_admin_members_wpmu_delete_user"
+  - "function:_ss_admin_form_filter_text"
   # Symbols whose file belongs to another seam.
   - "action:customize_controls_enqueue_scripts"
   - "action:customize_controls_head"
