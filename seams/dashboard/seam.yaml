@@ -1,0 +1,10 @@
+name: "Dashboard"
+job: "Sets up the classic Dashboard's meta boxes and reads its events, feeds and health checks for Rust callers."
+# Contracts only (admin API phase 7): speedyspec-platform's speedyspec-wp-dashboard-contracts, the ports the Dashboard
+# routes build the Dashboard through. WordPress's dashboard functions are the Admin seam's symbols; nothing implements
+# these ports yet, so the Dashboard routes answer their defaults with the area named unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-dashboard-contracts]
+symbols: []

@@ -1,7 +1,7 @@
 ---
 ---
 
-The admin API is the backend of SpeedySpec's detached admin: a static site, served from any host, that draws WordPress's admin from JSON. Phase 1 laid its foundation: the registries the admin's pages and routes live in, the menu built from them, the PHP functions plugins register through, and the REST namespace `ss-admin-api/v1`, which only the admin API app serves. Phase 2 is the shell: the routes the admin site starts from (`router`, `session`, `notices`, `screen-assets`, `screen-preferences`, `translations`, `sites`), classic plugin screens run and posted over JSON (`screens/{page}`), JWT session tokens, hosting the admin on another origin, and the gate's endpoints and public probes at the app's root. Phase 3 is [the settings routes](#the-settings-routes): the Settings screens read and saved over JSON, with what plugins add to them. Phase 4 adds the live transports: every route callable as JSON-RPC 2.0 over one WebSocket or WebTransport session, through speedyspec-server, with REST as the fallback. Phase 6 adds [connected installations](#connected-installations): one WordPress managing others through the runtime's FastCGI front. The rest of `wp-admin` is WordPress's PHP.
+The admin API is the backend of SpeedySpec's detached admin: a static site, served from any host, that draws WordPress's admin from JSON. Phase 1 laid its foundation: the registries the admin's pages and routes live in, the menu built from them, the PHP functions plugins register through, and the REST namespace `ss-admin-api/v1`, which only the admin API app serves. Phase 2 is the shell: the routes the admin site starts from (`router`, `session`, `notices`, `screen-assets`, `screen-preferences`, `translations`, `sites`), classic plugin screens run and posted over JSON (`screens/{page}`), JWT session tokens, hosting the admin on another origin, and the gate's endpoints and public probes at the app's root. Phase 3 is [the settings routes](#the-settings-routes): the Settings screens read and saved over JSON, with what plugins add to them. Phase 4 adds the live transports: every route callable as JSON-RPC 2.0 over one WebSocket or WebTransport session, through speedyspec-server, with REST as the fallback. Phase 6 adds [connected installations](#connected-installations): one WordPress managing others through the runtime's FastCGI front. Phase 7 adds [the content routes](#the-content-routes): the Posts, Media, term, Comments, Link Manager and Dashboard screens' writes and reads, over contracts most of which nothing implements yet. The rest of `wp-admin` is WordPress's PHP.
 
 ## The crates
 
@@ -1015,6 +1015,308 @@ The first member request on a fresh front (the launch fetch and the pool start) 
 - **speedyspec-server does not run the front yet**, so behind it members answer 404 with `members` unavailable; the management routes work.
 - **Token members**: they can be registered, but admitting one answers 501 area `tokens`.
 - **`wp/v2` for members, live calls (`params.site`) and the journal per member** are later phases; a member serves the admin API only.
+
+## The content routes
+
+Phase 7 of the admin API serves the content screens' writes and reads: the Posts list and Find Posts (7A, posts), the Media Library and its upload (7A, media), the term screens and the tag search (7B), the Comments screens and the Link Manager (7C), and the Dashboard (7D). That is 26 rows of the parity inventory, all under `ss-admin-api/v1` and only in the admin API app, every one of them Rust over contracts. <Ev source="ss:crates/speedyspec-php-runtime/src/content.rs#L1-L5" hash="6a8b98fdb57bdef24c11f6467e96ca47b40772a5134947181d245d4fda74bcfd"/> <Ev source="ss:crates/speedyspec-php-runtime/src/content.rs#L23-L49" hash="6175679c2cf89aa2d6b1d1af2985c882ed8c5a494518840d947b22615b3b63c5"/> <Ev test="speedyspec-php-runtime::content_wiring::content_registrars_mounted"/>
+
+Most of the WordPress areas under these routes (post editing, the screen, attachments, uploads, terms, comments, links, the list tables, the Dashboard's setup, events and feeds) are contracts that nothing in speedyspec-server implements yet. So today a route checks everything the reference checks before it (its arguments, the sign-in and the capabilities), then answers 501 `ss_admin_unavailable`, or, for a read, its shape with the missing area named in `unavailable`. [What answers today](#what-the-content-routes-answer-today) lists each one.
+
+### The crates
+
+- **`speedyspec-admin-content`**: what every content area shares, plain Rust over ports. `ContentPorts` is what a route reads through, built per request; each area port is `None` when nothing is bound. It also holds `parse_args()` (a route's arguments checked as the REST server checks them), `form_values()` (the classic form's strings from a request's JSON), `ScalarQuery` (a list's query), the bulk actions' sendback URLs, `validate_screen()`, the REST errors the routes answer, and the comment pieces the Dashboard and the comment routes share. <Ev source="ss:crates/speedyspec-admin-content/README.md#L1-L27" hash="bdb96af8c3ca9543d748e10c288d65f2ab1d792a6133f12b35d529e550039fdd"/> <Ev source="ss:crates/speedyspec-admin-content/src/ports.rs#L333-L393" hash="476f576854a27ba8fb512e00c840235107b0733fc8f8030564b5331e301ab512"/> <Ev source="ss:crates/speedyspec-admin-content/src/comments.rs#L1-L13" hash="75de6d9198a7b8cd47132141cf0a3af4fd9760ddd58c0e0eddd3b3b0aa56b7ac"/>
+- **`speedyspec-admin-posts`**, **`speedyspec-admin-media`**, **`speedyspec-admin-terms`**, **`speedyspec-admin-comments`**, **`speedyspec-admin-links`** and **`speedyspec-admin-dashboard`**: one crate per area. Each exports `<area>_registrar( ports )`, which registers its routes at the start of every request, and `<area>_operations( ports )`, the routes that fire hooks of their own as operations for the runtime to bind. They depend inward only: on the contracts crates, `speedyspec-admin`, the shell's error helpers and `speedyspec-admin-content`, never on PHP or another seam's implementation. <Ev source="ss:crates/speedyspec-admin-posts/README.md#L1-L20" hash="842c81295a38ade3a60413f20251e1bb48bcbea7fd9b4287aa92d95298e04b14"/> <Ev source="ss:crates/speedyspec-admin-media/README.md#L1-L12" hash="224abfc9cf95815593a926314fa1147d65c556d294119504b9bc8be726b146a6"/> <Ev source="ss:crates/speedyspec-admin-terms/README.md#L1-L21" hash="7ff919110d52506ede5a7253bcbb2afd6a3fb0f8e7c0a59f7d5df3f59b151770"/> <Ev source="ss:crates/speedyspec-admin-comments/README.md#L1-L23" hash="8d210acc202669717cfad0208ac4b3ed9037c8580e7074a5eeb0668ba5ceaff8"/> <Ev source="ss:crates/speedyspec-admin-links/README.md#L1-L27" hash="e046993d519a1aae0e74d13748cbfb33456c320c63bf44b7f1dedea6f9472659"/> <Ev source="ss:crates/speedyspec-admin-dashboard/README.md#L1-L32" hash="d091e38162116010c4c8f49373945dcec41db0b66babc0008f83c34196224025"/>
+- **`speedyspec-admin-content-testing`**: the fakes the areas' tests share; a dev-dependency only. <Ev source="ss:crates/speedyspec-admin-content-testing/README.md#L1-L4" hash="916e4fa51e4e27e2d68a3cf4ae0db6b4601228ee179726204ab9a21a2a69eb9e"/>
+- **`speedyspec-admin-php`** gains the PHP edge: `PhpContentHelpers` (the WordPress helpers the routes still call), `PhpContentAnswerBuilders` (the answer builder filters), `PhpDieCapture` (`wp_die()` as an error) and `AdminArea::content_ports()`, which resolves every area port from the container at its contract's key. <Ev source="ss:crates/speedyspec-admin-php/src/content.rs#L1-L12" hash="fd77b8d983658f326ac18459c2e377a3b2ee56c1db0f07c1209918125ee3a376"/> <Ev source="ss:crates/speedyspec-admin-php/src/answers.rs#L1-L15" hash="4f47c094a914249d544782ba8deb1fc45f4abfce0c371381592f03ece65259e0"/>
+- **The runtime** mounts every area in the admin API worker (`content.rs`): each registrar is added to the admin area and each operation bound as the shell's are, over one ports factory sharing the shell's identity, options and metadata. The posts area's read port is bound at `POSTS` beside its writes, so with a database the routes read posts natively. <Ev source="ss:crates/speedyspec-php-runtime/src/content.rs#L83-L106" hash="257ceab13ad0d87e1fddd7d7aad74696d0b54d155697551a90f657332cd0163f"/> <Ev test="speedyspec-php-runtime::content_bindings::posts_ports_bound_with_a_database"/>
+
+The new contracts live on their own seams: [List tables](/speedyspec/list-tables/), [Comments](/speedyspec/comments/), [Links](/speedyspec/links/) and [Dashboard](/speedyspec/dashboard/), and, on existing seams, post editing on the [Query seam](/speedyspec/architecture/query/), terms on the [Taxonomies seam](/speedyspec/architecture/taxonomy/) and attachments and uploads on the [Media seam](/speedyspec/architecture/media/). The admin contracts gain the answer builders, the die capture and the bulk handlers, below.
+
+### Checks, in order
+
+Every content route answers in the reference controller's order:
+
+1. **Its arguments**, as WordPress's REST server checks a route's `args` before the permission callback: a missing required argument is 400 `rest_missing_callback_param` (every one named at once), then the route's own validate callbacks (`screen` through `validate_screen()`), then each value's type, `enum` and `minimum`, 400 `rest_invalid_param` with `data.params` and `data.details`. So a bad argument is answered even to a signed-out caller. <Ev source="ss:crates/speedyspec-admin-content/src/args.rs#L1-L13" hash="da5ed25a4071db2db16c7f2305bac60b19b88c166a32c5363f7970aaf8cc6504"/> <Ev test="speedyspec-admin-content::answers::missing_required_arguments_are_named_together"/> <Ev test="speedyspec-admin-content::answers::every_type_refusal_is_answered_at_once"/> <Ev test="speedyspec-admin-content::answers::a_sent_unknown_screen_is_refused_before_anything_else"/>
+2. **The sign-in**: 401 `rest_not_logged_in`.
+3. **The controller's own checks**, in its order: the post, term or comment looked up (404), the taxonomy or post type checked (400), the capability (403, with the reference's message).
+4. **The areas the route needs**: 501 `ss_admin_unavailable` with `data.area`, before anything changes. A write resolves every port it will call first, so a bulk action never half-applies. Where the permission check itself needs an area (a post's `edit_post`, a comment's `edit_comment`), the capability is still checked through `Identity` first, and the 501 follows it. <Ev source="ss:crates/speedyspec-admin-content/src/errors.rs#L30-L40" hash="c2d7d5ffe7b024858af979b258b9ff82f66cf830339bb6c3a3abf70d144162e8"/> <Ev test="speedyspec-admin-content::answers::an_unbound_area_is_unavailable"/> <Ev test="speedyspec-admin-posts::bulk::bulk_trash_unbound_locks_501_nothing_called"/> <Ev test="speedyspec-admin-comments::permissions::unbound_comments_401_then_403_then_501"/>
+5. **The write**, in its bracket. Posts and media writes run inside `WriteScope::without_posted_body` (`$_POST` empty and `$_REQUEST` equal to `$_GET` while they run); term and link writes inside `WriteScope::run( "term" | "link", .. )`, which also answers a `wp_die()` as `{prefix}_write_died` and an exception as `{prefix}_write_failed` (500); comment writes in neither, as the reference. `media/upload` alone keeps the multipart `$_POST` and `$_FILES`, so a posted `upload_post_params` field reaches the upload filters. <Ev source="ss:crates/speedyspec-admin-contracts/src/write.rs#L9-L27" hash="f3962af869a6abc993609ed68e0e8986f8087461ce92f85df72a748cebd7a0c6"/> <Ev test="speedyspec-admin-posts::inline::inline_post_superglobal_empty"/> <Ev test="speedyspec-php-runtime::admin_content::media_upload_keeps_post_and_files"/>
+
+Classic nonces (`inlineeditnonce`, `bulk-posts`, `add-tag`, `bulk-comments` and the rest) are never read: the routes rely on the REST authentication the shell set up, as the reference does.
+
+### The posts and media routes (7A)
+
+| Route | Method and path | Kind | What it does | Contracts | Unbound today |
+|---|---|---|---|---|---|
+| `ss-admin-api/posts-inline` | `POST posts/{id}/inline` | operation | Quick Edit: saves the form's fields (those left out keep the post as it is) through `edit_post()`, 409 while another user holds the lock, and answers the row for `screen` | `Posts`, `PostEditing`, `PostLocks`, `Taxonomies`, `Users`, `ListTables` | 501 `post-editing` after the 403 |
+| `ss-admin-api/posts-bulk` | `POST posts/bulk` | operation | Trash, Restore and Undo, Delete, Empty Trash, Bulk Edit and the plugins' actions, in the list's classic screen; answers where to go | `Posts`, `PostWrites`, `PostLocks`, `PostEditing`, `AttachmentWrites` (to delete an attachment) | no action or no ids: the list URL; Trash, Undo, Empty Trash, Bulk Edit: 501 `post-editing`; anything that enters the screen: 501 `screen` |
+| `ss-admin-api/posts-action` | `POST posts/{id}/{trash\|untrash\|delete}` | plain | the row actions, answering the redirect from `referer` | `Posts`, `PostWrites`, `PostLocks` and `Users` (Trash), `AttachmentWrites` (an attachment) | Trash: 501 `post-editing`; Restore and Delete run |
+| `ss-admin-api/posts-locks` | `GET posts/locks` | plain | the lock indicator, by id | `Posts`, `PostLocks`, `Users`, `Avatars` | no locks, `unavailable: ["post-editing"]` |
+| `ss-admin-api/posts-find` | `GET posts/find` | plain | Find Posts | `PostQuery` | works with a database |
+| `ss-admin-api/media-bulk` | `POST media/bulk` | operation | the Media Library's bulk actions, Empty Trash, Attach and Detach, in the `upload` screen | `PostWrites`, `AttachmentWrites` | 501 `media`, or 501 `screen` |
+| `ss-admin-api/media-attach` | `POST media/attach` | operation | Attach and Detach | `AttachmentWrites` | the parent is checked first (403), then 501 `media` |
+| `ss-admin-api/media-upload` | `POST media/upload` | operation | one upload of Upload New Media: the item, and the `X-WP-Upload-Attachment-ID` header | `Uploads`, `Posts` | 501 `uploads` after the 403 |
+
+<Ev source="ss:crates/speedyspec-admin-posts/src/lib.rs#L48-L57" hash="1c6898b8c6565b689aae0b6bdb5ae6cf07d7179ffe2ae24ac11eb68bbbaeb8da"/> <Ev source="ss:crates/speedyspec-admin-media/src/lib.rs#L34-L59" hash="b96f91a2d0d673de3493f18a4a4ac4c6c5f6c773a5628d017d61aeb705c5f8e8"/> <Ev test="speedyspec-admin-posts::permissions::routes_registered"/> <Ev test="speedyspec-admin-posts::permissions::operations_are_the_two_hook_routes"/> <Ev test="speedyspec-admin-media::permissions::routes_registered"/> <Ev test="speedyspec-admin-posts::inline::inline_post_editing_unbound_501_after_403"/> <Ev test="speedyspec-admin-posts::locks::locks_unbound_unavailable"/> <Ev test="speedyspec-admin-posts::find::find_rows_shape"/> <Ev test="speedyspec-admin-media::bulk::media_bulk_delete_unbound_501_no_screen"/> <Ev test="speedyspec-admin-media::attach::attach_parent_forbidden_before_unbound"/> <Ev test="speedyspec-admin-media::upload::upload_unbound_501_after_403"/>
+
+The operations declare the hooks they fire: `posts/{id}/inline` fires `wp_admin_post_answer_builders`, `is_sticky`, `editable_slug`, `quick_edit_show_taxonomy` and `wp_die_handler`; `posts/bulk` fires `current_screen`, `wp_untrash_post_status` and `handle_bulk_actions-edit-{post_type}`; the media bulk routes fire `current_screen`, `handle_bulk_actions-upload` and `wp_media_attach_action`. <Ev source="ss:crates/speedyspec-admin-posts/src/lib.rs#L81-L101" hash="9f11d49bf931b5ce29e0ba92ec8fb0aac44fcf5fa2e69cd2151ab03e9b046954"/> <Ev test="speedyspec-admin-posts::inline::inline_hook_order"/>
+
+**The upload's die bracket.** `media/upload` runs `media_handle_upload()` inside `DieCapture::run_until_prefilters`: a `wp_die()` from a `wp_handle_upload_prefilter` callback (`check_upload_size()` over the quota) is the upload's failure, 400 with its reason, while a later die is WordPress's own. The bracket ends at the last prefilter through [`_wp_admin_upload_prefilters_ran()`](/speedyspec/admin/_wp_admin_upload_prefilters_ran/), a filter it adds at `PHP_INT_MAX` while an upload runs. <Ev source="ss:crates/speedyspec-admin-php/src/die_capture.rs#L10-L13" hash="89b9b943ad7fd3f2065a272c12dca3fd2a99a60912b3c9e54e39e7dd9cf32b3f"/> <Ev test="speedyspec-admin-php::content::case_die_capture_until_prefilters"/> <Ev test="speedyspec-admin-media::upload::upload_prefilter_die_detail"/>
+
+### The term routes (7B)
+
+All six are operations over the `Taxonomies`, `Terms` and `TermWrites` contracts and the list tables. The permission check is the controller's: 401, then 400 `invalid_taxonomy`, then 403 (`manage_terms`, `edit_terms`, `edit_term` or `delete_term`, each with the reference's message). Term writes run inside `WriteScope::run( "term", .. )` and recheck their capability inside it, as `wp_insert_term()`'s callers do.
+
+| Route | Method and path | What it does | Hooks it declares | Unbound today |
+|---|---|---|---|---|
+| `ss-admin-api/terms-create` | `POST terms` | the add form; answers for `screen` (`edit-tags`: the row, the parent row and options, the pagination; `term`: the redirect) | `wp_admin_term_answer_builders`, `term_updated_messages` | 501 `terms` after the 403 |
+| `ss-admin-api/terms-bulk` | `POST terms/bulk` | Delete and the plugins' actions in the `edit-{taxonomy}` screen; answers where to go | `current_screen`, `handle_bulk_actions-edit-{taxonomy}`, `redirect_term_location` | no action or no ids: the list URL; Delete: 501 `terms`; a plugin's action: 501 `screen` |
+| `ss-admin-api/terms-update` | `POST terms/{id}` | the term edit screen's save; answers its redirect | `wp_admin_term_answer_builders`, `redirect_term_location` | 501 `terms` |
+| `ss-admin-api/terms-delete` | `DELETE terms/{id}` | the list's and the edit screen's delete | `wp_admin_term_answer_builders`, `redirect_term_location` | 501 `terms` |
+| `ss-admin-api/terms-inline` | `POST terms/{id}/inline` | Quick Edit | `wp_admin_term_answer_builders` | 501 `terms` |
+| `ss-admin-api/terms-search` | `GET terms/search` | the tag boxes' search, `{names}` | `term_search_min_chars`, `ajax_term_search_results` | `{"names": [], "unavailable": ["terms"]}` after the 403 |
+
+<Ev source="ss:crates/speedyspec-admin-terms/src/lib.rs#L99-L171" hash="a69bf6f559df4c61b02b2e9b7d2e895efc59daa3d66c2dde23e33a3dabb34bc7"/> <Ev test="speedyspec-admin-terms::permissions::routes_registered_six_pairs"/> <Ev test="speedyspec-admin-terms::permissions::operations_declare_kinds_and_path_params"/> <Ev test="speedyspec-admin-terms::permissions::routes_501_after_permission_with_terms_unbound"/> <Ev test="speedyspec-admin-terms::search::search_terms_unbound_unavailable_after_403"/> <Ev test="speedyspec-admin-terms::bulk::bulk_plugin_action_needs_no_terms_port"/> <Ev test="speedyspec-admin-terms::create::create_insert_rechecks_edit_terms_inside_the_write"/>
+
+The taxonomy registry itself (`Taxonomies`) is bound in the worker; a request that reaches a term read or write answers 501 `terms` until `Terms` and `TermWrites` are.
+
+### The comment and link routes (7C)
+
+The comment routes are operations over `Comments`, `CommentWrites` and `CommentTemplates`, the posts and users ports and the list tables. Their permission order is 401, then 404 `rest_comment_invalid_id`, then 403 (`edit_comment`, or the list's `edit_posts`); while the comments area is unbound, the capability is checked on the request's id and 501 `comments` follows it. A comment on a trashed post is 400 on the comment screens but written from the Dashboard, as the reference.
+
+| Route | Method and path | What it does | Unbound today |
+|---|---|---|---|
+| `ss-admin-api/comments-list` | `GET comments` | the Comments list: its rows and the parts around them, built in the `edit-comments` screen | the frame (the table's parts `null`) with `unavailable: ["list-tables", "comments", …]` |
+| `ss-admin-api/comments-bulk` | `POST comments/bulk` | the list's bulk actions, Undo, and Empty Spam or Trash | no action or no ids: the list URL; a core action: 501 `comments`; a plugin's: 501 `screen` |
+| `ss-admin-api/comments-item` | `DELETE`, `POST`, `PUT`, `PATCH comments/{id}` | `DELETE` deletes (to the Trash when it is on); the others save Quick Edit's or the Edit Comment page's fields | 501 `comments` after the 403 |
+| `ss-admin-api/comments-status` | `POST comments/{id}/status` | approve, unapprove, spam, unspam, trash, untrash | 501 `comments` after the 403 |
+| `ss-admin-api/comments-reply` | `POST comments/{id}/reply` | a reply, approving a pending comment first | 501 `comments` after the 401 (its 403 needs the comment's post) |
+
+<Ev source="ss:crates/speedyspec-admin-comments/src/lib.rs#L52-L60" hash="d220f7edd9ff536193f924927a778aa6e3d6f09c2607549696587c86093226db"/> <Ev test="speedyspec-admin-comments::permissions::registrar_registers_five_routes_with_their_methods"/> <Ev test="speedyspec-admin-comments::list::list_tables_unbound_frame_and_unavailable"/> <Ev test="speedyspec-admin-comments::bulk::bulk_core_action_unbound_501_no_bulk_run"/> <Ev test="speedyspec-admin-comments::bulk::bulk_plugin_action_runs_with_comments_unbound"/> <Ev test="speedyspec-admin-comments::status::status_unbound_501_after_403"/> <Ev test="speedyspec-admin-comments::reply::reply_comments_unbound_501_after_401"/> <Ev test="speedyspec-admin-comments::status::status_declares_its_hooks_in_firing_order"/>
+
+The link routes check `manage_links` through `Identity` after the sign-in (403 `link_forbidden`); nobody has it while the Link Manager is off, since `map_meta_cap()` maps it to `do_not_allow`. Writes run inside `WriteScope::run( "link", .. )`.
+
+| Route | Method and path | Kind | What it does | Unbound today |
+|---|---|---|---|---|
+| `ss-admin-api/links-create` | `POST links` | plain | the Add Link form; answers its redirect (the referer, `added=true` when a link was added) | 501 `links` after the 403 |
+| `ss-admin-api/links-item` | `POST`, `DELETE links/{id}` | plain | saves the Edit Link form, or deletes the link; both answer the Links list | 501 `links` |
+| `ss-admin-api/links-categories` | `POST links/categories` | plain | the Categories box's Add New Category | 501 `terms` |
+| `ss-admin-api/links-bulk` | `POST links/bulk` | operation | the list's bulk actions in the `link-manager` screen: `delete`, or a plugin's through `handle_bulk_actions-link-manager` | `delete`: 501 `links`; a plugin's: 501 `screen` |
+
+<Ev source="ss:crates/speedyspec-admin-links/src/lib.rs#L50-L56" hash="908f3db4ffb32e6189aa80b63012c7322e7be7fe76375ddd54c43584b8e53186"/> <Ev test="speedyspec-admin-links::bulk::links_bulk_registered_as_operation_with_hooks"/> <Ev test="speedyspec-admin-links::links::links_unbound_501_after_403"/> <Ev test="speedyspec-admin-links::links::categories_terms_unbound_501"/> <Ev test="speedyspec-admin-links::links::links_manager_off_403_no_port_called"/> <Ev test="speedyspec-php-runtime::admin_content::manage_links_follows_link_manager_enabled"/>
+
+The Dashboard's comment pieces (the Recent Comments row, the views below it, At a Glance's comment counts, a moderation route's request) live in `speedyspec-admin-content`, so the comments and Dashboard crates do not depend on each other. <Ev test="speedyspec-admin-content::comments::dashboard_row_shape_keys_in_order"/> <Ev test="speedyspec-admin-content::comments::dashboard_row_unbound_comments_501"/>
+
+### The Dashboard routes (7D)
+
+Every Dashboard route first defines the admin context flags, as `wp_admin_maybe_define_admin_context()` does on every admin API request (`WP_ADMIN`, then `WP_NETWORK_ADMIN`, `WP_USER_ADMIN` or `WP_BLOG_ADMIN` from the request's raw `context`; the network and user contexts only on a multisite), then checks its arguments, then `check_dashboard()`: 401; 404 `rest_admin_page_not_found` when the context's admin does not exist or its `index.php` page is not registered; 403 without the page's capability (`read`, `manage_network`, `exist`, or what its `capability_callback` answers). The area registers the three Dashboard pages (`index.php`, `network/index.php`, `user/index.php`) with their data from Rust. <Ev source="ss:crates/speedyspec-admin-dashboard/src/pages.rs#L1-L8" hash="b0901ae990ffe68df7cbaa7a8736246b177d0fce8849fe855f0b67051690e660"/> <Ev test="speedyspec-php-runtime::admin_content::dashboard_admin_context_flags"/> <Ev test="speedyspec-admin-dashboard::permissions::signed_out_401_every_endpoint"/> <Ev test="speedyspec-admin-dashboard::permissions::network_single_site_404"/> <Ev test="speedyspec-admin-dashboard::pages::the_three_dashboards_are_registered"/>
+
+| Route | Method and path | Kind | What it does | Unbound today |
+|---|---|---|---|---|
+| `ss-admin-api/dashboard` | `GET dashboard` | operation (query) | the Dashboard's data for `context` and `path`: the boxes and layout, the core widgets' data, what plugin widgets print, the Welcome panel, the admin email reminder, Screen Options and help | the defaults with `unavailable: ["dashboard"]`, without loading the menu or entering the screen |
+| `ss-admin-api/dashboard-quick-draft` | `POST dashboard/quick-draft` | operation | saves a Quick Draft and answers the drafts list; checks the site Dashboard, then the `post` type's `create_posts` (403 `rest_cannot_create`) | 501 `post-editing` |
+| `ss-admin-api/dashboard-events` | `GET`, `POST dashboard/events` | plain | WordPress Events on load (`GET`), or a city's (`POST`, `location` required) | `GET`: the enter-city view with `unavailable: ["community-events"]`; `POST`: 501 `community-events` |
+| `ss-admin-api/dashboard-news` | `GET dashboard/news` | operation (query) | the WordPress News feeds, kept in a transient per user locale | a cached answer as stored; otherwise `{"feeds": [], "unavailable": ["feeds"]}` |
+
+<Ev source="ss:crates/speedyspec-admin-dashboard/src/lib.rs#L1-L23" hash="05165e3ed25e698dffa98a9532560f29c81a8cad7ffbe0c07533e77c1f815f80"/> <Ev test="speedyspec-admin-dashboard::dashboard::dashboard_unbound_defaults_unavailable"/> <Ev test="speedyspec-php-runtime::admin_content::dashboard_unbound_defaults_are_objects"/> <Ev test="speedyspec-admin-dashboard::quick_draft::post_editing_unbound_501_nothing_written"/> <Ev test="speedyspec-admin-dashboard::events::get_unbound_enter_city_unavailable"/> <Ev test="speedyspec-admin-dashboard::events::post_unbound_501_after_permission"/> <Ev test="speedyspec-admin-dashboard::news::news_unbound_unavailable_no_filters"/>
+
+`GET dashboard` loads the classic menu, enters the classic Dashboard screen (`dashboard`, `dashboard-network` or `dashboard-user`) and runs the Dashboard's setup there. Each part is built on its own: a plugin widget or a part that fails is answered as a failed widget or with the part's default, never as an error. As on the classic screen, a `welcome` argument in `path` is saved to the user's `show_welcome_panel` when the site Dashboard shows its Screen Options, so this `GET` can write. <Ev test="speedyspec-admin-dashboard::dashboard::screen_failure_returns_defaults"/> <Ev test="speedyspec-admin-dashboard::dashboard::failing_core_widget_becomes_plugin_entry"/> <Ev test="speedyspec-admin-dashboard::panels::welcome_query_writes_meta_only_on_dashboard_with_options"/>
+
+**Time zones in Rust.** The Events and News widget's dates are WordPress's `wp_date()` (through the content helpers, so its filter and the locale's month and day names apply), but the time zones are Rust: `chrono-tz` for PHP's identifiers, offsets and `T` abbreviations, and ICU4X for the short `en-US` names PHP's `intl` formats with pattern `z` (`CST`, `GMT+9`, `GMT+5:45`). Two rules keep them equal to PHP's: ICU writes a zero offset as `GMT` where ICU4X writes `GMT+0`, and the POSIX-style US zones (`CST6CDT` and its three kin, links to US cities since tzdb 2024b) are named as their cities, as ICU 77 names them. An identifier ICU does not know falls back to PHP's abbreviation, unless that is an offset. <Ev source="ss:crates/speedyspec-admin-dashboard/src/event_dates.rs#L1-L9" hash="f29f7e64db1aee9e14bb50e02a7414b8b650b7a52dc008c98416627d6f086ef2"/> <Ev source="ss:crates/speedyspec-admin-dashboard/src/event_dates.rs#L89-L144" hash="19627331d7d6acf4e75665b3349d3d4072d43b664fef13007daab7d6a90eef34"/> <Ev test="speedyspec-admin-dashboard::event_dates::zone_names"/> <Ev test="speedyspec-admin-dashboard::event_dates::zero_offset_named_zones_are_gmt"/> <Ev test="speedyspec-admin-dashboard::event_dates::posix_us_zones_named_as_their_cities"/> <Ev test="speedyspec-admin-dashboard::event_dates::offset_zone_names"/> <Ev test="speedyspec-admin-dashboard::event_dates::kathmandu"/>
+
+### The content helpers: what still runs in PHP
+
+`ContentHelpers` are the WordPress helpers the routes call that have no Rust port yet. `speedyspec-admin-php`'s `PhpContentHelpers` calls each one in PHP, so a plugin's filter on any of them still applies. They stand on the shell's helpers and fail as those do: a callback that dies or throws makes the helper answer empty, and the route answers that first failure (a `wp_die()` as WordPress's JSON die handler answers it, an exception as its fatal error) instead of what it computed. <Ev source="ss:crates/speedyspec-admin-content/src/ports.rs#L72-L81" hash="bc0445a045c24d1343ebac53acf1bd40460aaef70270f354f02a12f33a53312f"/> <Ev source="ss:crates/speedyspec-admin-php/src/content.rs#L1-L12" hash="fd77b8d983658f326ac18459c2e377a3b2ee56c1db0f07c1209918125ee3a376"/> <Ev test="speedyspec-admin-content::answers::a_helper_failure_before_the_write_stops_the_route"/>
+
+- **Hooks with WordPress objects**: `apply_filters_with()` and `do_action_with()` take each argument as a value or as an object PHP loads in its place, in order: `get_post()`, `get_comment()`, `get_term()`, `get_taxonomy()`, `get_post_type_object()` or `get_current_screen()`. <Ev source="ss:crates/speedyspec-admin-content/src/ports.rs#L30-L42" hash="21d65c22cda7b6fba384a958f260c2fa070aaa200a1210c16e6519546202c64b"/>
+- **Text**: `__()`, `_x()`, `_n()`, `_nx()`, `number_format_i18n()`, `esc_html()`, `esc_url()`, `esc_url_raw()`, `sanitize_url()`, `wp_kses_post()`, `sanitize_key()`, `sanitize_title()`, `wp_html_excerpt()`, `wp_trim_words()`, `strip_tags()`, PHP's `sprintf()` (for a format a plugin may have filtered) and `json_decode()`.
+- **URLs**: `add_query_arg()`, `remove_query_arg()`, `network_admin_url()`, `user_admin_url()`, `wp_customize_url()`, `wp_is_internal_link()` and the classic `ajaxurl`.
+- **Posts and post types**: `get_post_type_object()` (and its `cap`), `get_post_types()`, `get_post_status_object()`, `get_edit_post_link()`, `_draft_or_post_title()`, `get_the_permalink()`, `post_password_required()`, `get_the_title()`, `get_the_date()`, `get_the_time()`, `get_the_excerpt()`, `use_block_editor_for_post_type()`, `get_default_comment_status()`, and the Activity widget's `WP_Query` loop (`the_post()`, `wp_reset_postdata()`, with `loop_start`, `the_post` and `loop_end` firing).
+- **Users and the site**: `get_current_user_id()`, `get_user_option()`, `update_user_option()`, `get_user_locale()`, `get_the_author_meta( 'display_name' )`, `get_blogs_of_user()`, `wp_get_theme()`, `wp_is_block_theme()`, `get_bloginfo( 'version' )`, `wp_get_wp_version()`, `get_preferred_from_update_core()`, `get_space_allowed()`, `get_space_used()`, `get_user_count()`, `get_blog_count()` and `is_ssl()`.
+- **Dates and transients**: `mysql2date()`, `current_time()`, `date_i18n()`, `wp_date()`, `wp_timezone()`, `human_time_diff()`, `get_transient()` and `set_transient()`.
+- **The classic admin**: the admin context constants, `wp_admin_load_classic_menu()` (`_admin_menu`, `admin_menu`, then a guarded `admin_init`), entering a classic screen with its output discarded, `wp_parse_str()`, `wp_create_nonce()`, `wp_admin_quicktags_settings()`, the Recent Comments row's actions (`_wp_dashboard_recent_comments_row()`, printed and read), `$GLOBALS['comment']` and `$GLOBALS['post_ID']` set and put back, `$_FILES` for the upload, and whether a hook has callbacks besides core's.
+
+### Answer builders: a screen's part of a content write
+
+A post, term or comment write answers the part of the screen the request names (`screen`): the Posts list row after a Quick Edit, the terms list's row, parent row and pagination after an add, the Dashboard's comment row after a moderation, and so on. Which builder answers a screen is a filter, fired on every such request and while validating `screen`:
+
+| Family | Filter | Core screens | What a builder is called with |
+|---|---|---|---|
+| posts | `wp_admin_post_answer_builders` | `edit-posts` | `id`, `list` |
+| terms | `wp_admin_term_answer_builders` | `edit-tags`, `term` | `id`, `taxonomy`, `list`, `write` (`add`, `inline`, `delete` or `edit`), `location` |
+| comments | `wp_admin_comment_answer_builders` | `dashboard`, `edit-comments`, `comment`, `comment-moderate` | the comment, its post, the action and whether it changed, the list |
+
+The filter's value maps screen names to callables. The core builders are Rust, and reach the filter under their reference names (`wp_admin_posts_list_answer`, `wp_admin_terms_list_answer`, `wp_admin_term_edit_answer` and the comment builders): leave one where it is and the Rust builder answers. Any other entry is a plugin's PHP callable, kept when `is_callable()`, called with one array of the arguments above, and its result cast to an array and answered as it is. A `screen` the filter does not list is 400 `rest_invalid_param` (`screen is not one of edit-posts, …`). <Ev source="ss:crates/speedyspec-admin-contracts/src/answers.rs#L42-L62" hash="1ddc6d7641f3765b0734940f03dae3800b567aeb15b9a3374d3c4c68d3a57cfc"/> <Ev source="ss:crates/speedyspec-admin-php/src/answers.rs#L1-L15" hash="4f47c094a914249d544782ba8deb1fc45f4abfce0c371381592f03ece65259e0"/> <Ev source="ss:crates/speedyspec-admin-content/src/answers.rs#L14-L15" hash="e83b37e789688fba454927d635bfbccbe8029cc552abc48bf8a7103dd2cd4f4d"/> <Ev source="ss:crates/speedyspec-admin-terms/src/answers.rs#L22-L49" hash="091957a964012ce8c10f944567e634fc44b3035c646e44a15774255ed01a060f"/> <Ev source="ss:crates/speedyspec-admin-comments/src/builders/mod.rs#L1-L5" hash="fc338b21465444d0e286efba1e9e0a266c2c7e48582c03195744f5a70958f446"/> <Ev test="speedyspec-admin-content::answers::a_plugin_s_screen_passes_after_the_filter"/> <Ev test="speedyspec-admin-content::answers::an_unknown_screen_answers_the_rest_envelope"/> <Ev test="speedyspec-admin-posts::inline::inline_plugin_builder_answer"/> <Ev test="speedyspec-admin-terms::answers::answer_plugin_builder_value_returned"/> <Ev test="speedyspec-admin-comments::answer::plugin_builder_answers_its_value_with_the_reference_args"/>
+
+A plugin that answers Quick Edit for its own screen, with named callbacks so another plugin can remove them, and a capability check of its own:
+
+```php
+add_filter( 'wp_admin_post_answer_builders', 'guide_acme_post_answer_builders' );
+
+/**
+ * Lists the Acme screen beside the core builders, which stay as they are.
+ *
+ * @param array $builders Screen names to answer builders.
+ * @return array
+ */
+function guide_acme_post_answer_builders( $builders ) {
+	$builders['acme-board'] = 'guide_acme_post_answer';
+	return $builders;
+}
+
+/**
+ * The Acme board's part of a Quick Edit answer: the saved post's title and status.
+ *
+ * @param array $args The post saved (`id`) and the list's query (`list`).
+ * @return array
+ */
+function guide_acme_post_answer( $args ) {
+	$post_id = isset( $args['id'] ) ? absint( $args['id'] ) : 0;
+	if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+		return array();
+	}
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return array();
+	}
+	return array(
+		'acmeCard' => array(
+			'id'     => $post_id,
+			'title'  => esc_html( get_the_title( $post ) ),
+			'status' => esc_html( get_post_status_object( get_post_status( $post ) )->label ),
+			'label'  => esc_html__( 'Saved', 'guide-acme' ),
+		),
+	);
+}
+```
+
+The detached admin then sends `"screen": "acme-board"` with the Quick Edit. A builder that prints has its output discarded; one that calls `wp_die()` answers that die (`wp_die`, its message and status); an exception it throws is answered as a fatal error, never with its message. <Ev test="speedyspec-admin-comments::answer::a_dying_plugin_builder_answers_its_failure"/> <Ev test="speedyspec-admin-terms::answers::plugin_builder_died_maps_status"/>
+
+### Bulk actions from plugins
+
+A bulk action that is not core's runs the classic `handle_bulk_actions-{screen}` filter (`handle_bulk_actions-edit-{post_type}`, `handle_bulk_actions-upload`, `handle_bulk_actions-edit-{taxonomy}`, `handle_bulk_actions-edit-comments`, `handle_bulk_actions-link-manager`) through `BulkActions::in_screen`: the list's classic screen is entered (`current_screen` fires), the handlers run with `( $sendback, $action, $ids )` as in WordPress, and everything is restored after. Core actions run in the same screen without the filter. Each handler runs isolated: the first `wp_redirect()` a handler makes is captured and answered as where to go, a handler that throws fails alone, and a `WP_Error` returned is a fatal (500), as PHP's `(string)` of it throws. The classic nonce is not checked, and `$_POST` is empty while the handler runs. <Ev source="ss:crates/speedyspec-admin-contracts/src/write.rs#L64-L110" hash="fb51c5ffb5d44d61b77671e9d05c152e1469dc3090db279b196f5268bdf414b0"/> <Ev test="speedyspec-admin-contracts::surface::bulk_in_screen_hands_the_closure_the_handlers"/> <Ev test="speedyspec-admin-posts::bulk::bulk_plugin_redirect_captured"/> <Ev test="speedyspec-admin-posts::bulk::bulk_plugin_error_isolated"/> <Ev test="speedyspec-admin-posts::bulk::bulk_plugin_wp_error_is_a_fatal"/>
+
+A plugin's bulk action on the Posts list, named so it can be removed, checking each post itself:
+
+```php
+add_filter( 'bulk_actions-edit-post', 'guide_acme_bulk_actions' );
+add_filter( 'handle_bulk_actions-edit-post', 'guide_acme_bulk_handler', 10, 3 );
+
+/**
+ * Adds "Mark as reviewed" to the Posts list's bulk actions.
+ *
+ * @param array $actions Action names to labels.
+ * @return array
+ */
+function guide_acme_bulk_actions( $actions ) {
+	$actions['guide_acme_reviewed'] = __( 'Mark as reviewed', 'guide-acme' );
+	return $actions;
+}
+
+/**
+ * Marks the chosen posts as reviewed, each one the user may edit.
+ *
+ * @param string $sendback Where the list goes after the action.
+ * @param string $action   The bulk action.
+ * @param int[]  $post_ids The posts chosen.
+ * @return string Where to go.
+ */
+function guide_acme_bulk_handler( $sendback, $action, $post_ids ) {
+	if ( 'guide_acme_reviewed' !== $action ) {
+		return $sendback;
+	}
+	$done = 0;
+	foreach ( array_map( 'absint', (array) $post_ids ) as $post_id ) {
+		if ( $post_id && current_user_can( 'edit_post', $post_id ) ) {
+			update_post_meta( $post_id, '_guide_acme_reviewed', 1 );
+			++$done;
+		}
+	}
+	return add_query_arg( 'guide_acme_reviewed', $done, $sendback );
+}
+```
+
+The answer is `wp_admin_redirect_target()` of the URL the handler returns. The posts route enters the screen only when the action is not core's and the `screen` area is bound, so today this handler's request answers 501 `screen`. <Ev test="speedyspec-admin-posts::bulk::bulk_plugin_string_result"/> <Ev test="speedyspec-admin-terms::bulk::bulk_plugin_action_needs_no_terms_port"/>
+
+### The list-tables contract
+
+The rows, views, pagination and columns of the classic lists come from WordPress's `WP_*_List_Table` classes, behind one Facade, `ListTables::build( ListRequest )`: it enters the classic screen, runs an isolated main query, prepares the table, builds the parts asked for and restores everything (`wp_admin_with_list_table()`). A `ListRequest` names the table (`Posts`, `Media`, `Terms`, `Comments` or `Links`), the screen to enter (`edit-post`, `upload`, `edit-tags`, `edit-comments`, `link-manager`), the list's scalar query in its order and the parts: `Row { id, level }`, `Rows { ids }` (an object keyed by id; an id is absent when its row is not listed), `Items`, `Pagination { path }`, `Views`, `ParentOptions { context }`, `Columns`, and named `Extra` parts (the terms area's `parentRow`; the comments area's `caption`, `classes`, `bulkActions`, `filters`, `search`, `screenOptions`, `extra`, `bubble`, `commentStatus` and `mode`). A part that cannot be built is absent, the reference's `null`; a table that cannot be prepared is `admin_list_table_failed`, 500. <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/lib.rs#L16-L22" hash="071574479c6ee13db33eefc3cedb349520cdfb369749b767a9ce24214abe23ce"/> <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/request.rs#L22-L77" hash="907ed9b739051564400a270aca145cf373adc27a5e6527a4e0f734d8f40d2382"/> <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/error.rs#L5-L31" hash="d3084c358a36d96a02139efc22c7a0db6a3226a4e108d7dc0ba83b39edcdefb4"/>
+
+Nothing implements it yet. A write that only needs it for its answer saves, and answers the part `null` with `list-tables` in `unavailable`: a Quick Edit's `row`, an added term's `row`, `parentRow`, `parentOptions` and `pagination`. <Ev test="speedyspec-admin-posts::inline::inline_list_tables_unbound_row_null"/> <Ev test="speedyspec-admin-terms::answers::list_tables_unbound_nulls_and_unavailable"/> <Ev test="speedyspec-admin-comments::builders::list_answer_list_tables_unbound_base_plus_unavailable"/>
+
+### What the content routes answer today
+
+| Area | Ports (contracts) | Bound in the admin API worker? | What answers |
+|---|---|---|---|
+| `posts` | `Posts`, `PostWrites`, `PostQuery` | Yes, with a database | Find Posts, Restore and Delete run. |
+| `post-editing` | `PostEditing`, `PostLocks` | **No** | Quick Edit, Trash, Bulk Edit, Undo, Empty Trash and Quick Draft: 501; the locks: none, `post-editing` unavailable. |
+| `screen` | `Screens` | **No** | A bulk action that enters its list's classic screen: 501 `screen`. |
+| `media`, `uploads` | `AttachmentWrites`, `Uploads` | **No** | The media writes and the upload: 501. |
+| `terms` | `Terms`, `TermWrites` (`Taxonomies` is bound) | **No** | The term writes and Add New Category: 501; the search: no names, `terms` unavailable. |
+| `comments` | `Comments`, `CommentWrites`, `CommentTemplates` | **No** | The comment writes: 501; the list: its frame. |
+| `links` | `Bookmarks`, `BookmarkWrites` | **No** | The link writes: 501. |
+| `list-tables` | `ListTables` | **No** | Rows, views and pagination: `null`, `list-tables` unavailable. |
+| `dashboard` | `DashboardSetup`, `HappyChecks` | **No** | `GET dashboard`: the defaults, `dashboard` unavailable. |
+| `community-events`, `feeds` | `CommunityEvents`, `Feeds` | **No** | Events: the enter-city view or 501; News: no feeds unless cached. |
+
+The parity scenarios recorded against the reference cover every route; the ones whose area is unbound are disabled with that area named, and enabled again once it is bound. <Ev source="ss:crates/speedyspec-admin-php/src/content.rs#L1137-L1166" hash="9fc5b03d2c2e2a5346b6862ca21323570cddc3e24df8ffe6cfe6c8cf397d742e"/> <Ev test="speedyspec-admin-posts::find::find_unbound_unavailable"/>
+
+### The content routes' cost
+
+Stock `wp-admin/v1` in Docker against an `ss-admin-api` worker over FastCGI, on the same MySQL data, from each area's Criterion bench over the shared content harness. Times are in ms. Warm is the median and p95 of 100 requests; cold is the median of 5. The ratio is the SpeedySpec warm median over stock's, and appears only where both sides do the same work. A report, never a gate. <Ev source="ss:crates/speedyspec-admin-parity/benches/content/mod.rs#L1-L23" hash="a2982ccb008bfe35f6f618324a6ff48006f2f66d8bc52b7dfb228df34f950575"/> <Ev source="ss:crates/speedyspec-admin-posts/benches/posts.rs#L1-L7" hash="e71915faeacc3c16f42a2357999b27f8edc5dbf44fd88c0d3387272c536facb5"/>
+
+| Area | Route | Stock warm | Stock cold | ss warm | ss cold | Ratio |
+|---|---|---|---|---|---|---|
+| posts | POST posts/find | 16.41 / 18.63 | 636.7 | 28.16 / 31.79 | 73.6 | 1.72 |
+| posts | GET posts/locks | 16.53 / 19.48 | 648.9 | unavailable (post-editing) | — | — |
+| posts | POST posts/bulk, no action | 14.64 / 16.05 | 655.5 | 22.77 / 25.42 | 75.5 | 1.56 |
+| posts | POST posts/17/untrash | 20.12 / 22.36 | 649.4 | 30.45 / 34.07 | 77.8 | 1.51 |
+| media | POST media/bulk, trash | 20.06 / 22.83 | 648.2 | unavailable (screen) | — | — |
+| terms | POST terms, signed out (401) | 12.71 / 15.10 | 587.96 | 20.36 / 22.78 | 72.01 | 1.60 |
+| terms | POST terms/bulk, no ids | 15.11 / 17.94 | 619.60 | 21.60 / 24.88 | 77.28 | 1.43 |
+| terms | GET terms/search?q=ca | 14.67 / 16.52 | 627.55 | 21.82 / 24.22, PARTIAL (unbound path) | 65.59 | n/a |
+| terms | POST terms, administrator | 20.56 / 23.54 | 631.30 | unavailable (terms) | — | — |
+| comments | GET comments | 20.29 / 22.49 | 719.80 | 25.26 / 27.67, PARTIAL (list-tables, comments, users) | 76.58 | n/a |
+| comments | POST comments/bulk, -1 | 15.71 / 17.93 | 680.97 | 24.35 / 27.17 | 76.62 | 1.55 |
+| comments | POST comments/3/status, approve | 19.25 / 22.33 | 690.37 | unavailable (comments) | — | — |
+| links | POST links/bulk, no ids | 15.81 / 18.69 | 679.45 | 24.45 / 26.82 | 75.96 | 1.55 |
+| links | GET links/categories | 18.80 / 20.87 | 681.86 | unavailable (terms) | — | — |
+| dashboard | GET dashboard, signed out (401) | 14.48 / 15.67 | 619.15 | 21.98 / 25.05 | 74.58 | 1.52 |
+| dashboard | POST dashboard/quick-draft, signed out (401) | 14.85 / 16.28 | 623.54 | 22.88 / 24.70 | 74.45 | 1.54 |
+| dashboard | GET dashboard/events, signed out (401) | 14.51 / 16.77 | 632.18 | 22.49 / 24.18 | 68.39 | 1.55 |
+| dashboard | GET dashboard/news, signed out (401) | 14.44 / 16.08 | 630.46 | 22.34 / 24.56 | 69.56 | 1.55 |
+| dashboard | GET dashboard?context=acme (400) | 14.99 / 16.61 | 638.25 | 24.17 / 26.16 | 77.67 | 1.61 |
+| dashboard | GET dashboard, administrator | 24.89 / 26.76 | 701.02 | 24.23 / 26.56, PARTIAL (dashboard) | 77.94 | n/a |
+| dashboard | GET dashboard/events, administrator | 15.72 / 16.96 (cache hit) | 667.35 | 23.41 / 25.70, PARTIAL (community-events) | 78.72 | n/a |
+| dashboard | GET dashboard/news, administrator | 15.07 / 16.79 (cache hit) | 633.29 | 24.94 / 27.35 (cache hit, run-order dependent) | 78.35 | n/a |
+| dashboard | POST dashboard/events, Chicago | 16.36 / 17.97 | 671.27 | unavailable (community-events) | — | — |
+| dashboard | POST dashboard/quick-draft, empty | 16.36 / 17.89 | 673.13 | unavailable (post-editing) | — | — |
+
+The Dashboard's bench also times its pure Rust parts in process, over the shared fakes: `format_events` of 50 events in 5 zones, 198 µs; `site_health_progress` over 100 count triples, 185 ns; `events_view` over its 4 views, 6.7 µs; and the `GET dashboard` assembly with 12 widgets, 17.3 µs. <Ev source="ss:crates/speedyspec-admin-dashboard/benches/dashboard.rs#L1-L10" hash="d5c82e8a7be67164f590907eb73d3adc56791600893222034aa382a90d68a0d8"/>
+
+1. **The SpeedySpec side is not production.** It is the parity replay's stand-in front controller, which reads and strips files on every request; stock is a real WordPress boot with cookie and nonce auth. Most of the warm gap is that stand-in's overhead, so these are not production numbers.
+2. **Cold is not like for like.** For stock it is a php-fpm restart plus a boot; for SpeedySpec it is the time from spawn to the first answer, with the binary already cached.
+3. **Marks.** "unavailable" means SpeedySpec answers 501 for an area not bound in the worker yet, and is not timed. "PARTIAL" means it answers the unbound default (the frame, the enter-city view, the defaults with `unavailable`), so the two sides do different work and no ratio is given.
+4. **The Dashboard runs load the HTTP stub.** Both sides load the Dashboard HTTP stub plugin on every request. Stock's warm events and news rows are cache hits after the first sample; the SpeedySpec news row is a cache hit only when a stock run has stored the transient first.
+5. **Signed-in rows come later.** They join once their areas (`post-editing`, `screen`, `terms`, `comments`, `list-tables`, `dashboard`, `community-events`, `feeds`) and `Authentication` are bound in the worker.
+
+### Patterns
+
+- **Ports and Adapters**: the area crates see only ports (`ContentPorts`); `speedyspec-admin-php` builds them per request and adapts PHP behind `ContentHelpers`, `AnswerBuilders`, `DieCapture`, `WriteScope` and `BulkActions`.
+- **Service Locator, optional**: every area port is resolved with `optional_port`; unbound means unavailable.
+- **Transaction Script**, one per reference admin function and named after it: `inline_save_post`, `bulk_posts`, `run_post_handler`, `bulk_media`, `media_attach`, `search_terms`, `moderate_comment`, `save_dashboard_quick_draft`, `dashboard_events` and the rest.
+- **Strategy**: the answer builder per `screen` (a Rust core builder or a plugin's PHP callable); the bulk action table per area (core actions, else the plugins' filter); the delete path per post type.
+- **Template Method**: `WriteScope::run`, `WriteScope::without_posted_body` and `DieCapture::run` keep the fixed bracket around a write; `BulkActions::in_screen` keeps the screen bracket.
+- **Interpreter**: a route's `ArgSpec` list, read by `parse_args()`.
+- **Facade**: `ListTables` over the classic list tables, `PostEditing` over `wp-admin/includes/post.php`, `DashboardSetup` over `wp_dashboard_setup()` and the meta boxes.
+- **Repository**: `TermWrites`, `CommentWrites`, `BookmarkWrites`, `AttachmentWrites`, with `PostWrites`.
+- **Value Objects**: `FormValues`, `ScalarQuery`, `Args`, `BuiltAnswer`, `ListRequest`, `ListParts`, `PostTypeInfo`.
+
+### Not done yet
+
+- **The areas above.** Until post editing, the screen, attachments, uploads, terms, comments, links, the list tables and the Dashboard's ports are bound, most writes answer 501 and the lists answer their frames.
+- **The classic menu for the network and user Dashboards**: the classic menu the Dashboard loads is the site admin's, so the network and user contexts fire `admin_menu`, not `network_admin_menu` or `user_admin_menu`.
+- **Shared operation builder**: `speedyspec-admin-content::operation()` copies the shell's private builder, with the route's path parameters declared; one shared builder belongs in `speedyspec-admin`.
 
 ## How to change this
 

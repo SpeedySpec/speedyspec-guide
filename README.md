@@ -856,3 +856,34 @@ are described only as far as the merged code goes (they register, and admitting 
   `read_only_when()` as the worker does.
 - **Re-pinning** from `906e86a9`/`2ec1037c` re-pointed the citations whose text only moved and re-read the 18 whose
   text changed.
+
+## The admin API's content routes (admin API phase 7, 2026-12-10)
+
+speedyspec-server `5c15be91` (branch `feat/admin-content`, phase 7's content routes) and speedyspec-platform
+`fb958b3f` (branch `feat/admin-content-contracts`, the content contracts). Neither is merged yet; the pins move to the
+merged commits when this is opened as a pull request, and the citations are re-read then.
+
+- **Admin stays an unported seam.** It lists the eight new crates (`speedyspec-admin-content`, its fakes in
+  `speedyspec-admin-content-testing`, and `speedyspec-admin-posts`, `-media`, `-terms`, `-comments`, `-links` and
+  `-dashboard`), as their Cargo metadata names it, and the one internal PHP function phase 7 declares,
+  `_wp_admin_upload_prefilters_ran`, with a page and on the `unrunnable:` list (it is hooked only while the media
+  upload route runs). With no database for `reflect`, `generated/inventory-runtime.json` and
+  `generated/speedyspec-history.json` gain its entry by hand, in the form `reflect` writes.
+- **Architecture:** the admin architecture page gains "The content routes": the crates, the check order, one table
+  per area (routes, kind, contracts, what answers while the area is unbound), the upload's die bracket, the Dashboard's
+  time zones (chrono-tz and ICU4X, with the `GMT` and POSIX US zone rules), the content helpers and the WordPress
+  functions they call in PHP, the answer builders with a `guide_acme_post_answer` example, plugin bulk actions with a
+  `guide_acme_bulk_handler` example, the list-tables contract, what answers today, the benches table with its five
+  footnotes, the patterns and what is not done. The admin seam page gains a short section pointing there.
+- **New contracts-only seams:** `list-tables` (`speedyspec-wp-list-tables-contracts`), `comments`
+  (`speedyspec-wp-comments-contracts`), `links` (`speedyspec-wp-links-contracts`) and `dashboard`
+  (`speedyspec-wp-dashboard-contracts`), each named by its crate's Cargo metadata, with `files: []` and
+  `wordpress: []`. The new ports on existing contracts crates are documented on their seams' architecture pages: post
+  editing and locks (`PostEditing`, `PostLocks`) on the query seam, `Terms` and `TermWrites` on the taxonomy seam,
+  `AttachmentWrites` and `Uploads` on the media seam.
+- **The runner** is not touched. At the merged pin it needs `database.rs` copied again (phase 7 binds `Posts` at
+  `POSTS`), and the content registration in `worker.rs` mirrored if the runner's examples should reach the content
+  routes.
+- **Validation:** see the pull request. At the branch heads, which lack main's later commits, the failures are the
+  ones those commits explain, none from this section; at the merged pins the remaining ones are phase 7's edits to
+  shared files, re-read when re-pinning.

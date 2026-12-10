@@ -1,0 +1,23 @@
+---
+---
+
+The classic admin lists, as a contract Rust code builds them through. WordPress draws the Posts, Media Library, terms, Comments and Link Manager lists with its `WP_*_List_Table` classes, which are the [Admin seam](/speedyspec/admin/)'s symbols. This seam is the port the admin API's content routes ask for a list's parts through, so no content route draws a list itself.
+
+It is contracts only: `speedyspec-wp-list-tables-contracts`, in speedyspec-platform, holds the port and its plain values, links no PHP, and nothing implements it yet. <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/lib.rs#L16-L22" hash="071574479c6ee13db33eefc3cedb349520cdfb369749b767a9ce24214abe23ce"/> <Ev test="speedyspec-wp-list-tables-contracts::surface::the_tree_has_no_php"/>
+
+## The contract
+
+- **`ListTables`**: `build( &ListRequest )` enters the list's classic screen, runs an isolated main query, prepares the table, builds the parts asked for and restores everything, as the detached admin's `wp_admin_with_list_table()` does (Facade). <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/lib.rs#L16-L22" hash="071574479c6ee13db33eefc3cedb349520cdfb369749b767a9ce24214abe23ce"/>
+- **`ListRequest`**: the table (`ListTable`: `Posts`, `Media`, `Terms`, `Comments` or `Links`), the screen to enter, the list's scalar query in its order, and the parts (`ListPart`): `Row { id, level }`, `Rows { ids }`, `Items`, `Pagination { path }`, `Views`, `ParentOptions { context }`, `Columns`, and named `Extra` parts. `ListParts` holds the answer by part name; a part that could not be built is absent. <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/request.rs#L22-L77" hash="907ed9b739051564400a270aca145cf373adc27a5e6527a4e0f734d8f40d2382"/> <Ev test="speedyspec-wp-list-tables-contracts::surface::the_request_is_a_plain_value"/>
+- **`ListTableError::Failed`**: a table that could not be prepared, answered as `admin_list_table_failed`, 500. <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/error.rs#L5-L31" hash="d3084c358a36d96a02139efc22c7a0db6a3226a4e108d7dc0ba83b39edcdefb4"/> <Ev test="speedyspec-wp-list-tables-contracts::surface::the_error_maps_to_the_admin_answer"/>
+- **`keys::LIST_TABLES`**: `SpeedySpec\WpListTables\ListTables`, the container key an implementation binds under. <Ev source="ss:crates/speedyspec-wp-list-tables-contracts/src/keys.rs#L1-L4" hash="4f9f0eb546af739681d4c435c6af67e9c471efc4e9d899d8d72cf0404e0862e9"/> <Ev test="speedyspec-wp-list-tables-contracts::surface::the_key_is_the_container_name"/>
+
+## While nothing implements it
+
+The content routes resolve the port per request and find nothing bound, so a part a list table would build is answered `null` with `list-tables` named in `unavailable`, and the write it belongs to still runs:
+
+- a post's Quick Edit saves and answers its `row` as `null`; <Ev test="speedyspec-admin-posts::inline::inline_list_tables_unbound_row_null"/>
+- an added term answers `row`, `parentRow`, `parentOptions` and `pagination` as `null`; <Ev test="speedyspec-admin-terms::answers::list_tables_unbound_nulls_and_unavailable"/>
+- `GET comments` answers its frame, the table's parts `null`. <Ev test="speedyspec-admin-comments::list::list_tables_unbound_frame_and_unavailable"/>
+
+How the routes use it is on the [admin architecture page](/speedyspec/architecture/admin/#the-list-tables-contract).
