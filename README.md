@@ -857,6 +857,48 @@ are described only as far as the merged code goes (they register, and admitting 
 - **Re-pinning** from `906e86a9`/`2ec1037c` re-pointed the citations whose text only moved and re-read the 18 whose
   text changed.
 
+## API tokens (admin API phase 6D, 2026-12-10)
+
+speedyspec-server `39e2865a` (main after #258, API tokens, which also brings phase 5's offline journal, #219, not
+documented here) and speedyspec-platform `2169659c` (unchanged: it already holds `speedyspec-wp-tokens-contracts` 0.1.2 and
+`speedyspec-admin-journal-contracts` 0.1.0).
+
+- **A new contracts-only seam, `tokens`** (`seams/tokens/seam.yaml`, `content/speedyspec/tokens/_seam.mdx`): the
+  `speedyspec-wp-tokens-contracts` crate's Cargo metadata names seam `tokens`, so it gets its own seam rather than
+  joining `admin-members`. No WordPress files or symbols; no implementation is bound in the server yet.
+- **The admin architecture page** gains "API tokens" (the `tokens` routes), "Signing in with a token" (R10), "What a
+  token may reach" (the scope check before permissions, the namespace refusal, P53's `_embed` strip, `sites`, R11's
+  admin base), "Token members" and "The token gateway" (`TokenGateway` over `RemoteAdminApi`, the `ureq` adapter in
+  `speedyspec-admin-members-http`). Admit step 7 and "Not done yet" no longer say token members answer 501.
+- **The operator page** gains "Token members" (issue a token on the member, register it on the hub) and the token
+  error rows.
+- **The Admin seam** lists `speedyspec-admin-members-http`. 6D adds no PHP functions: the bearer callbacks handle
+  `sst_` tokens too, so there are no new symbol pages.
+- **The runner** follows the pin: `speedyspec-admin-journal-contracts` in its workspace dependencies, and `ports.rs`
+  and `database.rs` copied again.
+
+## The offline journal (admin API phase 5, 2026-12-10)
+
+speedyspec-server `d9e21541` (the squash merge of SpeedySpec/speedyspec-server#219) adds the admin API's offline
+journal, and the guide's pin `39e2865a` (phase 6D) contains it; its contracts, speedyspec-admin-journal-contracts 0.1.0, are on crates.io, released from speedyspec-platform
+SpeedySpec/speedyspec-platform#67, which the platform pin `2ec1037c` contains.
+
+- **Admin stays an unported seam.** The journal is Rust routes over Rust contracts and adds no PHP symbol, so the
+  inventory and the symbol pages are unchanged; the seam lists the three new crates (`speedyspec-admin-journal-contracts`,
+  `speedyspec-admin-journal`, `speedyspec-admin-journal-sql`).
+- **Architecture:** the admin architecture page gains "The offline journal": the four routes, the entry, result and
+  diff JSON, the statuses and error codes, the review flag, the replay's steps, clock skew and the as-of clock, the
+  field and diff3 merges with loose equality, the `FieldSource` contract with a named-type example, storage and
+  retention, the migrate path (`/ss-admin-api/v1/migrate`) and fronting it, the container keys, and the patterns as
+  built (Command, Template Method, Unit of Work, Repository and Data Mapper, Strategy, Registry, Memento, Context
+  Object, Factory, Chain of Responsibility). The seam page points to it.
+- **Re-pinning from `906e86a9`** re-pointed the 112 citations whose text only moved and re-read the 69
+  whose text changed. Six sentences changed to match the code: the router's `features` now include `journal`; a
+  connected installation's worker (`admin-api-member`) also serves `ss-admin-api/v1` and the journal; the release
+  manifest's `switch` and the internal migrate path; purging covers `refused` and stale `applying` rows; and
+  `SPEEDYSPEC_SECRETS_KEY_GENERATE=never`. Four renamed tests are cited by their new names. `guide validate --offline`
+  passes.
+
 ## The admin API's content routes (admin API phase 7, 2026-12-10)
 
 speedyspec-server `5c15be91` (branch `feat/admin-content`, phase 7's content routes) and speedyspec-platform
