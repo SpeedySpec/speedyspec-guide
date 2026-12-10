@@ -1,0 +1,14 @@
+---
+symbol: "function:_ss_admin_member_route_guard"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own callback for connected installations, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, like the admin menu functions, and PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the parameters below. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L176-L204" hash="22240b4c9a652f873fb648e23cdfa2061b835cc6525ed0858b8e0016868f1eb2"/> <Ev source="ss:crates/speedyspec-admin-php/src/stubs.rs#L213-L218" hash="b37c65d4a3d4500d2bbef10040c0dde82613d6d46d893ada9409777b35fbe98f"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+
+`_ss_admin_member_route_guard( $wp )` ends the request with WordPress's 404 `rest_no_route` (no body for `HEAD`) when the `rest_route` WordPress parsed is missing, empty or outside `ss-admin-api/v1`, letter case ignored as WordPress's routes match, so on a connected installation's worker no other route and no front end runs. It returns nothing. In any other worker it does nothing. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L25-L27" hash="18f0b66e9b30ff99f4b8e0162211ddfe30fd426de44f2f1493f605030d3c2a7a"/> <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L493-L495" hash="84e72fe2eda8fb6857c24beab6f4dba9a3268d5eaec22e28c30d30aad8148038"/> <Ev test="speedyspec-admin-php::member::case_no_rest_route"/> <Ev test="speedyspec-admin-php::member::case_route_letter_case"/> <Ev test="speedyspec-admin-php::member::case_body_route_outside"/>
+
+It is added to `parse_request` first (`PHP_INT_MIN`), before `rest_api_loaded` at 10, as each request starts, in a member worker only. Before PHP, the worker's own path check already answers 404 for anything that is not an admin API REST path; this guard covers what that check cannot see, such as a `rest_route` in a form body. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L215-L256" hash="c5b0a52be09ecbc3300eb0c879c32748fdfe17d9cfce504fccacf0a0587004a5"/> <Ev source="ss:crates/speedyspec-php-runtime/src/probes.rs#L89-L95" hash="722b5e87b541a3a26c336cb526f7aadfca454d59a3714a20ac02e859b234841c"/>
+
+**For plugins:** it is internal (the leading underscore); don't call it or remove it.

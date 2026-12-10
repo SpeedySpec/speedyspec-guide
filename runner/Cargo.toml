@@ -25,6 +25,7 @@ repository = "https://github.com/SpeedySpec/speedyspec-server"
 [workspace.dependencies]
 speedyspec-abilities-contracts = "0.2.0"
 speedyspec-admin-contracts = "0.3.0"
+speedyspec-admin-journal-contracts = "0.1.0"
 speedyspec-admin-members-contracts = "0.1.1"
 speedyspec-cache = "0.3.0"
 speedyspec-compat = "0.12.0"
@@ -39,7 +40,7 @@ speedyspec-http = "0.2.0"
 speedyspec-live-contracts = "0.1.0"
 speedyspec-native-stage = "0.2.0"
 speedyspec-operation-contracts = "0.2.0"
-speedyspec-php = "0.8.0"
+speedyspec-php = "0.9.1"
 speedyspec-php-ext = "0.2.0"
 speedyspec-php-port-macros = "0.2.0"
 speedyspec-php-serialize = "0.3.0"
@@ -89,6 +90,8 @@ speedyspec-wp-updates-contracts = "0.1.0"
 speedyspec-wp-upgrader-contracts = "0.1.0"
 speedyspec-wp-utf8 = "0.6.0"
 speedyspec-xmlrpc-contracts = "0.2.0"
+# The server's one non-speedyspec workspace dependency, at its range (ureq 3.6 changed its rustls crypto provider).
+ureq = ">=3.5, <3.6"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -178,6 +181,9 @@ speedyspec-rest-contracts.workspace = true
 speedyspec-transport-live = { path = "server/crates/speedyspec-transport-live" }
 # The members area's connection secrets over the Secrets API (members_secrets.rs), as the worker binds them.
 speedyspec-admin-members-contracts.workspace = true
+# The read-only member session's port (database.rs), and the front's read-only database flag, as the worker reads them.
+speedyspec-admin-members = { path = "server/crates/speedyspec-admin-members" }
+speedyspec-front-wire = { path = "server/crates/speedyspec-front-wire" }
 speedyspec-xmlrpc-php = { path = "server/crates/speedyspec-xmlrpc-php" }
 # The admin's People and settings routes, and the settings API and its option rows, wired as the worker wires them
 # (sides.rs).

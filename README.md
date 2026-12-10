@@ -820,10 +820,67 @@ and nonces ports).
   `main`'s side, `generated/`'s hand-added entries of both branches were kept, 190 citations whose text only moved were
   re-pointed, and the 9 whose text changed (all in the users crates, from #229) were re-read.
 
+## Connected installations (admin API phase 6A–6C, 2026-12-10)
+
+speedyspec-server `261da045` (main after #211 and #214, members, grants and My Sites at the hub, and #235, the FastCGI
+front and a worker pool per connected installation) and speedyspec-platform `2169659c` (main, with
+`speedyspec-admin-members-contracts` 0.1.1). Phase 6D (API tokens) is not merged and is not documented: token members
+are described only as far as the merged code goes (they register, and admitting one answers 501 area `tokens`).
+
+- **A new operator page, [Connected installations](content/install/connected-installations.mdx)**: the runtime's
+  `front` subcommand and its spec, every `SPEEDYSPEC_FRONT_*` setting and `SPEEDYSPEC_INSTALLATIONS_ROOT`, the
+  `/usr/speedyspec/{uuid}/wp-content` layout, Nginx and Apache samples pointed at the front's socket with the body
+  limit at or below the front's cap, who may connect to the 0600 socket, registering a member, read-only database
+  users (the session guard can be lifted by SQL a plugin runs), the Secrets API names (`member.{uuid}.db-password`,
+  `member.{uuid}.token`), what the member hop strips (client credentials; `Set-Cookie`/`Set-Cookie2` on the way back)
+  and the errors. It says plainly that speedyspec-server does not run the front yet (R8).
+- **A new contracts-only seam, `admin-members`** (Connected installations), lists `speedyspec-admin-members-contracts`
+  and documents its types, ports, keys and the assertion's claims. Its implementations, `speedyspec-admin-members` and
+  `speedyspec-admin-members-sql`, are listed on the admin seam, as their Cargo metadata names it. The front's crates
+  (`speedyspec-php-front`, `speedyspec-front-wire`) and `speedyspec-jws` are the runtime's and in no seam, like
+  `speedyspec-php-runtime`; the tokens contracts (`speedyspec-wp-tokens-contracts`) wait for 6D.
+- **The admin seam** lists the six internal PHP functions phase 6 declares (`_ss_admin_member_determine_current_user`,
+  `_ss_admin_member_authentication_errors`, `_ss_admin_member_route_guard`, `_ss_admin_member_request_guard`,
+  `_ss_admin_blog_guard`, `_ss_admin_restore_blog`), each with a page and on the `unrunnable:` list. With no database
+  for `reflect`, `generated/inventory-runtime.json` and `generated/speedyspec-history.json` gain these six entries by
+  hand, in the form `reflect` writes (`name(mixed ...$args): mixed`, `since: unreleased`).
+- **Architecture:** the admin architecture page gains "Connected installations": the crates, the members and grants
+  routes, the front's routes and its proof, the admit rules, the front (routing, hops, what a client cannot set or see,
+  bodies, keys, its errors), a member's worker (read-only enforced twice), `sites` with `adminRoot`, the bench table
+  (Criterion with `echo_worker`, one run under load, never a gate) and the patterns. The secrets architecture page
+  documents `SPEEDYSPEC_SECRETS_KEY_GENERATE` (`if-missing` or `never`; a member's worker always runs with `never`).
+- **The runner** follows the pin: `speedyspec-php` 0.9.1 and the server's `ureq` range in its workspace list, path
+  dependencies on `speedyspec-admin-members` and `speedyspec-front-wire`, `Cargo.lock` raised to the server's versions
+  of `speedyspec-compat`, `speedyspec-container-php`, `speedyspec-php-ext` and `speedyspec-wp-hooks-php`,
+  `ports.rs`, `database.rs` and `secrets.rs` copied again, and `sides.rs` passing the read-only flag and
+  `read_only_when()` as the worker does.
+- **Re-pinning** from `906e86a9`/`2ec1037c` re-pointed the citations whose text only moved and re-read the 18 whose
+  text changed.
+
+## API tokens (admin API phase 6D, 2026-12-10)
+
+speedyspec-server `39e2865a` (main after #258, API tokens, which also brings phase 5's offline journal, #219, not
+documented here) and speedyspec-platform `2169659c` (unchanged: it already holds `speedyspec-wp-tokens-contracts` 0.1.2 and
+`speedyspec-admin-journal-contracts` 0.1.0).
+
+- **A new contracts-only seam, `tokens`** (`seams/tokens/seam.yaml`, `content/speedyspec/tokens/_seam.mdx`): the
+  `speedyspec-wp-tokens-contracts` crate's Cargo metadata names seam `tokens`, so it gets its own seam rather than
+  joining `admin-members`. No WordPress files or symbols; no implementation is bound in the server yet.
+- **The admin architecture page** gains "API tokens" (the `tokens` routes), "Signing in with a token" (R10), "What a
+  token may reach" (the scope check before permissions, the namespace refusal, P53's `_embed` strip, `sites`, R11's
+  admin base), "Token members" and "The token gateway" (`TokenGateway` over `RemoteAdminApi`, the `ureq` adapter in
+  `speedyspec-admin-members-http`). Admit step 7 and "Not done yet" no longer say token members answer 501.
+- **The operator page** gains "Token members" (issue a token on the member, register it on the hub) and the token
+  error rows.
+- **The Admin seam** lists `speedyspec-admin-members-http`. 6D adds no PHP functions: the bearer callbacks handle
+  `sst_` tokens too, so there are no new symbol pages.
+- **The runner** follows the pin: `speedyspec-admin-journal-contracts` in its workspace dependencies, and `ports.rs`
+  and `database.rs` copied again.
+
 ## The offline journal (admin API phase 5, 2026-12-10)
 
 speedyspec-server `d9e21541` (the squash merge of SpeedySpec/speedyspec-server#219) adds the admin API's offline
-journal; its contracts, speedyspec-admin-journal-contracts 0.1.0, are on crates.io, released from speedyspec-platform
+journal, and the guide's pin `39e2865a` (phase 6D) contains it; its contracts, speedyspec-admin-journal-contracts 0.1.0, are on crates.io, released from speedyspec-platform
 SpeedySpec/speedyspec-platform#67, which the platform pin `2ec1037c` contains.
 
 - **Admin stays an unported seam.** The journal is Rust routes over Rust contracts and adds no PHP symbol, so the
@@ -835,7 +892,7 @@ SpeedySpec/speedyspec-platform#67, which the platform pin `2ec1037c` contains.
   retention, the migrate path (`/ss-admin-api/v1/migrate`) and fronting it, the container keys, and the patterns as
   built (Command, Template Method, Unit of Work, Repository and Data Mapper, Strategy, Registry, Memento, Context
   Object, Factory, Chain of Responsibility). The seam page points to it.
-- **Re-pinning from `906e86a9` to `d9e21541`** re-pointed the 112 citations whose text only moved and re-read the 69
+- **Re-pinning from `906e86a9`** re-pointed the 112 citations whose text only moved and re-read the 69
   whose text changed. Six sentences changed to match the code: the router's `features` now include `journal`; a
   connected installation's worker (`admin-api-member`) also serves `ss-admin-api/v1` and the journal; the release
   manifest's `switch` and the internal migrate path; purging covers `refused` and stale `applying` rows; and

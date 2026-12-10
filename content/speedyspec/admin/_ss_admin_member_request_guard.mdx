@@ -1,0 +1,14 @@
+---
+symbol: "function:_ss_admin_member_request_guard"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own callback for connected installations, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, like the admin menu functions, and PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the parameters below. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L176-L204" hash="22240b4c9a652f873fb648e23cdfa2061b835cc6525ed0858b8e0016868f1eb2"/> <Ev source="ss:crates/speedyspec-admin-php/src/stubs.rs#L219-L228" hash="373df97fa27b06b20d1eb9f829674296e8174517bc7c4f71325cea9c82490296"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+
+`_ss_admin_member_request_guard( $result, $server, $request )` answers, in a connected installation's worker: 404 `rest_no_route` when the outermost request the REST server serves is outside `ss-admin-api/v1` (an internal `rest_do_request()`, such as a screen's `wp/v2` preload, is the member's own code and passes); the refusal's `WP_Error` when the assertion was refused; and the hub's 403 `ss_admin_read_only` ("This site is read-only for you.") for any write (any method but `GET`, `HEAD` and `OPTIONS`) when the assertion's access or the member's connection is read-only. Otherwise it returns `$result` as it came. In any other worker it returns `$result`. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L28-L33" hash="bd7d98f5f3080b1f90659be73f857cce0c26848591fe0f5d41d06b7eda848ffd"/> <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L572-L574" hash="030c3119ac944432731091a242b5320e78a6cb6660c3663b8acb933eb02bb5c5"/> <Ev test="speedyspec-admin-php::member::case_matched_route_outside"/> <Ev test="speedyspec-admin-php::member::case_internal_preload"/> <Ev test="speedyspec-admin-php::member::case_read_only_grant"/> <Ev test="speedyspec-admin-php::member::case_read_only_plain_write"/>
+
+It is added to `rest_pre_dispatch` last (`PHP_INT_MAX`) as each request starts, in a member worker only; the REST server runs it first in every dispatch, before native routes, operations and legacy routes alike, once the method override is applied. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L215-L256" hash="c5b0a52be09ecbc3300eb0c879c32748fdfe17d9cfce504fccacf0a0587004a5"/>
+
+**For plugins:** it is internal (the leading underscore); don't call it or remove it. A `rest_pre_dispatch` filter of your own runs before it, but its answer still meets the read-only check.

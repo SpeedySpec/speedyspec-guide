@@ -1,0 +1,16 @@
+---
+symbol: "function:_ss_admin_member_determine_current_user"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own callback for connected installations, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, like the admin menu functions, and PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the parameters below. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L176-L204" hash="22240b4c9a652f873fb648e23cdfa2061b835cc6525ed0858b8e0016868f1eb2"/> <Ev source="ss:crates/speedyspec-admin-php/src/stubs.rs#L201-L206" hash="b04b1307c761ae7a417786516136d6dc787562698e8c0e46bd623c04f5bdb337"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+
+`_ss_admin_member_determine_current_user( $input_user )` answers, in a connected installation's worker (`SPEEDYSPEC_APP_ROLE=admin-api-member`), the local user the runtime front's assertion names, and `false` when there is no assertion or it is refused, whatever `$input_user` was: a cookie, an application password or a hub bearer never signs anyone in on a member. The assertion arrives as a FastCGI param the front sets and strips from every client request; it is taken out of `$_SERVER` before any script runs, and verified with the member's own assertion secret, for this installation, from its hub. The first time a hub user arrives, the local user is created (a new login is suffixed `-2`, `-3`… when taken; never matched by e-mail) or the login the grant names is linked, and the grant's role is applied once per grant revision. In any other worker it answers `false`. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L1-L18" hash="8f55251c363aadfc380f0b2f4b7948a203452f652a6d4b60c188b038f8832376"/> <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L417-L426" hash="2da2656c1fbd522670767eb5f96091c30ccaae6f6a6b21910dae494213814086"/> <Ev test="speedyspec-admin-php::member::case_first_request"/> <Ev test="speedyspec-admin-php::member::case_hub_bearer"/> <Ev test="speedyspec-admin-members::roles::a_local_user_is_never_found_by_its_email"/>
+
+A user write that asks for the current user while the assertion is being decided re-enters `determine_current_user`; that inner call answers `false` and remembers nothing. <Ev test="speedyspec-admin-php::member::case_reentrant_user_write"/>
+
+It is added to `determine_current_user` at priority 19 and again last (`PHP_INT_MAX`), as each request starts, in a member worker only, so a filter at 20 cannot change the answer. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L215-L256" hash="c5b0a52be09ecbc3300eb0c879c32748fdfe17d9cfce504fccacf0a0587004a5"/> <Ev test="speedyspec-admin-php::member::case_filter_at_20"/>
+
+**For plugins:** it is internal (the leading underscore); don't call it or remove it. Removing it leaves a member's requests signed out.

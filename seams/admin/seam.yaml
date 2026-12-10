@@ -29,6 +29,18 @@ unrunnable:
     reason: "SpeedySpec's own internal action callback; WordPress does not have it, and it acts only on a hub's members tables, which no example creates."
   - symbol: "function:_ss_admin_members_wpmu_delete_user"
     reason: "SpeedySpec's own internal action callback; WordPress does not have it, and it acts only on a hub's members tables, which no example creates."
+  - symbol: "function:_ss_admin_member_determine_current_user"
+    reason: "SpeedySpec's own internal hook callback for connected installations; WordPress does not have it, and it acts only in a worker the runtime front started for a connected installation (or, for the blog guard, on a request the front routed to a blog), which no example runs."
+  - symbol: "function:_ss_admin_member_authentication_errors"
+    reason: "SpeedySpec's own internal hook callback for connected installations; WordPress does not have it, and it acts only in a worker the runtime front started for a connected installation (or, for the blog guard, on a request the front routed to a blog), which no example runs."
+  - symbol: "function:_ss_admin_member_route_guard"
+    reason: "SpeedySpec's own internal hook callback for connected installations; WordPress does not have it, and it acts only in a worker the runtime front started for a connected installation (or, for the blog guard, on a request the front routed to a blog), which no example runs."
+  - symbol: "function:_ss_admin_member_request_guard"
+    reason: "SpeedySpec's own internal hook callback for connected installations; WordPress does not have it, and it acts only in a worker the runtime front started for a connected installation (or, for the blog guard, on a request the front routed to a blog), which no example runs."
+  - symbol: "function:_ss_admin_blog_guard"
+    reason: "SpeedySpec's own internal hook callback for connected installations; WordPress does not have it, and it acts only in a worker the runtime front started for a connected installation (or, for the blog guard, on a request the front routed to a blog), which no example runs."
+  - symbol: "function:_ss_admin_restore_blog"
+    reason: "SpeedySpec's own internal hook callback for connected installations; WordPress does not have it, and it acts only in a worker the runtime front started for a connected installation (or, for the blog guard, on a request the front routed to a blog), which no example runs."
   - symbol: "function:_ss_admin_form_filter_text"
     reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it answers only while a users route's multisite signup has swapped its text in."
   - symbol: "function:wp_ajax_fetch_list"
@@ -112,9 +124,14 @@ mysql: true
 # and latency table in speedyspec-admin-live-e2e (a development crate, like speedyspec-admin-parity). Phase 8 (People)
 # serves the users and privacy request routes from speedyspec-admin-users and speedyspec-admin-privacy, plain Rust over
 # contracts (admin, users, sites, privacy) whose PHP adapters live in speedyspec-admin-php; the privacy contracts are the
-# privacy seam's. Phase 5's offline journal (speedyspec-admin-journal over speedyspec-admin-journal-contracts, stored
-# by speedyspec-admin-journal-sql) adds Rust routes and no PHP symbol.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy, speedyspec-admin-settings, speedyspec-admin-journal-contracts, speedyspec-admin-journal, speedyspec-admin-journal-sql]
+# privacy seam's. Phase 6 (connected installations) serves the members and grants routes from speedyspec-admin-members,
+# plain Rust over the admin-members seam's contracts, with the hub's tables in speedyspec-admin-members-sql; the
+# runtime's front that routes member requests (speedyspec-php-front, speedyspec-front-wire) belongs to the PHP runtime,
+# like speedyspec-php-runtime, and to no seam. Phase 6D (API tokens) adds the tokens routes to speedyspec-admin-members,
+# over the tokens seam's contracts, and the token gateway's https transport, speedyspec-admin-members-http; it adds no
+# PHP functions (the bearer callbacks handle sst_ tokens too). Phase 5's offline journal (speedyspec-admin-journal over
+# speedyspec-admin-journal-contracts, stored by speedyspec-admin-journal-sql) adds Rust routes and no PHP symbol.
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy, speedyspec-admin-settings, speedyspec-admin-members, speedyspec-admin-members-sql, speedyspec-admin-members-http, speedyspec-admin-journal-contracts, speedyspec-admin-journal, speedyspec-admin-journal-sql]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
@@ -171,6 +188,14 @@ symbols:
   - "function:_ss_admin_members_deleted_user"
   - "function:_ss_admin_members_wpmu_delete_user"
   - "function:_ss_admin_form_filter_text"
+  # Phase 6 (connected installations): a member worker's sign-in and guards, and the blog guard and its restore,
+  # declared by speedyspec-admin-php in every worker; WordPress does not have them.
+  - "function:_ss_admin_member_determine_current_user"
+  - "function:_ss_admin_member_authentication_errors"
+  - "function:_ss_admin_member_route_guard"
+  - "function:_ss_admin_member_request_guard"
+  - "function:_ss_admin_blog_guard"
+  - "function:_ss_admin_restore_blog"
   # Symbols whose file belongs to another seam.
   - "action:customize_controls_enqueue_scripts"
   - "action:customize_controls_head"

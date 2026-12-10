@@ -1,7 +1,7 @@
 ---
 ---
 
-The REST API is a transport of the unified operation API: an operation is declared once, its handler is bound in the container, and the `rest` transport serves it under `/wp-json`. The operation registries, the dispatcher, bindings and exposure are on [the operation seam's architecture page](/speedyspec/architecture/operation/). This page covers the REST transport's own crates. The runtime worker links all three, and every worker builds its REST area in `transport_areas()`; only the admin API app serves `ss-admin-api/v1`, and any other worker hides that namespace. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L107-L135" hash="fbb65f86383b1f0d887ed9df3052ea377b435047c32f03ece2a0c69cb3020c02"/> <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L81-L151" hash="7c7b4b210017428a7f899344925a77b6f70d212e250621ea19490c6626a87d16"/>
+The REST API is a transport of the unified operation API: an operation is declared once, its handler is bound in the container, and the `rest` transport serves it under `/wp-json`. The operation registries, the dispatcher, bindings and exposure are on [the operation seam's architecture page](/speedyspec/architecture/operation/). This page covers the REST transport's own crates. The runtime worker links all three, and every worker builds its REST area in `transport_areas()`; only the admin API app serves `ss-admin-api/v1`, and any other worker hides that namespace. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L107-L135" hash="fbb65f86383b1f0d887ed9df3052ea377b435047c32f03ece2a0c69cb3020c02"/> <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L93-L166" hash="9eb83e4e9b2c21cc07d924e361317e8fb35f1c1d796e2e5fe137447e6049d8be"/>
 
 ## The crates
 
