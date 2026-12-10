@@ -146,8 +146,11 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
     ];
     let database = match database_config {
         Some(config) => {
+            // A read-only database session, as the worker opens it for a connected installation (R3).
+            let env: Vec<(String, String)> = std::env::vars().collect();
+            let read_only = crate::database::database_read_only(&env);
             let (database, database_areas) =
-                boot_database(config, &container, &hook_api, next_wake.clone(), |event: &str, message: &str| {
+                boot_database(config, read_only, &container, &hook_api, next_wake.clone(), |event: &str, message: &str| {
                     eprintln!("{event}: {message}")
                 })
                 .map_err(|failure| failure.event().1.to_string())?;
@@ -381,6 +384,7 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         admin_operations,
         serves_admin,
         cors,
+        admin.read_only_when(),
         &rest_slot,
     ));
     // The admin's session tokens, bound per request only while something binds `Authentication`.
