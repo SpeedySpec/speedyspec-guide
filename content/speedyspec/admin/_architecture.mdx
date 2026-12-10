@@ -996,7 +996,9 @@ Measured with `speedyspec-php-front`'s Criterion bench, with `echo_worker` stand
 | Hub request, through the front | 64.6 µs | 39.7 µs | 52.8 µs |
 | Member request, through the front (admit hop and member hop) | 425 µs | 345.5 µs | 433.8 µs |
 
-The first member request on a fresh front (the launch fetch and the pool start) took 22.5 ms. The front adds about 19 to 44 µs to a hub request over a bare worker, and a member request costs about 8 to 9 times a hub request through the front: it is two hops, the first to a hub worker.
+The mean is Criterion's; the median and p95 come from the bench's own single-request samples, measured after it, since Criterion reports neither. They are separate measurements, which is why the hub request's mean through the front (64.6 µs) is above its p95 (52.8 µs). <Ev source="ss:crates/speedyspec-php-front/benches/front.rs#L10-L11" hash="ae6d57fe35e6202f70b80959bb25d457965c483f79664677b925e7a1ed1eaf4c"/>
+
+The first member request on a fresh front (the launch fetch and the pool start) took 22.5 ms. The front adds about 19 to 44 µs to a hub request over a bare worker, and a member request costs about 8 to 9 times a hub request through the front by median and p95 (about 6.5 times by mean): it is two hops, the first to a hub worker.
 
 ### Patterns
 
