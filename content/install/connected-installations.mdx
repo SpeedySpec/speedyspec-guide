@@ -1,6 +1,6 @@
 ---
 title: Connected installations
-summary: Run the PHP runtime's front so one WordPress manages others from the detached admin; the installations root, Nginx and Apache, read-only database users and the secrets.
+summary: Run the PHP runtime's front so one WordPress manages others from the detached admin; the installations root, Nginx and Apache, token members, read-only database users and the secrets.
 order: 35
 ---
 
@@ -13,7 +13,7 @@ How the admit decision, the assertion and the member's workers behave is on [the
 ## What you need
 
 - The hub: the admin API app (`SPEEDYSPEC_APP_ROLE=admin-api`) with a database, and its own installation id in `SPEEDYSPEC_INSTALLATION_ID` (a lowercase, hyphenated UUID). Without that id the management routes work, but no member can be admitted.
-- For each member: its database, reachable from the hub's host, and its `wp-content` under the installations root.
+- For each database member: its database, reachable from the hub's host, and its `wp-content` under the installations root. A [token member](#token-members) needs only its admin API, reachable over https from the hub.
 - Nginx or Apache in front, on the same host as the front.
 
 ## Run the front
@@ -218,6 +218,44 @@ A network super admin registers a member with `POST ss-admin-api/v1/members`:
 
 The answer never includes the secret, only `secretSet`. Then `PUT members/{member}/grants/{user}` gives a hub user a role on it (`role`, `localLogin`, `readOnly`). A super admin needs no grant. The routes are listed on [the admin architecture page](/speedyspec/architecture/admin/#the-members-routes).
 
+## Token members
+
+A token member is an installation the hub reaches through that installation's own admin API, over https, instead of through its database. The hub forwards each request itself and needs no member pool, `wp-content` or database access for it. How the forwarding works is on [the admin architecture page](/speedyspec/architecture/admin/#token-members).
+
+**Nothing can issue a token yet.** speedyspec-server binds no implementation of the `ApiTokens` port, so on every installation today the `tokens` routes and any `sst_` bearer answer 501 `ss_admin_unavailable` with area `tokens`. The steps below work once the member binds one.
+
+1. On the member, a user who should act for the hub issues a token with `POST ss-admin-api/v1/tokens`. The body has a `name`, its `scopes` (each `{routes, access, blogs}`) and an optional `expires` in Unix seconds:
+
+   ```json
+   {
+     "name": "Hub",
+     "scopes": [{ "routes": ["*"], "access": "read", "blogs": "all" }]
+   }
+   ```
+
+   The 201 answer carries the secret in `token`. It is shown this once and never again: `GET tokens` lists the tokens without it. `DELETE tokens/{id}` revokes one. A request that a token itself authenticated cannot manage tokens.
+
+2. On the hub, register the member with a token connection. `adminApi` is the member's https origin without a path, `restRoot` its REST root path, `access` is `token` (or left out), and `secret` is the token:
+
+   ```json
+   {
+     "installation": "00000002-55a4-4a7e-9c1e-1f2d3c4b5a69",
+     "name": "Blog",
+     "home": "https://blog.example.com",
+     "siteUrl": "https://blog.example.com",
+     "network": null,
+     "connection": { "adminApi": "https://blog.example.com", "restRoot": "/wp-json/" },
+     "access": "token",
+     "secret": "the token the member issued"
+   }
+   ```
+
+3. Grant hub users on it as for any member. A read-only grant refuses writes at the hub, before anything is forwarded.
+
+The token acts as the member user who issued it, limited to its scopes, whatever the hub user's grant says. Give it the narrowest scopes the hub needs: read access unless the hub must write, and only the blogs it manages. A token authenticates only `ss-admin-api/v1` requests on the member, never `wp/v2`, XML-RPC or the front end. On a token request the member trusts the `X-SS-Admin-Base` the hub sends, from any origin, when it is a plain absolute `https` URL, so the member's admin links point at the hub's admin.
+
+The hub needs outbound https to each token member. It verifies certificates against Mozilla's roots, follows no redirect, and gives up after 15 seconds or at 32 MiB.
+
 ## Read-only database users
 
 A member registered with `"access": "read-only"` opens every database session read-only, and the admin refuses writes before any handler runs. The session guard (`SET SESSION transaction_read_only`) is not a security boundary: SQL that a plugin runs can lift it, with `SET SESSION transaction_read_only = 0`, `START TRANSACTION READ WRITE` or its own mysqli connection. The robust setup is a read-only database user:
@@ -238,7 +276,7 @@ A member's connection secret is kept in the hub's [Secrets API](/speedyspec/arch
 | Secret | Holds |
 |---|---|
 | `member.{uuid}.db-password` | a database member's password |
-| `member.{uuid}.token` | a token member's bearer token |
+| `member.{uuid}.token` | a token member's API token (`sst_…`), sent to it as `Authorization: Bearer` |
 
 `{uuid}` is the member's installation id. Deleting a member deletes both. The hub's Secrets API must be available (its master key in place) before a member can be registered: if the secret cannot be written, the new member's row is removed again.
 
@@ -263,4 +301,8 @@ The front fetches a member's password from a hub worker when it starts the membe
 | 503 `ss_admin_unavailable` with `Retry-After: 1` | The front's body budget is full; retry. |
 | 403 `ss_admin_member_forbidden` | The user is not a super admin and holds no grant on that member. |
 | 403 `ss_admin_read_only` | A write to a read-only member, or under a read-only grant. |
-| 501 `ss_admin_unavailable`, area `tokens` | A token member: this phase serves database members only. |
+| 501 `ss_admin_unavailable`, area `tokens` | No `ApiTokens` implementation is bound on that installation: a `tokens` route, or an `sst_` bearer on its admin API. |
+| 401 `ss_admin_invalid_token` | The installation refused the API token: unknown, expired, revoked or malformed. |
+| 403 `ss_admin_token_scope` | The token's scopes do not cover that route, method or blog; or a token tried to manage tokens. |
+| 502 `ss_admin_member_unreachable` with `data.reason: "token"` | A token member refused the hub's token (its 401), or the hub has no token stored for it. Issue a new token on the member and update the member's `secret`. |
+| 502 `ss_admin_member_unreachable` | For a token member: the hub could not reach its admin API, it took more than 15 seconds, its answer was over 32 MiB or not JSON, or it redirected. |
