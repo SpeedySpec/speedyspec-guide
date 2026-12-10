@@ -901,9 +901,9 @@ SpeedySpec/speedyspec-platform#67, which the platform pin `2ec1037c` contains.
 
 ## The admin API's content routes (admin API phase 7, 2026-12-10)
 
-speedyspec-server `5c15be91` (branch `feat/admin-content`, phase 7's content routes) and speedyspec-platform
-`fb958b3f` (branch `feat/admin-content-contracts`, the content contracts). Neither is merged yet; the pins move to the
-merged commits when this is opened as a pull request, and the citations are re-read then.
+speedyspec-server `dbc837a7` (the squash merge of SpeedySpec/speedyspec-server#261, phase 7's content routes) and
+speedyspec-platform `82b730f6` (the release, SpeedySpec/speedyspec-platform#87, of the content contracts from
+SpeedySpec/speedyspec-platform#86).
 
 - **Admin stays an unported seam.** It lists the eight new crates (`speedyspec-admin-content`, its fakes in
   `speedyspec-admin-content-testing`, and `speedyspec-admin-posts`, `-media`, `-terms`, `-comments`, `-links` and
@@ -923,9 +923,14 @@ merged commits when this is opened as a pull request, and the citations are re-r
   `wordpress: []`. The new ports on existing contracts crates are documented on their seams' architecture pages: post
   editing and locks (`PostEditing`, `PostLocks`) on the query seam, `Terms` and `TermWrites` on the taxonomy seam,
   `AttachmentWrites` and `Uploads` on the media seam.
-- **The runner** is not touched. At the merged pin it needs `database.rs` copied again (phase 7 binds `Posts` at
-  `POSTS`), and the content registration in `worker.rs` mirrored if the runner's examples should reach the content
-  routes.
-- **Validation:** see the pull request. At the branch heads, which lack main's later commits, the failures are the
-  ones those commits explain, none from this section; at the merged pins the remaining ones are phase 7's edits to
-  shared files, re-read when re-pinning.
+- **The runner** follows the pin: `database.rs` copied again (phase 7 binds `Posts` at `POSTS`), and the new and
+  moved contracts versions in its workspace dependencies (`speedyspec-admin-contracts` 0.4.0, posts 0.6.0, media 0.7.0,
+  taxonomy 0.3.0, the list tables, comments, links and Dashboard contracts 0.1.0, journal and live 0.1.1). The content
+  registration in `worker.rs` is not mirrored, so examples do not reach the content routes. `bun run runner:test`
+  passes.
+- **Re-pinning** from `39e2865a`/`2169659c` (main) and `5c15be91`/`fb958b3f` (this branch's first pins) re-pointed 146
+  source citations: 106 kept their text and only moved, and the 40 whose text changed were re-read and re-hashed. Three
+  sentences changed to match the code: a plugin's bulk handler `WP_Error` is a fatal on the posts, media, comments and
+  links lists but its own error on the term lists; `speedyspec-admin-contracts` is 0.4.0; and the list-tables
+  contract's named `Extra` parts include the Comments list's. The content-routes tests moved to
+  `speedyspec-admin-content-testing` and are cited there. `guide validate --offline` passes.

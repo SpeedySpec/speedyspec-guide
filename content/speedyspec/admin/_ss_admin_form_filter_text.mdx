@@ -5,10 +5,10 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-SpeedySpec's own filter callback for the users routes, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, and PHP sees one variadic parameter (`mixed ...$args`). <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L687" hash="f4ae98686a7883da24c91d746959fc2001906d809890b9bb0ab302be42e76f8f"/>
+SpeedySpec's own filter callback for the users routes, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, and PHP sees one variadic parameter (`mixed ...$args`). <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L711" hash="f4ae98686a7883da24c91d746959fc2001906d809890b9bb0ab302be42e76f8f"/>
 
 `_ss_admin_form_filter_text( $value )` answers the text the users routes swapped in, or the value it was given while none is set. <Ev source="ss:crates/speedyspec-admin-php/src/people_form.rs#L26-L41" hash="b4bde2ec8ea05bd550c5293c27e13e04098c202c12a33b44c71d14788b0c32c8"/>
 
-The multisite Add User route hooks it on `wpmu_signup_user_notification_email` for the signup it runs, with the invitation text the classic screen sends through `admin_created_user_email()`, unless that callback is already attached, and removes it however the signup ends. <Ev source="ss:crates/speedyspec-admin-php/src/people_form.rs#L213-L240" hash="c49959b79e1a4efb6013d38da72b7098190310caf2553452de052fb29c321c8f"/> <Ev source="ss:crates/speedyspec-admin-users/src/create_user.rs#L160-L172" hash="d9365e18cb8c36ab889c7d936d27452466ec71042821449f591797a5250662d3"/> <Ev test="speedyspec-admin-php::writes::case_form_hooks_filter_swaps"/>
+The multisite Add User route hooks it on `wpmu_signup_user_notification_email` for the signup it runs, with the invitation text the classic screen sends through `admin_created_user_email()`, unless that callback is already attached, and removes it however the signup ends. <Ev source="ss:crates/speedyspec-admin-php/src/people_form.rs#L215-L242" hash="c49959b79e1a4efb6013d38da72b7098190310caf2553452de052fb29c321c8f"/> <Ev source="ss:crates/speedyspec-admin-users/src/create_user.rs#L160-L172" hash="d9365e18cb8c36ab889c7d936d27452466ec71042821449f591797a5250662d3"/> <Ev test="speedyspec-admin-php::writes::case_form_hooks_filter_swaps"/>
 
 **For plugins:** it is internal (the leading underscore); don't call it, hook it or remove it. Filter `wpmu_signup_user_notification_email` with a callback of your own instead.
