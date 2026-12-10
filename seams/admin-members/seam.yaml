@@ -1,0 +1,11 @@
+name: "Connected installations"
+job: "Registers the installations a hub manages, grants its users a role on each, links them to local users, and signs the identity assertion a member trusts."
+# Contracts only (speedyspec-platform's speedyspec-admin-members-contracts, admin API phase 6A): the ports the hub's
+# members routes and the runtime front's admit, launch and link hops go through. WordPress has no such area, so there
+# are no files or symbols. The implementations (speedyspec-admin-members, speedyspec-admin-members-sql) are listed on
+# the Admin seam, as their Cargo metadata names it.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-admin-members-contracts]
+symbols: []
