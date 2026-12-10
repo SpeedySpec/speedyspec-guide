@@ -192,7 +192,7 @@ add_filter( 'speedyspec_versionz', 'guide_hide_runtime_version' );
 
 ## The release manifest and fronting the app
 
-Each runtime release carries the admin API app's release manifest, `admin-api-speedyspec-release.json`, rendered from [`release/admin-api/speedyspec-release.json`](https://github.com/SpeedySpec/speedyspec-server/blob/5031f96be0ab757a5b841f7b350518a8fde71675/release/admin-api/speedyspec-release.json) by `scripts/admin-api-manifest.sh` for a semver version. It names the app (`admin-api`, kind `php`, entry `index.php`, the runtime pinned to the same version), the first server release that reads `php.live` (`requires.server` `>=0.5.0`), and its `php` block: `gate` (version 1, and the `site`, `session` and `changes` paths), `health` (`live` `/healthz`, `ready` `/readyz`), `internal`, the paths the server must never forward from a client: `/ss-admin-api/v1/gate/changes` and `/ss-admin-api/v1/migrate` (the schema migrations a release switch runs), and `live`, `{"protocols": ["ss-jsonrpc.v1"]}`. <Ev test="speedyspec-admin-shell::release_manifest::template_parses_as_release_manifest"/> <Ev test="speedyspec-admin-shell::release_manifest::gate_paths_match_the_constants"/> <Ev test="speedyspec-admin-shell::release_manifest::changes_and_migrate_are_internal"/> <Ev test="speedyspec-admin-shell::release_manifest::live_speaks_the_jsonrpc_protocol"/> <Ev test="speedyspec-admin-shell::release_manifest::requires_the_first_server_that_reads_live"/> <Ev test="speedyspec-admin-shell::release_manifest::script_renders_and_refuses_non_semver"/>
+Each runtime release carries the admin API app's release manifest, `admin-api-speedyspec-release.json`, rendered from [`release/admin-api/speedyspec-release.json`](https://github.com/SpeedySpec/speedyspec-server/blob/5031f96be0ab757a5b841f7b350518a8fde71675/release/admin-api/speedyspec-release.json) by `scripts/admin-api-manifest.sh` for a semver version. It names the app (`admin-api`, kind `php`, entry `index.php`, the runtime pinned to the same version), the first server release that reads `php.live` (`requires.server` `>=0.5.0`), and its `php` block: `gate` (version 1, and the `site`, `session` and `changes` paths), `health` (`live` `/healthz`, `ready` `/readyz`), `switch` (`maintenance` `self`, and the `migrate` path `/ss-admin-api/v1/migrate`), `internal`, the paths the server must never forward from a client: `/ss-admin-api/v1/gate/changes` and `/ss-admin-api/v1/migrate` (the schema migrations a release switch runs), and `live`, `{"protocols": ["ss-jsonrpc.v1"]}`. <Ev test="speedyspec-admin-shell::release_manifest::template_parses_as_release_manifest"/> <Ev test="speedyspec-admin-shell::release_manifest::gate_paths_match_the_constants"/> <Ev test="speedyspec-admin-shell::release_manifest::changes_and_migrate_are_internal"/> <Ev test="speedyspec-admin-shell::release_manifest::switch_migrates_this_app_only"/> <Ev test="speedyspec-admin-shell::release_manifest::live_speaks_the_jsonrpc_protocol"/> <Ev test="speedyspec-admin-shell::release_manifest::requires_the_first_server_that_reads_live"/> <Ev test="speedyspec-admin-shell::release_manifest::script_renders_and_refuses_non_semver"/>
 
 **speedyspec-server is the default front.** It reads the manifest: it calls the gate as the server (no client address), probes `live` and `ready`, mounts the app (`SPEEDYSPEC_MOUNT`) and never forwards an `internal` path from a client. The probes and the gate are matched under the mount, as the server builds its calls. <Ev test="speedyspec-php-runtime::admin_api::probes_and_gate_under_a_mount"/> <Ev test="speedyspec-php-runtime::admin_api::preflight_under_a_mount"/>
 
@@ -370,6 +370,290 @@ The shell reaches every WordPress area through its contract, and an area nothing
 <Ev test="speedyspec-admin-shell::session::get_unbound_users_and_nonces_are_unavailable"/> <Ev test="speedyspec-admin-shell::router::unbound_users_and_modules_are_unavailable"/> <Ev test="speedyspec-admin-shell::session::delete_signed_out_401_and_unbound_501"/>
 
 `TextDomainDirectories` is the one new port every worker binds (`speedyspec-wp-i18n-php`). The users port binds its areas as it lands.
+
+## The offline journal
+
+Phase 5 lets the detached admin keep working offline. While it has no connection, the admin site queues each write as a journal entry; when it is back, it sends the queue to `POST /wp-json/ss-admin-api/v1/journal`, and the admin API replays each entry as of the time it was made, merged field by field with what changed meanwhile. An entry whose merge conflicts is held for the user's review; sending the same entry twice applies it once. The admin site knows the journal is there when the shell's `router` answer lists `journal` in its `features`. <Ev source="ss:crates/speedyspec-admin-shell/src/router.rs#L199-L208" hash="99c2cfdcad7f50c3e7e94f231908c5d807f5d78a084c9912e8f9e222d9015251"/> <Ev test="speedyspec-admin-shell::router::features_list_the_journal_when_its_route_is_registered"/> <Ev test="speedyspec-php-runtime::admin_journal::router_features_omit_journal_without_a_database"/>
+
+### The crates
+
+- **`speedyspec-admin-journal-contracts`** (in speedyspec-platform, 0.1.0, not on crates.io yet): the entries, results and diffs, and the ports that store, replay and read current values for them. It holds no implementation: every trait in it is a port. <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/lib.rs#L5-L11" hash="fb5b33469a963582d623d5086cbdcd34628bbf25264a0f048c60eaad9245ae4b"/>
+- **`speedyspec-admin-journal`**: the domain. The three-way merge of a field, the diff3 merge of long text, loose equality of stored values, skew correction and the as-of clock, the replay service and the three routes, over the contracts alone. <Ev source="ss:crates/speedyspec-admin-journal/src/lib.rs#L1-L11" hash="fb7a70b378b99aaae1aa96e9c2d54187dbe91deb5f1aa2c4426d1e6bc725d90a"/>
+- **`speedyspec-admin-journal-sql`**: the adapter that stores entries in `{prefix}speedyspec_admin_journal` through the `Wpdb` port, with the transaction around each entry and the table's migration. <Ev source="ss:crates/speedyspec-admin-journal-sql/src/lib.rs#L1-L6" hash="f307b927644ccde51077413da78ada7b473916c7784c8ed5a3e14725870c1b38"/>
+
+Dependencies point inward: the domain depends on the journal, admin, operation and REST contracts and on the text-diff crates for the line differ; the SQL adapter on the contracts and `Wpdb`; the runtime wires them together.
+
+### The routes
+
+Three routes, all plain (nothing in them is a WordPress hook; the replayed route fires its own), all with capability `read`, and each answering 401 `rest_not_logged_in` itself when the call carries no user: <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L37-L77" hash="abe517849dbc788d89737c7bbeb368d840fc88d6a605968c1b4d510c52f21661"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L92-L100" hash="808fe21f9d5b6eb630a1ec35cce3221d60a5e626c83e02840c38d23bf8fcdd31"/> <Ev test="speedyspec-admin-journal::routes::routes_require_sign_in"/>
+
+| Name | Method and path (under `ss-admin-api/v1`) | What it does |
+|------|-------------------------------------------|--------------|
+| `ss-admin-api/journal` | `POST /journal` | replays a batch, answers `{results}` in the order sent |
+| `ss-admin-api/journal` | `GET /journal` | lists the user's held entries, oldest first |
+| `ss-admin-api/journal-resolve` | `POST /journal/{id}/resolve` | settles an entry held for review and replays it |
+| `ss-admin-api/journal-discard` | `POST /journal/{id}/discard` | drops a held entry |
+
+**`POST journal`** takes `{entries: [...]}`, at most `MAX_ENTRIES` (50); more is 400 `ss_admin_journal_too_many`, and `entries` that is not a list is 400 `rest_invalid_param`. An entry that does not parse answers `failed` with `ss_admin_journal_invalid` (or `ss_admin_journal_route` for a route name outside `ss-admin-api/`), with its `id` when it had one, and is never stored: there is no trustworthy row to keep. The others still run. <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L209-L220" hash="24136c2c25aa1424511fa8c11a8757448fe01d0849b8536fd8a6097f99d351c1"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L266-L285" hash="99eb917abf3f94fa13a006af4b7cafb514321ce76f94cc4948c119967860b24b"/> <Ev test="speedyspec-admin-journal::routes::post_too_many_400"/> <Ev test="speedyspec-admin-journal::routes::post_exactly_max_entries_runs"/> <Ev test="speedyspec-admin-journal::routes::post_entries_not_list_400"/> <Ev test="speedyspec-admin-journal::routes::bad_entry_failed_others_run"/> <Ev test="speedyspec-admin-journal::routes::post_answers_results_in_request_order"/>
+
+An entry:
+
+```json
+{
+  "id": "0a9b8c7d-6e5f-4a3b-8c2d-1e0f9a8b7c6d",
+  "route": "ss-admin-api/guide-settings",
+  "params": { "method": "POST", "path": {}, "query": {}, "body": { "guide_title": "Field notes" } },
+  "createdAt": "2026-12-03T10:00:00+00:00",
+  "clientNow": "2026-12-03T10:05:00+00:00",
+  "base": { "resource": "settings:guide", "fields": { "guide_title": "Notes" } },
+  "review": "conflicts"
+}
+```
+
+- `id` is a UUID of any version, held in its canonical lower-case form; it is the idempotency key. <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/entry.rs#L42-L58" hash="7e199ba77bfdddde75948b5937f0b09206cce085a8b3997410c02c2a4fa2d673"/>
+- `route` is an admin route name; `params` is the call: `method` (optional: else the route's first of `POST`, `PUT`, `PATCH` and `DELETE`), `path`, `query` and `body` (always an object). <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/entry.rs#L79-L91" hash="11fcf4231625d45bdf51d568df10827ffba018edb7d04dbccea66b11171bef99"/> <Ev test="speedyspec-admin-journal::replay::default_method_is_first_write_method"/>
+- `createdAt` (when the user made the edit) and `clientNow` (the client's clock when it sent the batch) are RFC 3339 with an offset; a time without one is invalid.
+- `base`, optional, is what the client last saw of the resource the entry edits: its name and the field values. Without it the entry replays as sent.
+- `review` is `"conflicts"` (the default: held only when the merge conflicts) or `"always"` (held for review even when the merge is clean). <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/entry.rs#L60-L68" hash="7e6f0c82c8b9bebc3f67fd229550cb10f7748361404af23cde058061dde92b0f"/> <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/entry.rs#L122-L125" hash="c6f3c48b2377015345941a0cae003d74589af2140f8ad854fe63b67064daff48"/> <Ev test="speedyspec-admin-journal-contracts::surface::entry_round_trips"/> <Ev test="speedyspec-admin-journal-contracts::surface::review_defaults_to_conflicts"/> <Ev test="speedyspec-admin-journal-contracts::surface::rejects_naive_time"/>
+
+Each result is `{id, status, asOf, result?, diff?, error?}`: `asOf` is the time the entry was replayed at, RFC 3339 in UTC with milliseconds; `result` is the replayed route's `{status, body}`; `error` is WordPress's `{code, message, data: {status, …}}`. <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/entry.rs#L310-L330" hash="2b69f8a5b79a093717065afade6a7888faaff1c4e153b994e15f023567842ed4"/> <Ev test="speedyspec-admin-journal-contracts::surface::result_json_shape"/>
+
+| Status | Meaning |
+|--------|---------|
+| `applied` | replayed as sent (or merged with nothing of anyone else's folded in) |
+| `merged` | replayed with other people's changes folded into the offline edit; `diff` says how |
+| `duplicate` | the id was sent before: the stored result, with this status; or, while another request is still applying it, `error.code` `ss_admin_journal_in_progress` (409) |
+| `needs-review` | held: the merge conflicts, or `review` is `always`; `diff` holds the fields; nothing saved |
+| `refused` | held: the journal cannot replay it yet (`ss_admin_unavailable`, or `ss_admin_journal_unmergeable`); a resend retries it |
+| `failed` | not saved: the route failed, or the journal refused the entry (the codes below) |
+
+<Ev source="ss:crates/speedyspec-admin-journal-contracts/src/entry.rs#L253-L272" hash="c3dfb1b0de27f49687ec64158b9f26c70c5874d56a8973d6f99021e4241ebec3"/> <Ev test="speedyspec-admin-journal-contracts::surface::status_words"/> <Ev test="speedyspec-admin-journal-contracts::surface::result_never_serializes_applying"/>
+
+A diff is a list of fields, `{name, base, current, offline, merged?, conflict, hunks?}`; `merged` is absent where the merge could not decide. A long-text field also has `hunks`, the regions the three versions disagree on, each `{baseStart, base, current, offline, merged?, conflict}` in lines, `baseStart` zero-based. <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/diff.rs#L38-L72" hash="bc28cae69ea2ed0cd6b0cf6683467407c2ebbb5b4ce7e5b04edeb6b48238a7e5"/> <Ev test="speedyspec-admin-journal-contracts::surface::diff_json_shape"/>
+
+**`GET journal`** lists the user's entries that wait for them, `needs-review` and `refused` (or one of them with `status=needs-review` or `status=refused`), oldest first by as-of time, then id. Each is `{id, route, params, createdAt, asOf, status, diff?, error?}`. `page` and `per_page` (default 20, at most 100) page it, with `X-WP-Total` and `X-WP-TotalPages`. Other users' entries are never listed. <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L290-L327" hash="f313069dce079a7c94ab7440ad28753c2c81d9ebc7c9d884617c90c37651a505"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L360-L388" hash="20ee482ecded20be9aadd5eddc3f54e86a0d192a52f1503b7b301b1501ad980c"/> <Ev test="speedyspec-admin-journal::routes::get_lists_held_only"/> <Ev test="speedyspec-admin-journal::routes::get_status_filter"/> <Ev test="speedyspec-admin-journal::routes::get_paging_headers"/> <Ev test="speedyspec-admin-journal::routes::get_other_users_hidden"/>
+
+**`POST journal/{id}/resolve`** takes either `{action: "accept-merge"}` (take the merge as it stands; 409 `ss_admin_journal_conflict` while a field still conflicts) or `{values: {name: value}}` (the user's values over the merged ones; 400 `ss_admin_journal_unresolved` with `data.fields` when a conflicting field has none), never both. The entry then replays at its stored as-of time, its capability checked again, and is never held again, except when a field's current value moved since the diff was stored: then the diff is made again and the entry stays `needs-review`. <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L402-L437" hash="408cdcf338e2b4a948ac63c9e44cdbbf5a7a38920f6dad492c97af8b84002e98"/> <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L184-L189" hash="dbe7cb727324751aed9e35f99618d4012daad48ebcf4351faf5914171ea105dd"/> <Ev test="speedyspec-admin-journal::replay::resolve_accept_merge"/> <Ev test="speedyspec-admin-journal::replay::resolve_conflict_409"/> <Ev test="speedyspec-admin-journal::replay::resolve_values_override"/> <Ev test="speedyspec-admin-journal::replay::resolve_unresolved_400"/> <Ev test="speedyspec-admin-journal::replay::resolve_stale_current_rediffs"/> <Ev test="speedyspec-admin-journal::replay::resolve_rechecks_permission"/> <Ev test="speedyspec-admin-journal::replay::resolve_twice_applies_once"/> <Ev test="speedyspec-admin-journal::routes::resolve_body_validation"/>
+
+**`POST journal/{id}/discard`** drops a held entry and answers `{id, status: "discarded"}`. The row is kept, `discarded`, until retention purges it, so a resend answers `duplicate`. <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L217-L218" hash="d4ae9d6f174513a6e318791c25567a71733e4547e8d52843255cda81b84453f5"/> <Ev test="speedyspec-admin-journal::replay::discard_then_resend_duplicate"/> <Ev test="speedyspec-admin-journal::routes::discard_route"/>
+
+On either, an id that is not one of the user's held entries is 404 `ss_admin_journal_not_found` (another user's entry included), and one being applied now is 409 `ss_admin_journal_in_progress`. <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L740-L771" hash="ecd44f17544783a5c7b0ffcd0d9fd59ddd76842b8ae6a64890461e7ae1c7e32c"/> <Ev test="speedyspec-admin-journal::replay::resolve_other_user_404"/> <Ev test="speedyspec-admin-journal::routes::resolve_in_progress_409"/>
+
+**The error codes** an entry's `error` or a route's answer carries; the first fifteen are `ss_admin_journal_<code>`:
+
+| Code | Status | When |
+|------|--------|------|
+| `invalid` | 400 | a malformed entry, a body that is not an object, or a `base` naming a field the body does not send |
+| `too_many` | 400 | more than 50 entries in one POST |
+| `route` | 400 | a route the journal never replays: any `ss-admin-api/journal*` or `ss-admin-api/session*` route, or a name outside `ss-admin-api/` |
+| `read_only` | 400 | an entry whose method only reads (`GET`) |
+| `resource` | 400 | `base.resource` is not the resource the route edits, or the route has no current value for a field `base` names |
+| `expired` | 400 | the as-of time is older than retention (30 days) |
+| `id_taken` | 409 | the id belongs to another user's entry; nothing of that entry is shown |
+| `in_progress` | 409 | another request is applying the entry now |
+| `not_found` | 404 | resolve or discard of an id that is not one of the user's held entries |
+| `conflict` | 409 | `accept-merge` with conflicts left |
+| `unresolved` | 400 | `values` missing a conflicting field |
+| `unmergeable` | 501, held `refused` | the entry has a `base`, but the route has no field source |
+| `panic` | 500 | the route stopped unexpectedly; rolled back |
+| `store` | 500 | the journal's store or its transaction failed; nothing saved |
+| `failed` | 500, or as below | the journal's own fault: a resolve that hits an unexpected error, or an entry the batch left unanswered (500); an admin error that is neither a handler's nor `Unavailable`, such as a method the route lacks (400); a failing route reply with no `code` of its own (the reply's status) |
+| `ss_admin_unavailable` | 501, held `refused` | the route, or an area it needs, is not here yet; an unknown name inside `ss-admin-api/` gets `data.area` `route`, since a later release may bring it |
+| `rest_not_logged_in` | 401 | no user |
+| `rest_invalid_param` | 400 | a request argument is wrong: `entries` not a list, `status`, `page` or `per_page` out of range, or a resolve body without exactly one of `action` (`accept-merge`) and `values` (an object); `data.params` names it |
+| the route's own | its own | the replayed route failed, a 403 for a capability the user lost while offline included |
+
+<Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L136-L150" hash="990dbb3e04e4cddab75069e8605d078f05f3fb1d1194e76c58653829dabc60e2"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L182-L197" hash="28d038715a7031fad82b26a51ec09217834f3c047a50341fa89713e3aec3cc34"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L246-L259" hash="4ba6f62bf89d8bfd14af768041fc353c0d20b8886ca9e9f5f8815fc095df6bab"/> <Ev source="ss:crates/speedyspec-admin-journal/src/outcome.rs#L112-L139" hash="798d399af7d7c18290045e44c0b067dd2affcd435322dc249c314dd771d34e45"/> <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L299-L351" hash="d64b7e87850a439c5396042cf3216856cda4f02c7e51b250b13c7da0e00b4a95"/> <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L353-L422" hash="16fbd6cde6f56090d2076bfe5d75387716400d3e5bcd9aa489e80f9d3ca784fe"/> <Ev test="speedyspec-admin-journal::replay::journal_route_never_replayed"/> <Ev test="speedyspec-admin-journal::replay::session_route_never_replayed"/> <Ev test="speedyspec-admin-journal::replay::get_entry_read_only"/> <Ev test="speedyspec-admin-journal::replay::expired_entry_failed"/> <Ev test="speedyspec-admin-journal::replay::resource_mismatch_failed"/> <Ev test="speedyspec-admin-journal::replay::base_field_missing_from_body_invalid"/> <Ev test="speedyspec-admin-journal::replay::base_field_missing_from_source_fails"/> <Ev test="speedyspec-admin-journal::replay::id_taken_hides_other_user"/> <Ev test="speedyspec-admin-journal::replay::unmergeable_refused"/> <Ev test="speedyspec-admin-journal::replay::unknown_route_refused"/> <Ev test="speedyspec-admin-journal::replay::unknown_route_with_base_refused"/> <Ev test="speedyspec-admin-journal::replay::permission_checked_now"/>
+
+### How an entry is replayed
+
+`Replay::apply` purges expired rows (at most `PURGE_LIMIT`, 500, per batch), then runs the entries in as-of order (then by id), each through fixed steps (Template Method), each step a replaceable port: <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L135-L182" hash="d35017eab99ee31f3bea187161d846597aa74674dccfa9e81b5f5322aaf76895"/> <Ev test="speedyspec-admin-journal::replay::order_by_as_of_then_id"/> <Ev test="speedyspec-admin-journal::replay::purge_called_once_per_batch"/>
+
+1. **Validate**: the route may be replayed, the method writes, and the as-of time is within retention.
+2. **Claim**: the store inserts the entry as `applying` with its id as the primary key, so of two requests sending the same entry at once exactly one applies it, and the other answers `duplicate` (in progress, or with the stored result). An id another user holds is `failed` `id_taken`; a `needs-review` entry of the same user answers its held result again; a `refused` one is won back and retried once; a claim older than `CLAIM_TTL_SECS` (300) is taken over, since its request died. <Ev test="speedyspec-admin-journal::replay::duplicate_returns_stored_result"/> <Ev test="speedyspec-admin-journal::replay::duplicate_while_applying"/> <Ev test="speedyspec-admin-journal::replay::stale_claim_reclaimed"/> <Ev test="speedyspec-admin-journal::replay::refused_retried_on_resend"/> <Ev test="speedyspec-admin-journal-sql::store::claim_then_duplicate"/> <Ev test="speedyspec-admin-journal-sql::store::claim_stale_reclaimed_same_user_only"/>
+3. **As of**: the clock is scoped to the entry's as-of time, so every route that reads the admin clock sees it.
+4. **Begin**: the entry's transaction starts (Unit of Work).
+5. **Merge**: with a `base`, each field is merged three ways (below) and written into the body, and the entry is held when the review says so. Body fields outside `base` that the source knows take their current value, so other people's changes to them survive.
+6. **Run**: the route runs in-process as the entry's user (`RouteRunner`), with its capability and the handler's own checks at replay time, so a user demoted while offline gets the route's 403 and nothing is saved.
+7. **Record**: the result is recorded and the transaction committed together. A route that fails, panics, or answers 400 or above is rolled back, the runtime object cache is flushed (`wp_cache_flush_runtime()`) so nothing the rolled-back writes cached survives them, the entry is recorded `failed` (or `refused`), and the next entry still runs.
+
+<Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L424-L484" hash="cd29fae30d62f9d1a620b4833e3574819b779e1c5dae5a4932e3dc250f431b54"/> <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L599-L662" hash="cc7405fc7e90d5ac50f0bb92817b2465be31f5e109865e97a3799a4259e03a92"/> <Ev test="speedyspec-admin-journal::replay::applies_clean_entry"/> <Ev test="speedyspec-admin-journal::replay::merges_other_fields_kept"/> <Ev test="speedyspec-admin-journal::replay::conflict_held_with_diff_nothing_saved"/> <Ev test="speedyspec-admin-journal::replay::review_always_holds_clean"/> <Ev test="speedyspec-admin-journal::replay::failure_rolls_back_and_flushes"/> <Ev test="speedyspec-admin-journal::replay::panic_rolls_back_next_entry_runs"/> <Ev test="speedyspec-php-runtime::admin_journal::failed_entry_rolls_back"/>
+
+### Clock skew and the as-of time
+
+An entry's as-of time is its `createdAt` corrected for the client's clock: the skew is the server's receipt time less `clientNow`, added to `createdAt`, and the result is clamped to the receipt time, since an edit cannot have been made in the future. <Ev source="ss:crates/speedyspec-admin-journal/src/clock.rs#L20-L29" hash="30fd46ee90805e08d627244af1e068775e474aa1a22ca2cdfb7fad8dd23d65b9"/> <Ev test="speedyspec-admin-journal::clock::client_behind_server"/> <Ev test="speedyspec-admin-journal::clock::client_ahead_server"/> <Ev test="speedyspec-admin-journal::clock::future_clamped_to_receipt"/>
+
+`AsOfClock` is the system clock, overridden while an entry replays: `scope(as_of)` returns a guard that puts the previous time back when it drops, a panic included (Memento). The worker binds one `AsOfClock` as the container's `AdminClock` and hands the same one to the replay, so the shell's `now()` reads the entry's time during its replay. <Ev source="ss:crates/speedyspec-admin-journal/src/clock.rs#L31-L38" hash="ab6586c311ad49b1ef3ac4c25311a7834e5d69f9c682e5035b96c5a035cd1cab"/> <Ev source="ss:crates/speedyspec-admin-journal/src/clock.rs#L74-L85" hash="6e796b171dfb624eb945c7af6e62b1cee38a06082303eb07846441b88e0bd2fc"/> <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/clock.rs#L3-L15" hash="7cf359f8c128a194cefb9a192cfe5606bcacfdd1d80a1e8b19b5427ec8642c16"/> <Ev test="speedyspec-admin-journal::clock::scope_restores_on_panic"/> <Ev test="speedyspec-admin-journal::clock::nested_scopes_restore"/> <Ev test="speedyspec-admin-journal::replay::as_of_seen_by_route"/>
+
+### The merge
+
+For each field `base` names, `merge_field` compares the base the client saw, the value now and the offline value:
+
+- the value now is the base: nobody else changed it, so the offline value wins;
+- the value now is the offline value, or the offline value is the base: the value now stays;
+- otherwise a long-text field whose three values are strings is merged line by line, conflicting only where both sides changed the same lines differently; any other field conflicts, with no merged value.
+
+<Ev source="ss:crates/speedyspec-admin-journal/src/merge.rs#L10-L28" hash="e27831243719031974c09b44a7f413a406e50cbdcd8aab06cf7ce4084d0d9510"/> <Ev test="speedyspec-admin-journal::merge::untouched_by_others_takes_offline"/> <Ev test="speedyspec-admin-journal::merge::untouched_offline_takes_current"/> <Ev test="speedyspec-admin-journal::merge::both_changed_conflicts"/> <Ev test="speedyspec-admin-journal::merge::long_text_disjoint_lines_merge"/> <Ev test="speedyspec-admin-journal::merge::long_text_same_line_conflicts"/>
+
+**Loose equality.** Options and meta come back from the database as strings, while a client's `base` may hold `1`, `true` or `"1"`. Scalars compare by the string PHP makes of them (`true` is `"1"`, `false` and `null` are `""`, numbers as PHP prints them), so `"1"` and `1` are the same and no conflict, while `"01"` and `1` are not; lists and maps compare as JSON, with no loose equality inside them. <Ev source="ss:crates/speedyspec-admin-journal/src/values.rs#L11-L23" hash="4fa7677649474e3b4dd9a32b0064abe4a456b9b1aab10186f686837003db5c64"/> <Ev test="speedyspec-admin-journal::merge::loose_scalars_equal"/> <Ev test="speedyspec-admin-journal::merge::maps_compare_as_json"/>
+
+**Long text** (diff3): both edit scripts, base to current and base to offline, come from the line differ (Strategy; the worker uses the Horde differ of the Text diff seam), and their changes are grouped into hunks where they overlap. A hunk one side changed takes that side; one both changed identically takes it once; one both changed differently conflicts. Lines split at `\n` as `explode( "\n", … )` splits them, so a `\r` and a final newline survive. <Ev source="ss:crates/speedyspec-admin-journal/src/lines.rs#L37-L43" hash="8b6e8102e9103ee13a6ffd814ec265f8277b1525a4e5514c0f730da553c7f0d8"/> <Ev test="speedyspec-admin-journal::lines::identical_changes_merge_once"/> <Ev test="speedyspec-admin-journal::lines::insertions_same_place_conflict"/> <Ev test="speedyspec-admin-journal::lines::delete_vs_edit_conflicts"/> <Ev test="speedyspec-admin-journal::lines::crlf_lines_preserved"/> <Ev test="speedyspec-admin-journal::lines::trailing_newline_kept"/>
+
+An entry whose merged values differ from its offline values is `merged`, with its diff; one that merged to exactly what was sent is `applied`. <Ev source="ss:crates/speedyspec-admin-journal/src/merge.rs#L58-L66" hash="6e974a319112c9cf944746eeaebf638a8750abdee3a181d80f03e0d1b92945c4"/> <Ev test="speedyspec-admin-journal::replay::merged_status_with_diff"/> <Ev test="speedyspec-admin-journal::merge::merged_value_ignores_conflicts_and_spots_folded_changes"/>
+
+### Making a route mergeable: `FieldSource`
+
+The journal can only merge a route that tells it what the resource holds now. That is a `FieldSource` (Strategy), registered in the `FieldSources` registry under the route's name; an entry with a `base` for a route without one is held `refused` with `ss_admin_journal_unmergeable`, and an entry without a `base` replays as sent. <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/fields.rs#L9-L34" hash="34021d359fa86a04f3e106c581c7e24de960adad4a2dcb3fcf7e2ffe859965f8"/> <Ev source="ss:crates/speedyspec-admin-journal/src/fields.rs#L10-L15" hash="8c3037a38a8ccd460866a623b45f54d41aebede879beeebbcc504fffe44f439c"/>
+
+- `resource(call)` names the resource the call edits, as the client's `base.resource` must name it (`option:blogname`, `user:7`); a different name fails the entry with `ss_admin_journal_resource`.
+- `current(call, fields)` reads the current values of the named fields; a name it does not know is left out, and a `base` field left out fails the entry, so nothing is merged against an absent value.
+- `long_text(field)`, `false` by default, makes a field merge line by line.
+
+An area registers its source when it binds. This one makes a settings route of its own mergeable; the values come through the area's own read port, so the source knows nothing of how they are stored:
+
+```rust
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
+use speedyspec_admin::optional_port;
+use speedyspec_admin_contracts::{AdminCall, AdminError, RouteName};
+use speedyspec_admin_journal_contracts::{FIELD_SOURCES, FieldSource, FieldSources};
+use speedyspec_container::Container;
+use speedyspec_operation_contracts::Value;
+
+/// The guide area's settings, read through its own port (its adapter knows how they are stored).
+pub trait GuideSettings {
+    fn read(&self, name: &str) -> Result<Option<Value>, AdminError>;
+}
+
+/// The fields `ss-admin-api/guide-settings` edits; nothing else is ever read.
+const GUIDE_FIELDS: [&str; 2] = ["guide_title", "guide_intro"];
+
+/// Strategy: the current values of `ss-admin-api/guide-settings`, for the journal's three-way merge.
+pub struct GuideSettingsFields {
+    settings: Rc<dyn GuideSettings>,
+}
+
+impl GuideSettingsFields {
+    pub fn new(settings: Rc<dyn GuideSettings>) -> Self {
+        Self { settings }
+    }
+}
+
+impl FieldSource for GuideSettingsFields {
+    fn resource(&self, _call: &AdminCall) -> String {
+        "settings:guide".to_owned()
+    }
+
+    fn current(
+        &self,
+        _call: &AdminCall,
+        fields: &[String],
+    ) -> Result<BTreeMap<String, Value>, AdminError> {
+        let mut current = BTreeMap::new();
+        for name in fields {
+            if !GUIDE_FIELDS.contains(&name.as_str()) {
+                continue;
+            }
+            if let Some(value) = self.settings.read(name)? {
+                current.insert(name.clone(), value);
+            }
+        }
+        Ok(current)
+    }
+
+    fn long_text(&self, field: &str) -> bool {
+        field == "guide_intro"
+    }
+}
+
+/// Registers the source where the journal runs. Where nothing binds `FieldSources` there is nothing to do; a binding
+/// the container cannot make is an error, returned to the caller.
+pub fn register_guide_field_source(
+    container: &Container,
+    settings: Rc<dyn GuideSettings>,
+) -> Result<(), AdminError> {
+    let sources = match optional_port::<dyn FieldSources>(container, FIELD_SOURCES) {
+        Ok(Some(sources)) => sources,
+        // Not the admin API worker: no journal is bound, so there is nothing to merge.
+        Ok(None) => return Ok(()),
+        // A binding that is there but cannot be made is a fault: report it, never skip it silently.
+        Err(failure) => {
+            return Err(AdminError::Handler {
+                code: "guide_field_source".into(),
+                message: failure.to_string(),
+                status: 500,
+            });
+        }
+    };
+    let route = RouteName::new("ss-admin-api/guide-settings")?;
+    sources.register(route, Rc::new(GuideSettingsFields::new(settings)));
+    Ok(())
+}
+```
+
+It reads only the fields its route edits, never a storage key taken from the body, and reports a failed read as an error rather than an absent value, which would leave the journal nothing to merge against. Registering skips only when no journal is bound; a container error is returned, not dropped. The client sends `base: {resource: "settings:guide", fields: {…}}` with the values it last showed, as in the entry above. A later registration under the same route name replaces this one, so another implementation can take its place.
+
+### Storage and retention
+
+`SqlJournalStore` (Repository) keeps one row per entry in `{prefix}speedyspec_admin_journal`: the id (primary key), user, route, method, the entry's JSON, the as-of time, the status, the result's JSON and the received and updated times, keyed for a user's held entries and for purging. `EntryMapper` (Data Mapper) maps rows to `StoredEntry`, a plain struct that knows nothing of SQL. The row's status is authoritative over its result's: a discarded entry keeps its held result. <Ev source="ss:crates/speedyspec-admin-journal-sql/src/schema.rs#L15-L25" hash="33f8f7cef5efbdf77556c6405e360a635c1e39e2ea2ac68147bc08486504790e"/> <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/store.rs#L5-L22" hash="c766d30eaee010d9a15802134322ac65dd8b45c054498c6e6fa3a1abf04e50c1"/> <Ev test="speedyspec-admin-journal-sql::store::record_and_find_round_trip"/> <Ev test="speedyspec-admin-journal-sql::store::entry_json_survives_unicode_and_quotes"/> <Ev test="speedyspec-admin-journal-sql::store::held_pages_and_counts"/> <Ev test="speedyspec-admin-journal-sql::store::held_excludes_other_users"/>
+
+`SqlEntryTransaction` (Unit of Work) is `START TRANSACTION`, `COMMIT` and `ROLLBACK` on `wpdb`'s connection, so an entry's writes and its record commit or roll back together. <Ev source="ss:crates/speedyspec-admin-journal-sql/src/transaction.rs#L10-L35" hash="bf3c321615387a06a0c7ee6c69d2f34bbda0439130dfcbe582a46006d193b26a"/> <Ev test="speedyspec-admin-journal-sql::store::transaction_rollback_drops_record"/>
+
+Finished entries (`applied`, `merged`, `failed`, `discarded`) are kept for `RETENTION_SECS`, 30 days, after their last change, so a resend inside that time answers `duplicate`; a `refused` entry nobody resent and an `applying` claim whose request died go the same way, and an entry held `needs-review` is never purged. Each batch purges at most 500 expired rows first. <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/keys.rs#L14-L21" hash="972939c1dd5661e5391763d0f5ad7a5c890c894a56f2f49a763372a16f6fda3f"/> <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/store.rs#L81-L83" hash="50c973eed476d3900a5b2ad7644c572b813352ebd6c3d052e04525f9d05d136a"/> <Ev test="speedyspec-admin-journal-sql::store::purge_removes_finished_refused_and_stale_claims"/> <Ev test="speedyspec-admin-journal-sql::store::purge_respects_limit"/>
+
+**The table** is made two ways. `JournalSchema::migrate()` creates it on the main site when the stored version (`speedyspec_admin_journal_db_version`) is below the schema's, safe to run twice at once; and the store creates its blog's table on first use, so a subsite, or a site made after the release switch, needs no migration. That second path is narrow: only a missing-table error naming the journal table, and never inside an entry's transaction (`CREATE TABLE` would commit it). <Ev source="ss:crates/speedyspec-admin-journal-sql/src/schema.rs#L38-L43" hash="cd25fb408433c89bd1d9180fc24e0fdf6298c281e15809be63eff62e3564776c"/> <Ev source="ss:crates/speedyspec-admin-journal-sql/src/store.rs#L85-L93" hash="a80aa16bdf57e3db7ed655d8f6d52dbe5cf10fc4e758a1ec004cc197ec82cf6d"/> <Ev test="speedyspec-admin-journal-sql::store::migrate_creates_once"/> <Ev test="speedyspec-admin-journal-sql::store::missing_table_created_on_first_claim"/> <Ev test="speedyspec-admin-journal-sql::store::subsite_prefix_gets_its_own_table"/> <Ev test="speedyspec-admin-journal-sql::store::record_never_creates_the_table"/> <Ev test="speedyspec-php-runtime::admin_journal::journal_creates_its_table_on_first_use"/>
+
+### The migrate path, and fronting it
+
+A release switch migrates before the new release goes live: speedyspec-server `POST`s the release manifest's `switch.migrate` path, `/ss-admin-api/v1/migrate` at the app's root, and the worker answers it before PHP, running each registered migration in turn (the journal's is `admin-journal`). The answer is `200 {"migrations": {"admin-journal": "changed" | "current"}}`, or at the first failure `500 ss_admin_migration_failed` naming the migration; the failure's text, which may hold SQL, goes to the worker's log only. <Ev source="ss:crates/speedyspec-php-runtime/src/migrations.rs#L1-L16" hash="747ed98b4bf993d10aa822646851a4f409b7821e02bd831b7228d837ab0a8dbd"/> <Ev source="ss:crates/speedyspec-php-runtime/src/migrations.rs#L27-L28" hash="a243f45ebc48bdec0c2d318b6dcccd554342ae402fbdb6e59425f8b0ede03804"/> <Ev test="speedyspec-php-runtime::migrations::migrate_path_runs_all_and_reports"/> <Ev test="speedyspec-php-runtime::migrations::migrate_failure_500_without_sql"/> <Ev test="speedyspec-php-runtime::migrations::migrate_path_post_only"/>
+
+Only speedyspec-server's own calls reach it: a call that carries a client address (`REMOTE_ADDR` set and not empty) is `404 rest_no_route`, before the method is looked at. The manifest lists the path in `internal`, beside `gate/changes`, so the server never forwards it from a client, and its `switch` puts only this app in maintenance while the table is made. <Ev test="speedyspec-php-runtime::migrations::migrate_path_refuses_client_address"/> <Ev test="speedyspec-admin-shell::release_manifest::changes_and_migrate_are_internal"/> <Ev test="speedyspec-admin-shell::release_manifest::switch_migrates_this_app_only"/>
+
+**Behind another front** (the sample Nginx and Apache HTTPD configs in speedyspec-server's `examples/admin-api/`) there is no release switch, so the front answers `/ss-admin-api/v1/migrate`, with and without a trailing `/`, 404 itself and never forwards it, as it does `gate/changes`; the worker would answer it 404 too, since `REMOTE_ADDR` is always set behind Nginx or Apache. The journal still works there: the store creates its table on first use. `examples/admin-api/check-fronts.sh` checks that neither path reaches the upstream.
+
+### In the runtime
+
+Only the apps that serve `ss-admin-api/v1` register the journal's routes (with a database): the admin API app (`SPEEDYSPEC_APP_ROLE=admin-api`) and a connected installation's worker (`admin-api-member`); only the admin API app registers the migrate path. Elsewhere `ss-admin-api/v1/journal` is `rest_no_route`. <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L563-L571" hash="bd3d55235accce3139dd7ef8ce223c43be852615323714416d5f3a5c24884c01"/> <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L679-L692" hash="676a5f8f90e721de04885aeb65794fbd73461cf803e037f2814d97c1edb8ec18"/> <Ev test="speedyspec-php-runtime::admin_journal::journal_hidden_on_public_worker"/>
+
+The worker binds the journal's ports in the container, each by its key in the contracts' `keys.rs`, so a plugin's Rust or a later area can rebind any of them: <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/keys.rs#L1-L12" hash="1464c0d86e0c25abccf401fd2ede746b13fc0658cdcbb2ada3e9e7eda98c6f2f"/> <Ev source="ss:crates/speedyspec-php-runtime/src/journal.rs#L41-L72" hash="71e35afe3200632eacdf57500ddbbc4b002de6294006c3266eb598a722a128e1"/>
+
+| Key | Port | Bound to |
+|-----|------|----------|
+| `SpeedySpec\Admin\AdminClock` | `AdminClock` | the worker's one `AsOfClock` |
+| `SpeedySpec\Admin\FieldSources` | `FieldSources` | an empty `MemoryFieldSources`; areas register theirs |
+| `SpeedySpec\Admin\JournalStore` | `JournalStore` | `SqlJournalStore` over the worker's `wpdb` (with a database only) |
+| `SpeedySpec\Admin\EntryTransaction` | `EntryTransaction` | `SqlEntryTransaction` over the same connection (with a database only) |
+| `SpeedySpec\Admin\RouteRunner` | `RouteRunner` | `AdminRouteRunner` over the admin routes, operation routes through the current REST server's dispatcher |
+
+The replay is built for each request from those bindings (Factory); while any is unbound (no database, so no store), `POST` answers 501 `ss_admin_unavailable` (`journal`) and `GET` an empty list with `X-SS-Admin-Unavailable: journal`. <Ev source="ss:crates/speedyspec-php-runtime/src/journal.rs#L74-L97" hash="3f08bd18fbe88f00396b8c7fccfbcc0649a25cb57f1466b27d4887e9e7a639f6"/> <Ev source="ss:crates/speedyspec-admin-journal/src/routes.rs#L101-L112" hash="efe48eac5b201398c59a630daf62e1e093ab25ee94d30bad0a1942b8ebb90fff"/> <Ev test="speedyspec-admin-journal::routes::store_unbound_unavailable"/> <Ev test="speedyspec-php-runtime::admin_journal::migrate_then_journal_roundtrip"/> <Ev test="speedyspec-php-runtime::admin_journal::resend_is_duplicate"/> <Ev test="speedyspec-php-runtime::admin_journal::entry_to_existing_route_applies"/>
+
+`AdminRouteRunner` runs any registered admin route by name, as the call's user, its capability checked at run time; an unknown name is `Unavailable` (`route`), and a method the route lacks, or path parameters its pattern refuses, is an invalid route. An operation route runs through the REST dispatcher with the call scoped in (`with_admin_call`, Context Object), so its hooks fire as on a REST request. <Ev source="ss:crates/speedyspec-admin-rest/src/runner.rs#L1-L12" hash="18354c7ca94829de91eaa77543c86d559a884ae3645090eb2df46dcbbbed69ff"/> <Ev source="ss:crates/speedyspec-admin-journal-contracts/src/runner.rs#L5-L12" hash="4f2ce8ff6c2360290358139ac72c18142806ca5d173da86eba389816af741e8d"/> <Ev test="speedyspec-admin-rest::runner::runs_plain_route"/> <Ev test="speedyspec-admin-rest::runner::unknown_route_unavailable"/> <Ev test="speedyspec-admin-rest::runner::capability_checked_now"/> <Ev test="speedyspec-admin-rest::runner::operation_route_through_the_server"/> <Ev test="speedyspec-admin-rest::runner::scope_returns_the_reply_and_ends_even_on_panic"/>
+
+### Verified by
+
+The domain's tests use fakes of every port; the SQL adapter's run on the SQLite engine; the runtime's `admin_journal` tests run a migrated MySQL site end to end. `speedyspec-admin-parity` holds six journal scenarios: the signed-out 401 replays; the other five (a duplicate resend, a refused unknown route, the held list, resolve of an unknown id, discard) are recorded from the design and wait for a session source and a migrated site in the replay. <Ev source="ss:crates/speedyspec-admin-parity/scenarios/journal/journal-post-duplicate.json#L1-L4" hash="4dd901b6a33578a39dbb5e5ba7b02a22c0b775fd137d3d5f5a60255352714c58"/> <Ev test="speedyspec-admin-parity::replay::disabled_scenarios_are_skipped_with_their_note"/>
+
+### Patterns
+
+- **Command**: a `JournalEntry` is a serialized admin route call; `AdminRouteRunner` executes it.
+- **Template Method**: `Replay::apply_entry`'s fixed steps (validate, claim, as of, begin, merge, run, record), each through a port.
+- **Unit of Work**: `EntryTransaction`, one per entry, around the route run and the entry's record.
+- **Repository and Data Mapper**: `JournalStore` and `SqlJournalStore`; `EntryMapper` between rows and `StoredEntry`.
+- **Strategy**: `FieldSource` per route, `SequenceDiffer` inside the line merge, `AdminClock` (the system's or the as-of time).
+- **Registry**: `FieldSources` (`MemoryFieldSources`) keyed by route name; `SchemaMigrations` in the runtime.
+- **Memento**: `AsOfGuard` puts the previous as-of time back on drop.
+- **Context Object**: `with_admin_call` scopes the in-process call for operation routes.
+- **Factory**: the replay, built per request from the container's bindings.
+- **Chain of Responsibility**: `MigrateEndpoint`, a link in the worker's pre-PHP chain.
+- **Three-way merge** for fields and **diff3** for long text.
+- **Ports and Adapters**: `speedyspec-admin-journal` sees only contracts; SQL and PHP are adapters.
+
+### Not done yet
+
+- **No area registers a `FieldSource` yet**, so an entry with a `base` is held `refused` (`unmergeable`) until its route's area adds one; entries without a `base` replay as sent.
+- **A resolve of an entry whose claim went stale** (its request died while applying it) answers 409 `in_progress` until a resend of the entry takes the claim over; resolve does not take over stale claims. <Ev source="ss:crates/speedyspec-admin-journal/src/replay.rs#L743-L744" hash="8e6d59a6d6773e25160d24eb7be9f4476bd03fa0011d381bc9606aac622ec1bb"/>
+- **Five parity scenarios are recorded, not replayed**, until the replay signs a user in and migrates its site.
 
 ## Patterns
 
