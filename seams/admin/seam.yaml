@@ -43,6 +43,8 @@ unrunnable:
     reason: "SpeedySpec's own internal hook callback for connected installations; WordPress does not have it, and it acts only in a worker the runtime front started for a connected installation (or, for the blog guard, on a request the front routed to a blog), which no example runs."
   - symbol: "function:_ss_admin_form_filter_text"
     reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it answers only while a users route's multisite signup has swapped its text in."
+  - symbol: "function:_wp_admin_upload_prefilters_ran"
+    reason: "SpeedySpec's own internal filter callback; WordPress does not have it, and it is hooked only while the admin API's media upload route runs."
   - symbol: "function:wp_ajax_fetch_list"
     reason: "It ends the request with exit."
   - symbol: "function:wp_ajax_rest_nonce"
@@ -131,7 +133,12 @@ mysql: true
 # over the tokens seam's contracts, and the token gateway's https transport, speedyspec-admin-members-http; it adds no
 # PHP functions (the bearer callbacks handle sst_ tokens too). Phase 5's offline journal (speedyspec-admin-journal over
 # speedyspec-admin-journal-contracts, stored by speedyspec-admin-journal-sql) adds Rust routes and no PHP symbol.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy, speedyspec-admin-settings, speedyspec-admin-members, speedyspec-admin-members-sql, speedyspec-admin-members-http, speedyspec-admin-journal-contracts, speedyspec-admin-journal, speedyspec-admin-journal-sql]
+# Phase 7 (content) serves the posts, media, terms, comments, links and Dashboard routes from speedyspec-admin-posts,
+# -media, -terms, -comments, -links and -dashboard, plain Rust over contracts (posts editing, terms, attachments, list
+# tables, comments, links, dashboard) with the pieces they share in speedyspec-admin-content (its fakes in
+# speedyspec-admin-content-testing) and their PHP adapters in speedyspec-admin-php; the list tables, comments, links and
+# dashboard contracts are those seams', and posts editing, terms and attachments the query, taxonomy and media seams'.
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy, speedyspec-admin-settings, speedyspec-admin-members, speedyspec-admin-members-sql, speedyspec-admin-members-http, speedyspec-admin-journal-contracts, speedyspec-admin-journal, speedyspec-admin-journal-sql, speedyspec-admin-content, speedyspec-admin-content-testing, speedyspec-admin-posts, speedyspec-admin-media, speedyspec-admin-terms, speedyspec-admin-comments, speedyspec-admin-links, speedyspec-admin-dashboard]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
@@ -159,6 +166,8 @@ symbols:
   - "function:_wp_admin_die_handler"
   - "function:_wp_admin_throw_die"
   - "function:_wp_admin_redirect_filter"
+  # Phase 7: the media upload route's die bracket ends at the last upload prefilter through this filter callback.
+  - "function:_wp_admin_upload_prefilters_ran"
   - "function:_ss_admin_allowed_http_origins"
   - "function:_ss_admin_base_admin_url"
   - "function:_ss_admin_base_network_admin_url"

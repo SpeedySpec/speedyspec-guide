@@ -1,0 +1,12 @@
+---
+symbol: "function:_wp_admin_upload_prefilters_ran"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own filter callback for the admin API's media upload route, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, and PHP sees one variadic parameter (`mixed ...$args`); its stub reads `_wp_admin_upload_prefilters_ran( array $file ): array`. <Ev source="ss:crates/speedyspec-admin-php/src/stubs.rs#L142-L147" hash="8bff1388c3633dccfdeaf9022d2cd407ec7f1f12ab489a73e862b63a4452ecc9"/>
+
+`POST media/upload` runs `media_handle_upload()` with every `wp_die()` handler made one that throws, so a `wp_handle_upload_prefilter` callback that dies (`check_upload_size()` over the site's upload quota) is answered as the upload's failure, 400 with its reason. While that bracket is open, the route adds this function to `wp_handle_upload_prefilter` at `PHP_INT_MAX`, so it runs after every other prefilter; it puts the die handlers back and returns the file unchanged, so a `wp_die()` after the prefilters is WordPress's own again. The filter is removed when the last pending upload ends, however it ends. <Ev source="ss:crates/speedyspec-admin-php/src/die_capture.rs#L10-L13" hash="89b9b943ad7fd3f2065a272c12dca3fd2a99a60912b3c9e54e39e7dd9cf32b3f"/> <Ev source="ss:crates/speedyspec-admin-php/src/die_capture.rs#L58-L103" hash="95641a6b93250997620d1d987643e3f36fe581109907151faca46877c30ffe1a"/> <Ev test="speedyspec-admin-php::content::case_die_capture_until_prefilters"/>
+
+**For plugins:** it is internal (the leading underscore); don't call it, hook it or remove it. To refuse an upload, filter `wp_handle_upload_prefilter` and set the file's `error`, as WordPress documents.

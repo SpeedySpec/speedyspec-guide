@@ -5,7 +5,7 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-The PHP twin of the users contracts' `ErrorObjects` port (since 0.5.0): Live `WP_Error` objects: `new_error()` answers one, and `add( $error, $code, $message, $data )`, `has_errors( $error )` and `is_error( $value )` take it, so `register_new_user()` answers the one object `register_post` and `registration_errors` received and added to. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1548-L1561" hash="bedd0a3fe93a7c702359e2a00c4866c9dedf3dd7a00d66f982b6d743212f42d1"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L90-L109" hash="cf00897a9bb797034522c85ddd24867d26dd47f64204ddc19f156cc415b83578"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+The PHP twin of the users contracts' `ErrorObjects` port (since 0.5.0): Live `WP_Error` objects: `new_error()` answers one, and `add( $error, $code, $message, $data )`, `has_errors( $error )` and `is_error( $value )` take it, so `register_new_user()` answers the one object `register_post` and `registration_errors` received and added to. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1548-L1561" hash="bedd0a3fe93a7c702359e2a00c4866c9dedf3dd7a00d66f982b6d743212f42d1"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L124-L142" hash="3effe17cace6d790e91ee500f67501c4f265f2c03076d55cb91fe76874f0500a"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
 
 ## Override
 

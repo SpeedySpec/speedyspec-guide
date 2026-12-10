@@ -1,0 +1,20 @@
+---
+---
+
+Comments, as contracts Rust code reads and writes them through. WordPress's comment functions (`get_comment()`, `wp_set_comment_status()`, `wp_trash_comment()`, `get_comment_author()` and the rest) stay WordPress's PHP. This seam is the ports the admin API's comment routes and the Dashboard reach them through.
+
+It is contracts only: `speedyspec-wp-comments-contracts`, in speedyspec-platform, holds the ports and their plain values, links no PHP, and nothing implements it yet. <Ev source="ss:crates/speedyspec-wp-comments-contracts/src/lib.rs#L1-L21" hash="91c0d67507ee362b0897b9f3a0bfc37682c656e7b2720c92d7d0dbafd5ebb967"/> <Ev test="speedyspec-wp-comments-contracts::surface::the_crate_links_no_php"/>
+
+## The contracts
+
+- **`Comments`**: reads. `get()` (`get_comment()`), `status()` (`wp_get_comment_status()`), `counts()` (`wp_count_comments()`), `ids()` and `count()` (a `WP_Comment_Query` for ids or a count) and `ids_to_empty()` (the comments Empty Spam or Empty Trash deletes). <Ev source="ss:crates/speedyspec-wp-comments-contracts/src/read.rs#L7-L30" hash="5de18ce3574f1e050cb3bf74481ccecd5b148af028da7380a69fd91065664651"/>
+- **`CommentWrites`**: a Repository over `comment.php`'s writes, each firing its own hooks inside: `set_status()`, `trash()`, `untrash()`, `spam()`, `unspam()`, `delete()`, `update()`, `insert_new()` and `defer_counting()`. <Ev source="ss:crates/speedyspec-wp-comments-contracts/src/write.rs#L7-L40" hash="13777c97145eaa47e2c2fc375b7c896a28a8ebbc33620d9b3330e57f37d32e86"/>
+- **`CommentTemplates`**: the template functions the Dashboard's comment row calls: `author()`, `author_url()`, `author_link()`, `excerpt()`, `classes()` and `link()`. <Ev source="ss:crates/speedyspec-wp-comments-contracts/src/template.rs#L5-L24" hash="f2ffd55d910112fb30cb56663cbe250039c0a06cdc61a8e7bae64cff489be02d"/>
+- **`Comment`**, **`CommentStatus`**, **`SetStatus`** and **`CommentCounts`**: plain values, no handle and no storage. <Ev test="speedyspec-wp-comments-contracts::surface::a_status_names_itself_as_wordpress_does"/>
+- **`keys`**: `COMMENTS`, `COMMENT_WRITES` and `COMMENT_TEMPLATES`, under `SpeedySpec\WpComments\`. <Ev source="ss:crates/speedyspec-wp-comments-contracts/src/keys.rs#L1-L8" hash="78025478b741db62d2aaf3d8823b571e449ebc81d1b8cbbb3cc7942f014bceb3"/> <Ev test="speedyspec-wp-comments-contracts::surface::the_keys_are_the_container_names"/>
+
+## While nothing implements it
+
+The comment routes check the sign-in and the capability first, then answer 501 `ss_admin_unavailable` with `data.area: "comments"`; `GET comments` answers its frame with `comments` among the unavailable areas, and a plugin's bulk action still runs once the screen is bound. <Ev test="speedyspec-admin-comments::permissions::unbound_comments_401_then_403_then_501"/> <Ev test="speedyspec-admin-comments::bulk::bulk_plugin_action_runs_with_comments_unbound"/>
+
+How the routes use them is on the [admin architecture page](/speedyspec/architecture/admin/#the-comment-and-link-routes-7c).

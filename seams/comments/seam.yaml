@@ -1,0 +1,10 @@
+name: "Comments"
+job: "Reads and writes comments for Rust callers, and renders the comment template parts the admin rows show."
+# Contracts only (admin API phase 7): speedyspec-platform's speedyspec-wp-comments-contracts, the ports the comment and
+# Dashboard routes read and write comments through. WordPress's comment functions stay WordPress's PHP, listed by the
+# seams that own their files; nothing implements these ports yet, so the comment routes answer 501 or their frame.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-comments-contracts]
+symbols: []

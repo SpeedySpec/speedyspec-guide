@@ -1,0 +1,10 @@
+name: "Links"
+job: "Reads and writes the Link Manager's bookmarks for Rust callers."
+# Contracts only (admin API phase 7): speedyspec-platform's speedyspec-wp-links-contracts, the ports the Link Manager's
+# routes read and write bookmarks through. WordPress's bookmark functions stay WordPress's PHP; nothing implements these
+# ports yet, so the link writes answer 501.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-links-contracts]
+symbols: []

@@ -1,0 +1,18 @@
+---
+---
+
+The Link Manager's bookmarks, as contracts Rust code reads and writes them through. WordPress's bookmark functions (`get_bookmark()`, `wp_insert_link()`, `wp_update_link()`, `wp_delete_link()`, `wp_set_link_cats()`) stay WordPress's PHP. This seam is the ports the admin API's link routes reach them through.
+
+It is contracts only: `speedyspec-wp-links-contracts`, in speedyspec-platform, holds the ports and the plain `Bookmark`, links no PHP, and nothing implements it yet. Whether the Link Manager is on is not a port: `map_meta_cap()` answers `manage_links` inside the capability check. <Ev source="ss:crates/speedyspec-wp-links-contracts/src/lib.rs#L1-L20" hash="a2922d0bbb51d93988cbfd8411442a87fd59aabae05f3fc771ad36d1d3156321"/> <Ev test="speedyspec-wp-links-contracts::surface::the_crate_links_no_php"/>
+
+## The contracts
+
+- **`Bookmarks`**: `get()`, `get_bookmark()`; `None` for a link that does not exist. <Ev source="ss:crates/speedyspec-wp-links-contracts/src/read.rs#L5-L9" hash="c217a2a04c7898926e025c5d245fe7a2ed970d8159d4c916692a5611697b5958"/>
+- **`BookmarkWrites`**: a Repository: `insert()` (`wp_insert_link()`), `update()` (`wp_update_link()`), `delete()` (`wp_delete_link()`) and `set_categories()` (`wp_set_link_cats()`). <Ev source="ss:crates/speedyspec-wp-links-contracts/src/write.rs#L7-L21" hash="7261be0032e57787bd8558b552fe4e69680718d4f57115d4677fca4fcc13b284"/>
+- **`keys`**: `BOOKMARKS` and `BOOKMARK_WRITES`, under `SpeedySpec\WpLinks\`. <Ev source="ss:crates/speedyspec-wp-links-contracts/src/keys.rs#L1-L6" hash="fe4deca8cb07c228f1ae2428318ab54c19b0b82c2e48c556886679f280868864"/> <Ev test="speedyspec-wp-links-contracts::surface::the_keys_are_the_container_names"/>
+
+## While nothing implements it
+
+The link routes check the sign-in and `manage_links` first, then answer 501 `ss_admin_unavailable` with `data.area: "links"`; Add New Category answers 501 `terms`. A plugin's bulk action on the Link Manager needs no links port. <Ev test="speedyspec-admin-links::links::links_unbound_501_after_403"/> <Ev test="speedyspec-admin-links::bulk::links_bulk_plugin_runs_with_links_unbound"/>
+
+How the routes use them is on the [admin architecture page](/speedyspec/architecture/admin/#the-comment-and-link-routes-7c).

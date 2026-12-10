@@ -1,0 +1,10 @@
+name: "List tables"
+job: "Builds the classic admin lists' rows, views, pagination and columns for Rust callers, over WordPress's WP_*_List_Table classes."
+# Contracts only (admin API phase 7): speedyspec-platform's speedyspec-wp-list-tables-contracts, the port the content
+# routes build a list's parts through. WordPress's list table classes are the Admin seam's symbols; nothing implements
+# the port yet, so the content routes answer those parts as unavailable.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-list-tables-contracts]
+symbols: []

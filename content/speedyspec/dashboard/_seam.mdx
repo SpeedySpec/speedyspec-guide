@@ -1,0 +1,20 @@
+---
+---
+
+The classic Dashboard, as contracts Rust code builds it through. WordPress sets the Dashboard up in `wp_dashboard_setup()`, keeps its widgets as meta boxes, and fetches WordPress Events and News with `WP_Community_Events` and `fetch_feed()`; those are the [Admin seam](/speedyspec/admin/)'s symbols and stay WordPress's PHP. This seam is the ports the admin API's Dashboard routes reach them through.
+
+It is contracts only: `speedyspec-wp-dashboard-contracts`, in speedyspec-platform, holds the ports and their plain values, links no PHP, and nothing implements it yet. Printing a hook's output is the admin contracts' `ScreenScope::capture_action`, not this seam. <Ev source="ss:crates/speedyspec-wp-dashboard-contracts/src/lib.rs#L1-L24" hash="f541f1d10e5b6373814f5ab2fe86323b8286b96efbda24dd2c7869d5041df85b"/> <Ev test="speedyspec-wp-dashboard-contracts::surface::the_tree_has_no_php"/>
+
+## The contracts
+
+- **`DashboardSetup`**: the meta boxes and Screen Options. `preserve()` returns a `DashboardMemento` that puts `$wp_meta_boxes` and `$wp_dashboard_control_callbacks` back when dropped; `set_up()` runs the setup for an admin context; `contexts()`, `capture_boxes()`, `layout()`, `layout_columns()`, `reordering_enabled()`, `show_screen_options()` and `screen_boxes()` read the boxes and their layout; `dequeue_site_health()`, `has_received_comments()`, `on_this_day_posts()` and `classic_html()` serve the core widgets. <Ev source="ss:crates/speedyspec-wp-dashboard-contracts/src/setup.rs#L91-L127" hash="bf156f3dfd69e96337755213a98c0d4525d649341e0da5274e30a2a7cbab34ef"/>
+- **`CommunityEvents`**: `client_ip()`, `cached_events()` and `events()`, as `WP_Community_Events` answers them. <Ev source="ss:crates/speedyspec-wp-dashboard-contracts/src/events.rs#L7-L21" hash="21d3fa6820c1000ac915d993a70ea78779f95d53b4de8c1b4bb61b2070714e7d"/>
+- **`Feeds`**: `fetch( url, max )`, the feed's items; the feed object is destroyed before it returns. <Ev source="ss:crates/speedyspec-wp-dashboard-contracts/src/feeds.rs#L23-L27" hash="3375e86f02d6b7600ec2f8674ba024836d88ac7bb6f3ff97e7eaa6336a6b186f"/>
+- **`HappyChecks`**: `browser()` (`wp_check_browser_version()`), `php()` (`wp_check_php_version()`) and `php_update_urls()`. <Ev source="ss:crates/speedyspec-wp-dashboard-contracts/src/checks.rs#L47-L55" hash="938d0af964266f8a21d2504896ca7505392ddfb4d90a382683dfa33aa2ce946f"/>
+- **`keys`**: `DASHBOARD_SETUP`, `COMMUNITY_EVENTS`, `FEEDS` and `HAPPY_CHECKS`, under `SpeedySpec\WpDashboard\`. <Ev source="ss:crates/speedyspec-wp-dashboard-contracts/src/keys.rs#L1-L10" hash="aaf71af139b513f94fcadf70f9daf7304db22d2821b591a0c06a37ec0a2ad264"/> <Ev test="speedyspec-wp-dashboard-contracts::surface::the_keys_are_the_container_names"/>
+
+## While nothing implements it
+
+`GET dashboard` answers its defaults with `dashboard` unavailable, without loading the menu or entering the screen; `GET dashboard/events` answers the enter-city view with `community-events` unavailable and `POST` answers 501; `GET dashboard/news` answers no feeds with `feeds` unavailable, unless a cached answer is stored. <Ev test="speedyspec-admin-dashboard::dashboard::dashboard_unbound_defaults_unavailable"/> <Ev test="speedyspec-admin-dashboard::events::get_unbound_enter_city_unavailable"/> <Ev test="speedyspec-admin-dashboard::news::news_unbound_unavailable_no_filters"/>
+
+How the routes use them is on the [admin architecture page](/speedyspec/architecture/admin/#the-dashboard-routes-7d).

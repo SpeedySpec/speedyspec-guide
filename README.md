@@ -898,3 +898,43 @@ SpeedySpec/speedyspec-platform#67, which the platform pin `2ec1037c` contains.
   manifest's `switch` and the internal migrate path; purging covers `refused` and stale `applying` rows; and
   `SPEEDYSPEC_SECRETS_KEY_GENERATE=never`. Four renamed tests are cited by their new names. `guide validate --offline`
   passes.
+
+## The admin API's content routes (admin API phase 7, 2026-12-10)
+
+speedyspec-server `dbc837a7` (the squash merge of SpeedySpec/speedyspec-server#261, phase 7's content routes) and
+speedyspec-platform `82b730f6` (the release, SpeedySpec/speedyspec-platform#87, of the content contracts from
+SpeedySpec/speedyspec-platform#86).
+
+- **Admin stays an unported seam.** It lists the eight new crates (`speedyspec-admin-content`, its fakes in
+  `speedyspec-admin-content-testing`, and `speedyspec-admin-posts`, `-media`, `-terms`, `-comments`, `-links` and
+  `-dashboard`), as their Cargo metadata names it, and the one internal PHP function phase 7 declares,
+  `_wp_admin_upload_prefilters_ran`, with a page and on the `unrunnable:` list (it is hooked only while the media
+  upload route runs). With no database for `reflect`, `generated/inventory-runtime.json` and
+  `generated/speedyspec-history.json` gain its entry by hand, in the form `reflect` writes.
+- **Architecture:** the admin architecture page gains "The content routes": the crates, the check order, one table
+  per area (routes, kind, contracts, what answers while the area is unbound), the upload's die bracket, the Dashboard's
+  time zones (chrono-tz and ICU4X, with the `GMT` and POSIX US zone rules), the content helpers and the WordPress
+  functions they call in PHP, the answer builders with a `guide_acme_post_answer` example, plugin bulk actions with a
+  `guide_acme_bulk_handler` example, the list-tables contract, what answers today, the benches table with its five
+  footnotes, the patterns and what is not done. The admin seam page gains a short section pointing there.
+- **New contracts-only seams:** `list-tables` (`speedyspec-wp-list-tables-contracts`), `comments`
+  (`speedyspec-wp-comments-contracts`), `links` (`speedyspec-wp-links-contracts`) and `dashboard`
+  (`speedyspec-wp-dashboard-contracts`), each named by its crate's Cargo metadata, with `files: []` and
+  `wordpress: []`. The new ports on existing contracts crates are documented on their seams' architecture pages: post
+  editing and locks (`PostEditing`, `PostLocks`) on the query seam, `Terms` and `TermWrites` on the taxonomy seam,
+  `AttachmentWrites` and `Uploads` on the media seam.
+- **The runner** follows the pin: `database.rs` copied again (phase 7 binds `Posts` at `POSTS`), and the new and
+  moved contracts versions in its workspace dependencies (`speedyspec-admin-contracts` 0.4.0, posts 0.6.0, media 0.7.0,
+  taxonomy 0.3.0, the list tables, comments, links and Dashboard contracts 0.1.0, journal and live 0.1.1). The content
+  registration in `worker.rs` is not mirrored, so examples do not reach the content routes. `bun run runner:test`
+  passes.
+- **Root-relative URLs** (2026-12-10, superseding phase 2's Ruling R5): the admin page's hosting list says the classic
+  captures' asset URLs, `ajaxurl` and the router's import map are root-relative on the site's origin with no admin
+  base, a refused one or a same-origin one, and stay absolute with a base on another origin or when `site_url()` has no
+  origin; `admin_url()` is unchanged (server commit `72a4e328`, in #261).
+- **Re-pinning** from `39e2865a`/`2169659c` (main) and `5c15be91`/`fb958b3f` (this branch's first pins) re-pointed 146
+  source citations: 106 kept their text and only moved, and the 40 whose text changed were re-read and re-hashed. Three
+  sentences changed to match the code: a plugin's bulk handler `WP_Error` is a fatal on the posts, media, comments and
+  links lists but its own error on the term lists; `speedyspec-admin-contracts` is 0.4.0; and the list-tables
+  contract's named `Extra` parts include the Comments list's. The content-routes tests moved to
+  `speedyspec-admin-content-testing` and are cited there. `guide validate --offline` passes.

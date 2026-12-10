@@ -5,7 +5,7 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-The PHP twin of the users contracts' `Locales` port (since 0.5.0): l10n.php's locale switching: `switch_to_user_locale( $user_id )`, `restore_previous_locale()` and `available_languages()`, around the change mails and for `register_new_user()`'s `wp_lang` cookie. `false`, nothing and `array()` when they aren't declared. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1531-L1537" hash="ccf27e5fff1e9198dd5ae59926ac0450593d06cba220419ad58c1faaae22de03"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L64-L74" hash="e6335c76df0a7a6bcc5f1f006d899594b64ad4d53d0b315470cc967743139a58"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+The PHP twin of the users contracts' `Locales` port (since 0.5.0): l10n.php's locale switching: `switch_to_user_locale( $user_id )`, `restore_previous_locale()` and `available_languages()`, around the change mails and for `register_new_user()`'s `wp_lang` cookie. `false`, nothing and `array()` when they aren't declared. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1531-L1537" hash="ccf27e5fff1e9198dd5ae59926ac0450593d06cba220419ad58c1faaae22de03"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L82-L92" hash="e6335c76df0a7a6bcc5f1f006d899594b64ad4d53d0b315470cc967743139a58"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
 
 ## Override
 

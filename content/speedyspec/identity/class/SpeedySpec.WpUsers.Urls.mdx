@@ -5,7 +5,7 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-The PHP twin of the users contracts' `Urls` port (since 0.5.0): `home_url()`, `self_admin_url( $path )`, `wp_login_url()` and `wp_nonce_url( $url, $action )`, which the mails and the admin notice link to. `wp_nonce_url()` is WordPress's own until the users port's phase 6; then that phase rebinds this key. `''` (and the URL unchanged) when they aren't declared. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1539-L1546" hash="43285187e993ba89622994098a4522b04bbaa1bf8f1e6fe2e4dbca52373cc917"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L76-L88" hash="9de911b537c0b69fc873a55678df85bcf98ae7eead5c8a1849b2c039f5d31613"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
+The PHP twin of the users contracts' `Urls` port (since 0.5.0): `home_url()`, `self_admin_url( $path )`, `wp_login_url()` and `wp_nonce_url( $url, $action )`, which the mails and the admin notice link to. `wp_nonce_url()` is WordPress's own until the users port's phase 6; then that phase rebinds this key. `''` (and the URL unchanged) when they aren't declared. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1539-L1546" hash="43285187e993ba89622994098a4522b04bbaa1bf8f1e6fe2e4dbca52373cc917"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/users/write_ports.rs#L94-L105" hash="0b0bb9cb5e0348b4976a2c424cb256cc0ea2a87611e080219f2c134023eb3dc9"/> <Ev test="speedyspec-wp-users-php::user_write::main"/>
 
 ## Override
 
