@@ -819,3 +819,40 @@ and nonces ports).
 - **Merging `main` and repinning to `906e86a9`** (platform `2ec1037c`, from `main`): the admin-lane conflicts took
   `main`'s side, `generated/`'s hand-added entries of both branches were kept, 190 citations whose text only moved were
   re-pointed, and the 9 whose text changed (all in the users crates, from #229) were re-read.
+
+## Connected installations (admin API phase 6A–6C, 2026-12-10)
+
+speedyspec-server `261da045` (main after #211 and #214, members, grants and My Sites at the hub, and #235, the FastCGI
+front and a worker pool per connected installation) and speedyspec-platform `2169659c` (main, with
+`speedyspec-admin-members-contracts` 0.1.1). Phase 6D (API tokens) is not merged and is not documented: token members
+are described only as far as the merged code goes (they register, and admitting one answers 501 area `tokens`).
+
+- **A new operator page, [Connected installations](content/install/connected-installations.mdx)**: the runtime's
+  `front` subcommand and its spec, every `SPEEDYSPEC_FRONT_*` setting and `SPEEDYSPEC_INSTALLATIONS_ROOT`, the
+  `/usr/speedyspec/{uuid}/wp-content` layout, Nginx and Apache samples pointed at the front's socket with the body
+  limit at or below the front's cap, who may connect to the 0600 socket, registering a member, read-only database
+  users (the session guard can be lifted by SQL a plugin runs), the Secrets API names (`member.{uuid}.db-password`,
+  `member.{uuid}.token`), what the member hop strips (client credentials; `Set-Cookie`/`Set-Cookie2` on the way back)
+  and the errors. It says plainly that speedyspec-server does not run the front yet (R8).
+- **A new contracts-only seam, `admin-members`** (Connected installations), lists `speedyspec-admin-members-contracts`
+  and documents its types, ports, keys and the assertion's claims. Its implementations, `speedyspec-admin-members` and
+  `speedyspec-admin-members-sql`, are listed on the admin seam, as their Cargo metadata names it. The front's crates
+  (`speedyspec-php-front`, `speedyspec-front-wire`) and `speedyspec-jws` are the runtime's and in no seam, like
+  `speedyspec-php-runtime`; the tokens contracts (`speedyspec-wp-tokens-contracts`) wait for 6D.
+- **The admin seam** lists the six internal PHP functions phase 6 declares (`_ss_admin_member_determine_current_user`,
+  `_ss_admin_member_authentication_errors`, `_ss_admin_member_route_guard`, `_ss_admin_member_request_guard`,
+  `_ss_admin_blog_guard`, `_ss_admin_restore_blog`), each with a page and on the `unrunnable:` list. With no database
+  for `reflect`, `generated/inventory-runtime.json` and `generated/speedyspec-history.json` gain these six entries by
+  hand, in the form `reflect` writes (`name(mixed ...$args): mixed`, `since: unreleased`).
+- **Architecture:** the admin architecture page gains "Connected installations": the crates, the members and grants
+  routes, the front's routes and its proof, the admit rules, the front (routing, hops, what a client cannot set or see,
+  bodies, keys, its errors), a member's worker (read-only enforced twice), `sites` with `adminRoot`, the bench table
+  (Criterion with `echo_worker`, one run under load, never a gate) and the patterns. The secrets architecture page
+  documents `SPEEDYSPEC_SECRETS_KEY_GENERATE` (`if-missing` or `never`; a member's worker always runs with `never`).
+- **The runner** follows the pin: `speedyspec-php` 0.9.1 and the server's `ureq` range in its workspace list, path
+  dependencies on `speedyspec-admin-members` and `speedyspec-front-wire`, `Cargo.lock` raised to the server's versions
+  of `speedyspec-compat`, `speedyspec-container-php`, `speedyspec-php-ext` and `speedyspec-wp-hooks-php`,
+  `ports.rs`, `database.rs` and `secrets.rs` copied again, and `sides.rs` passing the read-only flag and
+  `read_only_when()` as the worker does.
+- **Re-pinning** from `906e86a9`/`2ec1037c` re-pointed the citations whose text only moved and re-read the 18 whose
+  text changed.

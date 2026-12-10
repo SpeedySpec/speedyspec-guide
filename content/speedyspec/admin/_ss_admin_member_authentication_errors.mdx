@@ -1,0 +1,14 @@
+---
+symbol: "function:_ss_admin_member_authentication_errors"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own callback for connected installations, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, like the admin menu functions, and PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the parameters below. <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L171-L199" hash="22240b4c9a652f873fb648e23cdfa2061b835cc6525ed0858b8e0016868f1eb2"/> <Ev source="ss:crates/speedyspec-admin-php/src/stubs.rs#L207-L212" hash="7df751ec53b70ce79adc24d0497a14ff77893fa9c5ec30df216f45334272902c"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+
+`_ss_admin_member_authentication_errors( $result )` answers, in a connected installation's worker, `true` once the front's assertion signed someone in, and otherwise its `WP_Error`, whatever came before: 401 `ss_admin_invalid_assertion` for a missing or refused assertion, 403 `ss_admin_no_local_user` when there is no local user (a read-only member can create none, so its grant must name one), 501 `ss_admin_unavailable` with `data.area: "users"` when the users area is not bound, and 503 `ss_admin_database_unavailable` when a read-only grant's database session could not be locked read-only. No cookie nonce is asked for: an assertion is not an ambient credential. In any other worker it returns `$result` as it came. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L11-L14" hash="f705f7c6eaf9964623be92f523eb6cd757d4f5dcda3dbad8e352c38654012156"/> <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L433-L447" hash="8bb4fa409e53cbccf00fc03c5476f7d99b7b5dd14d8bb316729e56a194370042"/> <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L363-L387" hash="b85592f39c251aae9aa541b9f2c8454661293dfe42db5442f26d2e1a6fe3e5cc"/> <Ev test="speedyspec-admin-php::member::case_no_assertion"/> <Ev test="speedyspec-admin-php::member::case_other_installation"/> <Ev test="speedyspec-admin-php::member::case_users_unbound"/>
+
+It is added to `rest_authentication_errors` at priority 90 as each request starts, in a member worker only. <Ev source="ss:crates/speedyspec-admin-php/src/member.rs#L215-L256" hash="c5b0a52be09ecbc3300eb0c879c32748fdfe17d9cfce504fccacf0a0587004a5"/>
+
+**For plugins:** it is internal (the leading underscore); don't call it or remove it.

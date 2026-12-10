@@ -1,0 +1,266 @@
+---
+title: Connected installations
+summary: Run the PHP runtime's front so one WordPress manages others from the detached admin; the installations root, Nginx and Apache, read-only database users and the secrets.
+order: 35
+---
+
+A **hub** is a WordPress whose admin API manages other WordPress installations, its **members**, from the same detached admin. The admin reaches a member at `ss-admin-api/v1/sites/{site}/…` on the hub. The PHP runtime's **front** routes those requests: it asks one of the hub's workers to admit each request, then sends it to a pool of workers it runs for that member. A member's workers run the hub's WordPress release with the member's own database and its own `wp-content`.
+
+How the admit decision, the assertion and the member's workers behave is on [the admin architecture page](/speedyspec/architecture/admin/#connected-installations).
+
+**speedyspec-server does not run the front yet.** A worker the server starts holds no front key, so every member route answers 404, with `members` named as unavailable in the body. The members and grants routes still work. To serve members today, run the front yourself behind Nginx or Apache, as below.
+
+## What you need
+
+- The hub: the admin API app (`SPEEDYSPEC_APP_ROLE=admin-api`) with a database, and its own installation id in `SPEEDYSPEC_INSTALLATION_ID` (a lowercase, hyphenated UUID). Without that id the management routes work, but no member can be admitted.
+- For each member: its database, reachable from the hub's host, and its `wp-content` under the installations root.
+- Nginx or Apache in front, on the same host as the front.
+
+## Run the front
+
+The front is a subcommand of the PHP runtime:
+
+```sh
+speedyspec-php-runtime front --spec-stdin < /etc/speedyspec/admin-api.json
+```
+
+It takes the same worker spec a worker takes (`--spec <json>`, or `--spec-stdin` so the database password stays out of the process list). It listens on the spec's socket, where the app's worker would have listened, and starts its own workers with `speedyspec-php-runtime worker --spec-stdin`. The spec's `env` is a list of name and value pairs. It holds the hub's settings and the front's own:
+
+```json
+{
+  "contract": 1,
+  "app": "admin-api",
+  "socket": "/run/speedyspec/admin-api.sock",
+  "release_dir": "/srv/admin-api",
+  "site_dir": "/var/lib/speedyspec/sites/admin-api",
+  "ini": {},
+  "bindings": [],
+  "env": [
+    ["SPEEDYSPEC_APP_ROLE", "admin-api"],
+    ["SPEEDYSPEC_INSTALLATION_ID", "0d6f1e2a-3b4c-4d5e-8f60-718293a4b5c6"],
+    ["SPEEDYSPEC_ADMIN_ORIGINS", "https://admin.example.com"],
+    ["DB_HOST", "db.internal"],
+    ["DB_NAME", "hub"],
+    ["DB_USER", "hub"],
+    ["DB_PASSWORD", "…"],
+    ["TABLE_PREFIX", "wp_"],
+    ["SPEEDYSPEC_FRONT_MAX_MEMBER_POOLS", "32"]
+  ]
+}
+```
+
+Keep the file readable by the front's user alone. The front generates its own key at start (32 random bytes) and gives it only to the hub's workers, on their standard input. The key is never written to disk, a log or argv, and it is not shared between replicas. A `SPEEDYSPEC_FRONT_KEY` in the spec is replaced by the front's own.
+
+A bad setting stops the front with exit code 2 and a message naming the variable, never its value. A failure while serving exits with 1. The front exits when its parent does.
+
+### Settings
+
+All of them come from the spec's `env`. An unset one takes its default.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SPEEDYSPEC_FRONT_LISTEN` | the spec's `socket` | Where the web server connects: `unix:/absolute/path`, or `tcp:127.0.0.1:9000`. TCP is loopback only (127.0.0.0/8 or `::1`). |
+| `SPEEDYSPEC_FRONT_HUB_MIN` / `SPEEDYSPEC_FRONT_HUB_MAX` | 1 / 4 | The hub pool's workers kept running, and the most at once. |
+| `SPEEDYSPEC_FRONT_MEMBER_MIN` / `SPEEDYSPEC_FRONT_MEMBER_MAX` | 0 / 2 | The same, for each member's pool. With 0, a member's first request starts a worker. |
+| `SPEEDYSPEC_FRONT_MAX_MEMBER_POOLS` | 32 | The most member pools running at once. A new pool stops the least recently used idle one first. With none idle, the request answers 503 `ss_admin_member_unreachable`. `0` turns members off: every member route answers 503, and the hub works as before. |
+| `SPEEDYSPEC_FRONT_IDLE_SECS` | 300 | How long an unused member pool runs. |
+| `SPEEDYSPEC_FRONT_TIMEOUT_SECS` | 60 | The longest a request may take, waiting for a worker included. |
+| `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` | 32 MiB | The largest body of one member request. A longer body answers 413 `ss_admin_request_too_large`. |
+| `SPEEDYSPEC_FRONT_BUFFERED_BUDGET` | 256 MiB | The most body bytes held across all member requests at once, at least the value above. A body that would exceed it answers 503 `ss_admin_unavailable` with `Retry-After: 1`. |
+| `SPEEDYSPEC_INSTALLATIONS_ROOT` | `/usr/speedyspec` | The members' site directories. It must be an absolute path. |
+
+Each worker is replaced after 1000 requests. A worker that exits while it boots pauses its pool for 1 s, then 2 s, 4 s and so on up to 60 s. Meanwhile that pool answers 502, and the other pools keep working.
+
+The front holds a member request's whole body before the hub admits it, which happens before anyone is signed in. Keep the web server's own body limit at or below `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` (Nginx `client_max_body_size`, Apache `LimitRequestBody`), so the web server refuses oversized bodies first. That limit applies to every request the server or location serves, the hub's own uploads included, and on Nginx it raises the 1m default that speedyspec-server's own sample relies on.
+
+## The installations root
+
+Each member's site directory is named by its installation id, directly under the root:
+
+```text
+/usr/speedyspec/
+  00000001-55a4-4a7e-9c1e-1f2d3c4b5a69/
+    wp-content/
+      plugins/
+      themes/
+      uploads/
+    secrets/          (only if the member has its own Secrets API key)
+      master.key
+```
+
+- The member's directory must be a real directory, not a symbolic link, wherever a link would point.
+- Its `wp-content` must be a directory inside it. A link out of the root, or into another member's directory, is refused, and the member's requests answer 502.
+- The member's workers run the hub's release (`release_dir`), so every member uses the hub's WordPress version. Only `wp-content` is the member's.
+
+A member's workers never generate a Secrets API key (they run with `SPEEDYSPEC_SECRETS_KEY_GENERATE=never`), and they get none from the hub's environment. If the member's plugins use the [Secrets API](/speedyspec/architecture/secrets/), provision the member's own key as `secrets/master.key` in its directory: a regular file owned by the front's user, mode 0600, in a `secrets/` directory without group or other write. Without it, the member's Secrets API is unavailable.
+
+## Nginx
+
+The sample below is speedyspec-server's `examples/admin-api/nginx.conf`, pointed at the front's socket and given the body limit. The admin API's other rules (the gate's `changes` endpoint answered 404, only `index.php` reachable) stay as they are.
+
+```nginx
+upstream speedyspec_admin_api {
+    # The front's socket (the spec's socket, or SPEEDYSPEC_FRONT_LISTEN).
+    server unix:/run/speedyspec/admin-api.sock;
+}
+
+server {
+    listen 80;
+    server_name api.example.com;
+
+    root /srv/admin-api;
+
+    # At or below SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY (32 MiB by default). It applies to every request in this
+    # server block, the hub's own uploads included, and raises Nginx's 1m default, which the server's own sample
+    # keeps.
+    client_max_body_size 32m;
+
+    location = /ss-admin-api/v1/gate/changes {
+        return 404;
+    }
+    location = /ss-admin-api/v1/gate/changes/ {
+        return 404;
+    }
+
+    location /ss-admin-api/ {
+        try_files $uri /index.php$is_args$args;
+    }
+
+    # The REST API, the members' routes included (/wp-json/ss-admin-api/v1/sites/{site}/...).
+    location /wp-json/ {
+        try_files $uri /index.php$is_args$args;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php$is_args$args;
+    }
+
+    location ~ \.php$ {
+        return 404;
+    }
+
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass speedyspec_admin_api;
+    }
+}
+```
+
+`fastcgi_params` sends `REQUEST_URI` as the raw path and query, which is what the front routes on. Add no `fastcgi_param` for `SPEEDYSPEC_*` names: the front removes every such param a client request carries, except `SPEEDYSPEC_MOUNT`.
+
+## Apache
+
+The same for Apache HTTPD 2.4, from `examples/admin-api/apache-httpd.conf`. It needs `mod_rewrite`, `mod_proxy` and `mod_proxy_fcgi`.
+
+```apache
+<VirtualHost *:80>
+    ServerName api.example.com
+
+    DocumentRoot "/srv/admin-api"
+    <Directory "/srv/admin-api">
+        Require all granted
+        AllowOverride None
+        CGIPassAuth On
+    </Directory>
+
+    # At or below SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY (32 MiB by default). It applies to every request on this
+    # virtual host, the hub's own uploads included.
+    LimitRequestBody 33554432
+
+    RewriteEngine On
+    RewriteRule ^/?ss-admin-api/v1/gate/changes/?$ - [R=404,L]
+
+    RewriteCond %{REQUEST_URI} \.php$
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteRule ^ - [R=404,L]
+
+    RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
+    RewriteRule ^ /index.php [L]
+
+    # The front's socket.
+    ProxyFCGIBackendType GENERIC
+    <Files "index.php">
+        SetHandler "proxy:unix:/run/speedyspec/admin-api.sock|fcgi://localhost"
+    </Files>
+</VirtualHost>
+```
+
+### Who may connect
+
+The front makes its Unix socket mode 0600: only its own user may connect, because a request's FastCGI params are trusted as `$_SERVER`. Either run the front as the user Nginx's or Apache's workers run as, or listen on loopback TCP instead (`SPEEDYSPEC_FRONT_LISTEN=tcp:127.0.0.1:9000`, then `server 127.0.0.1:9000;` or `fcgi://127.0.0.1:9000/`).
+
+Sharing a user has a cost: the web server could then read the spec file (which holds the hub's database password), every member's `secrets/master.key`, and everything the PHP workers can read. When the web server serves anything besides the admin API, prefer loopback TCP. Any local process can connect to a loopback port, so use TCP only on a host where nothing untrusted runs.
+
+The front keeps its workers' sockets in `<socket>.workers`, a directory with mode 0700 beside its own socket. Nothing else needs to reach them.
+
+## Register a member
+
+A network super admin registers a member with `POST ss-admin-api/v1/members`:
+
+```json
+{
+  "installation": "00000001-55a4-4a7e-9c1e-1f2d3c4b5a69",
+  "name": "Shop",
+  "home": "https://shop.example.com",
+  "siteUrl": "https://shop.example.com",
+  "network": null,
+  "connection": {
+    "host": "shop-db.internal",
+    "database": "shop",
+    "user": "shop_hub_ro",
+    "tablePrefix": "wp_"
+  },
+  "access": "read-only",
+  "secret": "the database user's password"
+}
+```
+
+The answer never includes the secret, only `secretSet`. Then `PUT members/{member}/grants/{user}` gives a hub user a role on it (`role`, `localLogin`, `readOnly`). A super admin needs no grant. The routes are listed on [the admin architecture page](/speedyspec/architecture/admin/#the-members-routes).
+
+## Read-only database users
+
+A member registered with `"access": "read-only"` opens every database session read-only, and the admin refuses writes before any handler runs. The session guard (`SET SESSION transaction_read_only`) is not a security boundary: SQL that a plugin runs can lift it, with `SET SESSION transaction_read_only = 0`, `START TRANSACTION READ WRITE` or its own mysqli connection. The robust setup is a read-only database user:
+
+```sql
+CREATE USER 'shop_hub_ro'@'hub-host.internal' IDENTIFIED BY 'a long random password';
+GRANT SELECT ON shop.* TO 'shop_hub_ro'@'hub-host.internal';
+```
+
+A read-only member cannot create local users, so a hub user who has never signed in to it needs a grant whose `localLogin` names an existing local user. Otherwise the request answers 403 `ss_admin_no_local_user`.
+
+For a read-write member, give the user the privileges WordPress needs on that database, and nothing outside it.
+
+## Secrets
+
+A member's connection secret is kept in the hub's [Secrets API](/speedyspec/architecture/secrets/), in the hub's network scope, never in the members table:
+
+| Secret | Holds |
+|---|---|
+| `member.{uuid}.db-password` | a database member's password |
+| `member.{uuid}.token` | a token member's bearer token |
+
+`{uuid}` is the member's installation id. Deleting a member deletes both. The hub's Secrets API must be available (its master key in place) before a member can be registered: if the secret cannot be written, the new member's row is removed again.
+
+The front fetches a member's password from a hub worker when it starts the member's pool. The password travels sealed to the front's key, and it reaches the member's workers only on their standard input.
+
+## What the member never sees
+
+- **Client credentials.** On the hop to the member, the front strips the client's credentials: `Cookie`, `Authorization` (and `REDIRECT_HTTP_AUTHORIZATION`), `PHP_AUTH_USER`, `PHP_AUTH_PW`, `PHP_AUTH_DIGEST`, `AUTH_TYPE`, `REMOTE_USER` and `X-WP-Nonce`. The member signs in only the user the hub's short-lived assertion names. The hop to the hub keeps the credentials, because the hub authenticates the request.
+- **Cookies back.** A member's `Set-Cookie` and `Set-Cookie2` headers are dropped, so a member can never set a cookie on the hub's origin. The member's CORS headers are replaced by the hub's.
+- **The front's own params and headers.** Every `SPEEDYSPEC_*` param but `SPEEDYSPEC_MOUNT`, and `X-SS-Assertion`, `X-SS-Admit` and `X-SS-Member-Link`, are removed from every client request, in any letter case. `X-SS-Admit` and `X-SS-Member-Link` never reach the client.
+
+## When something answers an error
+
+| Answer | Meaning |
+|---|---|
+| 404 `rest_no_route`, `members` unavailable | The worker was not started by a front (speedyspec-server today). |
+| 502 `ss_admin_unavailable` | No hub worker could serve the request; check the front's stderr for the worker's boot error. |
+| 502 `ss_admin_member_unreachable` | No member worker could start: a missing or linked site directory, a bad connection, or a worker failing at boot. |
+| 503 `ss_admin_member_unreachable` | Every member pool is busy, or `SPEEDYSPEC_FRONT_MAX_MEMBER_POOLS` is 0. |
+| 504 `ss_admin_unavailable` / `ss_admin_member_unreachable` | The hub or the member took longer than `SPEEDYSPEC_FRONT_TIMEOUT_SECS`. |
+| 413 `ss_admin_request_too_large` | A member request's body is over `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY`. |
+| 503 `ss_admin_unavailable` with `Retry-After: 1` | The front's body budget is full; retry. |
+| 403 `ss_admin_member_forbidden` | The user is not a super admin and holds no grant on that member. |
+| 403 `ss_admin_read_only` | A write to a read-only member, or under a read-only grant. |
+| 501 `ss_admin_unavailable`, area `tokens` | A token member: this phase serves database members only. |

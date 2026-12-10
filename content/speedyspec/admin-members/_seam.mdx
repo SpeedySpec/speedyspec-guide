@@ -1,0 +1,48 @@
+---
+---
+
+Connected installations: one WordPress, the **hub**, manages others, its **members**. The hub keeps a registry of member installations, grants its users a role on each, links a hub user to a local user on the member, keeps each member's connection secret in the [Secrets API](/speedyspec/secrets/), and signs a short-lived identity assertion the member's worker verifies (the Token pattern). WordPress has no such area, so this seam has no WordPress files or symbols: it is the ports the admin API's members routes and the runtime front's admit, launch and link hops go through. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/lib.rs#L1-L11" hash="4d54fdd143e4678fb07f607391f7abbdac3725bab6882a67dce79c774526dc5e"/>
+
+The contracts are `speedyspec-admin-members-contracts`, in speedyspec-platform, released as 0.1.1. Everything in it is plain data and ports; it depends on neither the admin nor the users contracts, and no type in it holds a password. <Ev source="ss:crates/speedyspec-admin-members-contracts/README.md#L7-L20" hash="0be752d2ecd71b7cd55ad880d9b0ebb5b9b369e6594fba9ed1e395df07e586f4"/> <Ev test="speedyspec-admin-members-contracts::surface::ports_are_object_safe"/> <Ev test="speedyspec-admin-members-contracts::redaction::connections_have_no_password_field"/>
+
+## The contracts
+
+- **`MemberId`** and **`InstallationId`**: a member's id on its hub, an integer from 1 written as `[1-9][0-9]*` that fits a `u64`; and an installation's identity, a lowercase hyphenated UUID (upper case, braces, URNs and the un-hyphenated form are refused). <Ev source="ss:crates/speedyspec-admin-members-contracts/src/ids.rs#L10-L41" hash="9dafcf181a1cd4f590f4595d05ced0678f781f0b34cd814231cefc9a697fd042"/> <Ev source="ss:crates/speedyspec-admin-members-contracts/src/ids.rs#L62-L88" hash="37ff26e4245d1d83435bf84784928123006c4e372fb314920028850603b8ad84"/> <Ev test="speedyspec-admin-members-contracts::ids::member_id_refuses_everything_else"/> <Ev test="speedyspec-admin-members-contracts::ids::installation_id_refuses_other_forms"/>
+- **`Member`** and **`NewMember`**: an installation the hub manages, with its own installation id, a name, its home and site URLs, `NetworkFacts` when it is a multisite (subdomain install, domain, path, site id, main blog id), its `Connection` and, once registered, an id and a compare-and-swap revision. **`Connection`** is `Database(DatabaseConnection)` (host, database, user, table prefix, charset, collation and `Access`, `read-write` or `read-only`) or `Token(TokenConnection)` (the https origin of the member's admin API and its REST root). <Ev source="ss:crates/speedyspec-admin-members-contracts/src/member.rs#L8-L107" hash="710784649f67758b5584bfe7fe621f4d6be2b6878eda64d2d4c9e97ac571d280"/>
+- **`SecretRef`**: the name of a secret a connection needs, `member.{uuid}.db-password` or `member.{uuid}.token`, always a valid Secrets API name. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/member.rs#L109-L135" hash="78f5cd07d3d957ff8b4ef504356d8089620464e74224c2834180f18f082bfe81"/> <Ev test="speedyspec-admin-members-contracts::ids::secret_refs_name_the_installation"/>
+- **`Grant`** and **`Link`**: a hub user's access to a member (the role slug, `None` for administrator; an existing local login to link to; whether it is read-only; a revision), and the local user a hub user became there. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/grant.rs#L7-L33" hash="32092c41316ecd0c3903521452ce231d52bfefa153610418d1c4e20a125d5cac"/>
+- **The assertion**: `AssertionClaims`, `LinkRequest`, `EffectiveRole` (`super-admin` or a role slug) and `AssertedAccess` (`rw` or `ro`), which serialize to the JWS payload's claim names (below). `LinkRequest`'s debug output shows only the login. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/assertion.rs#L10-L119" hash="54a9d8f9030f7178ed73061074ac8b98459640e244a3585491e1ea7c730d4836"/> <Ev test="speedyspec-admin-members-contracts::assertion::full_claims_use_the_wire_keys_and_round_trip"/> <Ev test="speedyspec-admin-members-contracts::redaction::link_request_debug_elides_email"/>
+- **`AssertionRejected`**: why a member refused an assertion, malformed, another algorithm, a bad signature, another audience, expired or not yet valid. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/assertion.rs#L121-L136" hash="23dd04f7b472addddff16e9bdbf23bb6be593123e4272e4f5cea5134c1c9e538"/>
+- **The ports**: `MemberRegistry`, `MemberGrants` and `MemberLinks` (a Repository each), `ConnectionSecrets` (put, reveal, delete; only `reveal` returns a plaintext, which zeroizes on drop and never prints), `AssertionSigner` (sign and verify), and `MemberRoles`, the member side: find or create the local user, find a link, and apply a role when the grant's revision is newer than the last applied. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/ports.rs#L11-L96" hash="54992f72e3429fb9db85683d340ff777d095c5655c5e31f6c91d68e8ed303e3a"/>
+- **`MembersError`**: an invalid id or installation, not found, a conflict, an unbound area, and the store's or the secret store's failure, which carries a fixed description, never a driver message. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/error.rs#L5-L32" hash="3fd26febe68a6fd66823331f6ef38e0ea410a94fbfc4a0c8ed1b975d5ebec9ea"/> <Ev test="speedyspec-admin-members-contracts::redaction::storage_and_secrets_errors_show_exactly_their_description"/>
+- **`keys`**: `SpeedySpec\AdminMembers\MemberRegistry`, `…\MemberGrants`, `…\MemberLinks`, `…\ConnectionSecrets`, `…\AssertionSigner` and `…\MemberRoles`, the container keys an implementation binds under. <Ev source="ss:crates/speedyspec-admin-members-contracts/src/keys.rs#L1-L14" hash="7c58a6a7feaa629337d048bf1d6ccdebfdecf6593c1fb3419eeebd55fb91e7af"/> <Ev test="speedyspec-admin-members-contracts::surface::keys_live_under_the_admin_members_namespace"/>
+
+### The assertion's claims
+
+| Claim | Field | What it is |
+|---|---|---|
+| `iss` | `hub` | the hub's installation id |
+| `aud` | `audience` | the member the assertion is for |
+| `sub` | `hub_user` | the hub user |
+| `mem` | `member` | the member's id on the hub |
+| `blg` | `blog` | the blog inside a connected network, when one is addressed (omitted otherwise) |
+| `lu` | `local_user` | the linked local user, omitted until linked |
+| `lnk` | `link` | how to link (login, e-mail, display name, an existing login), only while `lu` is absent |
+| `rol` | `role` | the role to apply: `super-admin` or a role slug |
+| `acc` | `access` | `rw` or `ro` |
+| `grv` | `grant_revision` | the grant's revision |
+| `abs` | `admin_base` | the admin base the hub accepted for this request (omitted when none) |
+| `iat`, `exp` | `issued`, `expires` | Unix seconds |
+| `jti` | `id` | a unique token id |
+
+<Ev source="ss:crates/speedyspec-admin-members-contracts/src/assertion.rs#L74-L119" hash="12c7f40835f8a4d2e46e882d4c91220ccf4ecabb31d4a30e86512c6887486ddc"/> <Ev test="speedyspec-admin-members-contracts::assertion::optional_claims_are_omitted_and_super_admin_is_a_string"/>
+
+The hub signs it HS256 (`speedyspec-jws`) for 30 seconds, under a key derived for that one member from the runtime front's key, and the member verifies it with 5 seconds of leeway: another issuer, another front's key, another audience, a token over 4096 bytes or a lifetime beyond 30 seconds is refused. <Ev source="ss:crates/speedyspec-admin-members/src/assertion.rs#L11-L24" hash="3e04872ee4fa9a6bb620c98bf2f183240005928fb6e8f5efd4a003b307f7034b"/> <Ev test="speedyspec-admin-members::assertion::another_issuer_is_a_signature_failure"/> <Ev test="speedyspec-admin-members::assertion::an_assertion_for_one_installation_does_not_verify_for_another"/> <Ev test="speedyspec-admin-members::assertion::a_lifetime_beyond_the_ttl_or_backwards_is_malformed"/>
+
+## The implementation
+
+- **`speedyspec-admin-members`**: the hub's rules and routes, plain Rust over these ports (and the runtime front's wire, `speedyspec-front-wire`); it never calls PHP. <Ev source="ss:crates/speedyspec-admin-members/src/lib.rs#L1-L16" hash="e9f1354d8615a4564ec9cbd1bf7dde899b10c105f713f7bffdcf18a1c76957a4"/>
+- **`speedyspec-admin-members-sql`**: the hub's members, grants and links tables over the `wpdb` port, a Repository per aggregate with a Data Mapper each. <Ev source="ss:crates/speedyspec-admin-members-sql/src/lib.rs#L1-L10" hash="c175a3436f59613bccb6261b2e284ac6d8b4be792b69829d20d60e6cee520ab6"/>
+- **The connection secrets** are the runtime's adapter over the Secrets API, in the current network's scope. <Ev source="ss:crates/speedyspec-php-runtime/src/members_secrets.rs#L1-L35" hash="8369a5652477f3424e92e0e9f6076e807473b70d626e9570b38dfb898439fd33"/>
+
+Both crates are listed on the Admin seam, as their Cargo metadata names it. How the routes, the runtime front and a member's worker use the ports is on [the admin architecture page](/speedyspec/architecture/admin/#connected-installations); running it is [Connected installations](/install/connected-installations/).
