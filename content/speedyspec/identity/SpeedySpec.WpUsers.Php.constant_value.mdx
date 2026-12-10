@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\constant_value"
+verdict: new-in-speedyspec
+---
+
+A helper the native keys and nonces call in PHP, declared by `user-write.php` (which `keys.php` follows); not for plugins. `array( defined( $name ), defined( $name ) ? constant( $name ) : null )`: how `wp_salt()` reads `AUTH_KEY` and its siblings (`Constants::value()`). <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L57-L61" hash="a131b86057ef4e8e873875bbfc092e9b0322f7e6ef52d41a7466585d63c56ff3"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/>

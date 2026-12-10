@@ -133,6 +133,19 @@ site_dir = "/var/lib/speedyspec/sites/blog"
 
 The server's `docs/php.md` describes every pool setting, the site directory and the environment each worker gets.
 
+### Live connections
+
+A PHP app whose release declares `php.live` in its manifest (the admin API, for its live transports) also accepts WebSocket connections on its mount, and WebTransport sessions on a listener with `http3 = true`.
+The server relays each message to the app's workers as an ordinary request.
+One setting bounds how many messages of one connection are relayed or waiting for a worker at once:
+
+```toml
+[live]
+max_in_flight = 4   # the default; at least 1
+```
+
+The server's `docs/live-mounts.md` describes the handshake, the relay, the limits and the close codes.
+
 ## Run it under systemd
 
 The repository ships a unit file, `docs/systemd/speedyspec-server.service`, for managed mode.

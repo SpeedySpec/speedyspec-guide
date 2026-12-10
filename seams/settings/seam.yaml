@@ -1,0 +1,12 @@
+name: "Settings API"
+job: "Reads the allowed options, the settings errors and the sections and fields plugins register, for Rust callers, over WordPress's settings API."
+# Contracts only (speedyspec-platform's speedyspec-wp-settings-contracts, admin API phase 3, unreleased in
+# speedyspec-platform #79): the ports the admin API's settings routes read the settings API through. WordPress's
+# settings functions (add_settings_section() and the rest) are the Admin seam's symbols and register_setting() is the
+# Options seam's; the implementations (speedyspec-wp-settings, speedyspec-wp-settings-php) are listed on the Options
+# seam, as their Cargo metadata names it.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-settings-contracts]
+symbols: []

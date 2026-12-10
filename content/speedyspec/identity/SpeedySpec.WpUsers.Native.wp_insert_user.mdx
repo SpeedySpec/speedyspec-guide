@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_insert_user"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [wp_insert_user()](/speedyspec/identity/wp_insert_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L127-L130" hash="f20e1ed84c5dc599fdf3ab043ba6e8df15bbdadcad347817cabaf1ad4bd4f0ac"/>
+Used by SpeedySpec's PHP [wp_insert_user()](/speedyspec/identity/wp_insert_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L139-L142" hash="f20e1ed84c5dc599fdf3ab043ba6e8df15bbdadcad347817cabaf1ad4bd4f0ac"/>
 
 `wp_insert_user( $userdata )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it (an id, or a `WP_Error` made from the write's error). <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L162-L166" hash="73662739ecd7a59736ca6021c1c7f7f6fa210b8a94db9edad1dc898cd96164ad"/>
 

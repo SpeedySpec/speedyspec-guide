@@ -62,6 +62,10 @@ bun run runner:test
 bun run runner:build
 ```
 
+The copied list must match the server's at the pin. `bun run runner:check` names every speedyspec crate that is
+missing or at another version; CI and the nightly run it before building PHP. After a re-pin, copy what it names and
+update `runner/Cargo.lock`.
+
 `GUIDE_RUNNER` points the pipeline at another binary. With `--offline` and no binary, the runner stages are skipped.
 
 The runtime side boots every native area the runtime worker boots (`runner/src/sides.rs`; `tests/areas.rs` fails
@@ -596,11 +600,231 @@ after `TaxonomyArea` with the database areas, and adds its port twins, as the wo
 - **Not yet in a seam:** empty.
 
 
-## The offline journal (admin API phase 5, 2026-12-05)
+## The admin API's shell (2026-12-03)
 
-speedyspec-server `bd1df820` (the `feat/admin-journal` branch, not merged yet) adds the admin API's offline journal, and
-the guide pins speedyspec-platform at `0d648b6d`, the merge of #67 with speedyspec-admin-journal-contracts 0.1.0 (not on
-crates.io yet). Both pins move to their merge and release commits once they land.
+The shell is speedyspec-server `a463543c` (`main` after SpeedySpec/speedyspec-server#205 and
+SpeedySpec/speedyspec-server#208, which restored the shell's dependencies a stale release PR had dropped). The guide
+pins speedyspec-server at `9d15a1a0`, the squash merge of phase 9 (SpeedySpec/speedyspec-server#215), which contains it, and speedyspec-platform at `0d648b6d` (`main`
+after phase 9's contracts release: admin-contracts with the screen, scripts and sites contracts, and users-contracts
+with the admin shell's sign-in, session, nonce and `UserProfiles` ports beside the users port's `Users` read surface).
+Re-pinning re-pointed the server citations whose text moved unchanged, including the 176 phase 9's section below
+waited on, and re-read the ones whose text changed. The runner's copies (`ports.rs`, `database.rs`, `secrets.rs`,
+`scheduling.rs` and the new `admin_operations.rs`) match the pin, and its runtime side boots the admin area as the worker
+does (CORS and hosting from the environment, the shell's ports behind `IdentityProxy`, the gate, the session tokens
+area, the connected installations routes and phase 9's extension routes).
+
+- **The admin seam:** `wp_admin_redirect_target()` and `WP_Admin_Page_Redirect` have pages (new in SpeedySpec), and the
+  area's 16 private hook callbacks are listed in the seam; the rest-api seam lists the two CORS natives. `reflect` lists
+  them in `inventory-runtime.json` (2,970 symbols).
+- **Architecture:** the admin architecture page documents the shell's routes (`router`, `session`, `notices`,
+  `screen-assets`, `screen-preferences`, `screens/{page}`, `translations`, `sites`), JWT sessions over
+  `Authorization: Bearer` with the same-site carrier cookie, plugin screens (`GET` and `POST`, `options.php`,
+  `admin-post.php`), plugin and theme translations, hosting anywhere (`SPEEDYSPEC_ADMIN_ORIGINS`, `X-SS-Admin-Base`,
+  CORS, preflights before PHP, the endpoints that stay on the site), the gate and the public probes (`/healthz`,
+  `/readyz`, `/versionz` and `speedyspec_versionz`), the admin API app's release manifest and fronting it
+  (speedyspec-server by default; the sample Nginx and Apache configs and why they block `gate/changes`), and which areas
+  are contracts only and answer `unavailable` or 501 (sign-in, nonces, the admin user, the screen, scripts, a user's
+  sites).
+- **New contract seams:** `screen`, `scripts` and `sites`, which the platform crates' READMEs link to, hold only their
+  contracts crates; the identity architecture page gains the users contracts' `Authentication`, `SessionTokens`,
+  `SessionChanges`, `Nonces` and `UserProfiles` (the display name comes from the users port's `Users`).
+- **Phase 1's pages:** the menu functions lose their "no core menu" difference (`wp-admin/menu.php`'s items are ported,
+  so hook names and positions are WordPress's), `register_admin_page()` keeps its screen callbacks and any component
+  string, and a `data_callback` gets a `WP_REST_Request`.
+- **Not yet in a seam:** empty.
+
+## The extension routes (admin API phase 9, 2026-12-06)
+
+speedyspec-server `9d15a1a0` (the squash merge of SpeedySpec/speedyspec-server#215; its tree is the same as the
+branch head `939b92a5` the guide pinned before it landed) serves the admin API's plugin, theme, package, file editor
+and filesystem credentials routes. The six contracts crates it adds at 0.1.0 (plugins, themes, filesystem, upgrader,
+updates and extension directory) were released in speedyspec-platform `62cd1b3c`, which the platform pin `0d648b6d`
+contains.
+
+- **Admin stays an unported seam.** The 28 routes are Rust over contracts; the seam lists `speedyspec-admin-extensions`
+  and the five internal PHP functions phase 9 declares (`_wp_admin_answer_guard_echo`, `_wp_admin_answer_guard_serve`,
+  `_ss_admin_core_page_data_callback`, `_ss_admin_guard_after_switch_theme`, `_ss_admin_end_after_switch_theme_guard`),
+  each with a page and on the `unrunnable:` list, since WordPress has none of them. Without a runner,
+  `generated/inventory-runtime.json` and `generated/speedyspec-history.json` gain these five entries by hand, in the form
+  `reflect` writes (`name(mixed ...$args): mixed`, `since: unreleased`).
+- **Architecture:** the admin architecture page gains "The extension routes": the crates and wiring, the check order and
+  what an unbound area answers, a table per family (route, what it does, arguments, permission, area, hooks), the
+  filesystem credentials (the `credentials` body field, the form, redaction), the answer builders
+  (`wp_admin_plugin_answer_builders`, `wp_admin_theme_answer_builders`) with a named `guide_` callback example, uploads
+  (multipart, REST only), the guards around extension code, the page data of `themes.php` and `theme-install.php` with
+  the amended R12 mechanism (`wp_admin_core_page_data_callback`), which classic hooks still fire, what works today and
+  the patterns. The admin seam page points to it.
+- **Contracts:** the plugins seam (with a new seam page), the theme seam and the app-upgrader seam list their contracts
+  crate and document its ports, the hooks each method must fire, the value objects and keys, and what the routes answer
+  while nothing is bound. Three new contracts-only seams, `filesystem`, `updates` and `extension-directory`, have no
+  symbols.
+- **No symbol pages for the Rust ports.** The guide's symbol kinds are PHP only, so the ports are documented on the
+  seam and architecture pages.
+- **Validation at this pin:** run with `--offline`, as for phase 8. Every citation phase 9 adds holds (95 source, 171
+  test). The pin also takes in phase 2 (the shell), so the 176 citations it moved, which fail before this change too,
+  wait for phase 2's guide work, which re-points them at this pin.
+
+## Live transports (admin API phase 4, 2026-12-07)
+
+The guide pins speedyspec-server at `8233f019`, the squash merge of SpeedySpec/speedyspec-server#218 (the admin API's
+live transports), and speedyspec-platform at `732ad1c6`, the release of `speedyspec-runtime-contract` 0.7.0 and
+`speedyspec-live-contracts` 0.1.0 (with admin-contracts 0.3.0 and rest-contracts 0.4.0). The server pin also takes in
+the live mounts (#212) and users phase 6 (#214, #216, #217: the keys and nonces, native), whose own pages are the
+users lane's to write.
+
+- **Architecture:** the admin architecture page gains "Live transports": what a live session is (one WebSocket over
+  HTTP/1.1 or HTTP/2 extended CONNECT, or one WebTransport session over HTTP/3, carrying JSON-RPC 2.0 to the same
+  `ss-admin-api/v1` routes at `{rest root}/ss-admin-api/v1/live`), the server relaying each frame to PHP over FastCGI,
+  `features` naming `live`, REST as the fallback, the crates and their patterns; then the protocol (method names,
+  `params`, batches and notifications, the error codes, the limits and close codes, the handshake, the credentials
+  and the per-call check), a named `guide_` `rest_pre_dispatch` example that reads `x_ss_live` (shown on the page,
+  not run: the runner cannot open a live session), and the latency table from `speedyspec-admin-live-e2e`'s
+  `latency.rs`. The site renders only symbol pages and each seam's `_seam`, `_porting` and `_architecture` pages, so
+  the protocol is a section of the architecture page, not a page of its own. "The release manifest and fronting the
+  app" gains `php.live`, `requires.server` and the server's `[live]` table; the install guide's server page gains
+  `[live]`. The admin seam page and `seam.yaml` name the live crates.
+- **Re-pin:** of the 249 citations the pin moved, 227 kept their text and were re-pointed (10 of them single lines),
+  and 22 changed and were re-read. The 22: `ports.rs`'s `transport_areas` (now handing the REST service to the live dispatch), `worker.rs`'s
+  admin wiring, `database.rs`'s `boot_database` (a log for the users area), the shell's router header (`features`),
+  `speedyspec-wp-users`'s crate header and its PHP twins of `Constants`, `Sites` and `RequestValues` (each gained a
+  method for phase 6), and the Secrets API's `bind_defaults` and `swap`. Their claims still hold, except the users
+  crate's dependencies (it now depends on the secrets contracts and the hash crates) and the three twins' method
+  lists, which were brought up to date.
+- **Runner:** `ports.rs`, `secrets.rs` and `database.rs` are copied again; `live.rs` and `members_secrets.rs`, which the
+  copied `ports.rs` now names, are new copies under the same five-line header, each with its check in
+  `tests/copies.rs`. The runtime side registers the live routes and hands `transport_areas` the REST service slot as
+  the worker does, and passes the users area and the Secrets API a log (stderr). `Cargo.toml` copies the server's
+  workspace dependencies again and adds `speedyspec-transport-live`, `speedyspec-live-contracts`, `speedyspec-rest`,
+  `speedyspec-rest-contracts` and `speedyspec-admin-members-contracts`. `bun run runner:test` passes.
+- **Validation at this pin:** `bun run guide validate --offline` passes with no failures; the new sections add 42
+  source and 51 test citations. `crates`, `coverage` and `evidence` were run again (`compat.json` lists
+  `speedyspec-live-contracts` and `speedyspec-wp-privacy-contracts` among the platform's crates). `conversion` was not:
+  it needs the PHP extractor's Composer dependencies, which this checkout does not have. Nor were `reflect` and
+  `runtime-history`: the live routes add no PHP symbol, and phase 6's new PHP port twins (the keys, nonces and
+  referer checks) are for the users lane to reflect and document.
+
+## The people routes (admin API phase 8, 2026-12-06)
+
+speedyspec-server's `feat/admin-people` branch (SpeedySpec/speedyspec-server#213) serves the admin API's users and
+personal data request routes. It was written against `2ec697f9`, that branch after merging `main` up to `8233f019`
+(live transports), and is now squash-merged as `9b6c9162`; the guide pins speedyspec-server at `5031f96b`, server main
+after #213, #228 (live transports' phase 4 rulings) and #227 (the settings routes below). speedyspec-platform is pinned at
+`2ec1037c`, which contains `732ad1c6`, the release of the people contracts (SpeedySpec/speedyspec-platform#75): the admin
+contracts' write-side ports (admin-contracts 0.3.0), the users contracts' people ports (users-contracts 0.6.0), the sites
+contracts' membership, signups and language packs (sites-contracts 0.2.0), and speedyspec-wp-privacy-contracts 0.1.0.
+
+- **Admin stays an unported seam.** The 19 routes are Rust over contracts; the seam lists `speedyspec-admin-users` and
+  `speedyspec-admin-privacy`, and the five internal PHP functions phase 8 declares (`_ss_admin_privacy_export_page`,
+  `_ss_admin_privacy_erasure_page`, `_ss_admin_privacy_default_first_exporters`, `_ss_admin_privacy_default_exporters`,
+  `_ss_admin_privacy_default_erasers`: core's exporters, erasers and page steps under SpeedySpec names), each with a
+  page and on the `unrunnable:` list, since WordPress has none of them. Without a runner, `generated/inventory-runtime.json`
+  and `generated/speedyspec-history.json` gain these five entries by hand, in the form `reflect` writes for the admin's
+  other natives (`name(mixed ...$args): mixed`, `since: unreleased`); a `reflect` at a released pin replaces them.
+- **Architecture:** the admin architecture page gains "The people routes": the crates, `WriteScope`, `BulkActions` and
+  `PrivacyStep`, the area contracts the routes read (the sites ports in full), the check order with its two exceptions
+  (a `check_user_edit()` route answers 501 `users` before the `edit_user` 403; Retry without a `type` answers 501
+  `posts` after only the sign-in check), a table per area (method and path, what it does, permission, the area an
+  unbound port names, the hooks), and which classic hooks still fire from the JavaScript admin, with the privacy
+  callbacks' SpeedySpec names. The seam page points to it. The identity architecture page gains the users contracts'
+  people ports (`UserSessions`, `ApplicationPasswords`, `PasswordReset`, `RoleWrites`).
+- **No symbol pages for the Rust ports.** The guide's symbol kinds are PHP only, and the people, sites and privacy
+  ports have no PHP twin at this pin, so they are documented in the architecture pages.
+- **A new seam, `privacy`:** contracts only (`speedyspec-wp-privacy-contracts`: `UserRequests`, `PersonalDataPages`,
+  `RequestType`, `PortError`), with no symbols.
+- **Validation at this pin:** `bun run guide validate --offline` passes with no failures. Phase 8's merge of `main` moved
+  lines that 88 citations named: 52 whose text only moved are re-pointed, and 36 whose text changed were re-read and
+  re-hashed. The pages now say the people, sites and privacy contracts are released, `chunk_password()` keeps its groups
+  `Redacted`, and Retry without a `type` runs the check that needs no type (either screen allowed) before it answers 501
+  `posts`. The five hand-added `_ss_admin_privacy_*` entries stay in `generated/` until a `reflect` at a released pin
+  replaces them.
+
+## The settings routes (admin API phase 3, 2026-12-07)
+
+speedyspec-server `5031f96b` (SpeedySpec/speedyspec-server#227, `feat/admin-settings` squash-merged on main after
+#213 and #228) serves the admin API's Settings screens, and speedyspec-platform `2ec1037c` (main after #79, the settings
+contracts, and the release PR #80) provides the contracts they read; the server's `Cargo.toml` takes them from the
+released crates. Phase 3 was written at `e8b392ca`, the PR head; merging the guide's `main` (phase 8's people routes and
+phase 4's live transports) and repinning to the squash merge re-derived every citation of both phases at `5031f96b`.
+
+- **A new contracts-only seam, `settings`** (Settings API), lists `speedyspec-wp-settings-contracts` and documents its
+  ports, keys and what is bound. Its implementation crates, `speedyspec-wp-settings` and `speedyspec-wp-settings-php`,
+  are listed on the options seam, as their Cargo metadata names it.
+- **The admin seam** lists `speedyspec-admin-settings` and `wp_get_allowed_options()` (the detached admin's, which
+  WordPress 7.2-RC2 does not have). The ten WordPress settings functions now native (`template.php`'s seven,
+  `plugin.php`'s three) and `wp_get_allowed_options()` have SpeedySpec pages. Without a runner,
+  `generated/inventory-runtime.json` and `generated/speedyspec-history.json` gain these eleven entries by hand, in the
+  form `reflect` writes (`name(mixed ...$args): mixed`, `since: unreleased`).
+- **Architecture:** the admin architecture page gains "The settings routes": the crates and wiring, the routes table,
+  the check order, the read bodies (`unshown`, `choices`, `legacySections`, `unavailable`, All Settings' rows, privacy),
+  the save (`legacy`, `legacyNames`, `changed`) and its answer (`admin_settings_errors`, `notices`), `WritePipeline` and
+  its fast path, the `$_POST` bridge (only settings saves fill it), a plugin example with named `guide_` callbacks, and
+  what each unbound area answers today. The admin seam page points to it.
+- **Contracts on other seams:** `PageChoices` and `PostFormats` (query), `TermChoices` (taxonomy), `SiteIcons` (media),
+  `Avatars` (identity), `AvailableTranslations` (i18n) and `MySites::network_name()` (sites), all released with #79 (platform release #80) and unbound in the server.
+- **Re-pinning** from phase 4's pins (`8233f019`, `732ad1c6`) to the PR head `e8b392ca` re-pointed the citations whose
+  text moved unchanged, phase 3's changes to the worker and the shell among them; both are ancestors of the current pins.
+- **The final review's fixes (`2258c08d`) are documented:** the `$_POST` bridge posts `option_page`, `action=update` and
+  (with a referer) `_wp_http_referer`, `$_REQUEST` is `array_merge( $_GET, $_POST )`, values are strings, and a `legacy`
+  pair named like a field is not posted; the fast path is left for any callback on the options' write hooks
+  (`option_write_hooks()`); the allowed options are read once per save; a `wp_die()` in an option write is answered as
+  the die (`GuardedOptions`); All Settings' rows that are not valid UTF-8 are not editable (`not_utf8`); the discussion
+  avatar-list printer is hooked and removed by name.
+- **Merging `main` and repinning to `5031f96b`:** the merge kept both phases (people and settings sections, seam lists,
+  the hand-added `generated/` entries of both). The new pin moved 68 citations. 39 kept their text and were re-pointed.
+  20 cite `speedyspec-admin-php`'s `FUNCTION_NAMES` (whole, or its internal functions) and its `request_start`, whose
+  text at the pin is the text phase 8 cited, so they take phase 8's text at its new lines. 9 (six ranges) changed and were
+  re-read: the posts writes in `database.rs`'s `boot_database` (now shared with the privacy routes), `speedyspec-admin`'s
+  crate header (it names `text`), the shell's `sites.rs` header, the worker's admin and live wiring, and the live
+  resolver. #228's rulings are documented: a live call's `params.site` may be absent, `null` or the hub's installation
+  id (`SPEEDYSPEC_INSTALLATION_ID`), `sites` answers `{"sites", "unavailable"}` over live, and the admin API's release
+  template declares `php.live` and requires server `>=0.5.0`; the renamed resolver test is cited by its new name.
+- **Validation at this pin:** `bun run guide validate --offline` passes with no failures (`generated/validation.json` is
+  `[]`).
+
+## Keys and nonces, native (2026-12-08)
+
+speedyspec-server `906e86a9` (SpeedySpec/speedyspec-server#229, the phase's final-review fixes, on main after #217)
+is the pin; the pages were written at `4fbb97be` (main after #217, phase 6 of the users port, and #218, #213 and #228, which the guide
+already documents) makes pluggable.php's `wp_salt()`, `wp_hash()`, `wp_nonce_tick()`, `wp_create_nonce()`,
+`wp_verify_nonce()`, `check_admin_referer()` and `check_ajax_referer()` native. speedyspec-platform stays at `732ad1c6`,
+the release of speedyspec-secrets-contracts 0.2.0 (`SecretsStore`) and speedyspec-wp-users-contracts 0.6.0 (the keys
+and nonces ports).
+
+- **Identity stays an unported seam.** The seven functions are its `ported_symbols`, claimed from the support seam with
+  their six hooks (`salt`, `nonce_life`, `nonce_user_logged_out`, `wp_verify_nonce_failed`, `check_admin_referer`,
+  `check_ajax_referer`), their WordPress pages and their examples. Each has a SpeedySpec page with its verdict, citing
+  the `compat/users-keys` replay (11 scenarios and 426 steps on a single site, as many on multisite), the rules' and the
+  PHP area's tests, WordPress's `Tests_Auth`, `Tests_Functions_wpHash` and `Tests_Pluggable_Signatures`, and the
+  runtime's `users_keys_declared` and `users_keys_fail_closed`. The seven natives, `keys.php`'s `stop()` and `user-write.php`'s
+  `request_value()` and `constant_value()`, the eleven port twins (`Die`'s PHP interface is `Stops`) and the new `Constants::value()`, `Sites::current_network_id()` and
+  `RequestValues::request()` are listed in the seam and have pages.
+- **Where the keys come from** (on `wp_salt()`'s page): the constants WordPress accepts, the secret
+  `speedyspec.salt.{scheme}_{type}` (network scope on multisite, site scope otherwise), a one-time import of WordPress's
+  option row (left alone), then a generated key, sealed through `get_or_create`; fail closed with per-request stand-ins
+  (64 characters each half) and `users_keys_unavailable`; replicas share one master key through the environment.
+- **Differences:** no option row and no `random_password` (documented breaks), the site option hooks that no longer
+  fire for the key options and `wp_prime_site_option_caches()`, and the fail-closed verify.
+- **The Secrets API's seam** documents `SecretsStore`, `SECRETS_STORE`, `get_or_create` and `ResolvedSecretsStore`
+  (Rust only, no PHP twin, so no symbol).
+- **Examples:** `wp_create_nonce()`/`wp_verify_nonce()` under a named `guide_nonce_life` callback, and `wp_hash()` with
+  SHA-256; the moved examples print no salt, key or full HMAC.
+- **The runner** follows the pin: `speedyspec-wp-privacy-contracts` in its workspace list, `database.rs` and `live.rs`
+  copied again, and the People routes (`users_ports`, `privacy_ports`) and the live routes' hub wired as the worker
+  wires them.
+- **The final review's fixes (#229) are documented:** `Keys::available()` computes the uncached schemes without the
+  `salt` filter (`ensure`) and answers true when PHP has rebound `SaltSource`; `SpeedySpec\WpUsers\Native\engine_error()`
+  is private to the area (any other call throws `Error`); `request_value()` and `constant_value()` moved to
+  `user-write.php`, leaving `keys.php` only `stop()`; the replay's breaks are scoped to `options` and `option_hooks`,
+  with `random_password` normalised in the log instead of broken.
+- **Merging `main` and repinning to `906e86a9`** (platform `2ec1037c`, from `main`): the admin-lane conflicts took
+  `main`'s side, `generated/`'s hand-added entries of both branches were kept, 190 citations whose text only moved were
+  re-pointed, and the 9 whose text changed (all in the users crates, from #229) were re-read.
+
+## The offline journal (admin API phase 5, 2026-12-10)
+
+speedyspec-server `d9e21541` (the squash merge of SpeedySpec/speedyspec-server#219) adds the admin API's offline
+journal; its contracts, speedyspec-admin-journal-contracts 0.1.0, are on crates.io, released from speedyspec-platform
+SpeedySpec/speedyspec-platform#67, which the platform pin `2ec1037c` contains.
 
 - **Admin stays an unported seam.** The journal is Rust routes over Rust contracts and adds no PHP symbol, so the
   inventory and the symbol pages are unchanged; the seam lists the three new crates (`speedyspec-admin-journal-contracts`,
@@ -611,6 +835,3 @@ crates.io yet). Both pins move to their merge and release commits once they land
   retention, the migrate path (`/ss-admin-api/v1/migrate`) and fronting it, the container keys, and the patterns as
   built (Command, Template Method, Unit of Work, Repository and Data Mapper, Strategy, Registry, Memento, Context
   Object, Factory, Chain of Responsibility). The seam page points to it.
-- **Validation at this pin:** the journal section's 162 citations (sources and tests) all hold. The pin also takes in phase 2 (the shell), so the
-  phase 1 admin pages' citations it moved (177 failures, the `backend` route among them) wait for phase 2's guide work,
-  which re-points them.

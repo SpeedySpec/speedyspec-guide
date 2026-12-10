@@ -1,0 +1,17 @@
+---
+---
+
+The update checks (`wp_update_plugins()`, `wp_update_themes()` and the `update_plugins` and `update_themes` site transients) and the auto-update settings, as contracts Rust code calls. WordPress keeps them in `wp-includes/update.php` and `wp-admin/includes/update.php`, which the [upgrader seam](/speedyspec/app-upgrader/) holds; this seam is the ports the admin API's extension routes read through. <Ev source="ss:crates/speedyspec-wp-updates-contracts/src/lib.rs#L1-L17" hash="91ff5102f5e3b808680ca4d87bc60081f6623249726bc41f474948c622af34c5"/>
+
+It is contracts only: `speedyspec-wp-updates-contracts`, in speedyspec-platform, and nothing in speedyspec-server implements it yet.
+
+## The contracts
+
+- **`UpdateChecks`**: `check_plugins()` and `check_themes()` (`wp_update_plugins()` and `wp_update_themes()`, firing the `*_update_check_locales` filters, `update_plugins_{$hostname}` or `update_themes_{$hostname}` for each extension with an `Update URI`, and the transient write hooks), `plugin_updates()` and `theme_updates()` (the transients, as PHP values), `forget_plugin_updates()` and `counts()` (`wp_get_update_data()['counts']`, each part only when the user can update it, then `wp_get_update_data`). The transient accessors run the `pre_site_transient_{name}`, `site_transient_{name}` and deletion hooks. <Ev source="ss:crates/speedyspec-wp-updates-contracts/src/checks.rs#L20-L55" hash="f3b790bb11c014ea871e31b9ec3d6bff04d9d7c7bb0877f5097be1dc55e6a227"/>
+- **`AutoUpdates`**: `enabled_for()` (`wp_is_auto_update_enabled_for_type()`: `automatic_updater_disabled`, then `plugins_auto_update_enabled` or `themes_auto_update_enabled`) and `message()` (`wp_get_auto_update_message()`, which fires `request_filesystem_credentials`, `fs_ftp_connection_types`, `automatic_updates_is_vcs_checkout` and the scheduled-event filters). <Ev source="ss:crates/speedyspec-wp-updates-contracts/src/auto.rs#L5-L19" hash="a7bf7288b15db4692981d70db4dc79de3e5be4fda2587c94e8284870e41dbdf3"/>
+- **`UpdateCounts`** is a plain value; **`ExtensionKind`** is the upgrader contracts' own. <Ev test="speedyspec-wp-updates-contracts::surface::the_kind_is_the_upgraders"/>
+- **The keys**: `UPDATE_CHECKS` (`SpeedySpec\WpUpdates\UpdateChecks`) and `AUTO_UPDATES`. <Ev source="ss:crates/speedyspec-wp-updates-contracts/src/keys.rs#L1-L7" hash="5c9ab004e202135ba3074ab0aeb60fbdbd264236adcc11f5b96d29c82f1d0d6d"/> <Ev test="speedyspec-wp-updates-contracts::surface::ports_are_object_safe_and_keyed"/>
+
+## While nothing implements it
+
+The admin API resolves both ports as its `updates` area. Unbound, the auto-updates toggles answer 501 with `data.area` `updates` after their checks, and an update answers it once the plugins or themes area before it is bound. <Ev test="speedyspec-admin-extensions::auto_updates::unbound_updates_is_501_updates"/> The routes are on the [admin architecture page](/speedyspec/architecture/admin/#the-plugins-routes).

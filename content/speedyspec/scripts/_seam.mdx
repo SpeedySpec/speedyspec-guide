@@ -1,0 +1,20 @@
+---
+---
+
+WordPress's script and style registries, as contracts Rust code reads. WordPress keeps them in `wp_scripts()`, `wp_styles()` (both `WP_Dependencies`) and `wp_script_modules()`; those classes are the [Resources seam](/wordpress/resources/)'s. This seam is the ports the admin shell lists a screen's assets and the detached admin's import map through.
+
+It is contracts only: `speedyspec-wp-scripts-contracts`, in speedyspec-platform, holds the ports and their plain values, and nothing implements them yet. <Ev source="ss:crates/speedyspec-wp-scripts-contracts/src/dependencies.rs#L1-L46" hash="8fb50ec7c485423cc93f53ac04f01039b2c3db6088a6e2e7da93d13a5625d2a4"/>
+
+## The contracts
+
+- **`Dependencies`**: one `WP_Dependencies` registry: which it is (`kind()`), its queue, the registration of a handle, the load order of some handles (`WP_Dependencies::all_deps()`: dependencies first), its `base_url` and `content_url`, and the JSON `print_translations()` prints for a script. <Ev source="ss:crates/speedyspec-wp-scripts-contracts/src/dependencies.rs#L45-L67" hash="944b2aa42c6530f54c9c6ad4af9764885fee2ab52694e8165c9a582d4bf6d6b8"/>
+- **`Dependency`**: a registration (a `_WP_Dependency` with its extra data): handle, source, dependencies, version, media, the localized data, inline code before and after, the translations path, and for a style its conditional comment and right-to-left stylesheet. <Ev source="ss:crates/speedyspec-wp-scripts-contracts/src/dependencies.rs#L5-L34" hash="34b7ca073fd711904ea8447a37dad0f1c10e0ccd347eaa4a5a6d314f22bac90a"/>
+- **`ScriptModules`**: the URL of each script module by id, unknown ids left out. <Ev source="ss:crates/speedyspec-wp-scripts-contracts/src/dependencies.rs#L69-L73" hash="1faf79c79c027df1534f765914aaf1254a80ec83e8fe4190bce07ba5eab876c0"/>
+- **`keys`**: `SpeedySpec\WpScripts\Scripts` and `SpeedySpec\WpScripts\Styles` (a `Dependencies` each) and `SpeedySpec\WpScripts\ScriptModules`. <Ev source="ss:crates/speedyspec-wp-scripts-contracts/src/keys.rs#L1-L8" hash="66f7dbf7744720358a292f292f839f2bb5be743f2660efe73b474418c62eed3b"/>
+
+## While nothing implements them
+
+- `GET router` leaves the import map's modules out and lists `scripts` among the unavailable areas. <Ev test="speedyspec-admin-shell::router::unbound_users_and_modules_are_unavailable"/>
+- `GET notices`, `GET screen-assets` and `GET screens/{page}` list no scripts or styles and name `scripts` among the unavailable areas; a plugin page still runs and its parts are answered. <Ev test="speedyspec-admin-shell::screens_render::scripts_unbound_unavailable"/>
+
+How the shell uses the ports is on the [admin architecture page](/speedyspec/architecture/admin/).

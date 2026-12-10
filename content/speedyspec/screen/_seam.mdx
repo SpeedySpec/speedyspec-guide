@@ -1,0 +1,22 @@
+---
+---
+
+The current admin screen, as a contract Rust code reads. WordPress keeps the current screen in a `WP_Screen` object that `set_current_screen()` sets and `get_current_screen()` returns; those symbols are the [Admin seam](/speedyspec/admin/)'s. This seam is the port the admin shell reaches them through, so the shell never calls PHP for a screen itself.
+
+It is contracts only: `speedyspec-wp-screen-contracts`, in speedyspec-platform, holds the port and its plain value, and nothing implements it yet. <Ev source="ss:crates/speedyspec-wp-screen-contracts/src/screens.rs#L1-L38" hash="8a78adf018e2e4cae86ba21290299c3d039a7a37835c6e894a4f9f142fe73886"/>
+
+## The contract
+
+- **`Screens`**: `set_current()` is `WP_Screen::get( $screen_id )` with the classic base and post type rules of `wp_admin_set_classic_screen()`, then `set_current_screen()`, which fires `current_screen`; on an error the previous screen stays current. `current()` reads the current screen, `restore()` makes a previous one current again (none clears it), and `id_for_hook()` is `WP_Screen::get( $hook_suffix )->id` without making that screen current. <Ev source="ss:crates/speedyspec-wp-screen-contracts/src/screens.rs#L18-L38" hash="1efae0f88a85b9904c9b72df52e6acbd9c88a6ae75e2d3297b0effa84af9b6e6"/>
+- **`ScreenInfo`**: the parts of a `WP_Screen` the shell reads, `id`, `base`, `post_type` and `taxonomy`, as a plain struct. <Ev source="ss:crates/speedyspec-wp-screen-contracts/src/screens.rs#L5-L16" hash="ed46f81d415a2b7ff95faf4c66948ea400ad81f5930e1dac892f29679e38fe8c"/>
+- **`keys::SCREENS`**: `SpeedySpec\WpScreen\Screens`, the container key an implementation binds under. <Ev source="ss:crates/speedyspec-wp-screen-contracts/src/keys.rs#L1-L4" hash="905bfc8a510388426b8c40a822fecce9ae3eecb41afd16aabee52103aa7ad318"/>
+
+## While nothing implements it
+
+The admin shell resolves the port per request and finds nothing bound, so every route that enters a classic screen answers it as unavailable instead of running WordPress's screen code a different way:
+
+- `GET notices` and `GET screen-assets` answer their empty lists with `unavailable: ["screen", "scripts"]` in a worker, where neither area is bound; <Ev test="speedyspec-php-runtime::admin_api::notices_and_screen_assets_signed_in_without_a_screen"/>
+- `GET screens/{page}` answers the empty parts with `screen` among the unavailable areas, and nothing of the plugin page runs; <Ev test="speedyspec-admin-shell::screens_render::screen_unbound_unavailable"/> <Ev test="speedyspec-php-runtime::admin_api::plugin_screens_signed_in_without_a_screen"/>
+- `POST screens/{page}` to the page itself or to `options.php` answers 501; a form to `admin-post.php`, which sets no screen, still runs. <Ev test="speedyspec-admin-shell::screens_post::screen_unbound_admin_post_still_runs"/>
+
+How the shell uses the port is on the [admin architecture page](/speedyspec/architecture/admin/).

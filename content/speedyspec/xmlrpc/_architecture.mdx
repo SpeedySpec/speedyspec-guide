@@ -1,7 +1,7 @@
 ---
 ---
 
-XML-RPC is a transport of the unified operation API: an operation is declared once, its handler is bound in the container, and the `xmlrpc` transport serves it from `xmlrpc.php`. The operation registries, the dispatcher, bindings and exposure are on [the operation seam's architecture page](/speedyspec/architecture/operation/). This page covers the XML-RPC transport's own crates. None is linked into the runtime worker yet. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L24-L68" hash="ba4cbca3747b3cffaf5f2249654a4515ef16dfa9335ec4132a50ea31ba857b3c"/>
+XML-RPC is a transport of the unified operation API: an operation is declared once, its handler is bound in the container, and the `xmlrpc` transport serves it from `xmlrpc.php`. The operation registries, the dispatcher, bindings and exposure are on [the operation seam's architecture page](/speedyspec/architecture/operation/). This page covers the XML-RPC transport's own crates. The runtime worker links `speedyspec-xmlrpc-php`, and through it the transport, and every worker builds its XML-RPC area in `transport_areas()`. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L107-L129" hash="d436651fcb080e50db786aff020cc2c8e5af017d52480ad3f39eaf9d3ef6e390"/> <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L81-L148" hash="25d1d5b1b8ef49a6e2b03dbbaf6d53e179593803c2d4ab47ee976b1469a7d1cb"/>
 
 ## The crates
 

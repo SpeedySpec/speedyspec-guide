@@ -55,21 +55,21 @@ A nonce proves a request came from a page your site made for the current user, w
 forgery. <Sym id="function:wp_create_nonce" /> makes one for an action. It depends on the action, the user, their
 session and the time, so the same action gives the same nonce within one period, and another action gives another:
 
-<Example id="support/wp_create_nonce/create" />
+<Example id="identity/wp_create_nonce/create" />
 
 <Sym id="function:wp_verify_nonce" /> checks it. It returns 1 for a nonce from the current half of its life, 2 for one
 from the half before, and `false` otherwise. The life is a day by default, set by the `nonce_life` filter. Despite the
 name, a nonce can be used more than once within that time:
 
-<Example id="support/wp_verify_nonce/verify" />
+<Example id="identity/wp_verify_nonce/verify" />
 
 For forms and AJAX, use the wrappers. <Sym id="function:check_admin_referer" /> reads `_wpnonce` from the request and
 ends the request with an "are you sure" page when it is wrong. <Sym id="function:check_ajax_referer" /> does the same
 for AJAX, and can return `false` instead of stopping:
 
-<Example id="support/check_admin_referer/admin" />
+<Example id="identity/check_admin_referer/admin" />
 
-<Example id="support/check_ajax_referer/ajax" />
+<Example id="identity/check_ajax_referer/ajax" />
 
 A nonce says nothing about permission. Always check a capability with `current_user_can()` as well.
 

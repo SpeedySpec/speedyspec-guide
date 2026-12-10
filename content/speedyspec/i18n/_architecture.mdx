@@ -1,7 +1,7 @@
 ---
 ---
 
-Every runtime worker declares these areas: the runtime builds `Utf8Area`, `TokenMapArea` and `I18nArea` in its `ports.rs`. This page describes their Rust API. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L43-L57" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/>
+Every runtime worker declares these areas: the runtime builds `Utf8Area`, `TokenMapArea` and `I18nArea` in its `ports.rs`. This page describes their Rust API. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/>
 
 ## The crates
 
@@ -12,6 +12,7 @@ Every runtime worker declares these areas: the runtime builds `Utf8Area`, `Token
 - **`speedyspec-wp-i18n-php`** is the PHP area, `I18nArea`. **`speedyspec-wp-i18n-tests`** holds the integration tests of the domain with its adapters.
 - **`speedyspec-wp-utf8`** is `utf8.php` and `compat-utf8.php` over bytes: `scan_utf8`, `is_valid_utf8`, `scrub_utf8`, `has_noncharacters`, code point counting, and `mb_substr`/`mb_strlen` as WordPress's fallbacks compute them. **`speedyspec-wp-utf8-php`** declares them in PHP (`Utf8Area`). <Ev source="ss:crates/speedyspec-wp-utf8/src/lib.rs#L18-L23" hash="5241c138a6f1a0498295b15272d95942e25f52be50569eab559c26a9d668d417"/>
 - **`speedyspec-wp-token-map`** is `WP_Token_Map` in WordPress's own layout, with the HTML5 named character references as a table built at compile time; **`speedyspec-wp-token-map-php`** declares the class (`TokenMapArea`). <Ev source="ss:crates/speedyspec-wp-token-map/src/lib.rs#L14-L17" hash="3070711f4835e0ab68a76318c7d2395193dd73027363c3646a48e35d35811fa9"/>
+- **`AvailableTranslations`** and **`AvailableTranslation`** (in `speedyspec-wp-i18n-contracts`, released with [speedyspec-platform #79](https://github.com/SpeedySpec/speedyspec-platform/pull/79), unbound in the server): `wp_get_available_translations()`, each `{language, english_name, native_name, iso}`, bound at `SpeedySpec\WpI18n\AvailableTranslations`. Nothing binds it yet, so the General screen of the admin API's [settings routes](/speedyspec/architecture/admin/#the-settings-routes) lists no language to install and answers `i18n` as unavailable. <Ev source="ss:crates/speedyspec-wp-i18n-contracts/src/available_translations.rs#L1-L20" hash="45cbed3006446841a7a961b815655ff94893aa3cc3f9cafd1771700e20476cdf"/> <Ev test="speedyspec-wp-i18n-contracts::available_translations::the_port_is_object_safe"/> <Ev test="speedyspec-wp-i18n-contracts::available_translations::the_key_is_the_container_name"/>
 
 ## Use cases
 
@@ -26,7 +27,7 @@ UTF-8 and the token map are pure functions with no state and no ports.
 - **Locale effects:** PHP adapters of `SwitchEffects` run WordPress's loaders and fire its actions. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/effects.rs#L1-L2" hash="1b9493ce84fb599ff39d5de62276880278cdd89d4d0f226cb1314c4284a68be7"/>
 - **The PHP areas:** `I18nArea` declares the native `translate()`, `__()`, `_x()`, `_n()`, `_nx()` and the rest, and the controller and file classes as shells over the Rust controller. A call the fast path can't serve goes to WordPress's own function, kept under `SpeedySpec\WpI18n\Legacy\`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/lib.rs#L1-L11" hash="0517940261f0d4666eef452c17808c6abb69ac3a2996f54a7aaae6d3fef4d215"/> <Ev test="speedyspec-wp-i18n-php::php::plain_calls_take_the_fast_path"/>
 
-The translation port has no container key of its own: its ports are passed to `TranslationController::new()`, and `I18nArea` resolves the Hook API's store from the container under the hook-store key once per request. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/lib.rs#L82-L91" hash="9bdc6eeaea2e365c3acc77082f7ab0455c1b40aa81c25e399100ad5a6dd06cfd"/> To replace the file reader, probe or cache, construct the controller with another adapter of the port. From PHP, the translation classes can't be rebound yet; a plugin still changes translations through the `gettext` filters, which the native functions run.
+The translation port has no container key of its own: its ports are passed to `TranslationController::new()`, and `I18nArea` resolves the Hook API's store from the container under the hook-store key once per request. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/lib.rs#L93-L102" hash="9bdc6eeaea2e365c3acc77082f7ab0455c1b40aa81c25e399100ad5a6dd06cfd"/> To replace the file reader, probe or cache, construct the controller with another adapter of the port. From PHP, the translation classes can't be rebound yet; a plugin still changes translations through the `gettext` filters, which the native functions run.
 
 ## Patterns
 

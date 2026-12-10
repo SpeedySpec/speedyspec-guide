@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\register_new_user"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [register_new_user()](/speedyspec/identity/register_new_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L151-L154" hash="ffde5178b9c86b9ecd1b0f7fb06c01a5228b586a6031184b38007c77bc17d54c"/>
+Used by SpeedySpec's PHP [register_new_user()](/speedyspec/identity/register_new_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L163-L166" hash="ffde5178b9c86b9ecd1b0f7fb06c01a5228b586a6031184b38007c77bc17d54c"/>
 
 `register_new_user( $user_login, $user_email )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L110-L116" hash="858fcaa65b1576091b8e33ce3fc349289428fbca4f42b67544d659d3359c08fb"/>
 

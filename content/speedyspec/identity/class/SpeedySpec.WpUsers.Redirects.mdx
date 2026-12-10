@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Redirects"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Redirects` port (since 0.6.0): link-template.php's `admin_url()` and functions.php's `wp_get_referer()`, which `check_admin_referer()` compares: `admin_url()` and `referer()`. The default adapter, `PhpRedirects`, calls PHP's functions, and answers `''` and `false` when they aren't declared. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1996-L2001" hash="89ff3254517fde902da5ab6bfe682a3e00633fec245caaef3347bacfbbc6136b"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/nonces.rs#L81-L88" hash="e8651c6724770d0745a63cef818bda5298ecc6b2aae30c58b9187af1724533c9"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Redirects` (the contracts' `REDIRECTS`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L132-L133" hash="83a2c9ea5b8bcd767510db1ab7ecdd7ed6d22ca76984251bc1cb70dd9c2d9b8c"/> The default binding is `PhpRedirects`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L686-L690" hash="e39d4b715b0a33bc80c30100060be5b10f5a2e7821d6c7c500667e0f080aeb6b"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

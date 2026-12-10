@@ -332,17 +332,35 @@ fn expr_type(text: &str, files: &[&str], expr: &str, depth: u8) -> Option<String
         return Some(last.to_string());
     }
     if after.is_empty() && segments.len() == 1 {
-        let pattern = format!("let {last} = ");
+        let pattern = format!("let {last}");
         let mut search = 0;
         while let Some(found) = text[search..].find(&pattern) {
             let at = search + found + pattern.len();
             search = at;
-            if let Some(ty) = expr_type(text, files, &text[at..], depth + 1) {
+            let Some(value) = bound_value(&text[at..]) else {
+                continue;
+            };
+            if let Some(ty) = expr_type(text, files, value, depth + 1) {
                 return Some(ty);
             }
         }
     }
     None
+}
+
+/// The value after a binding's name, `text` being what follows `let name`: ` = value`, with any whitespace around the
+/// `=`, so a value rustfmt moves to the next line (`let settings =\n    Type::new(…)`) is read too. `None` when `text`
+/// doesn't bind (a longer name, a type annotation, `==`).
+fn bound_value(text: &str) -> Option<&str> {
+    let rest = text.trim_start();
+    if rest.len() == text.len() {
+        return None;
+    }
+    let value = rest.strip_prefix('=')?;
+    if value.starts_with('=') {
+        return None;
+    }
+    Some(value.trim_start())
 }
 
 /// The path at the start of `text` (`a::b::C`), and what follows it.
@@ -413,7 +431,7 @@ fn wiring_calls(files: &[&str], ty: &str) -> BTreeSet<String> {
                 rest = tail;
             }
             let var = identifier(rest);
-            let Some(value) = rest[var.len()..].strip_prefix(" = ") else {
+            let Some(value) = bound_value(&rest[var.len()..]) else {
                 continue;
             };
             if var.is_empty() || expr_type(text, files, value, 1).as_deref() != Some(ty) {

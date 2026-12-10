@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_update_user"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [wp_update_user()](/speedyspec/identity/wp_update_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L132-L135" hash="18edfb471686a20f0cb174203eb8114a0e61a0372d631f66dbc052b83a228d8c"/>
+Used by SpeedySpec's PHP [wp_update_user()](/speedyspec/identity/wp_update_user/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/user-write.php#L144-L147" hash="18edfb471686a20f0cb174203eb8114a0e61a0372d631f66dbc052b83a228d8c"/>
 
 `wp_update_user( $userdata )`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it (an id, or a `WP_Error` made from the write's error). <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L168-L172" hash="03b638aea3b053764a6800fb32e9085e3cd911fa644b689d09762eeece8094f0"/>
 

@@ -24,9 +24,10 @@ repository = "https://github.com/SpeedySpec/speedyspec-server"
 # version here is older than theirs.
 [workspace.dependencies]
 speedyspec-abilities-contracts = "0.2.0"
-speedyspec-admin-contracts = "0.1.0"
+speedyspec-admin-contracts = "0.3.0"
+speedyspec-admin-members-contracts = "0.1.1"
 speedyspec-cache = "0.3.0"
-speedyspec-compat = "0.11.0"
+speedyspec-compat = "0.12.0"
 speedyspec-container = "0.2.0"
 speedyspec-container-php = "0.2.0"
 speedyspec-cqrs = "0.2.0"
@@ -35,6 +36,7 @@ speedyspec-fastcgi = "0.2.0"
 speedyspec-hooks = "0.2.0"
 speedyspec-hooks-memory = "0.2.0"
 speedyspec-http = "0.2.0"
+speedyspec-live-contracts = "0.1.0"
 speedyspec-native-stage = "0.2.0"
 speedyspec-operation-contracts = "0.2.0"
 speedyspec-php = "0.8.0"
@@ -42,37 +44,49 @@ speedyspec-php-ext = "0.2.0"
 speedyspec-php-port-macros = "0.2.0"
 speedyspec-php-serialize = "0.3.0"
 speedyspec-php-stubs = "0.1.0"
-speedyspec-rest-contracts = "0.2.0"
+speedyspec-rest-contracts = "0.4.0"
 speedyspec-routing = "0.2.0"
-speedyspec-runtime-contract = "0.6.0"
-speedyspec-transport-contracts = "0.2.0"
+speedyspec-runtime-contract = "0.7.0"
+speedyspec-transport-contracts = "0.3.0"
 speedyspec-wp-cron-contracts = "0.5.0"
 speedyspec-wp-crypto-contracts = "0.6.0"
 speedyspec-wp-db-contracts = "0.2.0"
+speedyspec-wp-extension-directory-contracts = "0.1.0"
+speedyspec-wp-filesystem-contracts = "0.1.0"
 speedyspec-wp-hooks = "0.2.0"
 speedyspec-wp-hooks-contracts = "0.2.0"
 speedyspec-wp-hooks-memory = "0.2.0"
-speedyspec-wp-hooks-php = "0.2.0"
+speedyspec-wp-hooks-php = "0.2.7"
 speedyspec-wp-html-split = "0.2.0"
 speedyspec-wp-html-syntax = "0.6.0"
-speedyspec-wp-i18n-contracts = "0.2.0"
+speedyspec-wp-i18n-contracts = "0.4.0"
 speedyspec-wp-kses-contracts = "0.6.0"
 speedyspec-wp-kses-lexical = "0.6.0"
-speedyspec-wp-media-contracts = "0.5.0"
+speedyspec-wp-media-contracts = "0.6.0"
 speedyspec-wp-meta-contracts = "0.4.0"
 speedyspec-wp-object-cache-contracts = "0.2.0"
 speedyspec-wp-options-contracts = "0.2.0"
 speedyspec-wp-password-contracts = "0.4.0"
-speedyspec-wp-posts-contracts = "0.4.0"
+speedyspec-wp-plugins-contracts = "0.1.0"
+speedyspec-wp-posts-contracts = "0.5.0"
+speedyspec-wp-privacy-contracts = "0.1.0"
 speedyspec-wp-query-contracts = "0.2.2"
+speedyspec-wp-screen-contracts = "0.1.0"
+speedyspec-wp-scripts-contracts = "0.1.0"
+speedyspec-wp-settings-contracts = "0.1.0"
+speedyspec-wp-taxonomy-contracts = "0.2.0"
+speedyspec-wp-users-contracts = "0.7.0"
 speedyspec-wp-shortcode-contracts = "0.6.0"
-speedyspec-wp-taxonomy-contracts = "0.1.0"
-speedyspec-wp-users-contracts = "0.5.0"
+speedyspec-wp-sites-contracts = "0.3.0"
 speedyspec-wp-text-contracts = "0.6.0"
 speedyspec-wp-text-diff = "0.3.0"
 speedyspec-wp-text-diff-contracts = "0.3.0"
 speedyspec-wp-theme-json-contracts = "0.2.0"
+speedyspec-wp-themes-contracts = "0.1.0"
+speedyspec-wp-tokens-contracts = "0.1.0"
 speedyspec-wp-token-map = "0.6.0"
+speedyspec-wp-updates-contracts = "0.1.0"
+speedyspec-wp-upgrader-contracts = "0.1.0"
 speedyspec-wp-utf8 = "0.6.0"
 speedyspec-xmlrpc-contracts = "0.2.0"
 
@@ -131,7 +145,7 @@ speedyspec-wp-options-contracts.workspace = true
 speedyspec-wp-options = { path = "server/crates/speedyspec-wp-options" }
 # The Secrets API (secrets.rs), declared by every worker.
 speedyspec-secrets = { path = "server/crates/speedyspec-secrets" }
-speedyspec-secrets-contracts = "0.1.0"
+speedyspec-secrets-contracts = "0.2.0"
 speedyspec-secrets-options = { path = "server/crates/speedyspec-secrets-options" }
 speedyspec-secrets-php = { path = "server/crates/speedyspec-secrets-php" }
 speedyspec-secrets-sodium = { path = "server/crates/speedyspec-secrets-sodium" }
@@ -144,9 +158,35 @@ speedyspec-transport-contracts.workspace = true
 speedyspec-admin-contracts.workspace = true
 speedyspec-admin-php = { path = "server/crates/speedyspec-admin-php" }
 speedyspec-admin-rest = { path = "server/crates/speedyspec-admin-rest" }
+# The admin shell's routes and the admin's session tokens, wired as the worker wires them (sides.rs, ports.rs,
+# admin_operations.rs).
+speedyspec-admin = { path = "server/crates/speedyspec-admin" }
+speedyspec-admin-shell = { path = "server/crates/speedyspec-admin-shell" }
+speedyspec-admin-extensions = { path = "server/crates/speedyspec-admin-extensions" }
+speedyspec-wp-auth-jwt = { path = "server/crates/speedyspec-wp-auth-jwt" }
+speedyspec-operation-dispatch = { path = "server/crates/speedyspec-operation-dispatch" }
+speedyspec-wp-i18n-contracts.workspace = true
+speedyspec-wp-meta-contracts.workspace = true
+speedyspec-wp-users-contracts.workspace = true
+zeroize = "1.8"
 speedyspec-abilities-php = { path = "server/crates/speedyspec-abilities-php" }
 speedyspec-rest-php = { path = "server/crates/speedyspec-rest-php" }
+# The admin API's live transports (live.rs): `/live` in the admin API app, its calls dispatched through the REST server.
+speedyspec-live-contracts.workspace = true
+speedyspec-rest = { path = "server/crates/speedyspec-rest" }
+speedyspec-rest-contracts.workspace = true
+speedyspec-transport-live = { path = "server/crates/speedyspec-transport-live" }
+# The members area's connection secrets over the Secrets API (members_secrets.rs), as the worker binds them.
+speedyspec-admin-members-contracts.workspace = true
 speedyspec-xmlrpc-php = { path = "server/crates/speedyspec-xmlrpc-php" }
+# The admin's People and settings routes, and the settings API and its option rows, wired as the worker wires them
+# (sides.rs).
+speedyspec-admin-privacy = { path = "server/crates/speedyspec-admin-privacy" }
+speedyspec-admin-settings = { path = "server/crates/speedyspec-admin-settings" }
+speedyspec-admin-users = { path = "server/crates/speedyspec-admin-users" }
+speedyspec-wp-settings = { path = "server/crates/speedyspec-wp-settings" }
+speedyspec-wp-settings-contracts.workspace = true
+speedyspec-wp-settings-php = { path = "server/crates/speedyspec-wp-settings-php" }
 
 [dev-dependencies]
 tempfile = "3"

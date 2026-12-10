@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\KeyedHasher"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `KeyedHasher` port (since 0.6.0): pluggable.php's `wp_hash( $data, $scheme, $algo )`, as a port PHP may rebind: `wp_hash( $data, $scheme, $algo )` answers what `wp_hash()` returns. The default, `NativeKeyedHasher`, hashes in Rust with the salt from the `SaltSource` port. The nonces call `wp_hash()` through this port. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L1942-L1946" hash="ed239d4836ee6fa127eeb6e4921bfbec419a25c396a8be843884127c5a246ece"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/salts.rs#L34-L44" hash="d577319d3aa6b8f162c3c3e417d0b94c60758c21c766ad48b42a6ea6c7f16878"/> <Ev test="speedyspec-wp-users-php::keys_nonces::main"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\KeyedHasher` (the contracts' `KEYED_HASHER`, since 0.6.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L116-L117" hash="d1973ca7004033bb20d9d12c85897962e4caed7b7b50b48cdbcc56a2053ca9db"/> The default binding is `NativeKeyedHasher`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L646-L650" hash="fa422da4997bab6fce793e78d9a5a70e7b935567e95b28b424a6b9172fc39c2b"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::keys_keys_are_the_contracts"/>

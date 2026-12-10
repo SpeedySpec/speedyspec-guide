@@ -1,0 +1,35 @@
+---
+symbol: "function:wp_admin_redirect_target"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+SpeedySpec's own: the detached admin's `wp_admin_redirect_target()`, which WordPress 7.2-RC2 does not have. Since phase 2 of the admin API the admin area (`speedyspec-admin-php`) declares it natively in every worker, over the Rust algorithm in `speedyspec-admin`. <Ev source="ss:crates/speedyspec-admin-php/src/pages.rs#L688-L705" hash="7b9c53b9a6f6845b232478e63bc4edc90626cb15d1a5bd3a48b34385aef9bb16"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
+
+`wp_admin_redirect_target( $url, $fallback )` says where a redirect leads when the static admin, not the browser, follows it. It answers `array( 'redirect' => …, 'location' => … )` with exactly one of them a string and the other `null`: <Ev source="ss:crates/speedyspec-admin/src/redirect.rs#L66-L109" hash="f2d55c253915b2ac2cb79a7d476640dd77c728291d063acdb8d6d2fd6efab442"/>
+
+- `$url` is made absolute (relative to `admin_url()`), its dot segments resolved (`.`, `..` and their percent-encoded spellings), and checked with `wp_validate_redirect()`;
+- a `$url` that is not allowed gives `$fallback`, checked the same way, and a fallback that is not allowed either gives `admin_url()`;
+- a target under `admin_url()`, whatever its scheme, whose rest is a safe admin path is a `redirect` to that path (`edit-comments.php?p=3#comment-4`, or `''` for the Dashboard): the admin site routes to it itself;
+- any other target is a `location`, an absolute URL the browser is sent to.
+
+A safe admin path has no scheme, no leading `/`, no empty segment, no backslash, no control character and no `..` above the admin; its query and fragment are kept as written. <Ev source="ss:crates/speedyspec-admin/src/redirect.rs#L149-L152" hash="3aa80633e508918719847c878b814c3ccc47f6f88833638339bca6c4a9c7a1cd"/> <Ev test="speedyspec-admin::redirect::redirect_target_inside_and_outside_admin"/> <Ev test="speedyspec-admin::redirect::redirect_target_is_safe"/>
+
+PHP strings are bytes, so the algorithm works on bytes and answers exactly the bytes the reference does, UTF-8 or not. `admin_url()` and `wp_validate_redirect()` are WordPress's, called from Rust, so their filters (`admin_url`, `allowed_redirect_hosts`) apply; when the request names an admin base (`X-SS-Admin-Base`), `admin_url()` is that base. A failure in one of them is the call's error. <Ev source="ss:crates/speedyspec-admin/src/redirect.rs#L1-L7" hash="ff9b46a8427aa78efd016eab6b498bcafdd810c55a698b7ffcc2505dad2b5775"/> <Ev test="speedyspec-admin-php::php::main"/>
+
+```php
+<?php
+// Where a plugin's handler sends the admin after saving: back to its own page, never off the site.
+function guide_settings_saved_target() {
+	return wp_admin_redirect_target( 'options-general.php?page=guide-settings&updated=1', 'options-general.php' );
+}
+```
+
+## Where the admin uses it
+
+Every redirect the shell answers goes through it: a page's `data_callback` that returns a [`WP_Admin_Page_Redirect`](/speedyspec/admin/class/WP_Admin_Page_Redirect/), a `wp_redirect()` while a plugin screen runs or a form posts (`GET` and `POST screens/{page}`), and where a sign-in lands (`POST session`'s `next`). <Ev source="ss:crates/speedyspec-admin-shell/src/screens/render.rs#L1-L10" hash="992fac0332b24687829a7ca6dd302cfcf4768cb74f1997f1669eb09ccce6dc71"/> <Ev source="ss:crates/speedyspec-admin-shell/src/sign_in.rs#L1-L3" hash="af4ad0eb63fb5c0336991a5201ef237e4077f48fe74c4f75e9e577974bd685b1"/>
+
+PHP sees one variadic parameter (`mixed ...$args`); the PHPStorm stub, `stubs/speedyspec-admin.php`, has the reference's parameters. <Ev source="ss:crates/speedyspec-admin-php/stubs/speedyspec-admin.php#L43-L46" hash="536dd2b32a35f0a408b4c9d6fad56ddb035038fd2fd6c42f63bdb548bf91af55"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+
+How the shell's routes answer is on [the architecture page](/speedyspec/architecture/admin/).
