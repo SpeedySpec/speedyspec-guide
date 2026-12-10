@@ -856,3 +856,23 @@ are described only as far as the merged code goes (they register, and admitting 
   `read_only_when()` as the worker does.
 - **Re-pinning** from `906e86a9`/`2ec1037c` re-pointed the citations whose text only moved and re-read the 18 whose
   text changed.
+
+## API tokens (admin API phase 6D, 2026-12-10)
+
+speedyspec-server `39e2865a` (main after #258, API tokens, which also brings phase 5's offline journal, #219, not
+documented here) and speedyspec-platform `2169659c` (unchanged: it already holds `speedyspec-wp-tokens-contracts` 0.1.2 and
+`speedyspec-admin-journal-contracts` 0.1.0).
+
+- **A new contracts-only seam, `tokens`** (`seams/tokens/seam.yaml`, `content/speedyspec/tokens/_seam.mdx`): the
+  `speedyspec-wp-tokens-contracts` crate's Cargo metadata names seam `tokens`, so it gets its own seam rather than
+  joining `admin-members`. No WordPress files or symbols; no implementation is bound in the server yet.
+- **The admin architecture page** gains "API tokens" (the `tokens` routes), "Signing in with a token" (R10), "What a
+  token may reach" (the scope check before permissions, the namespace refusal, P53's `_embed` strip, `sites`, R11's
+  admin base), "Token members" and "The token gateway" (`TokenGateway` over `RemoteAdminApi`, the `ureq` adapter in
+  `speedyspec-admin-members-http`). Admit step 7 and "Not done yet" no longer say token members answer 501.
+- **The operator page** gains "Token members" (issue a token on the member, register it on the hub) and the token
+  error rows.
+- **The Admin seam** lists `speedyspec-admin-members-http`. 6D adds no PHP functions: the bearer callbacks handle
+  `sst_` tokens too, so there are no new symbol pages.
+- **The runner** follows the pin: `speedyspec-admin-journal-contracts` in its workspace dependencies, and `ports.rs`
+  and `database.rs` copied again.

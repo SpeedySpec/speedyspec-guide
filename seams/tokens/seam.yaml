@@ -1,0 +1,12 @@
+name: "API tokens"
+job: "Issues, verifies, lists and revokes fine-grained API tokens, each acting as one user within route, access and blog scopes."
+# Contracts only (speedyspec-platform's speedyspec-wp-tokens-contracts, admin API phase 6D): the ApiTokens port the
+# admin API's tokens routes and its bearer authenticator call. WordPress has no such area (its application passwords
+# have no scopes), so there are no files or symbols. No implementation is bound in speedyspec-server yet: the routes and
+# the authenticator answer 501 area tokens until one is. The routes themselves (speedyspec-admin-members) are listed on
+# the Admin seam, as their Cargo metadata names it.
+ported: false
+files: []
+wordpress: []
+crates: [speedyspec-wp-tokens-contracts]
+symbols: []

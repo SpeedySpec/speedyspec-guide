@@ -41,7 +41,7 @@ The hub signs it HS256 (`speedyspec-jws`) for 30 seconds, under a key derived fo
 
 ## The implementation
 
-- **`speedyspec-admin-members`**: the hub's rules and routes, plain Rust over these ports (and the runtime front's wire, `speedyspec-front-wire`); it never calls PHP. <Ev source="ss:crates/speedyspec-admin-members/src/lib.rs#L1-L16" hash="e9f1354d8615a4564ec9cbd1bf7dde899b10c105f713f7bffdcf18a1c76957a4"/>
+- **`speedyspec-admin-members`**: the hub's rules and routes, plain Rust over these ports (and the runtime front's wire, `speedyspec-front-wire`); it never calls PHP. <Ev source="ss:crates/speedyspec-admin-members/src/lib.rs#L1-L18" hash="35fda334b740b1bb5106ab9a78b8a868992c7e4e35d84a6af527ec539d64a180"/>
 - **`speedyspec-admin-members-sql`**: the hub's members, grants and links tables over the `wpdb` port, a Repository per aggregate with a Data Mapper each. <Ev source="ss:crates/speedyspec-admin-members-sql/src/lib.rs#L1-L10" hash="c175a3436f59613bccb6261b2e284ac6d8b4be792b69829d20d60e6cee520ab6"/>
 - **The connection secrets** are the runtime's adapter over the Secrets API, in the current network's scope. <Ev source="ss:crates/speedyspec-php-runtime/src/members_secrets.rs#L1-L35" hash="8369a5652477f3424e92e0e9f6076e807473b70d626e9570b38dfb898439fd33"/>
 

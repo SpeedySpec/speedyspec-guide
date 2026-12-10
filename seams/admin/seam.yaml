@@ -127,8 +127,10 @@ mysql: true
 # privacy seam's. Phase 6 (connected installations) serves the members and grants routes from speedyspec-admin-members,
 # plain Rust over the admin-members seam's contracts, with the hub's tables in speedyspec-admin-members-sql; the
 # runtime's front that routes member requests (speedyspec-php-front, speedyspec-front-wire) belongs to the PHP runtime,
-# like speedyspec-php-runtime, and to no seam.
-crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy, speedyspec-admin-settings, speedyspec-admin-members, speedyspec-admin-members-sql]
+# like speedyspec-php-runtime, and to no seam. Phase 6D (API tokens) adds the tokens routes to speedyspec-admin-members,
+# over the tokens seam's contracts, and the token gateway's https transport, speedyspec-admin-members-http; it adds no
+# PHP functions (the bearer callbacks handle sst_ tokens too).
+crates: [speedyspec-admin-contracts, speedyspec-admin, speedyspec-admin-php, speedyspec-admin-rest, speedyspec-admin-shell, speedyspec-wp-auth-jwt, speedyspec-admin-parity, speedyspec-admin-extensions, speedyspec-live-contracts, speedyspec-transport-live, speedyspec-admin-live-e2e, speedyspec-admin-users, speedyspec-admin-privacy, speedyspec-admin-settings, speedyspec-admin-members, speedyspec-admin-members-sql, speedyspec-admin-members-http]
 symbols:
   # The detached admin's page registration functions (its wp-includes/admin/pages.php), which WordPress 7.2-RC2 does
   # not have: the runtime's own, declared by speedyspec-admin-php in every worker.
