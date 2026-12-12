@@ -1003,3 +1003,16 @@ speedyspec-server `01dd1b06` (main after #271, the phase 6 final-review fixes) a
   `_ss_admin_member_determine_current_user()` says what the claim does on a member.
 - **Re-pinning** re-points the citations that moved, and re-reads by hand those whose text changed. The pin also
   brings speedyspec-server #267 (native plugin headers and paths), which this change does not document.
+
+## No WordPress login cookies for the detached admin (2026-12-12)
+
+speedyspec-server `af9e139d` (main after #269, the detached admin never gets WordPress login cookies).
+
+- **The admin architecture page's Sessions** say the JWT is the session: `POST session` asks `Authentication` for no
+  WordPress cookies and sends none (a same-site sign-in's only cookie is the carrier cookie); a bearer request that
+  also carries WordPress's login cookie is the bearer's user (or nobody, when the bearer is refused), never user 0;
+  and a password change on the admin API sends no WordPress cookie (`AdminArea` decorates `AUTH_COOKIE_REFRESH` for
+  each request). No new PHP functions, so no new symbol pages.
+- **Citations**: `sign_on.rs`, `auth.rs`, `cookie_refresh.rs` and `lib.rs`'s module docs and `request_start` were
+  re-read and re-hashed; every other citation of `auth.rs` and `lib.rs` kept its text and only moved. The renamed
+  test `same_site_gets_token_and_only_the_carrier_cookie` is cited by its new name.
