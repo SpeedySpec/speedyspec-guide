@@ -833,7 +833,7 @@ are described only as far as the merged code goes (they register, and admitting 
   limit at or below the front's cap, who may connect to the 0600 socket, registering a member, read-only database
   users (the session guard can be lifted by SQL a plugin runs), the Secrets API names (`member.{uuid}.db-password`,
   `member.{uuid}.token`), what the member hop strips (client credentials; `Set-Cookie`/`Set-Cookie2` on the way back)
-  and the errors. It says plainly that speedyspec-server does not run the front yet (R8).
+  and the errors. It said then that speedyspec-server did not run the front yet (R8); phase 6E changed that (below).
 - **A new contracts-only seam, `admin-members`** (Connected installations), lists `speedyspec-admin-members-contracts`
   and documents its types, ports, keys and the assertion's claims. Its implementations, `speedyspec-admin-members` and
   `speedyspec-admin-members-sql`, are listed on the admin seam, as their Cargo metadata names it. The front's crates
@@ -938,3 +938,38 @@ SpeedySpec/speedyspec-platform#86).
   links lists but its own error on the term lists; `speedyspec-admin-contracts` is 0.4.0; and the list-tables
   contract's named `Extra` parts include the Comments list's. The content-routes tests moved to
   `speedyspec-admin-content-testing` and are cited there. `guide validate --offline` passes.
+
+## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
+
+speedyspec-server `a48168e0` (main after #265, the server runs the runtime's front for admin-api apps) and
+speedyspec-platform `82b730f6` (unchanged; the server needs nothing newer).
+
+- **The operator page, [Connected installations](content/install/connected-installations.mdx)**, no longer says the
+  server does not run the front (R8):
+  - a new "Under speedyspec-server" section covers `php.front` (on by default for `SPEEDYSPEC_APP_ROLE=admin-api` only)
+    and the new `members` table;
+  - it maps each `app.<id>.php` key to the `SPEEDYSPEC_FRONT_*` setting the server writes;
+  - it explains that `idle_timeout` has no front equivalent and that `memory_limit = 0` is refused;
+  - it describes the internal socket and its lanes, the worker reports that pass through (members' stay in the front),
+    and the drain on retire.
+
+  The standalone section becomes "Run the front yourself". Its settings table gains:
+  - `SPEEDYSPEC_FRONT_MAX_REQUESTS` and `SPEEDYSPEC_FRONT_MEMORY_LIMIT`;
+  - `SPEEDYSPEC_FRONT_INTERNAL_LISTEN` (the server's alone; left unset under Nginx or Apache);
+  - `SPEEDYSPEC_FRONT_INTERNAL_TIMEOUT_SECS`.
+
+  It also gains the SIGTERM drain and `SPEEDYSPEC_PARENT_PID`.
+- **The server install page** names `front` and `members` under the PHP runtime and links to the mapping.
+- **Architecture:**
+  - a new "The front under speedyspec-server" section covers:
+    - `Upstream` (Strategy), the sockets, `front_env`;
+    - the lanes (N2), the internal timeout, the reports, the drain;
+    - hidden `SPEEDYSPEC_FRONT_*` settings and `SPEEDYSPEC_PARENT_PID`;
+  - the `speedyspec-front-wire` bullet names its new `server` and `process` modules;
+  - the R8 lines and "Not done yet" are updated;
+  - the Patterns list adds Strategy and Adapter.
+
+  `speedyspec-front-wire` and the front belong to the PHP runtime and to no seam, so there are no seam or symbol pages
+  for them; 6E adds no PHP functions.
+- **The runner** needs no change: its copied files are unchanged at the new pin, and its workspace list already
+  matches.
