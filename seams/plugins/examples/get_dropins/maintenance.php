@@ -10,13 +10,14 @@ if ( ! function_exists( 'is_multisite' ) ) {
 		return false;
 	}
 }
-@mkdir( WP_CONTENT_DIR, 0777, true );
+$guide_made = ! is_dir( WP_CONTENT_DIR );
+$guide_made && mkdir( WP_CONTENT_DIR, 0777, true );
 file_put_contents( WP_CONTENT_DIR . '/maintenance.php', "<?php\n/*\n * Plugin Name: Guide Maintenance\n */" );
 file_put_contents( WP_CONTENT_DIR . '/guide-other.php', '<?php' );
 $found = get_dropins();
 unlink( WP_CONTENT_DIR . '/maintenance.php' );
 unlink( WP_CONTENT_DIR . '/guide-other.php' );
-@rmdir( WP_CONTENT_DIR );
+$guide_made && rmdir( WP_CONTENT_DIR );
 $names = array();
 foreach ( $found as $guide_file => $guide_data ) {
 	$names[ $guide_file ] = $guide_data['Name'];
