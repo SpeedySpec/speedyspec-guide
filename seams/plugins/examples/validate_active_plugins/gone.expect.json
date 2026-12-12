@@ -1,0 +1,8 @@
+{
+ "sides": [
+  "wordpress"
+ ],
+ "output": "",
+ "return": "array (\n  0 => \n  array (\n    'gone/gone.php' => 'plugin_not_found',\n  ),\n  1 => \n  array (\n    0 => 'payments/payments.php',\n    2 => 'shop/shop.php',\n  ),\n)",
+ "error": null
+}

@@ -1,17 +1,22 @@
 name: "Plugins"
 job: "Locates plugin files and URLs, records activation, deactivation and uninstall callbacks, and tracks plugin dependencies and paused extensions."
 ported: false
-# The plugin headers, paths and reads are native (the first two slices of the plugins port, after the taxonomy registry):
-# plugin.php's plugin_basename(), wp_register_plugin_realpath(), plugin_dir_path() and register_activation_hook(),
-# register_deactivation_hook() and register_uninstall_hook(), and functions.php's get_file_data() and
-# _cleanup_header_comment() (the Support seam), declared by speedyspec-wp-plugins-php over the Rust path rules in
-# speedyspec-wp-plugins and the header scan in speedyspec-wp-file-header; and the 17 reads of wp-admin/includes/plugin.php
-# (get_plugin_data() to wp_clean_plugins_cache()) with file.php's wp_get_plugin_file_editable_extensions(), over the
-# plugin catalog and state in speedyspec-wp-plugins. They are in this seam, not the Admin or App upgrader seam that hold
-# their files. $wp_plugin_paths is a Rust map PHP sees through SpeedySpec\WpPlugins\PathsGlobal. The rest of the seam
-# (plugin_dir_url(), activation, deactivation and deletion, the dependencies and the paused extensions) is still
-# WordPress's PHP, so the seam is not ported. speedyspec-platform's speedyspec-wp-plugins-contracts (admin API phase 9)
-# puts the plugin API behind a port the admin's extension routes call; nothing in speedyspec-server implements it yet.
+# The plugin headers, paths, reads and activation are native (the first three slices of the plugins port, after the
+# taxonomy registry): plugin.php's plugin_basename(), wp_register_plugin_realpath(), plugin_dir_path() and
+# register_activation_hook(), register_deactivation_hook() and register_uninstall_hook(), and functions.php's
+# get_file_data() and _cleanup_header_comment() (the Support seam), declared by speedyspec-wp-plugins-php over the Rust
+# path rules in speedyspec-wp-plugins and the header scan in speedyspec-wp-file-header; the 17 reads of
+# wp-admin/includes/plugin.php (get_plugin_data() to wp_clean_plugins_cache()) with file.php's
+# wp_get_plugin_file_editable_extensions(); and activate_plugin(), activate_plugins(), deactivate_plugins(),
+# validate_active_plugins(), resume_plugin() and plugin_sandbox_scrape(), over the plugin catalog, state and activation
+# in speedyspec-wp-plugins. They are in this seam, not the Admin or App upgrader seam that hold their files.
+# $wp_plugin_paths is a Rust map PHP sees through SpeedySpec\WpPlugins\PathsGlobal. The plugin API's ports (PLUGINS,
+# PLUGIN_CATALOG and PLUGIN_STATE, bound to one NativePlugins, and the driven PLUGIN_CODE, PLUGIN_ENVIRONMENT,
+# PAUSED_PLUGINS, PLUGIN_DEPENDENCIES, PLUGIN_TEXT_DOMAINS and LEGACY_PLUGIN_DELETION) each have a #[php_port] twin a PHP
+# object can implement. Deletion is still WordPress's PHP: Plugins::delete() calls delete_plugins() through
+# LegacyPluginDeletion until the filesystem phase. The rest of the seam (plugin_dir_url(), delete_plugins(), the
+# dependencies and the paused extensions) is WordPress's PHP, so the seam is not ported. speedyspec-platform's
+# speedyspec-wp-plugins-contracts (admin API phase 9) holds the plugin API's ports.
 crates: [speedyspec-wp-plugins-contracts, speedyspec-wp-plugins, speedyspec-wp-plugins-php, speedyspec-wp-file-header]
 files:
   - 'wp-includes/default-filters.php'
@@ -73,12 +78,20 @@ symbols:
   - "function:wp_get_plugin_error"
   - "function:wp_clean_plugins_cache"
   - "function:wp_get_plugin_file_editable_extensions"
+# The admin's plugin activation (wp-admin/includes/plugin.php).
+  - "function:activate_plugin"
+  - "function:activate_plugins"
+  - "function:deactivate_plugins"
+  - "function:validate_active_plugins"
+  - "function:resume_plugin"
+  - "function:plugin_sandbox_scrape"
 # The natives behind $wp_plugin_paths, the PHP object and function that install it, and the object's methods.
   - "function:SpeedySpec\\WpPlugins\\Native\\paths_has"
   - "function:SpeedySpec\\WpPlugins\\Native\\paths_get"
   - "function:SpeedySpec\\WpPlugins\\Native\\paths_set"
   - "function:SpeedySpec\\WpPlugins\\Native\\paths_unset"
   - "function:SpeedySpec\\WpPlugins\\Native\\paths_all"
+  - "function:SpeedySpec\\WpPlugins\\Native\\credentials_answer"
   - "function:SpeedySpec\\WpPlugins\\install_paths_global"
   - "class:SpeedySpec\\WpPlugins\\PathsGlobal"
   - "method:SpeedySpec\\WpPlugins\\PathsGlobal::offsetExists"
@@ -87,6 +100,68 @@ symbols:
   - "method:SpeedySpec\\WpPlugins\\PathsGlobal::offsetUnset"
   - "method:SpeedySpec\\WpPlugins\\PathsGlobal::getIterator"
   - "method:SpeedySpec\\WpPlugins\\PathsGlobal::count"
+# The PHP twins of the plugin ports (#[php_port]): an object implementing one, bound at the contracts' key, replaces it.
+  - "class:SpeedySpec\\WpPlugins\\Plugins"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::all"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::in_folder"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::data"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::validate"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::is_active"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::is_active_for_network"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::is_network_only"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::activate"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::deactivate"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::resume"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::delete"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::clean_cache"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::files"
+  - "method:SpeedySpec\\WpPlugins\\Plugins::editable_extensions"
+  - "class:SpeedySpec\\WpPlugins\\PluginCatalog"
+  - "method:SpeedySpec\\WpPlugins\\PluginCatalog::must_use"
+  - "method:SpeedySpec\\WpPlugins\\PluginCatalog::dropins"
+  - "method:SpeedySpec\\WpPlugins\\PluginCatalog::dropin_table"
+  - "class:SpeedySpec\\WpPlugins\\PluginState"
+  - "method:SpeedySpec\\WpPlugins\\PluginState::validate_requirements"
+  - "method:SpeedySpec\\WpPlugins\\PluginState::validate_active"
+  - "method:SpeedySpec\\WpPlugins\\PluginState::is_paused"
+  - "method:SpeedySpec\\WpPlugins\\PluginState::error"
+  - "class:SpeedySpec\\WpPlugins\\PluginCode"
+  - "method:SpeedySpec\\WpPlugins\\PluginCode::start_capture"
+  - "method:SpeedySpec\\WpPlugins\\PluginCode::finish_capture"
+  - "method:SpeedySpec\\WpPlugins\\PluginCode::discard_capture"
+  - "method:SpeedySpec\\WpPlugins\\PluginCode::scrape"
+  - "method:SpeedySpec\\WpPlugins\\PluginCode::fire"
+  - "class:SpeedySpec\\WpPlugins\\PluginEnvironment"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::dirs"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::is_multisite"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::can_manage_network_plugins"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::wp_version"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::bloginfo_version"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::php_version"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::redirect_on_error"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::mark_network_request"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::now"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::translate"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::translate_with_context"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::translate_plural"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::esc_url"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::texturize"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::clear_update_cache"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::update_php_url"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::update_php_annotation"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::plugins_admin_url"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::network_plugins_admin_url"
+  - "method:SpeedySpec\\WpPlugins\\PluginEnvironment::list_item_separator"
+  - "class:SpeedySpec\\WpPlugins\\PausedPlugins"
+  - "method:SpeedySpec\\WpPlugins\\PausedPlugins::is_recovery_mode"
+  - "method:SpeedySpec\\WpPlugins\\PausedPlugins::paused"
+  - "method:SpeedySpec\\WpPlugins\\PausedPlugins::delete"
+  - "class:SpeedySpec\\WpPlugins\\PluginDependencies"
+  - "method:SpeedySpec\\WpPlugins\\PluginDependencies::unmet"
+  - "class:SpeedySpec\\WpPlugins\\PluginTextDomains"
+  - "method:SpeedySpec\\WpPlugins\\PluginTextDomains::ensure_loaded"
+  - "class:SpeedySpec\\WpPlugins\\LegacyPluginDeletion"
+  - "method:SpeedySpec\\WpPlugins\\LegacyPluginDeletion::delete"
 # Native in the runtime (a worker with a database, which declares them at the start of every request).
 ported_symbols:
   - "function:plugin_basename"
@@ -113,3 +188,9 @@ ported_symbols:
   - "function:wp_get_plugin_error"
   - "function:wp_clean_plugins_cache"
   - "function:wp_get_plugin_file_editable_extensions"
+  - "function:activate_plugin"
+  - "function:activate_plugins"
+  - "function:deactivate_plugins"
+  - "function:validate_active_plugins"
+  - "function:resume_plugin"
+  - "function:plugin_sandbox_scrape"

@@ -1003,3 +1003,39 @@ before then; re-pin to the squash merge when the PR lands.
   (for `wptexturize()`), all after `basic-setup.php`.
 - **Re-pinning** from `0b6b482f` re-pointed the 11 `lib.rs` citations of the headers pages (the natives table grew from 8
   entries to 26 and `request_start` gained a reset).
+
+## Plugin activation, native (2026-12-12)
+
+speedyspec-server `97d859fe` (branch `feat/wp-plugins-activation`, PR #272, third slice of the admin plugins port, based on
+the reads slice and not merged yet) makes six more functions of `wp-admin/includes/plugin.php` native in
+`speedyspec-wp-plugins-php`: `activate_plugin()`, `activate_plugins()`, `deactivate_plugins()`,
+`validate_active_plugins()`, `resume_plugin()` and `plugin_sandbox_scrape()`. It also binds the plugin API for Rust
+callers: `PLUGINS`, `PLUGIN_CATALOG` and `PLUGIN_STATE` to one `NativePlugins`, with the driven ports (`PLUGIN_CODE`,
+`PLUGIN_ENVIRONMENT`, `PAUSED_PLUGINS`, `PLUGIN_DEPENDENCIES`, `PLUGIN_TEXT_DOMAINS`, `LEGACY_PLUGIN_DELETION`) bound at
+their own keys with the PHP adapter as the default, and a `#[php_port]` twin for each of the nine ports. Deletion is still
+WordPress's: `Plugins::delete()` calls `delete_plugins()` through `LegacyPluginDeletion` until the filesystem phase. The
+server is pinned at that commit; like the reads' pin it needs speedyspec-platform's unpublished
+`speedyspec-wp-plugins-contracts` 0.2 (platform PR #89), so the guide's CI cannot build it until that is published, and
+the pin is to be re-pointed at the squash merge when the PR lands.
+
+- **Seams:** the plugins seam lists the six functions in `symbols` and `ported_symbols`, the nine twin classes with their
+  52 methods and the `credentials_answer` native (the filter behind the deletion's credentials) in `symbols`, and says so
+  in its comment. Their WordPress pages and examples moved from `content/wordpress/admin` and `seams/admin/examples` to
+  the plugins seam.
+- **Pages:** six SpeedySpec pages for the functions, nine class pages for the twins (new in SpeedySpec) and one for
+  `credentials_answer`; the seam page gains "Native activation" and "The implementation" (it replaces "While nothing
+  implements it", which now says what an unbound port does). All six functions work with differences. There is no new
+  recorded break: the differences are read from the code and not tested (a non-UTF-8 path read lossily, a live PHP object in
+  `active_plugins`, a `$network_wide` that is truthy but not a boolean for `deactivate_plugins()`, and the reads'
+  `gettext-throws` case reaching the validation inside activation). The 18 reads' pages now say 281 steps on a single site
+  and 62 on multisite, and 21 tests of WordPress's `Tests_Admin_IncludesPlugin` (the four activation tests included).
+  `plugin_sandbox_scrape()`'s three WordPress tests need a process of their own and are listed as documented breaks; the
+  `sandbox-scrape` scenarios replay their cases.
+- **Examples:** eight, in the plugins seam. `deactivate_plugins` and `plugin_sandbox_scrape` run on both sides (the runtime
+  side's worker has no options table, so `deactivate_plugins` keeps the list in a global behind
+  `pre_option_active_plugins` and `pre_update_option_active_plugins`, and defines `is_multisite()` and
+  `wp_is_recovery_mode()` when nothing has). The others run on WordPress only: building a `WP_Error` or reading a plugin's
+  headers translates, which the runtime side cannot do. Every example removes the files it writes.
+- **Re-pinning** from `ebd545d1` re-pointed the citations whose text only moved (the natives table of `lib.rs`, which grew
+  by the six functions, and `release.rs`'s list) and re-read the ones whose text changed in ways that leave their claims
+  true (the front crates' module docs, `adapters.rs`'s module doc, `state.rs`'s module doc and `is_active()`).
