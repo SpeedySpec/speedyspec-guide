@@ -1,7 +1,7 @@
 ---
 ---
 
-The Abilities API is a transport of the [unified operation API](/speedyspec/architecture/operation/): every operation is an ability by default, and `WP_Ability::execute()` runs in Rust in WordPress's hook order. The runtime worker links `speedyspec-abilities-php`, and through it the transport, and every worker builds its Abilities area in `transport_areas()`. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L107-L142" hash="fbacf8fc150397d1a58573db10872012f4277f21a53c567f95343bccbe2da70c"/> <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L93-L166" hash="9eb83e4e9b2c21cc07d924e361317e8fb35f1c1d796e2e5fe137447e6049d8be"/>
+The Abilities API is a transport of the [unified operation API](/speedyspec/architecture/operation/): every operation is an ability by default, and `WP_Ability::execute()` runs in Rust in WordPress's hook order. The runtime worker links `speedyspec-abilities-php`, and through it the transport, and every worker builds its Abilities area in `transport_areas()`. <Ev source="ss:crates/speedyspec-php-runtime/Cargo.toml#L108-L143" hash="fbacf8fc150397d1a58573db10872012f4277f21a53c567f95343bccbe2da70c"/> <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L93-L166" hash="9eb83e4e9b2c21cc07d924e361317e8fb35f1c1d796e2e5fe137447e6049d8be"/>
 
 ## The crates
 

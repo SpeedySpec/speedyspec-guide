@@ -833,7 +833,7 @@ are described only as far as the merged code goes (they register, and admitting 
   limit at or below the front's cap, who may connect to the 0600 socket, registering a member, read-only database
   users (the session guard can be lifted by SQL a plugin runs), the Secrets API names (`member.{uuid}.db-password`,
   `member.{uuid}.token`), what the member hop strips (client credentials; `Set-Cookie`/`Set-Cookie2` on the way back)
-  and the errors. It says plainly that speedyspec-server does not run the front yet (R8).
+  and the errors. It said then that speedyspec-server did not run the front yet (R8); phase 6E changed that (below).
 - **A new contracts-only seam, `admin-members`** (Connected installations), lists `speedyspec-admin-members-contracts`
   and documents its types, ports, keys and the assertion's claims. Its implementations, `speedyspec-admin-members` and
   `speedyspec-admin-members-sql`, are listed on the admin seam, as their Cargo metadata names it. The front's crates
@@ -939,10 +939,74 @@ SpeedySpec/speedyspec-platform#86).
   contract's named `Extra` parts include the Comments list's. The content-routes tests moved to
   `speedyspec-admin-content-testing` and are cited there. `guide validate --offline` passes.
 
+## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
+
+speedyspec-server `a48168e0` (main after #265, the server runs the runtime's front for admin-api apps) and
+speedyspec-platform `82b730f6` (unchanged; the server needs nothing newer).
+
+- **The operator page, [Connected installations](content/install/connected-installations.mdx)**, no longer says the
+  server does not run the front (R8):
+  - a new "Under speedyspec-server" section covers `php.front` (on by default for `SPEEDYSPEC_APP_ROLE=admin-api` only)
+    and the new `members` table;
+  - it maps each `app.<id>.php` key to the `SPEEDYSPEC_FRONT_*` setting the server writes;
+  - it explains that `idle_timeout` has no front equivalent and that `memory_limit = 0` is refused;
+  - it describes the internal socket and its lanes, the worker reports that pass through (members' stay in the front),
+    and the drain on retire.
+
+  The standalone section becomes "Run the front yourself". Its settings table gains:
+  - `SPEEDYSPEC_FRONT_MAX_REQUESTS` and `SPEEDYSPEC_FRONT_MEMORY_LIMIT`;
+  - `SPEEDYSPEC_FRONT_INTERNAL_LISTEN` (the server's alone; left unset under Nginx or Apache);
+  - `SPEEDYSPEC_FRONT_INTERNAL_TIMEOUT_SECS`.
+
+  It also gains the SIGTERM drain and `SPEEDYSPEC_PARENT_PID`.
+- **The server install page** names `front` and `members` under the PHP runtime and links to the mapping.
+- **Architecture:**
+  - a new "The front under speedyspec-server" section covers:
+    - `Upstream` (Strategy), the sockets, `front_env`;
+    - the lanes (N2), the internal timeout, the reports, the drain;
+    - hidden `SPEEDYSPEC_FRONT_*` settings and `SPEEDYSPEC_PARENT_PID`;
+  - the `speedyspec-front-wire` bullet names its new `server` and `process` modules;
+  - the R8 lines and "Not done yet" are updated;
+  - the Patterns list adds Strategy and Adapter.
+
+  `speedyspec-front-wire` and the front belong to the PHP runtime and to no seam, so there are no seam or symbol pages
+  for them; 6E adds no PHP functions.
+- **The runner** needs no change: its copied files are unchanged at the new pin, and its workspace list already
+  matches.
+
+## Members are untrusted, and token scopes cross the boundary (admin API phase 6 final review, 2026-12-12)
+
+speedyspec-server `01dd1b06` (main after #271, the phase 6 final-review fixes) and speedyspec-platform `82b730f6`
+(unchanged; the server needs nothing newer).
+
+- **The operator page, [Connected installations](content/install/connected-installations.mdx)**, gains a "Trust
+  model" section:
+  - members are untrusted code that runs as the front's OS user, so run the front under a dedicated user;
+  - what a member can do today (read other members' files and `secrets/master.key`, signal the front), and that
+    per-member users are not done yet;
+  - the per-front internal key, the tagged internal calls (`SPEEDYSPEC_FRONT_CALL`), the tagged hub requests and the
+    `0.0.0.0` `REMOTE_ADDR` on the main socket.
+
+  The error table gains 403 `ss_front_internal_refused` and 403 `ss_front_hop_refused` with their events, the
+  expired-token 400 and the token member's form-body 404. The token section adds that `expires` must be in the future
+  and how a hub token's scopes hold on member routes.
+- **Architecture:**
+  - a new "Members are untrusted" section covers the internal tag (`"ss-front internal v1"`), the hop tag
+    (`"ss-front hop v1"`) and the public socket's address, with the tests that prove them;
+  - a new "A token across the member boundary" section covers `admit_allows`, the `scp` claim, the fail-closed scope
+    lookup on a member, and the 16 KiB assertion limit;
+  - `AdmitDecision::Token { site }`, token answers in the front-wide body budget, the expired-token 400 and the
+    form-body 404 are added where those behaviours are described;
+  - "Not done yet" gains per-member OS users, held connections, the parity replay's token scenarios, zeroizing the
+    front's spec, and the contracts' next releases.
+- **The members seam** names the `scp` claim and the 16 KiB assertion limit, and
+  `_ss_admin_member_determine_current_user()` says what the claim does on a member.
+- **Re-pinning** re-points the citations that moved, and re-reads by hand those whose text changed. The pin also
+  brings speedyspec-server #267 (native plugin headers and paths), which this change does not document.
+
 ## No WordPress login cookies for the detached admin (2026-12-12)
 
-speedyspec-server `41f4a427` (this branch's first pin: `fix/admin-no-wordpress-cookies`, on main `fe747864`). Re-pin
-to the squash commit once it merges, after docs/wp-plugins (#65), which documents `fe747864`.
+speedyspec-server `af9e139d` (main after #269, the detached admin never gets WordPress login cookies).
 
 - **The admin architecture page's Sessions** say the JWT is the session: `POST session` asks `Authentication` for no
   WordPress cookies and sends none (a same-site sign-in's only cookie is the carrier cookie); a bearer request that
