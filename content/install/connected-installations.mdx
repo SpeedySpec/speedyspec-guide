@@ -21,7 +21,7 @@ There are two ways to run the front. **speedyspec-server runs it for you** for e
 
 A member's PHP is untrusted code. Today it runs as the same OS user as the front, the hub's workers and every other member. File modes and the private socket directory keep other users out, but they do not keep one member away from another.
 
-**Run the front under a dedicated OS user**, used for nothing else, and keep the [installations root](#the-installations-root) readable by that user alone. Under speedyspec-server the front runs as the server's own user, so run speedyspec-server as that dedicated user.
+**Run the front under a dedicated OS user**, used for nothing else, and keep the [installations root](#the-installations-root) readable by that user alone. speedyspec-server starts the front without changing user, so under the server the front runs as the server's user: run speedyspec-server as that dedicated user.
 
 **What a member can do today.** Every member shares the front's user, so one member's code can:
 
@@ -320,7 +320,7 @@ A token member is an installation the hub reaches through that installation's ow
 
 The token acts as the member user who issued it, limited to its scopes, whatever the hub user's grant says. Give it the narrowest scopes the hub needs: read access unless the hub must write, and only the blogs it manages. A token authenticates only `ss-admin-api/v1` requests on the member, never `wp/v2`, XML-RPC or the front end. On a token request the member trusts the `X-SS-Admin-Base` the hub sends, from any origin, when it is a plain absolute `https` URL, so the member's admin links point at the hub's admin.
 
-**A hub token on member routes.** A token issued on the hub can call a member or one of its blogs through the hub, at `sites/{site}/…`. The hub holds it to its scopes there too: the scope's `blogs` must name the `{site}` id (or be `all`), and its `routes` the admin route the request is served by. For a database member, the hub carries the scopes that reach the member in the signed assertion, and the member's own admin routes hold the request to them, so a token never reaches more on a member than on the hub. Through a token member, a hub token reaches only routes the hub itself knows. Anything else answers 403 `ss_admin_token_scope`, before the member is called.
+**A hub token on member routes.** A token issued on the hub can call a member or one of its blogs through the hub, at `sites/{site}/…`. The hub holds it to its scopes there too: the scope's `blogs` must name the `{site}` id (or be `all`), and its `routes` the admin route the request is served by. The hub checks the route itself when it has that route; for a route only a database member has, it asks for a scope that reaches the site with the right access, and the member checks the route. For a database member, the hub carries the scopes that reach the member in the signed assertion, and the member's own admin routes hold the request to them, so a token never reaches more on a member than on the hub. Through a token member, a hub token reaches only routes the hub itself knows. Anything else answers 403 `ss_admin_token_scope`, before the member is called.
 
 The hub needs outbound https to each token member. It verifies certificates against Mozilla's roots, follows no redirect, and gives up after 15 seconds or at 32 MiB.
 
