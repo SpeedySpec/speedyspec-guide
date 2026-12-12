@@ -938,3 +938,17 @@ SpeedySpec/speedyspec-platform#86).
   links lists but its own error on the term lists; `speedyspec-admin-contracts` is 0.4.0; and the list-tables
   contract's named `Extra` parts include the Comments list's. The content-routes tests moved to
   `speedyspec-admin-content-testing` and are cited there. `guide validate --offline` passes.
+
+## No WordPress login cookies for the detached admin (2026-12-12)
+
+speedyspec-server `41f4a427` (this branch's first pin: `fix/admin-no-wordpress-cookies`, on main `fe747864`). Re-pin
+to the squash commit once it merges, after docs/wp-plugins (#65), which documents `fe747864`.
+
+- **The admin architecture page's Sessions** say the JWT is the session: `POST session` asks `Authentication` for no
+  WordPress cookies and sends none (a same-site sign-in's only cookie is the carrier cookie); a bearer request that
+  also carries WordPress's login cookie is the bearer's user (or nobody, when the bearer is refused), never user 0;
+  and a password change on the admin API sends no WordPress cookie (`AdminArea` decorates `AUTH_COOKIE_REFRESH` for
+  each request). No new PHP functions, so no new symbol pages.
+- **Citations**: `sign_on.rs`, `auth.rs`, `cookie_refresh.rs` and `lib.rs`'s module docs and `request_start` were
+  re-read and re-hashed; every other citation of `auth.rs` and `lib.rs` kept its text and only moved. The renamed
+  test `same_site_gets_token_and_only_the_carrier_cookie` is cited by its new name.
