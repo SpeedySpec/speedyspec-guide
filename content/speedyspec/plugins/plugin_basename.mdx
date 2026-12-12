@@ -2,7 +2,7 @@
 symbol: "function:plugin_basename"
 verdict: works-with-differences
 differences:
-  - summary: "A path that is not UTF-8 is read lossily, and the map is sorted by bytes where PHP's arsort() compares numeric strings as numbers. Neither is recorded in the server or covered by a test."
+  - summary: "A path that is not UTF-8 is read lossily, and the map is sorted by bytes where PHP's arsort() compares numeric strings as numbers (only a hand-assigned map can differ). Neither is recorded in the server or covered by a test."
 ---
 
 ## Behaviour
@@ -16,7 +16,7 @@ It normalizes the path as `wp_normalize_path()` does, sorts the registered real 
 ## Differences
 
 - **Paths that are not UTF-8** are read lossily, so a file name with invalid bytes is matched with the replacement character. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L54-L57" hash="146869c251c43d879b6eacd87a737ba374331673a0eccf026b40e1f1a3ec0a7a"/>
-- **The sort** compares the real paths as bytes, where PHP's `arsort()` compares two numeric strings as numbers; the two differ for real paths that are both numeric. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L146-L149" hash="fdc259614eb0cf246e818943e220357ce6aa78bdc922a8e3f50a716a8925f68d"/>
+- **The sort** compares the real paths as bytes, where PHP's `arsort()` compares two numeric strings as numbers; the two differ only for real paths that are both numeric, which a map assigned by hand can hold (a real path starts with `/` or a drive letter). <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L146-L149" hash="fdc259614eb0cf246e818943e220357ce6aa78bdc922a8e3f50a716a8925f68d"/>
 
 Both were read from the code: speedyspec-server records neither, and no test exercises them.
 
