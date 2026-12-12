@@ -5,7 +5,7 @@ verdict: new-in-speedyspec
 
 ## Behaviour
 
-SpeedySpec's own filter callback for the users routes, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, and PHP sees one variadic parameter (`mixed ...$args`). <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L711" hash="f4ae98686a7883da24c91d746959fc2001906d809890b9bb0ab302be42e76f8f"/>
+SpeedySpec's own filter callback for the users routes, which WordPress 7.2-RC2 does not have. It is declared natively in every worker, and PHP sees one variadic parameter (`mixed ...$args`). <Ev source="ss:crates/speedyspec-admin-php/src/lib.rs#L712" hash="f4ae98686a7883da24c91d746959fc2001906d809890b9bb0ab302be42e76f8f"/>
 
 `_ss_admin_form_filter_text( $value )` answers the text the users routes swapped in, or the value it was given while none is set. <Ev source="ss:crates/speedyspec-admin-php/src/people_form.rs#L26-L41" hash="b4bde2ec8ea05bd550c5293c27e13e04098c202c12a33b44c71d14788b0c32c8"/>
 

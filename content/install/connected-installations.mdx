@@ -15,6 +15,30 @@ There are two ways to run the front. **speedyspec-server runs it for you** for e
 - The hub: the admin API app (`SPEEDYSPEC_APP_ROLE=admin-api`) with a database, and its own installation id in `SPEEDYSPEC_INSTALLATION_ID` (a lowercase, hyphenated UUID). Without that id the management routes work, but no member can be admitted.
 - For each database member: its database, reachable from the hub's host, and its `wp-content` under the installations root. A [token member](#token-members) needs only its admin API, reachable over https from the hub.
 - speedyspec-server, or Nginx or Apache on the same host as the front.
+- A dedicated OS user for the front: see [Trust model](#trust-model).
+
+## Trust model
+
+A member's PHP is untrusted code. Today it runs as the same OS user as the front, the hub's workers and every other member. File modes and the private socket directory keep other users out, but they do not keep one member away from another.
+
+**Run the front under a dedicated OS user**, used for nothing else, and keep the [installations root](#the-installations-root) readable by that user alone. Under speedyspec-server the front runs as the server's own user, so run speedyspec-server as that dedicated user.
+
+**What a member can do today.** Every member shares the front's user, so one member's code can:
+
+- read another member's files, its `wp-content` and its `secrets/master.key`;
+- open another member's worker sockets;
+- signal the front, or ptrace it where the kernel's Yama setting allows it.
+
+Separate OS users per member are not done yet. Until they are, connect only installations whose code you trust as much as each other's. A member can also hold a worker's socket open without sending anything: the checks below stop a member from acting as the server or the front, not from tying up a worker.
+
+**What a member cannot do** is act as speedyspec-server or as the front. These checks hold that line, and none of them relies on a socket's mode:
+
+- **The internal key.** When speedyspec-server starts a front, it generates a key for that front alone, 32 random bytes. The key goes to the front only in the spec on its standard input, never in argv or a process environment, and the front takes it out of the spec before any worker starts, so no hub or member worker ever holds it. A front given an internal socket (`SPEEDYSPEC_FRONT_INTERNAL_LISTEN`) but no key refuses to start.
+- **Tagged internal calls.** Each of the server's calls on the internal socket carries `SPEEDYSPEC_FRONT_CALL`, `{counter}.{tag}`, a tag made with that key over the call's lane, its counter and every param. The front checks it before anything else and accepts each counter once. An untagged, forged or replayed call answers 403 `ss_front_internal_refused`, the front logs `php_front_internal_refused`, and the connection closes.
+- **Tagged hub requests.** The front tags every request it sends a hub or lane worker, under a key derived from its own front key, which members never get. A hub or lane worker serves only those requests: any other answers 403 `ss_front_hop_refused` before any script runs, the worker logs `php_worker_hop_refused`, and the connection closes. The workers of speedyspec-server's own pool (apps without the front) and members' workers ask for no tag, as before.
+- **No empty client address on the main socket.** The hub knows the server's own calls (the gate's revocation feed, migrations, scheduled cron) by an empty `REMOTE_ADDR`. On the front's main socket, a missing or empty `REMOTE_ADDR` becomes `0.0.0.0`, so only a tagged call on the internal socket can carry an empty one.
+
+If you see `php_front_internal_refused` or `php_worker_hop_refused` in the logs, something other than the server or the front reached those sockets: look for a member, or another process running as the front's user.
 
 ## Under speedyspec-server
 
@@ -48,7 +72,7 @@ The server starts one front per app and release, when it prepares the release, w
 
 A `members` key left out keeps the front's default (below). `members` refuses unknown keys, and its `workers` needs `max` at least 1 and at least `min`. The pool's own `idle_timeout` (`app.<id>.php.idle_timeout`, not `members.idle_timeout`) has no front equivalent: the front keeps its hub workers until they are recycled. `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` and `SPEEDYSPEC_FRONT_BUFFERED_BUDGET` are not the server's: set them in the app's `env` when the defaults do not fit. No `SPEEDYSPEC_FRONT_*` setting reaches a worker's process environment, so PHP's `getenv()` never sees them or the internal socket.
 
-**The server's own calls keep their lanes.** Health probes, the gate's calls and revocation feed, migrations and scheduled cron go to the front's internal socket, not its main one. Each call names its lane (probe, calls or cron), and a reserved hub worker serves each lane, so a busy hub never starves a probe and a long cron run never holds up the gate. Only the server knows that socket. A visitor cannot name a lane: on the main socket the lane param is removed like every other `SPEEDYSPEC_*` param.
+**The server's own calls keep their lanes.** Health probes, the gate's calls and revocation feed, migrations and scheduled cron go to the front's internal socket, not its main one. Each call names its lane (probe, calls or cron), and a reserved hub worker serves each lane, so a busy hub never starves a probe and a long cron run never holds up the gate. Only the server knows that socket. A visitor cannot name a lane: on the main socket the lane param is removed like every other `SPEEDYSPEC_*` param. Each call is also tagged under a key the server makes for that front alone, so nothing else that opens the internal socket is served there (see [Trust model](#trust-model)).
 
 **Worker reports pass through.** The front reads each hub worker's report after its request, recycles the worker past `memory_limit` or with a poisoned engine, and passes the report on, so the server's cron scheduler still hears `next_cron`. A member's report stays in the front, because its `next_cron` is the member's.
 
@@ -105,7 +129,7 @@ All of them come from the spec's `env`. An unset one takes its default.
 | `SPEEDYSPEC_FRONT_TIMEOUT_SECS` | 60 | The longest a request may take, waiting for a worker included. |
 | `SPEEDYSPEC_FRONT_MAX_REQUESTS` | 1000 | The requests a worker serves before it is replaced, in every pool. At least 1. |
 | `SPEEDYSPEC_FRONT_MEMORY_LIMIT` | none | A worker whose report names more peak memory than this, in bytes, is replaced after its request. At least 1. |
-| `SPEEDYSPEC_FRONT_INTERNAL_LISTEN` | unset | `unix:/absolute/path` of a second socket for speedyspec-server's own calls, with reserved hub workers per lane. Only the server sets it; leave it unset under Nginx or Apache, and no lane worker runs. TCP is refused. |
+| `SPEEDYSPEC_FRONT_INTERNAL_LISTEN` | unset | `unix:/absolute/path` of a second socket for speedyspec-server's own calls, with reserved hub workers per lane. Only the server sets it, with the key that guards it ([Trust model](#trust-model)); leave it unset under Nginx or Apache, and no lane worker runs. Set without that key, the front refuses to start. TCP is refused. |
 | `SPEEDYSPEC_FRONT_INTERNAL_TIMEOUT_SECS` | the request timeout | The longest one of the server's calls on the internal socket may take, never less than the request timeout. A draining front waits this long for them. |
 | `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` | 32 MiB | The largest body of one member request. A longer body answers 413 `ss_admin_request_too_large`. |
 | `SPEEDYSPEC_FRONT_BUFFERED_BUDGET` | 256 MiB | The most body bytes held across all member requests at once, at least the value above. A body that would exceed it answers 503 `ss_admin_unavailable` with `Retry-After: 1`. |
@@ -232,7 +256,7 @@ The same for Apache HTTPD 2.4, from `examples/admin-api/apache-httpd.conf`. It n
 
 The front makes its Unix socket mode 0600: only its own user may connect, because a request's FastCGI params are trusted as `$_SERVER`. Either run the front as the user Nginx's or Apache's workers run as, or listen on loopback TCP instead (`SPEEDYSPEC_FRONT_LISTEN=tcp:127.0.0.1:9000`, then `server 127.0.0.1:9000;` or `fcgi://127.0.0.1:9000/`).
 
-Sharing a user has a cost: the web server could then read the spec file (which holds the hub's database password), every member's `secrets/master.key`, and everything the PHP workers can read. When the web server serves anything besides the admin API, prefer loopback TCP. Any local process can connect to a loopback port, so use TCP only on a host where nothing untrusted runs.
+Sharing a user has a cost: the web server could then read the spec file (which holds the hub's database password), every member's `secrets/master.key`, and everything the PHP workers can read. When the web server serves anything besides the admin API, prefer loopback TCP. Any local process can connect to a loopback port, so use TCP only on a host where nothing untrusted runs. Either way, members' code can connect to the main socket too, since it runs as the front's user; there it is a client like any other, whose reserved params are stripped and whose empty `REMOTE_ADDR` becomes `0.0.0.0` (see [Trust model](#trust-model)).
 
 The front keeps its workers' sockets in `<socket>.workers`, a directory with mode 0700 beside its own socket. Nothing else needs to reach them.
 
@@ -275,7 +299,7 @@ A token member is an installation the hub reaches through that installation's ow
    }
    ```
 
-   The 201 answer carries the secret in `token`. It is shown this once and never again: `GET tokens` lists the tokens without it. `DELETE tokens/{id}` revokes one. A request that a token itself authenticated cannot manage tokens.
+   An `expires` at or before now answers 400 `rest_invalid_param`. The 201 answer carries the secret in `token`. It is shown this once and never again: `GET tokens` lists the tokens without it. `DELETE tokens/{id}` revokes one. A request that a token itself authenticated cannot manage tokens.
 
 2. On the hub, register the member with a token connection. `adminApi` is the member's https origin without a path, `restRoot` its REST root path, `access` is `token` (or left out), and `secret` is the token:
 
@@ -295,6 +319,8 @@ A token member is an installation the hub reaches through that installation's ow
 3. Grant hub users on it as for any member. A read-only grant refuses writes at the hub, before anything is forwarded.
 
 The token acts as the member user who issued it, limited to its scopes, whatever the hub user's grant says. Give it the narrowest scopes the hub needs: read access unless the hub must write, and only the blogs it manages. A token authenticates only `ss-admin-api/v1` requests on the member, never `wp/v2`, XML-RPC or the front end. On a token request the member trusts the `X-SS-Admin-Base` the hub sends, from any origin, when it is a plain absolute `https` URL, so the member's admin links point at the hub's admin.
+
+**A hub token on member routes.** A token issued on the hub can call a member or one of its blogs through the hub, at `sites/{site}/…`. The hub holds it to its scopes there too: the scope's `blogs` must name the `{site}` id (or be `all`), and its `routes` the admin route the request is served by. For a database member, the hub carries the scopes that reach the member in the signed assertion, and the member's own admin routes hold the request to them, so a token never reaches more on a member than on the hub. Through a token member, a hub token reaches only routes the hub itself knows. Anything else answers 403 `ss_admin_token_scope`, before the member is called.
 
 The hub needs outbound https to each token member. It verifies certificates against Mozilla's roots, follows no redirect, and gives up after 15 seconds or at 32 MiB.
 
@@ -345,6 +371,10 @@ The front fetches a member's password from a hub worker when it starts the membe
 | 403 `ss_admin_read_only` | A write to a read-only member, or under a read-only grant. |
 | 501 `ss_admin_unavailable`, area `tokens` | No `ApiTokens` implementation is bound on that installation: a `tokens` route, or an `sst_` bearer on its admin API. |
 | 401 `ss_admin_invalid_token` | The installation refused the API token: unknown, expired, revoked or malformed. |
-| 403 `ss_admin_token_scope` | The token's scopes do not cover that route, method or blog; or a token tried to manage tokens. |
+| 403 `ss_admin_token_scope` | The token's scopes do not cover that route, method or blog (at the hub, a member or blog is the `sites/{site}/` id); or a token tried to manage tokens. |
+| 400 `rest_invalid_param` on `expires` | `POST tokens` named an `expires` at or before now. |
+| 404 `rest_no_route` from a token member | The request would leave the member's admin namespace, or its query or form body (url-encoded or multipart) names `rest_route`, `_method`, `_envelope` or `_jsonp`. Nothing was sent to the member. |
+| 403 `ss_front_internal_refused` (event `php_front_internal_refused`) | A call on the front's internal socket without speedyspec-server's valid tag: untagged, forged or replayed. The connection is closed. See [Trust model](#trust-model). |
+| 403 `ss_front_hop_refused` (event `php_worker_hop_refused`) | A request reached a hub or lane worker's socket without the front's tag. The connection is closed. See [Trust model](#trust-model). |
 | 502 `ss_admin_member_unreachable` with `data.reason: "token"` | A token member refused the hub's token (its 401), or the hub has no token stored for it. Issue a new token on the member and update the member's `secret`. |
 | 502 `ss_admin_member_unreachable` | For a token member: the hub could not reach its admin API, it took more than 15 seconds, its answer was over 32 MiB or not JSON, or it redirected. |
