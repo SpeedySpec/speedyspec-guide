@@ -973,3 +973,33 @@ speedyspec-platform `82b730f6` (unchanged; the server needs nothing newer).
   for them; 6E adds no PHP functions.
 - **The runner** needs no change: its copied files are unchanged at the new pin, and its workspace list already
   matches.
+
+## Members are untrusted, and token scopes cross the boundary (admin API phase 6 final review, 2026-12-12)
+
+speedyspec-server `01dd1b06` (main after #271, the phase 6 final-review fixes) and speedyspec-platform `82b730f6`
+(unchanged; the server needs nothing newer).
+
+- **The operator page, [Connected installations](content/install/connected-installations.mdx)**, gains a "Trust
+  model" section:
+  - members are untrusted code that runs as the front's OS user, so run the front under a dedicated user;
+  - what a member can do today (read other members' files and `secrets/master.key`, signal the front), and that
+    per-member users are not done yet;
+  - the per-front internal key, the tagged internal calls (`SPEEDYSPEC_FRONT_CALL`), the tagged hub requests and the
+    `0.0.0.0` `REMOTE_ADDR` on the main socket.
+
+  The error table gains 403 `ss_front_internal_refused` and 403 `ss_front_hop_refused` with their events, the
+  expired-token 400 and the token member's form-body 404. The token section adds that `expires` must be in the future
+  and how a hub token's scopes hold on member routes.
+- **Architecture:**
+  - a new "Members are untrusted" section covers the internal tag (`"ss-front internal v1"`), the hop tag
+    (`"ss-front hop v1"`) and the public socket's address, with the tests that prove them;
+  - a new "A token across the member boundary" section covers `admit_allows`, the `scp` claim, the fail-closed scope
+    lookup on a member, and the 16 KiB assertion limit;
+  - `AdmitDecision::Token { site }`, token answers in the front-wide body budget, the expired-token 400 and the
+    form-body 404 are added where those behaviours are described;
+  - "Not done yet" gains per-member OS users, held connections, the parity replay's token scenarios, zeroizing the
+    front's spec, and the contracts' next releases.
+- **The members seam** names the `scp` claim and the 16 KiB assertion limit, and
+  `_ss_admin_member_determine_current_user()` says what the claim does on a member.
+- **Re-pinning** re-points the citations that moved, and re-reads by hand those whose text changed. The pin also
+  brings speedyspec-server #267 (native plugin headers and paths), which this change does not document.
