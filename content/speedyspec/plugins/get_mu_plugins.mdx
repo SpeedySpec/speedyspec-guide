@@ -1,0 +1,24 @@
+---
+symbol: "function:get_mu_plugins"
+verdict: works-with-differences
+differences:
+  - summary: "A file name that is not UTF-8 is read lossily (read from the code, not tested)."
+---
+
+## Behaviour
+
+`get_mu_plugins()` lists the must-use plugins in `WPMU_PLUGIN_DIR`. Native since the plugin reads (speedyspec-server `#268`, the second slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as the file compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L100-L173" hash="b6d83e2747a2cd460bb0ec6b8dfb8093942f8785a60ecf527468218071cfbf60"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L1-L9" hash="9e2319b80af4bcc69dfc3da08363807d6debd67add5d16c11f88b26e84542725"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L27-L73" hash="9a583b9a6bc4b822fe86d3ccaeb3c2db7a8fdaa928794877534410bbe6869549"/>
+
+Every `.php` entry directly in the folder is a plugin, dotfiles included as WordPress reads them. Each is read with `get_plugin_data( $file, false, false )`, a file with no `Name` is named after itself, an `index.php` of 30 bytes or less is left out, and the list is sorted by name. A missing or unreadable folder answers an empty array. <Ev source="ss:crates/speedyspec-wp-plugins/src/catalog.rs#L738-L774" hash="ff067233070c8bc61496401d9e989d405d9bfab846e1b11981367b4b68b9673d"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/reads_native.rs#L243-L249" hash="4f3a7fa25a22f1cd1090efdbf516a96c994dc227407a6505a8114d4cd0b4e438"/> <Ev scenario="mu-plugins" area="plugins"/>
+
+## Differences
+
+- **A plugin name that is not UTF-8** is read lossily, with the replacement character for each invalid byte, before it is matched or turned into a path, so such a name can differ from what WordPress compares. Read from the code; no test covers it. Here it is the names of the files, which become the array's keys.
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (281 steps on a single site and 62 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_must_use_lists_every_php_file_named_or_not"/> <Ev test="speedyspec-wp-plugins::catalog::catalog_must_use_keeps_a_long_index"/> <Ev test="speedyspec-wp-plugins::catalog::catalog_must_use_and_dropins_return_hook_throws_then_recover"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+The example defines `is_multisite()` when nothing has, since the examples runner's runtime side loads none of WordPress's files and the native calls it.
+
+## Override
+
+Not overridable.

@@ -1,0 +1,18 @@
+---
+symbol: "function:get_dropins"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+`get_dropins()` lists the drop-in files that are present in `WP_CONTENT_DIR`. Native since the plugin reads (speedyspec-server `#268`, the second slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as the file compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L100-L173" hash="b6d83e2747a2cd460bb0ec6b8dfb8093942f8785a60ecf527468218071cfbf60"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L1-L9" hash="9e2319b80af4bcc69dfc3da08363807d6debd67add5d16c11f88b26e84542725"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L27-L73" hash="9a583b9a6bc4b822fe86d3ccaeb3c2db7a8fdaa928794877534410bbe6869549"/>
+
+A drop-in is a file whose name [`_get_dropins()`](/speedyspec/plugins/_get_dropins/) lists (`advanced-cache.php`, `db.php`, `db-error.php`, `install.php`, `maintenance.php`, `object-cache.php`, `php-error.php`, `fatal-error-handler.php`, and on multisite `sunrise.php`, `blog-deleted.php`, `blog-inactive.php` and `blog-suspended.php`). Like WordPress it calls `_get_dropins()` first, so its `gettext` calls fire in the same order; then each file present is read with `get_plugin_data( $file, false, false )`, one with no `Name` is named after itself, and the list is sorted by file name with `strnatcasecmp()`. <Ev source="ss:crates/speedyspec-wp-plugins/src/catalog.rs#L776-L796" hash="9353c0ef41ba9bf20bf3e9bc96d6f15468a0efe00b95c182a4b15cb99aab1f3d"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/reads_native.rs#L293-L300" hash="8e47d8f961011029c8a0de69f4b80f0ad7b4e6126df91494ffaff68423a1466e"/> <Ev scenario="dropins" area="plugins"/> <Ev scenario="ms-dropins" area="plugins"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (281 steps on a single site and 62 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_dropins_lists_known_files_sorted_by_file"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+Its example runs on WordPress only: the native translates the table through `__()`, which the examples runner's runtime side has no WordPress files to answer.
+
+## Override
+
+Not overridable.

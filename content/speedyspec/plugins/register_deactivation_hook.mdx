@@ -1,0 +1,14 @@
+---
+symbol: "function:register_deactivation_hook"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since the first slice of the plugins port: the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L98-L124" hash="3f69b0b595a9e1f858a2663c71078c13ee54e5939c198d0e452cc8dcc6a2b6a2"/> It hooks the callback to `deactivate_{plugin basename}` at priority 10 with one argument, through the Hook API: the name uses [`plugin_basename()`](/speedyspec/plugins/plugin_basename/), so it fails the way that function does when `$wp_plugin_paths` is not an array. Any PHP callable is accepted, and `has_action()` finds it afterwards. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L228-L252" hash="c84ff75b423f204b524032fa0898d20bc229312cc96b76232e4116314a1cc435"/> <Ev scenario="activation-hooks" area="plugin-headers"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugin-headers` replay through the natives (113 steps on a single site, 10 on multisite, all equal, besides the one documented break), and by WordPress's own `Tests_Functions_RegisterDeactivationHook` (copied from 7.2-RC2), which passes on a single site and on multisite. <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+## Override
+
+Not overridable. The callback is yours to name and remove: hook a named function or a method of a kept object, so that `remove_action()` can take it off again.

@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpPlugins\\PluginState"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the contracts' `PluginState` port: the plugin state's reads beyond `Plugins`: `validate_requirements()`, `validate_active()`, `is_paused()` and `error()`. An unmet dependency crosses as `[ slug, name, 'not_installed'|'inactive' ]`, and an error is a `WP_Error` object (its first code, message and data).  <Ev source="ss:crates/speedyspec-wp-plugins-php/src/port_twins.rs#L74-L80" hash="38905b28ee0540ea06fa804cb30b8c4e7c4e9ec7703cff2696a9ef66ad8864f5"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/port_twins.rs#L1-L28" hash="24141c9f33a3cdbcacd2903bb44e21222add25c9ea2f73da8fbdc65de8237bdc"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpPlugins\PluginState` (the contracts' key) in the container. The default binding is the same `NativePlugins` object; `is_paused()` reads in RC2's order, as [`is_plugin_paused()`](/speedyspec/plugins/is_plugin_paused/) does, and `error()` has no error to return, so a throw from a hook inside it is dropped and it answers nothing. The natives and the admin API's routes resolve the port on every call (`ContainerPort`, a Proxy), so a binding made for the request applies, and a throw from the object reaches the caller as the port's error, or, from a port that cannot carry one, as the same object when the native returns. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/plugins_impl.rs#L282-L297" hash="5826379d5af6e2ff2c470a05e1fc32584ab5f7a774257071672e9013934befac"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L260-L277" hash="1200f54c5df1d2c525e9755995b090e306e3bc52ba74af26208628035a2edbb1"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/port_twins.rs#L156-L212" hash="50ed68395e53db961bf93b790312e3ff0918d38f77103305d8874ed4514b4077"/> <Ev test="speedyspec-wp-plugins-php::bound::main"/>

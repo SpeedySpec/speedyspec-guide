@@ -1,0 +1,24 @@
+---
+symbol: "function:resume_plugin"
+verdict: works-with-differences
+differences:
+  - summary: "A plugin path that is not UTF-8 is read lossily (read from the code, not tested)."
+---
+
+## Behaviour
+
+`resume_plugin( $plugin, $redirect = '' )` takes a plugin out of recovery mode's paused list after checking it loads. It answers `true`, or the `could_not_resume_plugin` `WP_Error` ("Could not resume the plugin."). Native since the plugin activation (speedyspec-server `#272`, the third slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as `wp-admin/includes/plugin.php` compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L161-L172" hash="4f548de7ab968fa4086fa98572d3efd06a03c27e92969d0db71e977a21ed75a3"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L44-L72" hash="66afe8dc16a27f2e37ebec4c84a5b00bcaafa9e25a4e89cde386f8f2b8695ee5"/>
+
+With a non-empty `$redirect` it points the redirect at the error screen (`plugin-resume-error_<plugin>`), loads the plugin once with its output dropped (`ob_clean()`, and the buffer stays open as in RC2), and only then deletes the paused entry; without a redirect it only deletes the entry. The path is used as given: unlike [`activate_plugin()`](/speedyspec/plugins/activate_plugin/), it is not trimmed or passed through `plugin_basename()`. The `WP_Error` is built when the paused-extension storage answers `false`, which is what it does outside recovery mode. A plugin whose code fails stops the call as it stops `activate_plugin()`, before the entry is deleted. <Ev source="ss:crates/speedyspec-wp-plugins/src/activation.rs#L375-L406" hash="5ef9890f79250bd36993ecec95de6f8e1a9b9d28ab5bf75372a2eff7582c0978"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/activation_native.rs#L134-L142" hash="a8696685fb9f041cd42120af8c540ce2fa96cd65aaa1965eed6ad24c5632569d"/> <Ev scenario="resume" area="plugins"/> <Ev scenario="resume-throws" area="plugins"/> <Ev test="speedyspec-wp-plugins::activation::resume_scrapes_first_when_redirecting"/> <Ev test="speedyspec-wp-plugins::activation::resume_reports_could_not_resume_outside_recovery_mode"/> <Ev test="speedyspec-wp-plugins::activation::resume_stops_at_a_fatal_scrape"/>
+
+## Differences
+
+- **A plugin path or redirect that is not UTF-8** is read lossily, with the replacement character for each invalid byte, before it is matched or turned into a path, so such a name can differ from what WordPress compares. Read from the code; no test covers it. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/activation_native.rs#L26-L33" hash="03d077f7787033ca9bc23d59df6f84fdf08fc4e64b6fedd0b249e21ed5085972"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (281 steps on a single site and 62 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+The example runs on WordPress only: the runtime side has no `WP_Error`, options table, recovery mode or l10n, and no example can put the site in recovery mode, so only the refusal is shown.
+
+## Override
+
+Not overridable as a function. The paused-extension storage it deletes through is a port: an object implementing [`SpeedySpec\WpPlugins\PausedPlugins`](/speedyspec/plugins/class/speedyspec.wpplugins.pausedplugins/) bound at that key replaces the default, which reads `wp_is_recovery_mode()` and `wp_paused_plugins()`. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L211-L215" hash="df4d9dd091d50eacb1cabfc61f2b200f004603694881dbf948059439b01425f6"/>

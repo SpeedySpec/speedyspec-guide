@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPlugins\\Native\\paths_has"
+verdict: new-in-speedyspec
+---
+
+Used by [`PathsGlobal`](/speedyspec/plugins/class/speedyspec.wpplugins.pathsglobal/), the object `$wp_plugin_paths` holds, to reach the Rust map; not for plugins. Read or write `$wp_plugin_paths` instead. Answers whether the map has the key (`isset( $wp_plugin_paths[ $key ] )`). <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L335-L338" hash="b99f0ca1bdbe3e5b6bc4d93d9255020357ce26a860e654c648583e29d2d88de1"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_global.php#L10-L13" hash="871767a327acac51eec8a57df75403c6113dbf5255cd7c2886db075f8d4c5407"/> <Ev scenario="paths-global" area="plugin-headers"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/>

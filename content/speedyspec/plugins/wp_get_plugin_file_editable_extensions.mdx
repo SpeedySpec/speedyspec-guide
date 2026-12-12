@@ -1,0 +1,22 @@
+---
+symbol: "function:wp_get_plugin_file_editable_extensions"
+verdict: works-with-differences
+differences:
+  - summary: "A plugin name that is not UTF-8 is read lossily, and passed so to the filter (read from the code, not tested)."
+---
+
+## Behaviour
+
+`wp_get_plugin_file_editable_extensions( $plugin )` lists the file extensions the plugin file editor lets a user edit. Native since the plugin reads (speedyspec-server `#268`, the second slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as the file compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L100-L173" hash="b6d83e2747a2cd460bb0ec6b8dfb8093942f8785a60ecf527468218071cfbf60"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L1-L9" hash="9e2319b80af4bcc69dfc3da08363807d6debd67add5d16c11f88b26e84542725"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L27-L73" hash="9a583b9a6bc4b822fe86d3ccaeb3c2db7a8fdaa928794877534410bbe6869549"/>
+
+The defaults are WordPress's 33 (`bash`, `conf`, `css` and on to `yaml` and `yml`). They go through the `editable_extensions` filter with the plugin's path as its second argument, and the answer is cast to an array. <Ev source="ss:crates/speedyspec-wp-plugins/src/catalog.rs#L831-L846" hash="4fb2968f7c4b7e702618f907925f81b9842d14c6db4da0607940d8bc341c7d1a"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/reads_native.rs#L433-L443" hash="b62276d6a8ab36abc3c3e17a9b25e49e79a2bbd6326837bb7fd4a9c372f1fb4c"/> <Ev scenario="editable-extensions" area="plugins"/>
+
+## Differences
+
+- **A plugin name that is not UTF-8** is read lossily, with the replacement character for each invalid byte, before it is matched or turned into a path, so such a name can differ from what WordPress compares. Read from the code; no test covers it. Here it is the path the filter receives.
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (281 steps on a single site and 62 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_editable_extensions_are_rc2_defaults_through_the_filter"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+## Override
+
+Not overridable.

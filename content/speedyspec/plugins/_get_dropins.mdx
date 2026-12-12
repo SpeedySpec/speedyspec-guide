@@ -1,0 +1,20 @@
+---
+symbol: "function:_get_dropins"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+`_get_dropins()` is the table of drop-ins WordPress knows: file name => `array( description, constant )`, where the constant is the one that must be true to use the file (`WP_CACHE` for `advanced-cache.php`) or `true` when the file alone is enough. Native since the plugin reads (speedyspec-server `#268`, the second slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as the file compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L100-L173" hash="b6d83e2747a2cd460bb0ec6b8dfb8093942f8785a60ecf527468218071cfbf60"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L1-L9" hash="9e2319b80af4bcc69dfc3da08363807d6debd67add5d16c11f88b26e84542725"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L27-L73" hash="9a583b9a6bc4b822fe86d3ccaeb3c2db7a8fdaa928794877534410bbe6869549"/>
+
+The domain holds the table untranslated (eight rows, and four more on multisite) and the native translates each description with `__()` in the order WordPress does, so a `gettext` callback sees the same calls. <Ev source="ss:crates/speedyspec-wp-plugins/src/catalog.rs#L920-L935" hash="b7d9d79e55b8f37e8c622a79451d5adb615d25e7ae84189cc75eaebf7dcd5160"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/reads_native.rs#L270-L286" hash="9bfc3913e8c2e97f1aa469af0f652ed761075ab2cfcdc994eeb178b4643677a3"/> <Ev scenario="dropins" area="plugins"/> <Ev scenario="ms-dropins" area="plugins"/>
+
+A throw from a `gettext` callback reaches the caller where WordPress throws it, since the native calls `__()` itself. <Ev scenario="gettext-throws" area="plugins"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (281 steps on a single site and 62 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_dropin_table_follows_rc2"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+Its example runs on WordPress only: the native calls `__()`, which the examples runner's runtime side has no WordPress files to answer.
+
+## Override
+
+Not overridable.

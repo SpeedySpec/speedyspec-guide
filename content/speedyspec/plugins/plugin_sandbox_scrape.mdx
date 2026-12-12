@@ -1,0 +1,24 @@
+---
+symbol: "function:plugin_sandbox_scrape"
+verdict: works-with-differences
+differences:
+  - summary: "A plugin path that is not UTF-8 is read lossily (read from the code, not tested)."
+---
+
+## Behaviour
+
+`plugin_sandbox_scrape( $plugin )` loads a plugin file the way activation does, to find out whether it breaks the site, and answers `null`. Native since the plugin activation (speedyspec-server `#272`, the third slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as `wp-admin/includes/plugin.php` compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L161-L172" hash="4f548de7ab968fa4086fa98572d3efd06a03c27e92969d0db71e977a21ed75a3"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L44-L72" hash="66afe8dc16a27f2e37ebec4c84a5b00bcaafa9e25a4e89cde386f8f2b8695ee5"/>
+
+It defines `WP_SANDBOX_SCRAPING` as `true` unless it is already defined (a constant stays defined for the rest of the request), registers the plugin's real path with [`wp_register_plugin_realpath()`](/speedyspec/plugins/wp_register_plugin_realpath/) (`WP_PLUGIN_DIR . '/' . $plugin`, so a symlinked plugin is found), and runs `include_once WP_PLUGIN_DIR . '/' . $plugin;` inside a function whose parameter is `$plugin`, so the plugin's top-level variables are that function's locals and `$plugin` is in its scope, as in RC2. A failure of the plugin's code (a throwable, a fatal error, an `exit`) is classified and handed back as it is for activation: the same thrown object, or PHP unwinding. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/code_adapter.rs#L132-L161" hash="00f9edf1066aa258ad5bef645e51d22692e078a40ce7b577a167445f38f3c01a"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/activation_native.rs#L144-L154" hash="5a230ba0fda8c58456dd87f511339a4b029775f6e3e594f34545489facadc33d"/> <Ev scenario="sandbox-scrape" area="plugins"/> <Ev scenario="sandbox-scrape-defined" area="plugins"/>
+
+## Differences
+
+- **A plugin path that is not UTF-8** is read lossily, with the replacement character for each invalid byte, before it is turned into a path, so such a name can differ from what WordPress compares. Read from the code; no test covers it. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/activation_native.rs#L26-L33" hash="03d077f7787033ca9bc23d59df6f84fdf08fc4e64b6fedd0b249e21ed5085972"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (the `sandbox-scrape` and `sandbox-scrape-defined` scenarios: the constant, `include_once`, the symlink and `$wp_plugin_paths`, a thrown `Error`, a constant that is already defined). WordPress's own three tests of it (`Tests_Admin_Includes_Plugin_PluginSandboxScrape`) cannot run inside the embedded PHP: each runs in a process of its own because `WP_SANDBOX_SCRAPING` cannot be undefined and a plugin cannot be unloaded, and that process is a plain PHP with none of the native areas. They are marked `@group documented-break` and listed in `breaks.json`, and the two scenarios record the same cases from 7.2-RC2. <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+The example runs on both sides: it names the plugin folders when nothing has, and removes the file it writes.
+
+## Override
+
+Not overridable as a function. What it runs plugin code through is replaceable: an object implementing [`SpeedySpec\WpPlugins\PluginCode`](/speedyspec/plugins/class/speedyspec.wpplugins.plugincode/) bound at that key replaces the default gateway for the request, and after a kept throw the proxy no longer lets `start_capture()`, `scrape()` or `fire()` reach it (so no plugin code runs), while `finish_capture()` and `discard_capture()` still do, so the output buffer is closed. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/container_port.rs#L62-L96" hash="d7103b43172f12fa8400b5432eab13dd466d64fd161520386a23ea82b54f50dd"/> <Ev test="speedyspec-wp-plugins-php::bound::main"/>

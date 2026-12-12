@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpPlugins\\PluginCode"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the contracts' `PluginCode` port: the gateway through which plugin PHP runs: `start_capture()`, `finish_capture()`, `discard_capture()`, `scrape( $file )` and `fire( $hook, $args )`. The activation natives and the admin API's resume run every plugin's code through it, and nothing else does.  <Ev source="ss:crates/speedyspec-wp-plugins-php/src/port_twins.rs#L82-L89" hash="a23e597c6bf77e60dd484db6e029f200d776a7aa9035ccc23c5254e478005c80"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/port_twins.rs#L1-L28" hash="24141c9f33a3cdbcacd2903bb44e21222add25c9ea2f73da8fbdc65de8237bdc"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpPlugins\PluginCode` (the contracts' key) in the container. The default binding is `PhpPluginCode`, over PHP's output buffers, `define()`, `wp_register_plugin_realpath()`, `include_once` and `do_action()`, as [`plugin_sandbox_scrape()`](/speedyspec/plugins/plugin_sandbox_scrape/) describes. A gateway you bind is held to the same rule: once a callback threw before the plugin's code (a `wp_redirect` filter), no plugin code runs, so `start_capture()`, `scrape()` and `fire()` are not called and nothing is written (`finish_capture()` and `discard_capture()` still are, so the buffer is closed). A throw from its `scrape()` or `fire()` is the code's failure, which the natives hand back as the same thrown object. The natives and the admin API's routes resolve the port on every call (`ContainerPort`, a Proxy), so a binding made for the request applies, and a throw from the object reaches the caller as the port's error, or, from a port that cannot carry one, as the same object when the native returns. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/container_port.rs#L62-L96" hash="d7103b43172f12fa8400b5432eab13dd466d64fd161520386a23ea82b54f50dd"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/code_adapter.rs#L107-L171" hash="c80f93ea6afd41a067b31bf73e059ec70f1130ad4384d259453dd67a1a9af493"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/port_twins.rs#L156-L212" hash="50ed68395e53db961bf93b790312e3ff0918d38f77103305d8874ed4514b4077"/> <Ev test="speedyspec-wp-plugins-php::bound::main"/> <Ev test="speedyspec-wp-plugins-php::guard::main"/>

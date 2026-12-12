@@ -1,0 +1,25 @@
+---
+symbol: "function:validate_active_plugins"
+verdict: works-with-differences
+differences:
+  - summary: "A live object in the option throws Error (read from the code, not tested)."
+---
+
+## Behaviour
+
+`validate_active_plugins()` deactivates the active plugins whose files are gone or invalid and answers each one's `WP_Error` under its plugin path. Native since the plugin activation (speedyspec-server `#272`, the third slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as `wp-admin/includes/plugin.php` compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L161-L172" hash="4f548de7ab968fa4086fa98572d3efd06a03c27e92969d0db71e977a21ed75a3"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L44-L72" hash="66afe8dc16a27f2e37ebec4c84a5b00bcaafa9e25a4e89cde386f8f2b8695ee5"/>
+
+It validates every plugin in the site list (and on a multisite, for a user who can manage network plugins, the network map's keys too) with `validate_plugin()`. Each refusal is built as a `WP_Error` where WordPress builds it and tested with `is_wp_error()` before the plugin is deactivated silently, so `wp_error_added` and `is_wp_error_instance` fire there and no deactivation action does. An `active_plugins` option that is not an array is reset to `array()` first. The keys are the plugin paths as PHP keys them, so a numeric path is an integer key, and a later error for the same path replaces the earlier one. <Ev source="ss:crates/speedyspec-wp-plugins/src/state.rs#L592-L651" hash="310cd55e518a80efc76d37b111023b5d5226af3aec8ea4f819ad27305d6af7d4"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/activation_native.rs#L114-L132" hash="268223507f9a4d7447d56585eedf630200b5be5e7913945e1a7e9cb64ac3a8f4"/> <Ev scenario="validate-active" area="plugins"/> <Ev scenario="ms-validate-active" area="plugins"/> <Ev test="speedyspec-wp-plugins::activation::validate_active_deactivates_silently_through_deactivate"/>
+
+## Differences
+
+- **An option that holds a live PHP object** (`active_plugins`, `active_sitewide_plugins`) cannot be read by Rust: the native throws PHP's `Error` ("holds a value Rust can't read") where WordPress reads the object as PHP does. Read from the code; no test covers it.
+- **A gettext, `esc_url()` or `wptexturize()` callback that throws** while the plugins are validated is kept and rethrown when the call ends (the translation and escaping ports return plain text, so a throw cannot travel back through them), so the caller sees the exception WordPress throws, but hooks WordPress never reaches after the throw may still run. The plugin's own code does not: once a throw is kept, the gateway the plugin runs through opens no buffer, includes nothing and fires nothing. The recorded break is on [`_get_plugin_data_markup_translate()`](/speedyspec/plugins/_get_plugin_data_markup_translate/) (`gettext-throws`); that validation reaches it from this function is read from the code, and no recorded scenario covers it here. <Ev break="gettext-throws" step="1" area="plugins"/> <Ev scenario="act-redirect-throws" area="plugins"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/container_port.rs#L62-L96" hash="d7103b43172f12fa8400b5432eab13dd466d64fd161520386a23ea82b54f50dd"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (281 steps on a single site and 62 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+The example runs on WordPress only: building the errors needs `WP_Error` and translation, and the runtime side has no `WP_Error`, options table, recovery mode or l10n.
+
+## Override
+
+Not overridable.

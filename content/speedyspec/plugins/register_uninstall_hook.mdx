@@ -1,0 +1,16 @@
+---
+symbol: "function:register_uninstall_hook"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since the first slice of the plugins port: the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L98-L124" hash="3f69b0b595a9e1f858a2663c71078c13ee54e5939c198d0e452cc8dcc6a2b6a2"/> It stores the callback under the plugin's basename in the `uninstall_plugins` option, through the options API, and writes the option only when the stored callback is not identical (`===`), so registering the same callback again writes nothing. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L281-L323" hash="7179693a68269fb8cdd6697782bd0e80e048d92036d28492488520d414d5916f"/> <Ev scenario="uninstall-hooks" area="plugin-headers"/> <Ev scenario="uninstall-seeded" area="plugin-headers"/> <Ev scenario="uninstall-multisite" area="plugin-headers"/>
+
+An array whose first element is an object (`array( $object, 'method' )`) is refused with `_doing_it_wrong()`, since it cannot be stored: the option is untouched. Anything else is stored, as in WordPress 7.2-RC2, even a closure, and then `update_option()` throws "Serialization of 'Closure' is not allowed", which reaches the caller. Pass a function name or a static method (`array( 'My_Plugin', 'uninstall' )`). <Ev scenario="uninstall-closure" area="plugin-headers"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugin-headers` replay through the natives (113 steps on a single site, 10 on multisite, all equal, besides the one documented break), and by WordPress's own `Tests_Functions_RegisterUninstallHook` (copied from 7.2-RC2), which passes on a single site and on multisite. <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+## Override
+
+Not overridable.

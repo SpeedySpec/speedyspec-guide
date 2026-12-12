@@ -1,0 +1,27 @@
+---
+symbol: "function:plugin_basename"
+verdict: works-with-differences
+differences:
+  - summary: "A path that is not UTF-8 is read lossily, and the map is sorted by bytes where PHP's arsort() compares numeric strings as numbers (only a hand-assigned map can differ). Neither is recorded in the server or covered by a test."
+---
+
+## Behaviour
+
+Native since the first slice of the plugins port: the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L98-L124" hash="3f69b0b595a9e1f858a2663c71078c13ee54e5939c198d0e452cc8dcc6a2b6a2"/> The rules are `PluginPaths::basename()` in `speedyspec-wp-plugins`; the native function reads `$wp_plugin_paths` and the two folder constants and calls them. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L123-L159" hash="453893f7d8e974c07b737d6239319271c95e9e93eb7c031591acb343c62c4762"/> <Ev source="ss:crates/speedyspec-wp-plugins/src/paths.rs#L123-L138" hash="261d23264342a20602d786bc0ff229372d035ee17c6a4a31292e559c15d823b1"/>
+
+It normalizes the path as `wp_normalize_path()` does, sorts the registered real paths by value in descending order (in place, so the order persists, as `arsort()` leaves it), maps a path under a registered real path back to its symlinked folder, then strips the `WP_PLUGIN_DIR` or `WPMU_PLUGIN_DIR` prefix and the surrounding slashes. A path under neither folder keeps its path, minus the leading slash. The folders are the constants, read on every call as WordPress reads them, so a site may define its own; an undefined one is PHP's own `Error`. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L103-L121" hash="b46e8475c774d0b43c227bb126f8c6effe612bbbdaf086887b1394f74fed813a"/> <Ev scenario="basename" area="plugin-headers"/> <Ev scenario="basename-symlinks" area="plugin-headers"/>
+
+`$wp_plugin_paths` must be an array, as `arsort()` needs: a plain array that `wp-settings.php` or a test assigned is taken in as the map and replaced by the [`PathsGlobal`](/speedyspec/plugins/class/speedyspec.wpplugins.pathsglobal/) object, and `null` or a scalar is `arsort()`'s `TypeError`. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L59-L101" hash="b3d9eff2d30a3a72ce44eb0becc888a42f6e4aa14897ddd43b0896473504db63"/> <Ev scenario="paths-global" area="plugin-headers"/> <Ev scenario="paths-multisite" area="plugin-headers"/>
+
+## Differences
+
+- **Paths that are not UTF-8** are read lossily, so a file name with invalid bytes is matched with the replacement character. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L54-L57" hash="146869c251c43d879b6eacd87a737ba374331673a0eccf026b40e1f1a3ec0a7a"/>
+- **The sort** compares the real paths as bytes, where PHP's `arsort()` compares two numeric strings as numbers; the two differ only for real paths that are both numeric, which a map assigned by hand can hold (a real path starts with `/` or a drive letter). <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L146-L149" hash="fdc259614eb0cf246e818943e220357ce6aa78bdc922a8e3f50a716a8925f68d"/>
+
+Both were read from the code: speedyspec-server records neither, and no test exercises them.
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugin-headers` replay through the natives (113 steps on a single site, 10 on multisite, all equal, besides the one documented break), and the rules' own unit tests, and by WordPress's own `Tests_Functions_PluginBasename` (copied from 7.2-RC2), which passes on a single site and on multisite. <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/> <Ev test="speedyspec-wp-plugins::paths::basename_strips_plugin_dir"/> <Ev test="speedyspec-wp-plugins::paths::symlinked_plugin_maps_back"/> <Ev test="speedyspec-wp-plugins::paths::basename_sorts_the_map_in_place"/>
+
+## Override
+
+Not overridable.

@@ -51,8 +51,34 @@ foreach ([
     defined($guide_name) || define($guide_name, $guide_value);
 }
 $GLOBALS['wp_plugin_paths'] = [];
+$GLOBALS['shortcode_tags'] = [];
 $_SERVER['REQUEST_URI'] = '/';
 
+// l10n.php is not loaded (see basic-setup.php): a plugin's text domain is taken as loaded, and its text comes back as written.
+if (!function_exists('translate'))
+{
+    function translate($text, $domain = 'default')
+    {
+        return $text;
+    }
+
+    function translate_with_gettext_context($text, $context, $domain = 'default')
+    {
+        return $text;
+    }
+
+    function is_textdomain_loaded($domain)
+    {
+        return true;
+    }
+
+    function load_plugin_textdomain($domain, $deprecated = false, $plugin_rel_path = false)
+    {
+        return false;
+    }
+}
+// file.php calls __() as it loads, so it comes after the translation functions above, not in the seam's file list.
+require_once ABSPATH . 'wp-admin/includes/file.php';
 guide_cached_options([
     'siteurl' => 'http://example.org',
     'home' => 'http://example.org',

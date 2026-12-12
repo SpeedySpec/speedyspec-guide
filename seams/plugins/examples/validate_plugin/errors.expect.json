@@ -1,0 +1,8 @@
+{
+ "sides": [
+  "wordpress"
+ ],
+ "output": "",
+ "return": "array (\n  0 => 'plugin_invalid',\n  1 => 'plugin_not_found',\n  2 => 'no_plugin_header',\n)",
+ "error": null
+}

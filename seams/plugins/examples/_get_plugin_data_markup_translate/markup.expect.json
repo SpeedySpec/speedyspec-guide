@@ -1,0 +1,8 @@
+{
+ "sides": [
+  "wordpress"
+ ],
+ "output": "",
+ "return": "array (\n  0 => '<a href=\"https://example.org/markup\">Guide <em>Markup</em>x()</a>',\n  1 => 'Guide <em>Markup</em>x()',\n  2 => 'A demo. <cite>By Ann.</cite>',\n)",
+ "error": null
+}

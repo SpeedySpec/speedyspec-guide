@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPlugins\\Native\\paths_unset"
+verdict: new-in-speedyspec
+---
+
+Used by [`PathsGlobal`](/speedyspec/plugins/class/speedyspec.wpplugins.pathsglobal/), the object `$wp_plugin_paths` holds, to reach the Rust map; not for plugins. Read or write `$wp_plugin_paths` instead. Removes the key from the map (`unset( $wp_plugin_paths[ $key ] )`). <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L375-L381" hash="06e76fe1443ba83635f13731cd94c38e7dadaadce54a40367afb747b31072f13"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_global.php#L25-L28" hash="84648c45dca10778170efbb00376e379ee1335c427c76cfc2db413f648f4d5ea"/> <Ev scenario="paths-global" area="plugin-headers"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/>
