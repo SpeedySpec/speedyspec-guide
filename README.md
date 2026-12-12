@@ -969,3 +969,37 @@ the squash merge when the server PR lands (the citations then move, as they did 
   the server's workspace, which `runner:check` (speedyspec crates only) does not compare.
 - **Re-pinning** from `dbc837a7` re-pointed 66 citations that only moved and re-read 7 whose text changed
   (`worker.rs`'s port chain, `database.rs`'s `boot_database`), all about the runtime's wiring.
+
+## Plugin reads, native (2026-12-12)
+
+speedyspec-server `ebd545d1` (branch `feat/wp-plugins-reads`, PR #268, second slice of the admin plugins port, based on the
+headers slice and not merged yet) makes 18 more functions native in `speedyspec-wp-plugins-php`: the 17 reads of
+`wp-admin/includes/plugin.php` (`get_plugin_data()`, `_get_plugin_data_markup_translate()`, `get_plugin_files()`,
+`get_plugins()`, `get_mu_plugins()`, `_sort_uname_callback()`, `get_dropins()`, `_get_dropins()`, `is_plugin_active()`,
+`is_plugin_inactive()`, `is_plugin_active_for_network()`, `is_network_only_plugin()`, `validate_plugin()`,
+`validate_plugin_requirements()`, `is_plugin_paused()`, `wp_get_plugin_error()` and `wp_clean_plugins_cache()`) and
+`wp-admin/includes/file.php`'s `wp_get_plugin_file_editable_extensions()`. The server is pinned at that commit. It needs
+speedyspec-platform's unpublished `speedyspec-wp-plugins-contracts` 0.2 (platform PR #89), so the runner builds only with
+the server's `platform.local.toml` patch (a `--config` of it) until that is published, and the guide's CI cannot build it
+before then; re-pin to the squash merge when the PR lands.
+
+- **Seams:** the plugins seam lists the 18 functions in `symbols` (their files belong to the Admin and App upgrader seams)
+  and in `ported_symbols`, and says so in its comment. The WordPress pages and examples moved with them from
+  `content/wordpress/admin` and `app-upgrader` (and `seams/admin/examples`, `seams/app-upgrader/examples`) to the plugins
+  seam. The guide topic on the admin embeds the plugins seam's `is_plugin_active` example.
+- **Pages:** 18 SpeedySpec pages in `content/speedyspec/plugins`, and the seam page's section "The native reads". Verdicts:
+  `get_dropins()`, `_get_dropins()` and `wp_clean_plugins_cache()` work as WordPress; the others work with differences. The
+  one break recorded in `compat/plugins/breaks.json` (`gettext-throws` step 1: a throw from a `gettext` callback is
+  rethrown when the call ends, with the hooks WordPress never reaches still firing) is on the pages of the functions that
+  translate, escape or texturize; the other differences are read from the code and not tested (non-UTF-8 names read lossily,
+  a live PHP object in an option, a cache entry or the paused list, the message formatter's specifiers, a non-array
+  argument to `_sort_uname_callback()`).
+- **Examples:** 21, in the plugins seam. Fourteen run on both sides; the seven that translate run on WordPress only, since
+  the runner's runtime side loads none of WordPress's files and the native `__()` has none to call. They name
+  `WP_PLUGIN_DIR`, `WPMU_PLUGIN_DIR` and `WP_CONTENT_DIR` when nothing has, define `is_multisite()` when nothing has,
+  answer `active_plugins` through `pre_option_active_plugins` (a worker's examples have no options table), and remove every
+  file they write. The plugins seam's setup now also loads `wp-admin/includes/file.php`, supplies the translation stubs
+  `translate()`, `translate_with_gettext_context()`, `is_textdomain_loaded()` and `load_plugin_textdomain()`, and `$shortcode_tags`
+  (for `wptexturize()`), all after `basic-setup.php`.
+- **Re-pinning** from `0b6b482f` re-pointed the 11 `lib.rs` citations of the headers pages (the natives table grew from 8
+  entries to 26 and `request_start` gained a reset).

@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => 'Guide Header',\n  1 => '1.2',\n  2 => 'Ann',\n  3 => '7.4',\n  4 => true,\n  5 => 'Guide Header',\n)",
+ "error": null
+}

@@ -1,0 +1,25 @@
+---
+symbol: "function:is_network_only_plugin"
+verdict: works-with-differences
+differences:
+  - summary: "A throw from a translation, escaping or texturizing hook is rethrown when the read ends, not where WordPress throws it (the recorded break reaches it through get_plugin_data()); a plugin name that is not UTF-8 is read lossily (read from the code, not tested)."
+---
+
+## Behaviour
+
+`is_network_only_plugin( $plugin )` is true when the plugin's header says `Network: true`, so it can only be activated across a network. Native since the plugin reads (speedyspec-server `#268`, the second slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as the file compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L74-L137" hash="3f3132f884e4b25f900714a37ae6966f72c1492565b939b4fae9eea1a9eaf956"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L1-L9" hash="9e2319b80af4bcc69dfc3da08363807d6debd67add5d16c11f88b26e84542725"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L27-L67" hash="350b8e6997e423752f3c75acf972df14c81fed795aacbb2ad5aebd999b376eb0"/>
+
+It takes `plugin_basename( trim( $plugin ) )`, reads the plugin with [`get_plugin_data()`](/speedyspec/plugins/get_plugin_data/) (markup and translation on, as its defaults are, so its hooks fire) and answers whether `Network` is the boolean true. <Ev source="ss:crates/speedyspec-wp-plugins/src/state.rs#L386-L397" hash="6c38a9f491e5925027b1d74a7359e70a77ad3a172751648371648e54d10e022b"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/reads_native.rs#L326-L329" hash="a8b210eb619b5a486ddfeac7624428fa49de9242fff735234e5a6248219a9cf0"/> <Ev scenario="network-only" area="plugins"/>
+
+## Differences
+
+- **A throw from a translation, escaping or texturizing hook** reaches the caller as WordPress throws it, but later. `gettext`, `esc_url`, `wptexturize` and the list separator are asked through a port that cannot carry a PHP throw, so the area keeps the first throw, finishes the read with the untranslated or unescaped text, and rethrows the original exception when the native returns. A callback WordPress never reaches after the throw can still run (the `gettext` of the fields after the one that threw, `esc_url`, `wptexturize`). <Ev break="gettext-throws" step="1" area="plugins"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/adapters.rs#L1-L28" hash="1ebb67047235da96d06750761d0da96fe3f9ec54d913e0b0dc4062562ffee3d6"/> It applies here through `get_plugin_data()`, which this reads with translation on; only the recorded scenario's call is tested.
+- **A plugin name that is not UTF-8** is read lossily, with the replacement character for each invalid byte, before it is matched or turned into a path, so such a name can differ from what WordPress compares. Read from the code; no test covers it.
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (142 steps on a single site and 28 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 17 tests on a single site and on multisite; its menu tests and four activation tests are left out). <Ev test="speedyspec-wp-plugins::state::is_network_only_reads_the_network_header"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+Its example runs on WordPress only: reading with translation on needs the translation functions, which the examples runner's runtime side has no WordPress files to answer.
+
+## Override
+
+Not overridable.

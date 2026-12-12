@@ -1,0 +1,22 @@
+---
+symbol: "function:_sort_uname_callback"
+verdict: works-with-differences
+differences:
+  - summary: "An argument that is not an array reads as an empty name, with none of PHP's warning or error (read from the code, not tested)."
+---
+
+## Behaviour
+
+`_sort_uname_callback( $a, $b )` is `strnatcasecmp( $a['Name'], $b['Name'] )`, the comparison `uasort()` uses to order plugins. Native since the plugin reads (speedyspec-server `#268`, the second slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as the file compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L74-L137" hash="3f3132f884e4b25f900714a37ae6966f72c1492565b939b4fae9eea1a9eaf956"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L1-L9" hash="9e2319b80af4bcc69dfc3da08363807d6debd67add5d16c11f88b26e84542725"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L27-L67" hash="350b8e6997e423752f3c75acf972df14c81fed795aacbb2ad5aebd999b376eb0"/>
+
+`strnatcasecmp()` is a line-for-line port of PHP 8.5's natural-order comparison: leading zeros are skipped once, whitespace is skipped, runs of digits compare as numbers and other bytes compare in ASCII upper case, so `plugin 9` sorts before `Plugin 10` and `a` equals `A`. A name that is missing compares as an empty string. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/reads_native.rs#L246-L263" hash="56cee840cde81fad68f7e558b9fb451875f13a31a32eb71deeca4d13585c8480"/> <Ev source="ss:crates/speedyspec-wp-plugins/src/sort.rs#L5-L12" hash="a507476cc88f2967d351798d85651f6c53cb03ad564501480f810efd6d1da410"/> <Ev scenario="sort-uname" area="plugins"/>
+
+## Differences
+
+- **An argument that is not an array** is read as an empty name. WordPress reads `$a['Name']` on it, which warns or throws according to its type; the native does neither. Read from the code; no test covers it.
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (142 steps on a single site and 28 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 17 tests on a single site and on multisite; its menu tests and four activation tests are left out), and 20 pairs the build's PHP 8.5 binary compared, pinned in the unit tests. <Ev test="speedyspec-wp-plugins::catalog::catalog_strnatcasecmp_matches_php"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+## Override
+
+Not overridable.

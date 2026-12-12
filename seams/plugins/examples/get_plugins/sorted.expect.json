@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  'guide-alpha/alpha.php' => 'alpha',\n  'guide-gamma/gamma.php' => 'Beta 2',\n  'guide-beta/beta.php' => 'Beta 10',\n  'guide-zeta/zeta.php' => 'Zeta',\n)",
+ "error": null
+}

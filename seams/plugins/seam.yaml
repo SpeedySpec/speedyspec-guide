@@ -1,15 +1,17 @@
 name: "Plugins"
 job: "Locates plugin files and URLs, records activation, deactivation and uninstall callbacks, and tracks plugin dependencies and paused extensions."
 ported: false
-# The plugin headers and paths are native (the first slice of the plugins port, after the taxonomy registry):
+# The plugin headers, paths and reads are native (the first two slices of the plugins port, after the taxonomy registry):
 # plugin.php's plugin_basename(), wp_register_plugin_realpath(), plugin_dir_path() and register_activation_hook(),
 # register_deactivation_hook() and register_uninstall_hook(), and functions.php's get_file_data() and
 # _cleanup_header_comment() (the Support seam), declared by speedyspec-wp-plugins-php over the Rust path rules in
-# speedyspec-wp-plugins and the header scan in speedyspec-wp-file-header. $wp_plugin_paths is a Rust map PHP sees through
-# SpeedySpec\WpPlugins\PathsGlobal. The rest of the seam (plugin_dir_url(), the dependencies and the paused extensions)
-# is still WordPress's PHP, so the seam is not ported. speedyspec-platform's speedyspec-wp-plugins-contracts (admin API
-# phase 9) puts the plugin API behind a port the admin's extension routes call; nothing in speedyspec-server implements
-# it yet.
+# speedyspec-wp-plugins and the header scan in speedyspec-wp-file-header; and the 17 reads of wp-admin/includes/plugin.php
+# (get_plugin_data() to wp_clean_plugins_cache()) with file.php's wp_get_plugin_file_editable_extensions(), over the
+# plugin catalog and state in speedyspec-wp-plugins. They are in this seam, not the Admin or App upgrader seam that hold
+# their files. $wp_plugin_paths is a Rust map PHP sees through SpeedySpec\WpPlugins\PathsGlobal. The rest of the seam
+# (plugin_dir_url(), activation, deactivation and deletion, the dependencies and the paused extensions) is still
+# WordPress's PHP, so the seam is not ported. speedyspec-platform's speedyspec-wp-plugins-contracts (admin API phase 9)
+# puts the plugin API behind a port the admin's extension routes call; nothing in speedyspec-server implements it yet.
 crates: [speedyspec-wp-plugins-contracts, speedyspec-wp-plugins, speedyspec-wp-plugins-php, speedyspec-wp-file-header]
 files:
   - 'wp-includes/default-filters.php'
@@ -52,6 +54,25 @@ symbols:
   - "function:register_uninstall_hook"
   - "function:wp_register_plugin_realpath"
   - "global:wp_plugin_paths"
+# The admin plugin reads (wp-admin/includes/plugin.php and file.php, other seams' files).
+  - "function:get_plugin_data"
+  - "function:_get_plugin_data_markup_translate"
+  - "function:get_plugin_files"
+  - "function:get_plugins"
+  - "function:get_mu_plugins"
+  - "function:_sort_uname_callback"
+  - "function:get_dropins"
+  - "function:_get_dropins"
+  - "function:is_plugin_active"
+  - "function:is_plugin_inactive"
+  - "function:is_plugin_active_for_network"
+  - "function:is_network_only_plugin"
+  - "function:validate_plugin"
+  - "function:validate_plugin_requirements"
+  - "function:is_plugin_paused"
+  - "function:wp_get_plugin_error"
+  - "function:wp_clean_plugins_cache"
+  - "function:wp_get_plugin_file_editable_extensions"
 # The natives behind $wp_plugin_paths, the PHP object and function that install it, and the object's methods.
   - "function:SpeedySpec\\WpPlugins\\Native\\paths_has"
   - "function:SpeedySpec\\WpPlugins\\Native\\paths_get"
@@ -74,3 +95,21 @@ ported_symbols:
   - "function:register_deactivation_hook"
   - "function:register_uninstall_hook"
   - "function:wp_register_plugin_realpath"
+  - "function:get_plugin_data"
+  - "function:_get_plugin_data_markup_translate"
+  - "function:get_plugin_files"
+  - "function:get_plugins"
+  - "function:get_mu_plugins"
+  - "function:_sort_uname_callback"
+  - "function:get_dropins"
+  - "function:_get_dropins"
+  - "function:is_plugin_active"
+  - "function:is_plugin_inactive"
+  - "function:is_plugin_active_for_network"
+  - "function:is_network_only_plugin"
+  - "function:validate_plugin"
+  - "function:validate_plugin_requirements"
+  - "function:is_plugin_paused"
+  - "function:wp_get_plugin_error"
+  - "function:wp_clean_plugins_cache"
+  - "function:wp_get_plugin_file_editable_extensions"

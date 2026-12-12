@@ -1,0 +1,29 @@
+---
+symbol: "function:get_plugin_data"
+verdict: works-with-differences
+differences:
+  - summary: "A throw from a translation, escaping or texturizing hook is rethrown when the read ends, not where WordPress throws it (a recorded break); a plugin name that is not UTF-8 is read lossily (read from the code, not tested)."
+---
+
+## Behaviour
+
+`get_plugin_data( $plugin_file, $markup = true, $translate = true )` reads a plugin's header from its main file. Native since the plugin reads (speedyspec-server `#268`, the second slice of the plugins port): the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database, and a worker drops WordPress's own declaration as the file compiles. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L74-L137" hash="3f3132f884e4b25f900714a37ae6966f72c1492565b939b4fae9eea1a9eaf956"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L1-L9" hash="9e2319b80af4bcc69dfc3da08363807d6debd67add5d16c11f88b26e84542725"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/release.rs#L27-L67" hash="350b8e6997e423752f3c75acf972df14c81fed795aacbb2ad5aebd999b376eb0"/>
+
+It scans the first 8 KB of the file for the fourteen headers WordPress names (`Plugin Name` to `Requires Plugins`, and the deprecated `Site Wide Only`), plus any the `extra_plugin_headers` filter adds, which come first in the array. `Network` becomes a boolean (`'true' === strtolower()`), `Site Wide Only` is used when `Network` is not set and raises `_deprecated_argument()`, and `TextDomain` falls back to the plugin's folder name unless that is `.` or holds a `/`. `Title` and `AuthorName` are the name and the author. With `$markup` or `$translate` the array then goes through [`_get_plugin_data_markup_translate()`](/speedyspec/plugins/_get_plugin_data_markup_translate/). Header values stay bytes, so a value that is not UTF-8 stays as the file has it. <Ev source="ss:crates/speedyspec-wp-plugins/src/catalog.rs#L619-L689" hash="521b01363460578a6014f2f137f0186211fed10fd51d7129ae514efbfc46c5f7"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/reads_native.rs#L173-L183" hash="366d5de47bfd275fd3696695a18bbf5e8524ab57d2ae12606186ff42af581e6a"/> <Ev scenario="plugin-data" area="plugins"/> <Ev scenario="plugin-data-marked-translations" area="plugins"/> <Ev scenario="plugin-data-sitewide" area="plugins"/> <Ev scenario="get-plugins-extra-headers" area="plugins"/>
+
+An `extra_plugin_headers` filter that answers something other than an array fails with PHP's own `TypeError`, as `array_combine()` does in WordPress. <Ev test="speedyspec-wp-plugins::catalog::catalog_extra_headers_that_are_not_an_array_throw_a_type_error"/>
+
+The natives call WordPress's own PHP for what is not ported yet (`is_multisite()`, `current_user_can()`, `__()` and its kin, `esc_url()`, `wptexturize()`, `wp_kses()`, `admin_url()`), so a plugin's filter or a replaced function answers as in WordPress.
+
+## Differences
+
+- **A throw from a translation, escaping or texturizing hook** reaches the caller as WordPress throws it, but later. `gettext`, `esc_url`, `wptexturize` and the list separator are asked through a port that cannot carry a PHP throw, so the area keeps the first throw, finishes the read with the untranslated or unescaped text, and rethrows the original exception when the native returns. A callback WordPress never reaches after the throw can still run (the `gettext` of the fields after the one that threw, `esc_url`, `wptexturize`). <Ev break="gettext-throws" step="1" area="plugins"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/adapters.rs#L1-L28" hash="1ebb67047235da96d06750761d0da96fe3f9ec54d913e0b0dc4062562ffee3d6"/>
+- **A plugin name that is not UTF-8** is read lossily, with the replacement character for each invalid byte, before it is matched or turned into a path, so such a name can differ from what WordPress compares. Read from the code; no test covers it.
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (142 steps on a single site and 28 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 17 tests on a single site and on multisite; its menu tests and four activation tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_header_array_has_rc2_keys_in_order"/> <Ev test="speedyspec-wp-plugins::catalog::catalog_data_reads_every_header"/> <Ev test="speedyspec-wp-plugins::catalog::catalog_site_wide_only_is_deprecated_for_network"/> <Ev test="speedyspec-wp-plugins::catalog::catalog_extra_plugin_headers_come_first"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+
+The [header example](/speedyspec/plugins/get_plugin_data/) runs on both sides; the markup one runs on WordPress only, since the examples runner's runtime side loads none of WordPress's files and so has no translation functions for the native to call.
+
+## Override
+
+Not overridable.
