@@ -30,7 +30,7 @@ memory_limit = "256MiB"
 members = { workers = { min = 0, max = 2 }, max_pools = 32, idle_timeout = "5m" }
 ```
 
-The server starts one front per app and release, when it prepares the release, with the spec on standard input. The front's sockets are in the release's private socket directory. The server keeps everything before the FastCGI exchange (the script, static files, `PATH_INFO` and the gate's hook) and sends each request to the front on a connection of its own. With `front = false`, an admin API app's member routes answer 404 with `members` unavailable.
+The server starts one front per app and release, when it prepares the release, with the spec on standard input. The front's sockets are in the release's private socket directory. The server keeps everything before the FastCGI exchange (the script, static files, `PATH_INFO` and the gate's hook) and sends each request to the front on a connection of its own. With `front = false`, an admin API app's member routes answer 404 with `members` unavailable. Behind the front, a hub without a database answers them 501 `ss_admin_unavailable` with `area: members`, as every members route does then (see [the members routes](/speedyspec/architecture/admin/#the-members-routes)).
 
 **Set the sizing in the server's config.** The server writes the front's settings into its environment from `app.<id>.php`, and replaces an app's own `env` value for any of them:
 
@@ -52,7 +52,7 @@ A `members` key left out keeps the front's default (below). `members` refuses un
 
 **Worker reports pass through.** The front reads each hub worker's report after its request, recycles the worker past `memory_limit` or with a poisoned engine, and passes the report on, so the server's cron scheduler still hears `next_cron`. A member's report stays in the front, because its `next_cron` is the member's.
 
-**Retiring a release drains its front.** After the server's drain grace (1 second), the front gets SIGTERM. It stops accepting, finishes its open requests, stops its workers and exits. If it is still running after the longer of the request and internal timeouts, plus 5 seconds, it is killed. The events are `php_front_started` and `php_front_drained` from the server, and the front's own lines, such as `php_front_draining` and `php_front_worker_recycled`.
+**Retiring a release drains its front.** After the server's drain grace (1 second), the front gets SIGTERM. It stops accepting, finishes its open requests, stops its workers and exits. If it is still running after the longer of the request and internal timeouts, plus 5 seconds, it is killed. The server logs `php_front_started` and `php_front_drained`; the front logs its own lines, such as `php_front_draining`, `php_front_worker_recycled`, and its own `php_front_drained` once its workers are stopped.
 
 ## Run the front yourself
 
@@ -103,8 +103,8 @@ All of them come from the spec's `env`. An unset one takes its default.
 | `SPEEDYSPEC_FRONT_MAX_MEMBER_POOLS` | 32 | The most member pools running at once. A new pool stops the least recently used idle one first. With none idle, the request answers 503 `ss_admin_member_unreachable`. `0` turns members off: every member route answers 503, and the hub works as before. |
 | `SPEEDYSPEC_FRONT_IDLE_SECS` | 300 | How long an unused member pool runs. |
 | `SPEEDYSPEC_FRONT_TIMEOUT_SECS` | 60 | The longest a request may take, waiting for a worker included. |
-| `SPEEDYSPEC_FRONT_MAX_REQUESTS` | 1000 | The requests a worker serves before it is replaced, in every pool. |
-| `SPEEDYSPEC_FRONT_MEMORY_LIMIT` | none | A worker whose report names more peak memory than this, in bytes, is replaced after its request. |
+| `SPEEDYSPEC_FRONT_MAX_REQUESTS` | 1000 | The requests a worker serves before it is replaced, in every pool. At least 1. |
+| `SPEEDYSPEC_FRONT_MEMORY_LIMIT` | none | A worker whose report names more peak memory than this, in bytes, is replaced after its request. At least 1. |
 | `SPEEDYSPEC_FRONT_INTERNAL_LISTEN` | unset | `unix:/absolute/path` of a second socket for speedyspec-server's own calls, with reserved hub workers per lane. Only the server sets it; leave it unset under Nginx or Apache, and no lane worker runs. TCP is refused. |
 | `SPEEDYSPEC_FRONT_INTERNAL_TIMEOUT_SECS` | the request timeout | The longest one of the server's calls on the internal socket may take, never less than the request timeout. A draining front waits this long for them. |
 | `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` | 32 MiB | The largest body of one member request. A longer body answers 413 `ss_admin_request_too_large`. |

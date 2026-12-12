@@ -133,7 +133,7 @@ site_dir = "/var/lib/speedyspec/sites/blog"
 
 The server's `docs/php.md` describes every pool setting, the site directory and the environment each worker gets.
 
-An admin API app (one whose `env` sets `SPEEDYSPEC_APP_ROLE=admin-api`) runs behind the PHP runtime's front instead of the server's own pool, so it can serve its connected installations.
+An admin API app (one whose worker environment, the site's `.env` and `env_file` included, sets `SPEEDYSPEC_APP_ROLE=admin-api`) runs behind the PHP runtime's front instead of the server's own pool, so it can serve its connected installations.
 `front = true` or `front = false` in `[app.<id>.php]` overrides that default for any app, and `members` sizes the front's pools for connected installations:
 
 ```toml
