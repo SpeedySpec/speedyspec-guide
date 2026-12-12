@@ -2,7 +2,7 @@
 symbol: "function:resume_plugin"
 verdict: works-with-differences
 differences:
-  - summary: "A plugin path that is not UTF-8 is read lossily, and a throw from a hook stops the call at once (read from the code, not tested)."
+  - summary: "A plugin path that is not UTF-8 is read lossily (read from the code, not tested)."
 ---
 
 ## Behaviour
@@ -17,7 +17,7 @@ With a non-empty `$redirect` it points the redirect at the error screen (`plugin
 
 **Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (281 steps on a single site and 62 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
 
-The example runs on WordPress only: building the error translates, and no example can put the site in recovery mode, so only the refusal is shown.
+The example runs on WordPress only: the runtime side has no `WP_Error`, options table, recovery mode or l10n, and no example can put the site in recovery mode, so only the refusal is shown.
 
 ## Override
 
