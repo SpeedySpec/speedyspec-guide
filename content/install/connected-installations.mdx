@@ -1,6 +1,6 @@
 ---
 title: Connected installations
-summary: Run the PHP runtime's front so one WordPress manages others from the detached admin; the installations root, Nginx and Apache, token members, read-only database users and the secrets.
+summary: Run the PHP runtime's front, under speedyspec-server or behind Nginx or Apache, so one WordPress manages others from the detached admin; the installations root, token members, read-only database users and the secrets.
 order: 35
 ---
 
@@ -8,15 +8,53 @@ A **hub** is a WordPress whose admin API manages other WordPress installations, 
 
 How the admit decision, the assertion and the member's workers behave is on [the admin architecture page](/speedyspec/architecture/admin/#connected-installations).
 
-**speedyspec-server does not run the front yet.** A worker the server starts holds no front key, so every member route answers 404, with `members` named as unavailable in the body. The members and grants routes still work. To serve members today, run the front yourself behind Nginx or Apache, as below.
+There are two ways to run the front. **speedyspec-server runs it for you** for every admin API app: see [Under speedyspec-server](#under-speedyspec-server). Or **run it yourself** behind Nginx or Apache, as in [Run the front yourself](#run-the-front-yourself). A worker that no front started holds no front key, so every member route on it answers 404, with `members` named as unavailable in the body; the members and grants routes still work there.
 
 ## What you need
 
 - The hub: the admin API app (`SPEEDYSPEC_APP_ROLE=admin-api`) with a database, and its own installation id in `SPEEDYSPEC_INSTALLATION_ID` (a lowercase, hyphenated UUID). Without that id the management routes work, but no member can be admitted.
 - For each database member: its database, reachable from the hub's host, and its `wp-content` under the installations root. A [token member](#token-members) needs only its admin API, reachable over https from the hub.
-- Nginx or Apache in front, on the same host as the front.
+- speedyspec-server, or Nginx or Apache on the same host as the front.
 
-## Run the front
+## Under speedyspec-server
+
+speedyspec-server runs the front for a PHP app when the app's `php.front` is on. By default it is on only for an app whose worker environment sets `SPEEDYSPEC_APP_ROLE=admin-api`; every other app keeps the server's own worker pool. Set it in `[app.<id>.php]`:
+
+```toml
+[app.admin-api.php]
+front = true            # the default for admin-api apps; false keeps the server's own pool
+workers = { min = 1, max = 4 }
+max_requests = 1000
+request_timeout = "60s"
+memory_limit = "256MiB"
+members = { workers = { min = 0, max = 2 }, max_pools = 32, idle_timeout = "5m" }
+```
+
+The server starts one front per app and release, when it prepares the release, with the spec on standard input. The front's sockets are in the release's private socket directory. The server keeps everything before the FastCGI exchange (the script, static files, `PATH_INFO` and the gate's hook) and sends each request to the front on a connection of its own. With `front = false`, an admin API app's member routes answer 404 with `members` unavailable. Behind the front, a hub without a database answers them 501 `ss_admin_unavailable` with `area: members`, as every members route does then (see [the members routes](/speedyspec/architecture/admin/#the-members-routes)).
+
+**Set the sizing in the server's config.** The server writes the front's settings into its environment from `app.<id>.php`, and replaces an app's own `env` value for any of them:
+
+| Server setting | Front setting |
+|---|---|
+| `workers = { min, max }` | `SPEEDYSPEC_FRONT_HUB_MIN` (at least 1) and `SPEEDYSPEC_FRONT_HUB_MAX` |
+| `max_requests` | `SPEEDYSPEC_FRONT_MAX_REQUESTS` |
+| `request_timeout` | `SPEEDYSPEC_FRONT_TIMEOUT_SECS`, rounded up to whole seconds |
+| `memory_limit` | `SPEEDYSPEC_FRONT_MEMORY_LIMIT`, in bytes. `0` is refused at load ("must be at least 1 byte"). |
+| `members.workers = { min, max }` | `SPEEDYSPEC_FRONT_MEMBER_MIN` and `SPEEDYSPEC_FRONT_MEMBER_MAX` |
+| `members.max_pools` | `SPEEDYSPEC_FRONT_MAX_MEMBER_POOLS` (`0` turns members off) |
+| `members.idle_timeout` | `SPEEDYSPEC_FRONT_IDLE_SECS` |
+| the longest of `[switch] migrate_timeout`, `app.<id>.php.cron.timeout`, `[gate] timeout` and `[health] timeout`, never below `request_timeout` | `SPEEDYSPEC_FRONT_INTERNAL_TIMEOUT_SECS` |
+| a socket in the release's private directory | `SPEEDYSPEC_FRONT_INTERNAL_LISTEN`. The main socket is the spec's, so an app's `SPEEDYSPEC_FRONT_LISTEN` is dropped. |
+
+A `members` key left out keeps the front's default (below). `members` refuses unknown keys, and its `workers` needs `max` at least 1 and at least `min`. The pool's own `idle_timeout` (`app.<id>.php.idle_timeout`, not `members.idle_timeout`) has no front equivalent: the front keeps its hub workers until they are recycled. `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` and `SPEEDYSPEC_FRONT_BUFFERED_BUDGET` are not the server's: set them in the app's `env` when the defaults do not fit. No `SPEEDYSPEC_FRONT_*` setting reaches a worker's process environment, so PHP's `getenv()` never sees them or the internal socket.
+
+**The server's own calls keep their lanes.** Health probes, the gate's calls and revocation feed, migrations and scheduled cron go to the front's internal socket, not its main one. Each call names its lane (probe, calls or cron), and a reserved hub worker serves each lane, so a busy hub never starves a probe and a long cron run never holds up the gate. Only the server knows that socket. A visitor cannot name a lane: on the main socket the lane param is removed like every other `SPEEDYSPEC_*` param.
+
+**Worker reports pass through.** The front reads each hub worker's report after its request, recycles the worker past `memory_limit` or with a poisoned engine, and passes the report on, so the server's cron scheduler still hears `next_cron`. A member's report stays in the front, because its `next_cron` is the member's.
+
+**Retiring a release drains its front.** After the server's drain grace (1 second), the front gets SIGTERM. It stops accepting, finishes its open requests, stops its workers and exits. If it is still running after the longer of the request and internal timeouts, plus 5 seconds, it is killed. The server logs `php_front_started` and `php_front_drained`; the front logs its own lines, such as `php_front_draining`, `php_front_worker_recycled`, and its own `php_front_drained` once its workers are stopped.
+
+## Run the front yourself
 
 The front is a subcommand of the PHP runtime:
 
@@ -51,7 +89,7 @@ It takes the same worker spec a worker takes (`--spec <json>`, or `--spec-stdin`
 
 Keep the file readable by the front's user alone. The front generates its own key at start (32 random bytes) and gives it only to the hub's workers, on their standard input. The key is never written to disk, a log or argv, and it is not shared between replicas. A `SPEEDYSPEC_FRONT_KEY` in the spec is replaced by the front's own.
 
-A bad setting stops the front with exit code 2 and a message naming the variable, never its value. A failure while serving exits with 1. The front exits when its parent does.
+A bad setting stops the front with exit code 2 and a message naming the variable, never its value. A failure while serving exits with 1. On SIGTERM the front drains: it stops accepting, finishes its open requests, stops its workers and exits. The front exits when its parent does. A starter may name itself in `SPEEDYSPEC_PARENT_PID` in the process environment (never the spec's); then the front, and each worker, exits at once if its parent is not that process, even when the starter died before the child looked. The front sets it for its own workers, and speedyspec-server sets it for the fronts and workers it starts.
 
 ### Settings
 
@@ -65,11 +103,15 @@ All of them come from the spec's `env`. An unset one takes its default.
 | `SPEEDYSPEC_FRONT_MAX_MEMBER_POOLS` | 32 | The most member pools running at once. A new pool stops the least recently used idle one first. With none idle, the request answers 503 `ss_admin_member_unreachable`. `0` turns members off: every member route answers 503, and the hub works as before. |
 | `SPEEDYSPEC_FRONT_IDLE_SECS` | 300 | How long an unused member pool runs. |
 | `SPEEDYSPEC_FRONT_TIMEOUT_SECS` | 60 | The longest a request may take, waiting for a worker included. |
+| `SPEEDYSPEC_FRONT_MAX_REQUESTS` | 1000 | The requests a worker serves before it is replaced, in every pool. At least 1. |
+| `SPEEDYSPEC_FRONT_MEMORY_LIMIT` | none | A worker whose report names more peak memory than this, in bytes, is replaced after its request. At least 1. |
+| `SPEEDYSPEC_FRONT_INTERNAL_LISTEN` | unset | `unix:/absolute/path` of a second socket for speedyspec-server's own calls, with reserved hub workers per lane. Only the server sets it; leave it unset under Nginx or Apache, and no lane worker runs. TCP is refused. |
+| `SPEEDYSPEC_FRONT_INTERNAL_TIMEOUT_SECS` | the request timeout | The longest one of the server's calls on the internal socket may take, never less than the request timeout. A draining front waits this long for them. |
 | `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` | 32 MiB | The largest body of one member request. A longer body answers 413 `ss_admin_request_too_large`. |
 | `SPEEDYSPEC_FRONT_BUFFERED_BUDGET` | 256 MiB | The most body bytes held across all member requests at once, at least the value above. A body that would exceed it answers 503 `ss_admin_unavailable` with `Retry-After: 1`. |
 | `SPEEDYSPEC_INSTALLATIONS_ROOT` | `/usr/speedyspec` | The members' site directories. It must be an absolute path. |
 
-Each worker is replaced after 1000 requests. A worker that exits while it boots pauses its pool for 1 s, then 2 s, 4 s and so on up to 60 s. Meanwhile that pool answers 502, and the other pools keep working.
+A worker that exits while it boots pauses its pool for 1 s, then 2 s, 4 s and so on up to 60 s. Meanwhile that pool answers 502, and the other pools keep working.
 
 The front holds a member request's whole body before the hub admits it, which happens before anyone is signed in. Keep the web server's own body limit at or below `SPEEDYSPEC_FRONT_MAX_BUFFERED_BODY` (Nginx `client_max_body_size`, Apache `LimitRequestBody`), so the web server refuses oversized bodies first. That limit applies to every request the server or location serves, the hub's own uploads included, and on Nginx it raises the 1m default that speedyspec-server's own sample relies on.
 
@@ -292,7 +334,7 @@ The front fetches a member's password from a hub worker when it starts the membe
 
 | Answer | Meaning |
 |---|---|
-| 404 `rest_no_route`, `members` unavailable | The worker was not started by a front (speedyspec-server today). |
+| 404 `rest_no_route`, `members` unavailable | The worker was not started by a front: under speedyspec-server, the app's `php.front` is off. |
 | 502 `ss_admin_unavailable` | No hub worker could serve the request; check the front's stderr for the worker's boot error. |
 | 502 `ss_admin_member_unreachable` | No member worker could start: a missing or linked site directory, a bad connection, or a worker failing at boot. |
 | 503 `ss_admin_member_unreachable` | Every member pool is busy, or `SPEEDYSPEC_FRONT_MAX_MEMBER_POOLS` is 0. |

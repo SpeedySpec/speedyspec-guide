@@ -133,6 +133,18 @@ site_dir = "/var/lib/speedyspec/sites/blog"
 
 The server's `docs/php.md` describes every pool setting, the site directory and the environment each worker gets.
 
+An admin API app (one whose worker environment, the site's `.env` and `env_file` included, sets `SPEEDYSPEC_APP_ROLE=admin-api`) runs behind the PHP runtime's front instead of the server's own pool, so it can serve its connected installations.
+`front = true` or `front = false` in `[app.<id>.php]` overrides that default for any app, and `members` sizes the front's pools for connected installations:
+
+```toml
+[app.admin-api.php]
+front = true   # the default for admin-api apps only
+members = { workers = { min = 0, max = 2 }, max_pools = 32, idle_timeout = "5m" }
+```
+
+The server writes `workers`, `max_requests`, `request_timeout`, `memory_limit` and `members` into the front's settings, and `memory_limit = 0` is refused.
+[Connected installations](/install/connected-installations/#under-speedyspec-server) has the whole mapping, the server's reserved lanes and how a retired release's front drains.
+
 ### Live connections
 
 A PHP app whose release declares `php.live` in its manifest (the admin API, for its live transports) also accepts WebSocket connections on its mount, and WebTransport sessions on a listener with `http3 = true`.

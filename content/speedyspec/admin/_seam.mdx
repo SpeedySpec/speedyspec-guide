@@ -87,7 +87,7 @@ Phase 6D adds fine-grained API tokens over the [API tokens seam](/speedyspec/tok
 
 For plugin authors: a route your plugin registers under `ss-admin-api/v1` with `register_rest_route()` is out of every token's reach (403 `ss_admin_token_scope`), since no scope can name it. Register an admin route instead if tokens should reach it.
 
-speedyspec-server does not run the front yet: a worker it starts holds no front key, so the member routes answer 404 with `members` unavailable, while the management routes work. The routes, the admit rules, the front, a member's worker, the assertion and the front's overhead are on [the architecture page](/speedyspec/architecture/admin/#connected-installations); running it is [Connected installations](/install/connected-installations/).
+speedyspec-server runs the front for admin API apps (phase 6E; `app.<id>.php.front`, on by default for them only), writing its sizing from the app's `[app.<id>.php]` settings and sending its own calls to the front's internal socket. An app with `front = false`, or a worker no front started, answers the member routes 404 with `members` unavailable, while the management routes work. The routes, the admit rules, the front, a member's worker, the assertion and the front's overhead are on [the architecture page](/speedyspec/architecture/admin/#connected-installations); running it is [Connected installations](/install/connected-installations/).
 
 ## The offline journal
 
