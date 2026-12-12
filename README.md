@@ -938,3 +938,34 @@ SpeedySpec/speedyspec-platform#86).
   links lists but its own error on the term lists; `speedyspec-admin-contracts` is 0.4.0; and the list-tables
   contract's named `Extra` parts include the Comments list's. The content-routes tests moved to
   `speedyspec-admin-content-testing` and are cited there. `guide validate --offline` passes.
+
+## Plugin headers and paths, native (2026-12-11)
+
+speedyspec-server `0b6b482f` (branch `feat/wp-plugins-headers`, first slice of the admin plugins port, not merged yet)
+makes eight functions native, declared by `speedyspec-wp-plugins-php` over the Rust path rules in
+`speedyspec-wp-plugins` and the byte-exact header scan in `speedyspec-wp-file-header`: plugin.php's
+`plugin_basename()`, `wp_register_plugin_realpath()`, `plugin_dir_path()`, `register_activation_hook()`,
+`register_deactivation_hook()` and `register_uninstall_hook()`, and functions.php's `get_file_data()` and
+`_cleanup_header_comment()`. The guide pins the server at that commit because the code is not on `main` yet; re-pin to
+the squash merge when the server PR lands (the citations then move, as they did for #217).
+
+- **Seams:** the plugins seam lists the three new crates, the six functions as `ported_symbols`, and the area's own
+  symbols (the five `SpeedySpec\WpPlugins\Native\paths_*` natives, `install_paths_global()` and the `PathsGlobal` class
+  with its six methods). The support seam lists `get_file_data()` and `_cleanup_header_comment()` as `ported_symbols`,
+  so its "natively" count is 18. Both seams stay unported.
+- **Pages:** SpeedySpec pages for the eight functions, the six natives and the class. Verdicts: `get_file_data()` works
+  with differences (the one break recorded in `compat/plugin-headers/breaks.json`: a `$default_headers` key that is not
+  valid UTF-8); `plugin_basename()` and `wp_register_plugin_realpath()` work with differences read from the code
+  (non-UTF-8 paths are read lossily; the map is sorted by bytes where `arsort()` compares numeric strings as numbers; a
+  non-empty scalar `$wp_plugin_paths` is a generic `Error`), not recorded in the server and not tested; the others work
+  as WordPress. They cite the `compat/plugin-headers` replay (113 steps single site, 10 multisite) and WordPress's six
+  copied tests (21 tests, single site and multisite).
+- **Examples:** the basename, dir path, activation and deactivation hooks, `get_file_data()` and
+  `_cleanup_header_comment()` examples now run on both sides. The activation and basename examples define
+  `WP_PLUGIN_DIR` and `WPMU_PLUGIN_DIR` when nothing has, since a worker has no plugin setup. `wp_register_plugin_realpath()`
+  and `register_uninstall_hook()` stay WordPress-only (they need plugin files on disk and the options table).
+- **The runner** boots `PluginsArea` after the taxonomy area, as `database.rs` and `worker.rs` do, takes
+  `speedyspec-wp-plugins-php` and adds `regex` to its workspace dependencies: `speedyspec-wp-file-header` inherits it from
+  the server's workspace, which `runner:check` (speedyspec crates only) does not compare.
+- **Re-pinning** from `dbc837a7` re-pointed 66 citations that only moved and re-read 7 whose text changed
+  (`worker.rs`'s port chain, `database.rs`'s `boot_database`), all about the runtime's wiring.

@@ -1,0 +1,25 @@
+---
+symbol: "function:wp_register_plugin_realpath"
+verdict: works-with-differences
+differences:
+  - summary: "A path that is not UTF-8 is read lossily, and a $wp_plugin_paths that is a non-empty scalar throws a generic Error where PHP's message differs. Neither is recorded in the server or covered by a test."
+---
+
+## Behaviour
+
+Native since the first slice of the plugins port: the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L67-L92" hash="9ee49828fb3db904b3b610b3a8199a5d4720735d72d68d01d1b2eae41afa378d"/> It records a symlinked plugin folder's real path in `$wp_plugin_paths` so [`plugin_basename()`](/speedyspec/plugins/plugin_basename/) can map files back, and answers `false` for a file directly in the plugins or must-use plugins folder. The rules are `PluginPaths::register_realpath()`; the real path comes from the file system (`realpath()`, where `''` means the working directory), and a failed one is stored as `''`, as `dirname( false )` gives in PHP 8. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L161-L214" hash="a912be7e29bb31bcdb8613e91b58bca45f66f2161ff294623d09ce87f1ef87f7"/> <Ev source="ss:crates/speedyspec-wp-plugins/src/paths.rs#L104-L121" hash="0c7c615ab53e319769628c9e8b9f9e6f3a9bb42f9957dbbc98aeab7ee67f5419"/>
+
+Like WordPress's own function it keeps a copy of the two folder constants from its first call in a request, so a constant changed afterwards does not move it. An unset, `null` or `false` `$wp_plugin_paths` becomes the map. <Ev scenario="register-realpath" area="plugin-headers"/> <Ev scenario="register-realpath-missing" area="plugin-headers"/> <Ev scenario="paths-global" area="plugin-headers"/>
+
+## Differences
+
+- **Paths that are not UTF-8** are read lossily. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L54-L57" hash="146869c251c43d879b6eacd87a737ba374331673a0eccf026b40e1f1a3ec0a7a"/>
+- **A non-empty scalar `$wp_plugin_paths`** throws `Error` "Cannot use a scalar value as an array" for every scalar, where PHP's text depends on the type. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L203-L208" hash="ece2b58547759077fa906cea4d22c225f0665791b694a469be98bebe506c7bc3"/>
+
+Both were read from the code; no test exercises them.
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugin-headers` replay through the natives (113 steps on a single site, 10 on multisite, all equal, besides the one documented break), and by WordPress's own `Tests_Functions_PluginBasename` (copied from 7.2-RC2), which passes on a single site and on multisite. <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/> <Ev test="speedyspec-wp-plugins::paths::register_skips_top_level_and_failed_realpath"/> <Ev test="speedyspec-wp-plugins::paths::failed_realpath_stores_empty_like_dirname_false"/>
+
+## Override
+
+Not overridable.

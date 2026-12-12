@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPlugins\\install_paths_global"
+verdict: new-in-speedyspec
+---
+
+Called by the plugins area at the start of every request to set `$GLOBALS['wp_plugin_paths']` to a new [`PathsGlobal`](/speedyspec/plugins/class/speedyspec.wpplugins.pathsglobal/); not for plugins. The native functions call it again when a plugin or a test has assigned a plain array to the global, after taking that array in as the map. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_global.php#L41-L49" hash="a8613c0b852c320cd25ebb83878ccc792ec62776206a70d49dcada49d0d503c3"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L145-L154" hash="4b7779f04c90ef0de723a0ef30a7d3882d7ac6e00442d4d4332cdcde5c6e6087"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L92-L101" hash="b4e57844958ed39ffd877c21e176475d4d1ae0fad73380411b315398bd60a896"/> <Ev scenario="paths-global" area="plugin-headers"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/>

@@ -24,6 +24,7 @@ use speedyspec_wp_meta_php::MetaArea;
 use speedyspec_wp_password_php::PasswordArea;
 use speedyspec_wp_posts_php::PostsArea;
 use speedyspec_wp_query_php::QueryArea;
+use speedyspec_wp_plugins_php::PluginsArea;
 use speedyspec_wp_taxonomy_php::TaxonomyArea;
 use speedyspec_wp_text_diff_php::TextDiffArea;
 use speedyspec_wp_users_php::UsersArea;
@@ -128,9 +129,9 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         .bindings(Vec::new());
     let hook_api = hooks.api();
     let media = media_area(hook_api.clone(), &container);
-    let container_area = UsersArea::ports(TaxonomyArea::ports(QueryArea::ports(PostsArea::ports(
-        MetaArea::ports(media.ports(TextDiffArea::ports(PasswordArea::ports(
-            SecretsArea::ports(container_area),
+    let container_area = PluginsArea::ports(UsersArea::ports(TaxonomyArea::ports(QueryArea::ports(
+        PostsArea::ports(MetaArea::ports(media.ports(TextDiffArea::ports(
+            PasswordArea::ports(SecretsArea::ports(container_area)),
         )))),
     ))));
     let next_wake = NextWake::new();

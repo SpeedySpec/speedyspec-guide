@@ -1,0 +1,26 @@
+---
+symbol: "function:get_file_data"
+verdict: works-with-differences
+differences:
+  - summary: "A $default_headers key that is not valid UTF-8 throws a TypeError (an array key that is not UTF-8 cannot cross into a native function); header names and values that are not UTF-8 are byte-exact."
+---
+
+## Behaviour
+
+Native since the first slice of the plugins port: the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L67-L92" hash="9ee49828fb3db904b3b610b3a8199a5d4720735d72d68d01d1b2eae41afa378d"/> Declared in the global namespace with `_cleanup_header_comment()`, over the byte-exact scan in `speedyspec-wp-file-header`. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/headers_native.rs#L66-L138" hash="f32456e0b72aaa5fb293bd5842f1e98201d8d9dfd85e5aee95aef78804554a61"/> <Ev source="ss:crates/speedyspec-wp-file-header/src/lib.rs#L63-L95" hash="22ebbbe5783424a6f05720fb682f154685dfddebc0d5e369ad1d254eb21f8008"/>
+
+It reads the first 8 KB of the file, as `file_get_contents( $file, false, null, 0, 8 * KB_IN_BYTES )` does. A plain local path is read in Rust; a stream wrapper, a value that is not a string, a path with a NUL byte, and any read error go to PHP's own `file_get_contents()`, so the warnings and the wrappers are PHP's, and a failed read is the empty string. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/headers_native.rs#L31-L64" hash="64db19847f8fec992d04c871ae740f9213f8402b8add1fa28a48b234c5fdcf18"/> <Ev scenario="file-data-plugin" area="plugin-headers"/> <Ev scenario="file-data-theme" area="plugin-headers"/> <Ev scenario="file-data-line-endings" area="plugin-headers"/> <Ev scenario="file-data-head" area="plugin-headers"/>
+
+Each header is matched case-insensitively at the start of a line, after an optional `<?php` and the comment prefixes space, tab, `/`, `*`, `#` and `@`; the first match wins, and a capture that is empty or exactly `"0"` gives an empty value. Matching is on bytes and ASCII only, as PHP's PCRE without `/u`. <Ev source="ss:crates/speedyspec-wp-file-header/src/lib.rs#L63-L95" hash="22ebbbe5783424a6f05720fb682f154685dfddebc0d5e369ad1d254eb21f8008"/> <Ev scenario="file-data-prefixes" area="plugin-headers"/> <Ev scenario="file-data-bytes" area="plugin-headers"/>
+
+With a truthy `$context`, the `extra_{$context}_headers` filter runs through the Hook API (a falsy context, including `"0"`, runs no filter). Its answer is combined with `array_combine()` (name to name) and merged under `$default_headers` with `array_merge()`: a string key overwrites in place, an integer key is renumbered. A filter answer that is not an array is `array_combine()`'s `TypeError`, an array as a header name is `preg_quote()`'s, and a `$default_headers` that is not an array is returned as it was. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/headers_native.rs#L73-L120" hash="4a8b98c9f25682dc8d1e8185d2c341b1a56fa3dcea525a84d5c34991b10f0a6d"/> <Ev scenario="file-data-extras" area="plugin-headers"/> <Ev scenario="file-data-odd-input" area="plugin-headers"/>
+
+## Differences
+
+A key of `$default_headers` that is not valid UTF-8 throws `TypeError` "get_file_data(): Argument #2 cannot be passed to Rust: an array key is not valid UTF-8", where PHP answers with that key and the header's value. The platform's PHP value bridge holds string keys as UTF-8, so a native function can neither read nor return such a key; header names (the array's values) and the values found are byte-exact. <Ev break="file-data-bytes" step="1" area="plugin-headers"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugin-headers` replay through the natives (113 steps on a single site, 10 on multisite, all equal, besides the one documented break), and the byte scan's own tests, and by WordPress's own `Tests_Functions_GetFileData` (copied from 7.2-RC2), which passes on a single site and on multisite. <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/> <Ev test="speedyspec-wp-file-header::bytes::a_value_that_is_not_utf8_keeps_its_bytes"/> <Ev test="speedyspec-wp-file-header::headers::plugin_header_block"/>
+
+## Override
+
+`extra_{$context}_headers` filters it. The function itself is not overridable.

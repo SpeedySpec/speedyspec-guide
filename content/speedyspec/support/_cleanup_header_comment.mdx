@@ -1,0 +1,14 @@
+---
+symbol: "function:_cleanup_header_comment"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since the first slice of the plugins port: the plugins area, `speedyspec-wp-plugins-php`, declares it in the global namespace at the start of every request, in a worker with a database. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L67-L92" hash="9ee49828fb3db904b3b610b3a8199a5d4720735d72d68d01d1b2eae41afa378d"/> It drops everything from the first `*/` or `?>` on, with the whitespace before it, then trims with PHP's `trim()` character set. It is byte-exact, so a value that is not UTF-8 comes back as PHP returns it. An array is `trim()`'s `TypeError`; other non-strings are converted as PHP converts them. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/headers_native.rs#L16-L29" hash="1e0452ca9bc5052e5562c6d152abf6b0733c9dc306d85015959b603239491c28"/> <Ev source="ss:crates/speedyspec-wp-file-header/src/lib.rs#L38-L46" hash="c2df9a7375b47d3241209c859f3dc52fc1f4bd0bdc793fd44ea994a4342796f7"/> <Ev scenario="cleanup-header-comment" area="plugin-headers"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/plugin-headers` replay through the natives (113 steps on a single site, 10 on multisite, all equal, besides the one documented break), and the byte scan's own tests, and by WordPress's own `Tests_Functions_CleanupHeaderComment` (copied from 7.2-RC2), which passes on a single site and on multisite. <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/> <Ev test="speedyspec-wp-file-header::bytes::cleanup_bytes_keeps_bytes_that_are_not_utf8"/> <Ev test="speedyspec-wp-file-header::bytes::cleanup_bytes_on_multiline_input_cuts_at_the_first_marker_line_only"/> <Ev test="speedyspec-wp-file-header::headers::cleanup_stops_at_newline"/>
+
+## Override
+
+Not overridable.

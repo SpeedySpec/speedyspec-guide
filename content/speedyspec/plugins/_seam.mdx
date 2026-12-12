@@ -1,7 +1,29 @@
 ---
 ---
 
-Not in SpeedySpec yet: this seam's functions are WordPress's PHP. What SpeedySpec adds is the plugin API as a contract Rust code calls, for the admin API's extension routes.
+Partly native. SpeedySpec answers six of this seam's functions natively, the plugin path and hook functions of `plugin.php`: [`plugin_basename()`](/speedyspec/plugins/plugin_basename/), [`wp_register_plugin_realpath()`](/speedyspec/plugins/wp_register_plugin_realpath/), [`plugin_dir_path()`](/speedyspec/plugins/plugin_dir_path/), [`register_activation_hook()`](/speedyspec/plugins/register_activation_hook/), [`register_deactivation_hook()`](/speedyspec/plugins/register_deactivation_hook/) and [`register_uninstall_hook()`](/speedyspec/plugins/register_uninstall_hook/). The rest of the seam is WordPress's PHP: `plugin_dir_url()`, the plugin dependencies, the paused extensions and the plugin screens' functions. What SpeedySpec adds besides is the plugin API as a contract Rust code calls, for the admin API's extension routes.
+
+## The native paths and headers
+
+`speedyspec-wp-plugins-php` is the plugins area. In a worker with a database it declares the six functions above, and the Support seam's [`get_file_data()`](/speedyspec/support/get_file_data/) and [`_cleanup_header_comment()`](/speedyspec/support/_cleanup_header_comment/), in the global namespace at the start of every request. They take the Hook API, the options and network options APIs and the object cache as contracts, so a plugin's hooks run as they do in WordPress. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L1-L15" hash="be5aa4f8900c7616cc3ade20c540d72e7ec0cf317e38ff1ff9563691ca484c46"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/lib.rs#L67-L92" hash="9ee49828fb3db904b3b610b3a8199a5d4720735d72d68d01d1b2eae41afa378d"/>
+
+- **The rules** (`speedyspec-wp-plugins`): `PluginPaths`, the `$wp_plugin_paths` map with the plugin and must-use plugin folders, holds `plugin_basename()`, `wp_register_plugin_realpath()` and `plugin_dir_path()` as plain Rust over strings, and `normalize_path()`. <Ev source="ss:crates/speedyspec-wp-plugins/src/paths.rs#L85-L104" hash="ab1705426fc0e74bd39d031d14ed2a3eacfe8c361b9949800f0874bf31609522"/>
+- **The header scan** (`speedyspec-wp-file-header`): `scan_bytes()` and `cleanup_header_comment_bytes()`, byte-exact and ASCII-only like PHP's PCRE without `/u`, over the first 8 KB (`HEAD_BYTES`) of a file. <Ev source="ss:crates/speedyspec-wp-file-header/src/lib.rs#L63-L95" hash="22ebbbe5783424a6f05720fb682f154685dfddebc0d5e369ad1d254eb21f8008"/>
+- **The PHP area** (`speedyspec-wp-plugins-php`): each native converts PHP's values to the rules' (Adapter), and reaches the Hook API for `activate_{plugin}`, `deactivate_{plugin}` and `extra_{$context}_headers`, and the options API for `uninstall_plugins`. The one embedded PHP is `PathsGlobal`. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/headers_native.rs#L66-L138" hash="f32456e0b72aaa5fb293bd5842f1e98201d8d9dfd85e5aee95aef78804554a61"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L228-L323" hash="5f88c938b4d73ac5f583dc25c49cf5d9130362d13858636a2a48ccca74d31069"/>
+
+Patterns: Facade (the native functions), Adapter (PHP values to the rules'), Proxy (`PathsGlobal` over the Rust map).
+
+### `$wp_plugin_paths`
+
+The map lives in Rust, one per request, and PHP sees it through [`SpeedySpec\WpPlugins\PathsGlobal`](/speedyspec/plugins/class/speedyspec.wpplugins.pathsglobal/), an `ArrayAccess`, `IteratorAggregate` and `Countable` object installed when each request starts; each of its methods is one native call (`SpeedySpec\WpPlugins\Native\paths_has()`, `paths_get()`, `paths_set()`, `paths_unset()` and `paths_all()`, installed by `SpeedySpec\WpPlugins\install_paths_global()`). A plugin that reads the global, or writes it, sees what `plugin_basename()` sees. WordPress's `wp-settings.php` and its tests assign a plain array: the next native call takes that array in as the map and puts the object back. <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_global.php#L8-L49" hash="34d0b4f8fa4f81352ddf004c6838b410212271df99a3ccb1ee7f71d914424ac6"/> <Ev source="ss:crates/speedyspec-wp-plugins-php/src/paths_native.rs#L1-L10" hash="576a344cae4cd39f8a3fcd0eb881482f8dd5ccb6c7cbbddc7ad9a65f029e029f"/>
+
+### How it is verified
+
+The area replays `compat/plugin-headers`, 113 steps on a single site and 10 on multisite recorded from WordPress 7.2-RC2, through the natives, and runs WordPress's own tests of these functions (`getFileData`, `cleanupHeaderComment`, `pluginBasename` and the three hook registrations, copied from 7.2-RC2: 21 tests, single site and multisite). <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/> The rules and the scan have their own unit tests. <Ev test="speedyspec-wp-plugins::paths::basename_strips_plugin_dir"/> <Ev test="speedyspec-wp-file-header::headers::plugin_header_block"/>
+
+One documented break, on `get_file_data()`: a `$default_headers` key that is not valid UTF-8 throws, because the platform's PHP value bridge holds string keys as UTF-8. <Ev break="file-data-bytes" step="1" area="plugin-headers"/> Two more differences, read from the code and not recorded in the server, are on the pages of [`plugin_basename()`](/speedyspec/plugins/plugin_basename/) and [`wp_register_plugin_realpath()`](/speedyspec/plugins/wp_register_plugin_realpath/).
+
+The seam is not ported: its examples for the native functions run on both sides, the others on WordPress only.
 
 ## The plugins contracts
 
