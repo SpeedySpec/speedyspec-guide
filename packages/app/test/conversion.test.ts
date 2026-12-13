@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { GuideSymbol } from '@speedyspec-guide/domain';
-import { conversionStates, nativeBodied } from '../src/conversion.ts';
+import { conversionStates, ENGINE_PROVIDED_POLYFILLS, engineProvided, nativeBodied } from '../src/conversion.ts';
 
 const sym = (id: string): GuideSymbol => ({ id, kind: id.slice(0, id.indexOf(':')) as GuideSymbol['kind'], name: id.slice(id.indexOf(':') + 1), file: 'x.php', line: 1 });
 
@@ -52,5 +52,41 @@ describe('conversionStates', () => {
     const wp = ['class:WP_Query', 'method:WP_Query::set_found_posts', 'class:WP_Token_Map', 'method:WP_Token_Map::read_small_token'].map(sym);
     const s = conversionStates(wp, new Set(['class:WP_Query', 'class:WP_Token_Map']), new Set(wp.map((x) => x.id)), native);
     expect(s).toEqual({ 'class:WP_Query': 'runtime', 'method:WP_Query::set_found_posts': 'runtime', 'class:WP_Token_Map': 'runtime', 'method:WP_Token_Map::read_small_token': 'ported' });
+  });
+});
+
+describe('engineProvided', () => {
+  const at = (id: string, file: string): GuideSymbol => ({ ...sym(id), file });
+  const wordpress = [at('function:str_contains', 'wp-includes/compat.php'), at('constant:IMG_AVIF', 'wp-includes/compat.php'), at('function:map_meta_cap', 'wp-includes/capabilities.php'), at('function:array_last', 'wp-includes/compat.php')];
+  const seams = [{ portedSymbols: ['function:str_contains', 'constant:IMG_AVIF', 'function:map_meta_cap'] }, {}];
+
+  test('a_listed_polyfill_in_a_compat_file_is_engine_provided', () => {
+    expect([...engineProvided(wordpress, seams)].sort()).toEqual(['constant:IMG_AVIF', 'function:str_contains']);
+  });
+  test('a_listed_symbol_outside_a_compat_file_and_an_unlisted_polyfill_are_not', () => {
+    const provided = engineProvided(wordpress, seams);
+    expect(provided.has('function:map_meta_cap')).toBe(false);
+    expect(provided.has('function:array_last')).toBe(false);
+  });
+  test('an_engine_provided_polyfill_is_in_the_runtime_even_when_the_runtime_lists_nothing', () => {
+    const states = conversionStates(wordpress, new Set(), new Set(), new Set(), engineProvided(wordpress, seams));
+    expect(states['function:str_contains']).toBe('runtime');
+    expect(states['constant:IMG_AVIF']).toBe('runtime');
+    expect(states['function:array_last']).toBeUndefined();
+  });
+});
+
+describe('the engine allowlist', () => {
+  const at = (id: string): GuideSymbol => ({ ...sym(id), file: 'wp-includes/compat.php' });
+
+  test('a_compat_polyfill_the_engine_lacks_stays_out_of_the_runtime_even_when_listed', () => {
+    const wordpress = [at('function:_'), at('function:clamp'), at('function:str_contains')];
+    const provided = engineProvided(wordpress, [{ portedSymbols: ['function:_', 'function:clamp', 'function:str_contains'] }]);
+    expect([...provided]).toEqual(['function:str_contains']);
+  });
+  test('the_list_is_the_nineteen_and_has_neither_gettext_nor_clamp', () => {
+    expect(ENGINE_PROVIDED_POLYFILLS).toHaveLength(19);
+    expect(ENGINE_PROVIDED_POLYFILLS).not.toContain('function:_');
+    expect(ENGINE_PROVIDED_POLYFILLS).not.toContain('function:clamp');
   });
 });

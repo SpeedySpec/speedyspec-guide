@@ -520,3 +520,20 @@ describe('ported symbols', () => {
     ]);
   });
 });
+
+describe('PolyfillProvidedByEngine', () => {
+  const symbol = (id: string, file: string) => ({ id, kind: 'function' as const, name: id.slice(9), file, line: 1 });
+  const wp: Inventory = { base: 'wp', version: '1', edges: [], unresolved: [], symbols: [symbol('function:_', 'wp-includes/compat.php'), symbol('function:str_contains', 'wp-includes/compat.php'), symbol('function:add_role', 'wp-includes/capabilities.php')] };
+  const assignment = { seamOf: { 'function:_': 'i18n', 'function:str_contains': 'i18n', 'function:add_role': 'i18n' }, unassigned: [], conflicts: [] };
+  const seam = (portedSymbols: string[]): Seam => ({ id: 'i18n', name: 'i18n', job: '', ported: false, files: [], exclude: [], symbols: [], roles: {}, edges: [], wordpress: [], elsewhere: [], portedSymbols });
+  const failures = async (ids: string[]) => (await runRules(ALL_RULES, await ctx({}, { inventory: wp, assignment, seams: [seam(ids)] }))).filter((f) => f.rule === 'PolyfillProvidedByEngine');
+
+  test('a_listed_compat_polyfill_the_engine_lacks_fails', async () => {
+    expect(await failures(['function:_'])).toEqual([
+      { rule: 'PolyfillProvidedByEngine', where: 'seams/i18n/seam.yaml', message: "lists function:_, a compat polyfill the runtime's PHP is not known to provide (ENGINE_PROVIDED_POLYFILLS in conversion.ts)" },
+    ]);
+  });
+  test('an_allowed_polyfill_and_a_symbol_outside_compat_pass', async () => {
+    expect(await failures(['function:str_contains', 'function:add_role'])).toEqual([]);
+  });
+});

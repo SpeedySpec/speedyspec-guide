@@ -1,0 +1,10 @@
+---
+symbol: "function:str_ends_with"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `str_ends_with()` comes from PHP itself. compat.php declares it only inside `if ( ! function_exists( 'str_ends_with' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L530-L530" hash="8e6924f6102d88d28cd27e75bb22d0d25577a4ced05ec7e2c17563d420f3948e"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `str_ends_with()`: the guard is false and the polyfill is never declared.

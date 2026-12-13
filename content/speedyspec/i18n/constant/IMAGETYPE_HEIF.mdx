@@ -1,0 +1,10 @@
+---
+symbol: "constant:IMAGETYPE_HEIF"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `IMAGETYPE_HEIF` is defined by PHP itself (PHP 8.5 and later define it). compat.php declares it only inside `if ( ! defined( 'IMAGETYPE_HEIF' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L765-L765" hash="2e181e15f41a32cdba9c224ff4577e34f12f6333c214681a5c0d67acf42be330"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `IMAGETYPE_HEIF`: the guard is false and the polyfill is never declared.

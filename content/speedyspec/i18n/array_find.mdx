@@ -1,0 +1,10 @@
+---
+symbol: "function:array_find"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `array_find()` comes from PHP itself. compat.php declares it only inside `if ( ! function_exists( 'array_find' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L554-L554" hash="c249f7bf9a087086ba3b681952e355a8f7fc598a0b3b18f0221e77dd94283f11"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `array_find()`: the guard is false and the polyfill is never declared.

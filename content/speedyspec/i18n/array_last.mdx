@@ -1,0 +1,10 @@
+---
+symbol: "function:array_last"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `array_last()` comes from PHP itself. compat.php declares it only inside `if ( ! function_exists( 'array_last' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L668-L668" hash="a586a3cb395f6c90b747d3406a890a6bc2bd9d079404ae9aa3483ed2af5dfe35"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `array_last()`: the guard is false and the polyfill is never declared.

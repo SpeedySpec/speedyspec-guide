@@ -97,8 +97,9 @@ the seam in it but a method needs a WordPress page and a SpeedySpec page, as a p
 (`PortedFileCovered`). An example of a symbol in a ported file may run on `runtime`; the seam's SpeedySpec page lists
 the files. A ported seam lists none, since all its files are native.
 
-A seam that is not ported may also list `ported_symbols`: functions and classes that are native although their file is
-not wholly native, such as the identity seam's `map_meta_cap()` and `WP_Roles`. Each must be a member of the seam
+A seam that is not ported may also list `ported_symbols`: functions, classes and constants that are native although their
+file is not wholly native, such as the identity seam's `map_meta_cap()` and `WP_Roles`, or that the runtime's own PHP
+provides, such as the i18n seam's `str_contains()` and `IMG_AVIF`. Each must be a member of the seam
 (`PortedSymbolInSeam`) and needs a WordPress page and a SpeedySpec page (`PortedSymbolCovered`); an example of one, or of
 a method of a listed class, may run on `runtime`. Methods are not listed: they come with their class.
 
@@ -1187,3 +1188,28 @@ asks for 0.8.0.
   identity pages keep both the phase 7 text and main's plugins changes. `generated/` was regenerated, not merged. The
   runner asks for speedyspec-wp-plugins-contracts 0.2.0, as the server at that pin does, and boots `PluginsArea` as
   main's runner does.
+
+## The polyfills PHP provides (2026-12-12)
+
+The i18n seam's compat.php declares 19 polyfills that the runtime's own PHP (8.5.12, built with mbstring and gd)
+already has: `mb_chr()`, `mb_ord()`, `mb_substr()`, `mb_strlen()`, `utf8_encode()`, `utf8_decode()`, `array_is_list()`,
+`str_contains()`, `str_starts_with()`, `str_ends_with()`, `array_find()`, `array_find_key()`, `array_any()`,
+`array_all()`, `array_first()`, `array_last()` and the constants `IMAGETYPE_AVIF`, `IMG_AVIF` and `IMAGETYPE_HEIF`.
+WordPress declares each only behind `function_exists()` or `defined()`, so in the runtime the engine's own answers.
+Benchmark gates that counted them as unported i18n symbols can read them as `runtime`.
+
+- **Seam:** the i18n seam lists the 19 as `ported_symbols`; the seam page gains a "Provided by PHP" section, and its
+  "still WordPress's PHP" count drops from 63 functions to 47. `_()` and `clamp()` stay WordPress's: the runtime's PHP has
+  no gettext extension and no `clamp()`.
+- **Constants:** `ported_symbols` accepts `constant:` ids, as well as functions and classes (the loader's error and its
+  test say so).
+- **Pages:** 19 SpeedySpec pages, all "works as WordPress", citing the pinned `php-version` (8.5.12) and the platform's
+  `extensions.rs` (the extension list, and its check that gd has AVIF support) and `speedyspec-php::extensions::main`.
+  The WordPress pages already existed. `scripts/build-php.sh` is not cited with `<Ev>`: `ss:` citations resolve only
+  under `crates/` and `compat/`, so the pages name it in prose where they mention libavif.
+- **Conversion:** a `compat*.php` symbol that a seam lists in `ported_symbols` is `runtime` in `generated/conversion.json`
+  (`engineProvided()`), so the 19 are no longer PHP. The stage reads the seam files and not the runner's Reflection,
+  which leaves out plain PHP (the reflect stage subtracts it), so the claim is the seam's and is backed by the pages.
+  Only the 19 entries were added to `conversion.json`: regenerating the rest at the pinned server also picks up the
+  session-token and auth-cookie ports, which are not part of this change.
+- **Citations:** the platform citations were hashed against the guide's platform pin (`82b730f6`), not a newer checkout.

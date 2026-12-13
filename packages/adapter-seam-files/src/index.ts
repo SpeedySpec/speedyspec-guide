@@ -95,11 +95,12 @@ export class SeamFiles implements SeamRepository {
     // Files of an unported seam that are wholly native; a ported seam's files all are, so it lists none.
     const portedFiles = list('ported_files');
     if (data.ported === true && portedFiles.length > 0) throw new Error(`${where}: "ported_files" is for a seam that is not ported; every file of a ported seam is native`);
-    // Functions and classes of an unported seam that are native in a file that is not wholly native.
+    // Functions, classes and constants of an unported seam that are native, or that the runtime's PHP provides itself,
+    // in a file that is not wholly native.
     const portedSymbols = list('ported_symbols');
     if (data.ported === true && portedSymbols.length > 0) throw new Error(`${where}: "ported_symbols" is for a seam that is not ported; every symbol of a ported seam is native`);
-    const notListable = portedSymbols.find((id) => !id.startsWith('function:') && !id.startsWith('class:'));
-    if (notListable !== undefined) throw new Error(`${where}: "ported_symbols" lists ${notListable}; list functions and classes (a class's methods come with it)`);
+    const notListable = portedSymbols.find((id) => !id.startsWith('function:') && !id.startsWith('class:') && !id.startsWith('constant:'));
+    if (notListable !== undefined) throw new Error(`${where}: "ported_symbols" lists ${notListable}; list functions, classes and constants (a class's methods come with it)`);
     let setup: string | undefined;
     if (data.setup !== undefined) {
       if (typeof data.setup !== 'string' || data.setup.trim() === '') throw new Error(`${where}: "setup" must be a file name`);

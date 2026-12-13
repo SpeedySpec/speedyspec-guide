@@ -1,0 +1,10 @@
+---
+symbol: "function:array_any"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `array_any()` comes from PHP itself. compat.php declares it only inside `if ( ! function_exists( 'array_any' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L600-L600" hash="ec9d7877056ecf9644224a8d6f30bb9eb68e9c23cdd2b9f9283c41d7d9fa623e"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `array_any()`: the guard is false and the polyfill is never declared.

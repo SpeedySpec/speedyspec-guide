@@ -1,0 +1,10 @@
+---
+symbol: "function:mb_chr"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `mb_chr()` is provided by the mbstring extension, which the runtime's PHP is built with. <Ev source="ss:crates/speedyspec-php/tests/extensions.rs#L9-L44" hash="5572e013e0fe107ab9c4c273f380caf331030b7ff745b99af3a8fab11b298bc8"/> <Ev test="speedyspec-php::extensions::main"/>. compat.php declares it only inside `if ( ! function_exists( 'mb_chr' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L113-L113" hash="79e5910aff89dd19a74be7450ff705233976ed329732f15f9b4757404385864e"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `mb_chr()`: the guard is false and the polyfill is never declared.
