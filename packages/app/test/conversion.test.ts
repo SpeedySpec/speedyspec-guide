@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { GuideSymbol } from '@speedyspec-guide/domain';
-import { conversionStates, engineProvided, nativeBodied } from '../src/conversion.ts';
+import { conversionStates, ENGINE_PROVIDED_POLYFILLS, engineProvided, nativeBodied } from '../src/conversion.ts';
 
 const sym = (id: string): GuideSymbol => ({ id, kind: id.slice(0, id.indexOf(':')) as GuideSymbol['kind'], name: id.slice(id.indexOf(':') + 1), file: 'x.php', line: 1 });
 
@@ -73,5 +73,20 @@ describe('engineProvided', () => {
     expect(states['function:str_contains']).toBe('runtime');
     expect(states['constant:IMG_AVIF']).toBe('runtime');
     expect(states['function:array_last']).toBeUndefined();
+  });
+});
+
+describe('the engine allowlist', () => {
+  const at = (id: string): GuideSymbol => ({ ...sym(id), file: 'wp-includes/compat.php' });
+
+  test('a_compat_polyfill_the_engine_lacks_stays_out_of_the_runtime_even_when_listed', () => {
+    const wordpress = [at('function:_'), at('function:clamp'), at('function:str_contains')];
+    const provided = engineProvided(wordpress, [{ portedSymbols: ['function:_', 'function:clamp', 'function:str_contains'] }]);
+    expect([...provided]).toEqual(['function:str_contains']);
+  });
+  test('the_list_is_the_nineteen_and_has_neither_gettext_nor_clamp', () => {
+    expect(ENGINE_PROVIDED_POLYFILLS).toHaveLength(19);
+    expect(ENGINE_PROVIDED_POLYFILLS).not.toContain('function:_');
+    expect(ENGINE_PROVIDED_POLYFILLS).not.toContain('function:clamp');
   });
 });

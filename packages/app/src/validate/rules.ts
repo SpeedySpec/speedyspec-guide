@@ -1,5 +1,6 @@
 import { type Citation, citationText, type Guide } from '@speedyspec-guide/domain';
 import { exampleFailures } from '../examples.ts';
+import { ENGINE_PROVIDED_POLYFILLS, POLYFILL_FILE } from '../conversion.ts';
 import type { Failure, Rule, ValidationContext } from './rule.ts';
 
 const sha256 = (s: string) => new Bun.CryptoHasher('sha256').update(s).digest('hex');
@@ -180,6 +181,22 @@ export const PortedSymbolInSeam: Rule = {
     for (const seam of ctx.seams) {
       for (const id of seam.portedSymbols ?? []) {
         if (ctx.assignment.seamOf[id] !== seam.id) f.push({ rule: this.id, where: `seams/${seam.id}/seam.yaml`, message: `lists ${id} as ported, but it is not a symbol of the ${seam.id} seam` });
+      }
+    }
+    return f;
+  },
+};
+
+/** A `compat*.php` polyfill may be a ported symbol only if the runtime's PHP is known to provide it. */
+export const PolyfillProvidedByEngine: Rule = {
+  id: 'PolyfillProvidedByEngine',
+  async check(ctx) {
+    const allowed = new Set(ENGINE_PROVIDED_POLYFILLS);
+    const file = new Map(ctx.inventory.symbols.map((s) => [s.id, s.file]));
+    const f: Failure[] = [];
+    for (const seam of ctx.seams) {
+      for (const id of seam.portedSymbols ?? []) {
+        if (POLYFILL_FILE.test(file.get(id) ?? '') && !allowed.has(id)) f.push({ rule: this.id, where: `seams/${seam.id}/seam.yaml`, message: `lists ${id}, a compat polyfill the runtime's PHP is not known to provide (ENGINE_PROVIDED_POLYFILLS in conversion.ts)` });
       }
     }
     return f;
