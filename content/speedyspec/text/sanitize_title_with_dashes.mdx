@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_title_with_dashes()` makes a slug from a title: tags and entities stripped, lowercased, accents removed in the `save` context, `%XX` octets and reserved characters dropped, spaces and runs of `-` turned into one `-`, and UTF-8 percent-encoded in the `display` and `save` contexts. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_title_with_dashes()` makes a slug from a title: tags and entities stripped, lowercased, `%XX` octets and reserved characters dropped, spaces and runs of `-` turned into one `-`, and valid UTF-8 percent-encoded in every context. The `save` context also runs extra replacement steps (non-breaking spaces, dashes, marks and symbols) before the final clean-up. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 
