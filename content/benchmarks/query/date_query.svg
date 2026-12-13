@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 316" width="960" height="316" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+<title id="t">date_query: native against WordPress</title>
+<desc id="d">Median time per call, native and stock WordPress, for each of 5 symbols. The raw numbers are in date_query.json beside this file.</desc>
+<style>
+svg{--surface:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6e6e6;--native:#257de0;--wordpress:#f47230}
+@media (prefers-color-scheme: dark){svg{--surface:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333333;--native:#338ced;--wordpress:#e76624}}
+.surface{fill:var(--surface)}.t1{fill:var(--text-primary)}.t2{fill:var(--text-secondary)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--text-secondary);stroke-width:1}
+.bar.native,.key.native{fill:var(--native)}.bar.wordpress,.key.wordpress{fill:var(--wordpress)}
+</style>
+<rect class="surface" width="960" height="316"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">date_query: native against WordPress</text>
+<text class="t2" x="16" y="46">Median time per call, log scale. server 43998b7, WordPress 1ccce21, Darwin arm64, Apple M4 Max</text>
+<rect class="key native" x="16" y="62" width="12" height="12" rx="2"/><text class="t1" x="34" y="72">native</text>
+<rect class="key wordpress" x="96" y="62" width="12" height="12" rx="2"/><text class="t1" x="114" y="72">WordPress</text>
+<line class="grid" x1="312" y1="90" x2="312" y2="276"/>
+<text class="t2" x="312" y="294" text-anchor="middle">10 ns</text>
+<line class="grid" x1="449" y1="90" x2="449" y2="276"/>
+<text class="t2" x="449" y="294" text-anchor="middle">100 ns</text>
+<line class="grid" x1="586" y1="90" x2="586" y2="276"/>
+<text class="t2" x="586" y="294" text-anchor="middle">1 µs</text>
+<line class="grid" x1="723" y1="90" x2="723" y2="276"/>
+<text class="t2" x="723" y="294" text-anchor="middle">10 µs</text>
+<line class="grid" x1="860" y1="90" x2="860" y2="276"/>
+<text class="t2" x="860" y="294" text-anchor="middle">100 µs</text>
+<line class="axis" x1="312" y1="90" x2="312" y2="276"/>
+<text class="t1" x="300" y="112" text-anchor="end">WP_Date_Query::build_time_query</text>
+<path class="bar native" d="M312,96H729.83A4,4 0 0 1 733.83,100V102A4,4 0 0 1 729.83,106H312Z"><title>WP_Date_Query::build_time_query, native: median 12 µs (12 µs – 12 µs)</title></path>
+<text class="t2" x="739.83" y="105" font-size="11">12 µs</text>
+<path class="bar wordpress" d="M312,110H627.85A4,4 0 0 1 631.85,114V116A4,4 0 0 1 627.85,120H312Z"><title>WP_Date_Query::build_time_query, WordPress: median 2.16 µs (2.1 µs – 2.18 µs)</title></path>
+<text class="t2" x="637.85" y="119" font-size="11">2.16 µs</text>
+<text class="t1" x="300" y="148" text-anchor="end">WP_Date_Query::build_value</text>
+<path class="bar native" d="M312,132H547.77A4,4 0 0 1 551.77,136V138A4,4 0 0 1 547.77,142H312Z"><title>WP_Date_Query::build_value, native: median 563 ns (561 ns – 565 ns)</title></path>
+<text class="t2" x="557.77" y="141" font-size="11">563 ns</text>
+<path class="bar wordpress" d="M312,146H520.43A4,4 0 0 1 524.43,150V152A4,4 0 0 1 520.43,156H312Z"><title>WP_Date_Query::build_value, WordPress: median 355 ns (344 ns – 356 ns)</title></path>
+<text class="t2" x="530.43" y="155" font-size="11">355 ns</text>
+<text class="t1" x="300" y="184" text-anchor="end">WP_Date_Query::get_compare</text>
+<path class="bar native" d="M312,168H718.39A4,4 0 0 1 722.39,172V174A4,4 0 0 1 718.39,178H312Z"><title>WP_Date_Query::get_compare, native: median 9.9 µs (9.88 µs – 9.94 µs)</title></path>
+<text class="t2" x="728.39" y="177" font-size="11">9.9 µs</text>
+<path class="bar wordpress" d="M312,182H457.08A4,4 0 0 1 461.08,186V188A4,4 0 0 1 457.08,192H312Z"><title>WP_Date_Query::get_compare, WordPress: median 123 ns (119 ns – 166 ns)</title></path>
+<text class="t2" x="467.08" y="191" font-size="11">123 ns</text>
+<text class="t1" x="300" y="220" text-anchor="end">WP_Date_Query::is_first_order_clause</text>
+<path class="bar native" d="M312,204H717.91A4,4 0 0 1 721.91,208V210A4,4 0 0 1 717.91,214H312Z"><title>WP_Date_Query::is_first_order_clause, native: median 9.82 µs (9.76 µs – 9.86 µs)</title></path>
+<text class="t2" x="727.91" y="213" font-size="11">9.82 µs</text>
+<path class="bar wordpress" d="M312,218H559.36A4,4 0 0 1 563.36,222V224A4,4 0 0 1 559.36,228H312Z"><title>WP_Date_Query::is_first_order_clause, WordPress: median 683 ns (675 ns – 733 ns)</title></path>
+<text class="t2" x="569.36" y="227" font-size="11">683 ns</text>
+<text class="t1" x="300" y="256" text-anchor="end">WP_Date_Query::sanitize_relation</text>
+<path class="bar native" d="M312,240H515.85A4,4 0 0 1 519.85,244V246A4,4 0 0 1 515.85,250H312Z"><title>WP_Date_Query::sanitize_relation, native: median 329 ns (328 ns – 330 ns)</title></path>
+<text class="t2" x="525.85" y="249" font-size="11">329 ns</text>
+<path class="bar wordpress" d="M312,254H427.27A4,4 0 0 1 431.27,258V260A4,4 0 0 1 427.27,264H312Z"><title>WP_Date_Query::sanitize_relation, WordPress: median 74.2 ns (70.8 ns – 77.5 ns)</title></path>
+<text class="t2" x="437.27" y="263" font-size="11">74.2 ns</text>
+</svg>
