@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User_Meta_Session_Tokens::prepare_session"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User_Meta_Session_Tokens` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\meta_sessions_prepare_session`. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L138-L141" hash="e22fb7e047961862820141886597febc01303c47f6fb6b2e94ef4e98ee86be8a"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L233-L236" hash="94b6d403f3c92d7fad1bc9e2bacc5e6b0b69e7245bcc13c03d924b60767f7dcb"/>
+
+A bare integer becomes `array( 'expiration' => $int )`; anything else is kept. <Ev scenario="session_purge" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), whose `session_*` scenarios compare each answer, the `session_tokens` user meta, and every hook with its arguments, in order; and by WordPress's own `Tests_User_Session` (copied from 7.2-RC2), which passes with the rest of the user suites on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\AuthCookieValidator"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `AuthCookieValidator` port (since 0.8.0): pluggable.php's `wp_validate_auth_cookie( $cookie, $scheme )`, as a port PHP may rebind: `validate( $cookie, $scheme )` answers the user's id as an `int`, or `false`. The default, `NativeAuthCookieValidator`, applies the REST guard first (see [wp_validate_auth_cookie()](/speedyspec/identity/wp_validate_auth_cookie/)), then the Rust rule. `wp_authenticate_cookie()`, `wp_validate_logged_in_cookie()` and `auth_redirect()` validate through this port. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L2303-L2307" hash="b096e2361817537656e7d8ebbe96de6048812da05b8fc58e8c179799775dd83f"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/auth.rs#L288-L294" hash="f1a0aeeda512e486a7b941114aa303ad162ff57812f1cce499d526e0215bf31f"/> <Ev test="speedyspec-wp-users-php::auth_sessions::cookie_rest_needs_nonce"/> <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\AuthCookieValidator` (the contracts' `AUTH_COOKIE_VALIDATOR`, since 0.8.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L148-L149" hash="0faaefa06b25bfea4c62a3088317748efef85120578f867a51f9f726ec86cf2e"/> The default binding is `NativeAuthCookieValidator`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L785-L789" hash="dfd8f6a2590d620f4a0582f856b3d6dd30c5b3f72af927c68377f9ee13f59d13"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L935-L938" hash="53dd2f56591244a546b0822853e10813adc8985674c7919ba6d8237bd2fbdc81"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::auth_keys_are_the_contracts"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_signon"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_signon()](/speedyspec/identity/wp_signon/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L158" hash="d88cbbdb392e09b1ec5427199e4c6f16dc264128a6887f28bf720023f65fc616"/>
+
+`wp_signon( $credentials, $secure_cookie )`: runs the Rust `wp_signon()` rule over the area's ports, so the pluggables it calls (`wp_authenticate()`, `wp_set_auth_cookie()`) are reached through theirs, and hands back the `WP_User` or `WP_Error` as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L528-L533" hash="da5970c773c1ce1aefb451b50314828a60e97aaa51d498b7db1b40e7653ba69e"/> <Ev scenario="signon_credentials" area="users-auth"/> <Ev scenario="signon_post" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

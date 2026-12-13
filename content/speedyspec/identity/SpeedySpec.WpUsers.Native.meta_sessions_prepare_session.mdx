@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\meta_sessions_prepare_session"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Meta_Session_Tokens::prepare_session()](/speedyspec/identity/class/wp_user_meta_session_tokens/#prepare_session) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L140" hash="f9f47a2d670c84a4546743da23383e1b48e0ca50af3ca1b44516c1f5563c1e86"/>
+
+`prepare_session( $session )`: a bare integer becomes `array( 'expiration' => $int )`; anything else is kept as it is. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L233-L236" hash="94b6d403f3c92d7fad1bc9e2bacc5e6b0b69e7245bcc13c03d924b60767f7dcb"/> <Ev scenario="session_purge" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

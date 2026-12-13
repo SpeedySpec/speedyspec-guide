@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Session_Tokens::verify"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Session_Tokens` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\session_verify`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L73-L76" hash="0c359411895c1352b6c30bbe5511babaec3c891217cbfd7534d8f2dcb2bf8920"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L60-L64" hash="ebc9f8f6ffd0a1cf4d03bfdf0acc5fec005aa63471e0d023e075074cfb144507"/>
+
+Whether a session is stored under the token's verifier. <Ev scenario="session_tokens" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), whose `session_*` scenarios compare each answer, the `session_tokens` user meta, and every hook with its arguments, in order; and by WordPress's own `Tests_User_Session` (copied from 7.2-RC2), which passes with the rest of the user suites on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

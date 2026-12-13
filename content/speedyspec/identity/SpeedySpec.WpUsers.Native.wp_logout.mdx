@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_logout"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_logout()](/speedyspec/identity/wp_logout/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L123" hash="22db65cbc9121751072692896693b96ebccc9b4630c1c529357334ff1ba840a4"/>
+
+`wp_logout()`: calls the `Logout` bound at `SpeedySpec\WpUsers\Logout` and hands back nothing as PHP holds it, so a PHP object bound there replaces `wp_logout()` for every caller, the natives included. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L492-L494" hash="26eb29938868882abc84854d16c08b5b9039a4f76dc5c14f8ed9eca3d58ce49b"/> <Ev scenario="logout" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_get_all_sessions"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_get_all_sessions()` at the start of every request, and the prepared release's `user.php` loses it. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L95-L105" hash="aeb722b4c92174e48c4dbe0f9839e1d0f0c9b802f0349218572902e6f6eea1d0"/> Its one line calls `SpeedySpec\WpUsers\Native\wp_get_all_sessions`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L191-L194" hash="0dd4742937afdee32fd60cb9dd0e3242c796f17e44e247b699865343752e3e4d"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L615-L617" hash="3d9f08d1406ab71921dfc6edf59c80a4b50dd8e748a32caf715afee850dd1411"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/>
+
+It calls `WP_Session_Tokens::get_instance( get_current_user_id() )->get_all()` in PHP, as RC2 does, so the class `session_token_manager` names answers, and with a store bound at `SpeedySpec\WpUsers\SessionManager`, WordPress's own class reads that store. <Ev scenario="session_functions" area="users-auth"/> <Ev test="speedyspec-wp-users-php::auth_sessions::php_session_api_reaches_the_bound_store"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

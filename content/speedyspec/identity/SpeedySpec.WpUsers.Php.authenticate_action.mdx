@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\authenticate_action"
+verdict: new-in-speedyspec
+---
+
+A helper the native sign-in calls in PHP; not for plugins. `do_action_ref_array( 'wp_authenticate', array( &$login, &$password ) )`, answering both as the callbacks left them, so `wp_signon()`'s by-reference action works as in RC2. The password parameter is `#[\SensitiveParameter]`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L44-L49" hash="9bc9cbf90e8d20dd9c133fd106c6c7f6f86c2ad70ecf6310d4b47915c34ec8d4"/> <Ev test="speedyspec-wp-users-php::compat::main"/>

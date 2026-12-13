@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Session_Tokens::__construct"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Session_Tokens` at the start of every request; this method is WordPress's own. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L52-L55" hash="a069e97291c0edcef9afa94b5a1c0cb0ef6b4571797a42a2612a016a1e4ae8a7"/>
+
+WordPress's own line: it keeps the user's id in the protected `$user_id`. The constructor is protected, as in RC2, so the class is made through `get_instance()`. <Ev scenario="session_tokens" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), whose `session_*` scenarios compare each answer, the `session_tokens` user meta, and every hook with its arguments, in order; and by WordPress's own `Tests_User_Session` (copied from 7.2-RC2), which passes with the rest of the user suites on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

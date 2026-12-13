@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\meta_sessions_get_sessions"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Meta_Session_Tokens::get_sessions()](/speedyspec/identity/class/wp_user_meta_session_tokens/#get_sessions) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L135" hash="e3b8637f7fda3af6363b2dba716b5144e6959582db55d8ec68a3e2e5aab9c574"/>
+
+`get_sessions()`: the `session_tokens` user meta, each session through `prepare_session()` (a bare integer becomes `array( 'expiration' => $int )`), the expired ones dropped, in the stored order; the purge isn't written back. For WordPress's own class this is the Rust store over the metadata API, or the store bound at `SESSION_MANAGER` when another one is; a subclass's `prepare_session()` runs through PHP dispatch. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L189-L231" hash="22ea286a170bccd42934541b75632f35cc82c7c965aa15268a6779ba3d53a1a8"/> <Ev scenario="session_tokens" area="users-auth"/> <Ev scenario="session_purge" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

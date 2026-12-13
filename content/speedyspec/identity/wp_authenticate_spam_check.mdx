@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_authenticate_spam_check"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_authenticate_spam_check()` at the start of every request, and the prepared release's `user.php` loses it. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L95-L105" hash="aeb722b4c92174e48c4dbe0f9839e1d0f0c9b802f0349218572902e6f6eea1d0"/> Its one line calls `SpeedySpec\WpUsers\Native\wp_authenticate_spam_check`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L176-L179" hash="f84198714f067ff89d0357a3a0f9a4c8c72f04cee1df88b30c682342429b9655"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L571-L576" hash="83ada55fedb9929ec88d20518a53ae37042f69101bded5508923312c5ec82dad"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/>
+
+It runs RC2's body: on multisite, a `WP_User` that `check_is_user_spammed( is_user_spammy( $user ), $user )` flags is `spammer_account`; anything else passes. `is_user_spammy()` is asked through the `Sites` port. <Ev source="ss:crates/speedyspec-wp-users/src/auth/sign_in.rs#L449-L472" hash="d40a24ded60a2fc83d370c592cd3f7f202673cab1583c0eeccf68a875ecbfead"/> <Ev scenario="signon_spammer" area="users-auth"/> <Ev test="speedyspec-php-runtime::users_auth::spam_user_is_refused"/>
+
+**The area hooks it** on `authenticate` at 99 when each request starts, as default-filters.php does. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L1095" hash="54e7bbd6b68ca093d4b265798aa40754d8a28ab577d77606cf9f1337fb0d74ce"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

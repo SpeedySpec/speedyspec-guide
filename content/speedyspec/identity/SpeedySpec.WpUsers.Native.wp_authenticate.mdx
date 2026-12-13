@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_authenticate"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_authenticate()](/speedyspec/identity/wp_authenticate/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L118" hash="126bf95c478a8b14e1c89b356050e74d7247dbdf050ab65ce4de7da4df136848"/>
+
+`wp_authenticate( $username, $password )`: calls the `Authenticator` bound at `SpeedySpec\WpUsers\Authenticator` and hands back its answer, a `WP_User` or a `WP_Error`, as PHP holds it, so a PHP object bound there replaces `wp_authenticate()` for every caller, the natives included. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L488-L490" hash="1f720d5ee0f7b01859e9bd4b36660c58e7ce5808c095b245ac259297f0aa6ad6"/> <Ev scenario="signon_credentials" area="users-auth"/> <Ev scenario="signon_wrong_password" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

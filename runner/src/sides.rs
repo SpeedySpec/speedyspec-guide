@@ -42,6 +42,11 @@ pub struct Booted {
 }
 
 impl Booted {
+    /// Whether the runtime side booted the database areas, the users area among them (`database.rs`).
+    pub fn has_users_area(&self) -> bool {
+        self.database.is_some()
+    }
+
     /// Ends an example as the worker ends a request: a transaction it left open is rolled back, and the
     /// connections stay.
     pub fn end_example(&self) -> Result<(), String> {
@@ -407,12 +412,14 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
 }
 
 /// Prepares a fresh request for one example: its time limit, and on the WordPress side, WordPress's files, as the
-/// compat recorder loads them, then the seam's setup file (the runtime side loads nothing: its port is native).
+/// compat recorder loads them, then the seam's setup file (the runtime side loads nothing: its port is native; it
+/// only makes the users area's `muplugins_loaded` call, `wp_cookie_constants()`, which defines the cookie constants).
 pub fn prepare(
     php: &Php,
     side: Side,
     manifest: &Manifest,
     example: &ManifestExample,
+    users_area: bool,
 ) -> Result<(), String> {
     let mut code = format!("set_time_limit({});", manifest.timeout_seconds);
     if side == Side::WordPress && !example.load.is_empty() {
@@ -433,6 +440,15 @@ pub fn prepare(
             example.multisite,
             quote(&setup.display().to_string())
         ));
+    }
+    // The runtime side runs no wp-settings.php, so `muplugins_loaded` never fires and the users area's callback on it
+    // (`SpeedySpec\WpUsers\Php\cookie_constants()`) never defines the cookie constants, which a worker always has.
+    // Make that callback's single-site call, `wp_cookie_constants()`, so the sign-in natives (`wp_validate_auth_cookie()`
+    // on `determine_current_user`) find them. Not the callback itself: it asks load.php's `is_multisite()`, which the
+    // runtime side never loads (and it runs no multisite setup). Only when the users area is booted (it comes with the
+    // database), and then unguarded, so an area that stops declaring `wp_cookie_constants()` fails loudly.
+    if side == Side::Runtime && users_area {
+        code.push_str(" wp_cookie_constants();");
     }
     php.eval("speedyspec://guide/setup", &code)
         .map(|_| ())

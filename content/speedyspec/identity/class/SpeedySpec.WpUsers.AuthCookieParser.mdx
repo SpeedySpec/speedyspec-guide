@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\AuthCookieParser"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `AuthCookieParser` port (since 0.8.0): pluggable.php's `wp_parse_auth_cookie( $cookie, $scheme )`, as a port PHP may rebind: `parse()` answers an array of the cookie's `username`, `expiration`, `token`, `hmac` and `scheme`, or `false`. The default, `NativeAuthCookieParser`, runs the Rust rule. `wp_validate_auth_cookie()`, `wp_logout()` and `wp_get_session_token()` parse through this port. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L2321-L2325" hash="efc1f54b964bfca04fc98d69b0fe5b940c66b388784b26b713cd27c82c5ca962"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/auth.rs#L310-L316" hash="96c4f2950be8c84bfab63153d8d49b8d82dc085ac0d40a408bcbeb2c3eb65537"/> <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\AuthCookieParser` (the contracts' `AUTH_COOKIE_PARSER`, since 0.8.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L146-L147" hash="d14a702390d45a577ca8c4079f1ba423d5f5cf59dd992a87182f21a8677d0b7c"/> The default binding is `NativeAuthCookieParser`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L795-L799" hash="c6cac1c92ba72e1b391e8aefc6729b0abefe28dcb03c6439f94d4903073f41f4"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L943" hash="cffd78cb52161a993c8d876c26b6d8b669bffc3e1bbca86a894ff0dc0de05230"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::auth_keys_are_the_contracts"/>

@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_authenticate"
+verdict: works-with-differences
+differences:
+  - summary: "A phpass ($P$, $H$) or raw MD5 password hash never signs anyone in, even when wp_check_password() (or a rebinding of the Passwords port) answers true, and it is never rehashed; RC2 accepts and rehashes it. The user resets the password instead."
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_authenticate()` at the start of every request, so pluggable.php's guarded copy is never declared. Its one line calls `SpeedySpec\WpUsers\Native\wp_authenticate`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L116-L119" hash="15f4df4df9818ffdabb6ae5fd6bf59954eba5e1dc574c2cfc011bb590fab4dd6"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L488-L490" hash="1f720d5ee0f7b01859e9bd4b36660c58e7ce5808c095b245ac259297f0aa6ad6"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/> It always calls the `Authenticator` bound at `SpeedySpec\WpUsers\Authenticator`: a PHP binding replaces it for every caller, the other natives included, as defining the pluggable does in WordPress. <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+The default, `NativeAuthenticator`, runs RC2's body in Rust: `sanitize_user( $username )` and `trim( $password )`, the `authenticate` filter (whose default callbacks the area hooks, see the [seam page](/speedyspec/identity/)), `authentication_failed` for `null` or `false`, and `wp_login_failed` for every `WP_Error` whose first code isn't `empty_username` or `empty_password`, read through the `ErrorObjects` port's `error_code()`. The password is held in wiped buffers and reaches only the hooks RC2 passes it to. <Ev source="ss:crates/speedyspec-wp-users/src/auth/sign_in.rs#L204-L249" hash="98366e43640bd6757086b4c52f16d0700a97f8e478643677e5795f460fd33756"/> <Ev scenario="signon_credentials" area="users-auth"/> <Ev scenario="signon_wrong_password" area="users-auth"/> <Ev scenario="signon_empty" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::authenticate_failed_hooks"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+It reaches `wp_authenticate_username_password()` and `wp_authenticate_email_password()` through the `authenticate` filter, so their documented break holds here: a phpass (`$P$`, `$H$`) or raw MD5 hash never signs anyone in. See [wp_authenticate_username_password()](/speedyspec/identity/wp_authenticate_username_password/). <Ev break="signon_phpass" step="1" area="users-auth"/>

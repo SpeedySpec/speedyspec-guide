@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\session_manager"
+verdict: new-in-speedyspec
+---
+
+A helper the native sessions call in PHP; not for plugins. `new $class( $user_id )`, made from inside `WP_Session_Tokens` (whose constructor is protected) with `Closure::bind()`, or `null` when `$class` is no such subclass: how a Rust caller reaches the store of the class `session_token_manager` names. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L18-L29" hash="f505fa3047cec6a5d93ed755b8a271811147d8d26ddca7f2b656117969fa8bb7"/> <Ev test="speedyspec-wp-users-php::auth_sessions::rust_surfaces_use_the_named_manager"/>

@@ -1,0 +1,18 @@
+---
+symbol: "function:auth_redirect"
+verdict: works-with-differences
+differences:
+  - summary: "An unset REQUEST_URI or HTTP_HOST is read as '' without PHP's 'Undefined array key' warning. A worker always sets both, so only a CLI or test request without them differs."
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `auth_redirect()` at the start of every request, so pluggable.php's guarded copy is never declared. Its one line calls `SpeedySpec\WpUsers\Native\auth_redirect`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L151-L154" hash="2b832eac6afc1e21fa15e1de22f1f7c78775034ac3cd92e41f84233157e565d3"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L524-L526" hash="ee37e62b1fc3901a9f69e50f15fbec6abd4dda7d86499b50e16057001d53cbfe"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/> It always calls the `AuthRedirect` bound at `SpeedySpec\WpUsers\AuthRedirect`: a PHP binding replaces it for every caller, the other natives included, as defining the pluggable does in WordPress. <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+The default, `NativeAuthRedirect`, runs RC2's body: `secure_auth_redirect` over `is_ssl() || force_ssl_admin()` (a secure request over http to `wp-admin` is sent to https first); the cookie validated through the `AuthCookieValidator` port with `auth_redirect_scheme`; for a user, `auth_redirect`, the `use_ssl` upgrade, and a return; otherwise `nocache_headers()` and a redirect to `wp_login_url( $redirect, true )`. Where RC2 calls `wp_redirect()` then `exit`, the rule calls the `Redirects` port's `redirect()`, the real `wp_redirect()` and `exit`, and returns at once; a redirect port that ends nothing is an error, never a signed-in return. <Ev source="ss:crates/speedyspec-wp-users/src/auth/redirect.rs#L19-L85" hash="574d2499ecfbc6d50f846b8acec984f206f803a41c4d9ee9d40283f5c5b95e55"/> <Ev scenario="auth_redirect_signed_in" area="users-auth"/> <Ev scenario="auth_redirect_signed_out" area="users-auth"/> <Ev scenario="auth_redirect_https_upgrade" area="users-auth"/> <Ev scenario="auth_redirect_use_ssl" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::auth_redirect_paths"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+`$_SERVER['REQUEST_URI']` and `$_SERVER['HTTP_HOST']` are read as `''` when they are unset, without RC2's "Undefined array key" warning. A worker always sets both from the request, so only a CLI or test request without them differs (a ruling in `compat/users-auth/breaks.json`).

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\redirect_exit"
+verdict: new-in-speedyspec
+---
+
+A helper the native sign-in calls in PHP; not for plugins. `wp_redirect( $location ); exit;`, as `auth_redirect()` ends the request: `PhpRedirects::redirect()` calls it, since a native can't run `exit` itself. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L37-L42" hash="c5012baf12c849814898bcd98e99c3e63b2ab19fcab039ca745c20c60a24229f"/> <Ev test="speedyspec-wp-users-php::compat::main"/>

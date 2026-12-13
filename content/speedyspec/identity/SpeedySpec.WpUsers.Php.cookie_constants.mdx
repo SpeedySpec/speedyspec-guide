@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\cookie_constants"
+verdict: new-in-speedyspec
+---
+
+A helper the area hooks on `muplugins_loaded` at `PHP_INT_MAX` when each request starts; not for plugins. `ms_cookie_constants()` on multisite, then `wp_cookie_constants()`, as wp-settings.php L582-L586 calls them right after that action. Each skips a constant already defined, so a must-use plugin's own `COOKIE_DOMAIN` or `COOKIEPATH` stands, and wp-settings.php's own calls then define nothing more. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L87-L99" hash="b686ebdceea447e215c19f5436562932feb8f15ca09422a64762d2400d812fac"/> <Ev test="speedyspec-wp-users-php::auth_sessions::constants_per_request"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\session_is_still_valid"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Session_Tokens::is_still_valid()](/speedyspec/identity/class/wp_session_tokens/#is_still_valid) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L100" hash="1da3af381d32bfa13333be4267f4fc0fec2200fe4b4d5b3be01b4eb4560fe172"/>
+
+`is_still_valid( $session )`: `$session['expiration'] >= time()`, with `time()` from the clock the rules read. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L121-L129" hash="5e1f15a02369a1c3f9fc4269a19a6853d2b07522825c67188f9bcf193deed4d0"/> <Ev scenario="session_purge" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

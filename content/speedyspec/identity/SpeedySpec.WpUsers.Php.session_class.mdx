@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\session_class"
+verdict: new-in-speedyspec
+---
+
+A helper the native sessions call in PHP; not for plugins. Whether `$class` names a concrete `WP_Session_Tokens` subclass PHP can make: the store of a `session_token_manager` class other than WordPress's. Anything else fails closed. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L8-L16" hash="b693c3988c987a9472829b153318a6159a0394fdc9e077eca5aaea44e6eed200"/> <Ev test="speedyspec-wp-users-php::auth_sessions::rust_surfaces_use_the_named_manager"/>

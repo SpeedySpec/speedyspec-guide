@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\define_constant"
+verdict: new-in-speedyspec
+---
+
+A helper the native sign-in calls in PHP; not for plugins. `define( $name, $value )` when the constant isn't defined yet, answering whether it defined it: `PhpConstants::define()`, the `Constants` port's default, calls it as `wp_cookie_constants()` and `ms_cookie_constants()` define the cookie constants. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L8-L15" hash="816b0ca9762acf27f1043cb27e5f9f33596900d1381f39b15e3b345784f154df"/> <Ev test="speedyspec-wp-users-php::auth_sessions::constants_per_request"/>

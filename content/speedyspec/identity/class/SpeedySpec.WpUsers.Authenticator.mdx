@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Authenticator"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Authenticator` port (since 0.8.0): pluggable.php's `wp_authenticate( $username, $password )`, as a port PHP may rebind: `authenticate( $username, $password )` answers what `wp_authenticate()` returns, a `WP_User` or a `WP_Error`. The default, `NativeAuthenticator`, runs the Rust rule: `sanitize_user()` and `trim()`, the `authenticate` filter, `authentication_failed` for `null` or `false`, and `wp_login_failed` for every `WP_Error` but `empty_username` and `empty_password`. `wp_signon()` calls `wp_authenticate()` through this port. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L2291-L2295" hash="86778f76fbecc4bb8c4fc05cdff9e4a11c16b4a17c14ceed6f2d496cf98a25cf"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/auth.rs#L269-L279" hash="0150922f65f098080d2cc39c9a580a5e6b10c254a91b778f8c158436f1ab1a4b"/> <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Authenticator` (the contracts' `AUTHENTICATOR`, since 0.8.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L154-L155" hash="ea08262a1caa6c96dae304dc05720c540121a3f3dd4f710e0eff1b61030ac566"/> The default binding is `NativeAuthenticator`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L775-L779" hash="79ce3950e608acdcc2a5f1e94b25a1623bc362fd4896b33e8a854d9256d66f52"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L933" hash="ad6ee5a2db9d2b79823cde5c6b8f10dd38bc627fa337b060b623ef183f5cf9d0"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::auth_keys_are_the_contracts"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_logout"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_logout()` at the start of every request, so pluggable.php's guarded copy is never declared. Its one line calls `SpeedySpec\WpUsers\Native\wp_logout`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L121-L124" hash="5cc306f2c35841b2a38d9c62e330f9fa20316d890ac2667015f6b866d4a89ba4"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L492-L494" hash="26eb29938868882abc84854d16c08b5b9039a4f76dc5c14f8ed9eca3d58ce49b"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/> It always calls the `Logout` bound at `SpeedySpec\WpUsers\Logout`: a PHP binding replaces it for every caller, the other natives included, as defining the pluggable does in WordPress. <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+The default, `NativeLogout`, runs RC2's body: `get_current_user_id()`, the session the `logged_in` cookie names destroyed (parsed through the `AuthCookieParser` port), `wp_clear_auth_cookie()` through the `AuthCookieClearer` port, `wp_set_current_user( 0 )` through the `CurrentUserSetter` port, then `wp_logout` with the user's id. <Ev source="ss:crates/speedyspec-wp-users/src/auth/sign_in.rs#L502-L525" hash="0141a2d40e97bd38fbcf97dd529175e9e2457870c80ae9bf1763069aa4ce3832"/> <Ev scenario="logout" area="users-auth"/> <Ev scenario="logout_send_false" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::logout_order"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

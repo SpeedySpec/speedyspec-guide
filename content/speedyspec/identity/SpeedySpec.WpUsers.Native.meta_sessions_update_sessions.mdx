@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\meta_sessions_update_sessions"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Meta_Session_Tokens::update_sessions()](/speedyspec/identity/class/wp_user_meta_session_tokens/#update_sessions) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L155" hash="e4f530d4b052e3b8d8cca2b669015b23fd9b2e8b99a6597111b2188e4439fcc3"/>
+
+`update_sessions( $sessions )`: `update_user_meta( $user_id, 'session_tokens', $sessions )` when there are any, else `delete_user_meta()`, so the meta hooks fire as in RC2. Into a store bound at `SESSION_MANAGER`, the whole set: every session removed, then each truthy one stored. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L310-L344" hash="f14a2fa4d2b8e749c3f69605ea277de330ab7bbd12aef1cb0878dd31c86da215"/> <Ev scenario="session_tokens" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1143,6 +1143,52 @@ speedyspec-server `af9e139d` (main after #269, the detached admin never gets Wor
   re-read and re-hashed; every other citation of `auth.rs` and `lib.rs` kept its text and only moved. The renamed
   test `same_site_gets_token_and_only_the_carrier_cookie` is cited by its new name.
 
+## Sessions and sign-in, native (2026-12-12)
+
+speedyspec-server `7781ef54` (main after #272, which contains #266, phase 7 of the users port, merged as `93fbdd23`) is the pin; speedyspec-platform
+stays at `82b730f6`, which carries speedyspec-wp-users-contracts 0.8.0 (the sign-in and session ports), and the runner
+asks for 0.8.0.
+
+- **Identity stays an unported seam.** Its `ported_symbols` gain `WP_Session_Tokens`, `WP_User_Meta_Session_Tokens`
+  and 21 functions: pluggable.php's `wp_authenticate()`, `wp_logout()`, `wp_validate_auth_cookie()`,
+  `wp_generate_auth_cookie()`, `wp_parse_auth_cookie()`, `wp_set_auth_cookie()`, `wp_clear_auth_cookie()` and
+  `auth_redirect()`, user.php's `wp_signon()`, the four `authenticate` callbacks, `wp_validate_logged_in_cookie()` and
+  the five session functions, and `wp_cookie_constants()` and `ms_cookie_constants()`. The eight pluggables, their 19
+  hooks and `wp_cookie_constants()` are claimed from the support seam and `ms_cookie_constants()` from the multisite
+  seam, with their WordPress pages and examples. Each function, both classes and their 27 methods have SpeedySpec pages
+  with verdicts citing `compat/users-auth` (52 scenarios and 331 steps on a single site, 56 and 339 on multisite), the
+  rules', the PHP area's and the runtime's tests, and WordPress's `Tests_Auth`, `Tests_User_Session` and
+  `Tests_User_wpAuthenticateSpamCheck` (1,331 and 1,388 tests). The WordPress pages gain "Recorded on" lines and the
+  pluggables "It is pluggable.".
+- **Runtime symbols:** the 40 natives, `auth.php`'s and `sessions.php`'s 11 helpers, the 11 sign-in port twins and the
+  new `Constants`, `Sites`, `Passwords`, `Urls`, `ErrorObjects`, `RequestValues` and `Redirects` methods are listed in
+  the seam and have pages. The REST seam lists `SpeedySpec\Rest\Internal\Adapter::empty_objects()` and
+  `empty_object()`, which #261 added and the runtime symbols now report.
+- **Differences:** a phpass or raw MD5 hash never signs anyone in and a rehash is argon2id, which locks a user out on a site still on the pre-4.4 users table (64-byte `user_pass`), where a reset is stored the same way and only widening the column fixes it (documented breaks); on a
+  REST request a cookie signs nobody in unless rest-api.php's REST cookie lines are wired, so the `wp_rest` nonce is
+  always demanded; a stand-in key refuses every cookie; `auth_redirect()` raises no warning for an unset
+  `REQUEST_URI` or `HTTP_HOST`; and the cookie constants are defined on `muplugins_loaded` at `PHP_INT_MAX`, or as the
+  request starts in the admin API's roles.
+- **Corrections:** there is no session header: a front-end request is signed in by its cookies only, and the detached
+  admin's cross-origin credential is the admin API's JWT bearer, on `determine_current_user` at 20 for API requests
+  only. `wp_update_user()` destroys no sessions (already on its page). The admin's sign-on calls `Authentication` with
+  cookies off and sends only its carrier cookie; the pages link to the admin architecture's Sessions rather than repeat
+  it. The seam and architecture pages, `_wp_get_current_user()`, `SessionTokenSource` and `AuthCookieRefresh` no
+  longer say authentication waits for phase 7.
+- **Examples:** the ten moved examples run on the WordPress side as before and print no cookie value, token, full HMAC
+  or `Set-Cookie` line.
+- **The runner** follows the pin: it asks for speedyspec-wp-users-contracts 0.8.0, and since the runtime side runs no
+  wp-settings.php, its `prepare()` makes the users area's `muplugins_loaded` call, `wp_cookie_constants()` (the single-site branch of `SpeedySpec\WpUsers\Php\cookie_constants()`, which asks load.php's `is_multisite()`, never loaded there), before each example, whenever the users area is booted (it comes with the database), and then unguarded. Without
+  it, `get_current_user_id()` and `is_user_logged_in()` threw "Undefined constant AUTH_COOKIE" on the runtime side,
+  as `wp_validate_auth_cookie()` now runs on `determine_current_user`.
+- **Repinning to `93fbdd23`:** the citations whose text only moved were re-pointed with `repoint.ts`; the users area's
+  `lib.rs` and `adapters.rs` citations whose text changed were re-read and re-hashed.
+- **Merged with main at speedyspec-server `7781ef54`** (SpeedySpec/speedyspec-server#272, which contains `93fbdd23`):
+  main's pin is taken, and every citation still matched its text there, so `repoint.ts` moved none. The conflicting
+  identity pages keep both the phase 7 text and main's plugins changes. `generated/` was regenerated, not merged. The
+  runner asks for speedyspec-wp-plugins-contracts 0.2.0, as the server at that pin does, and boots `PluginsArea` as
+  main's runner does.
+
 ## The polyfills PHP provides (2026-12-12)
 
 The i18n seam's compat.php declares 19 polyfills that the runtime's own PHP (8.5.12, built with mbstring and gd)

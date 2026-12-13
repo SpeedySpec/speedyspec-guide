@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_User_Meta_Session_Tokens::update_sessions"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_User_Meta_Session_Tokens` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\meta_sessions_update_sessions`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L153-L156" hash="14b8af4a6000d806254e5d553baae5d52be61677aa587342504be7cfbed1fb43"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L310-L344" hash="f14a2fa4d2b8e749c3f69605ea277de330ab7bbd12aef1cb0878dd31c86da215"/>
+
+`update_user_meta( $user_id, 'session_tokens', $sessions )` when there are any, else `delete_user_meta()`. <Ev scenario="session_tokens" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), whose `session_*` scenarios compare each answer, the `session_tokens` user meta, and every hook with its arguments, in order; and by WordPress's own `Tests_User_Session` (copied from 7.2-RC2), which passes with the rest of the user suites on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

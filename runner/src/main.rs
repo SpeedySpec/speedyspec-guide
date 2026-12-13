@@ -109,7 +109,7 @@ fn run(side: Side, manifest: &str) -> Result<String, String> {
     let booted = sides::boot(side)?;
     let mut results = Vec::new();
     for example in &manifest.examples {
-        results.push(run_one(&booted.php, side, &manifest, example));
+        results.push(run_one(&booted.php, side, &manifest, example, booted.has_users_area()));
         booted.end_example()?;
     }
     serde_json::to_string(&results).map_err(|e| e.to_string())
@@ -120,6 +120,7 @@ fn run_one(
     side: Side,
     manifest: &Manifest,
     example: &manifest::ManifestExample,
+    users_area: bool,
 ) -> RunResult {
     let failed = |why: String| RunResult {
         id: example.id.clone(),
@@ -131,7 +132,7 @@ fn run_one(
     if let Err(e) = php.restart_request() {
         return failed(format!("fatal: starting a request: {e}"));
     }
-    if let Err(why) = sides::prepare(php, side, manifest, example) {
+    if let Err(why) = sides::prepare(php, side, manifest, example, users_area) {
         return failed(format!("fatal: {why}"));
     }
     if let Err(e) = php.eval("speedyspec://guide/driver", DRIVER) {

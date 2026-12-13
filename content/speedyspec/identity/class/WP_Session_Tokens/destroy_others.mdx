@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Session_Tokens::destroy_others"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Session_Tokens` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\session_destroy_others`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L93-L96" hash="9011ceab988e63da1ec276e39a058dc2c435db2d5282f28bfc27a3861cc4fc95"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L108-L119" hash="65ccec2c5b229d689e0b7ecd67789db2d5e3b76be1068c8678ed205bf847e70d"/>
+
+Keeps only the token's session when it exists (`destroy_other_sessions()`), else removes every one (`destroy_all_sessions()`). <Ev scenario="session_tokens" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), whose `session_*` scenarios compare each answer, the `session_tokens` user meta, and every hook with its arguments, in order; and by WordPress's own `Tests_User_Session` (copied from 7.2-RC2), which passes with the rest of the user suites on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
