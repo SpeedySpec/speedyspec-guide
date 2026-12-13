@@ -422,19 +422,6 @@
       }
     },
     {
-      "id": "method:WP_Query::parse_orderby",
-      "native": {
-        "median": 25475.051,
-        "low": 25151.72,
-        "high": 25722.302
-      },
-      "wordpress": {
-        "median": 372.147,
-        "low": 293.151,
-        "high": 385.605
-      }
-    },
-    {
       "id": "method:WP_Query::parse_search_order",
       "native": {
         "median": 14892.266,

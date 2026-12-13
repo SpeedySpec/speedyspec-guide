@@ -52,7 +52,7 @@ The worker builds its database from the MySQL engine only. The SQLite and Postgr
 
 ## Benchmarks
 
-Each native symbol whose dependencies are all native (see `generated/bench-eligible.json`) is timed against WordPress 7.2-RC2's own PHP, in two processes over one MySQL database: 121 symbols, the median time per call. Before timing, both sides run every case twice and must give the same answer and issue the same statements. The numbers are a measurement, not a gate. For now most native symbols are slower: a call that crosses into Rust converts the whole object, while the flag-only conditionals are at parity. How they're made and rerun is in the guide repository's `content/benchmarks/README.md`. <Ev source="ss:crates/speedyspec-wp-query-php/benches/seam_symbols.rs#L1-L22"/>
+Each native symbol whose dependencies are all native (see `generated/bench-eligible.json`) is timed against WordPress 7.2-RC2's own PHP, in two processes over one MySQL database: 118 symbols, the median time per call. Before timing, both sides run every case twice and must give the same answer and issue the same statements. The numbers are a measurement, not a gate. For now most native symbols are slower: a call that crosses into Rust converts the whole object, while the flag-only conditionals are at parity. How they're made and rerun is in the guide repository's `content/benchmarks/README.md`. <Ev source="ss:crates/speedyspec-wp-query-php/benches/seam_symbols.rs#L1-L22"/>
 
 ### `WP_Meta_Query`
 

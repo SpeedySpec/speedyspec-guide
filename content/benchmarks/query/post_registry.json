@@ -32,19 +32,6 @@
       }
     },
     {
-      "id": "function:_prime_post_parent_id_caches",
-      "native": {
-        "median": 3527.704,
-        "low": 3401.852,
-        "high": 4209.31
-      },
-      "wordpress": {
-        "median": 1798.733,
-        "low": 1772.678,
-        "high": 2068.994
-      }
-    },
-    {
       "id": "function:add_post_type_support",
       "native": {
         "median": 84.751,
@@ -237,19 +224,6 @@
         "median": 1154.008,
         "low": 1138.594,
         "high": 1180.49
-      }
-    },
-    {
-      "id": "function:wp_transition_post_status",
-      "native": {
-        "median": 2796.965,
-        "low": 2777.379,
-        "high": 2899.882
-      },
-      "wordpress": {
-        "median": 355.861,
-        "low": 353.226,
-        "high": 358.446
       }
     }
   ]
