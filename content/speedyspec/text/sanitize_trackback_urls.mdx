@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_trackback_urls"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_trackback_urls()` splits whitespace-separated URLs, keeps the `http` and `https` ones, cleans each with `sanitize_url()`, joins them one per line and runs the `sanitize_trackback_urls` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API trims and splits the list, tests each piece, calls `sanitize_url()` and filters the joined result with the raw list. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L592-L617" hash="613042b1002afb84c1662fcdfabb62044c3975d1559bf8efd86c76c7e94089b2"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L726-L730" hash="a1864c090737514cf07c5689c695a3486e6fd5580214f9cab44594b9f1bbdd79"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L914" hash="0a8e56441a71c38a1860e87ee207085bdcfd3fc9a6b2831197c5249e78e592e9"/> See [sanitize_url](/speedyspec/text/sanitize_url/).
+
+## Evidence
+
+- **8 recorded scenarios** replay through the native function: WordPress's multiple-URL test. <Ev area="formatting" scenario="sanitize_trackback_urls/capture/test_sanitize_trackback_urls_with_multiple_urls/0"/>
+- **Checked against WordPress** over the corpus through the text API. <Ev test="speedyspec-wp-text::api_sanitize::email_and_field_corpora_through_text_api"/>
+
+## Limits
+
+- Each URL's cleaning is `sanitize_url()`'s; its evidence is on that page.

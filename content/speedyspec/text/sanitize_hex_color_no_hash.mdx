@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_hex_color_no_hash"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_hex_color_no_hash()` strips leading `#`s and returns the digits when they make a valid colour, `''` when nothing is left, and `null` otherwise. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+It tests the digits with `sanitize_hex_color()`'s pattern. It runs no hook. <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L145-L153" hash="b2c8495e435d068522225b998d311c391f976d763d96d5154960521786f5497b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L712-L714" hash="aef828c14bccf171c7cbb851a7006fd16ab19d22d326b9764f609719ad34a66f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L906-L910" hash="56875942a424dd9ef4dbcdb2df150e8c874eafaec8f483b4e44fc1a1a242f2c7"/>
+
+## Evidence
+
+- **21 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="sanitize_hex_color_no_hash/capture/test_sanitize_hex_color_no_hash/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::sanitize::hex_color_corpora"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

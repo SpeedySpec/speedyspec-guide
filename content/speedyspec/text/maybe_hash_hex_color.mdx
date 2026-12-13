@@ -1,0 +1,21 @@
+---
+symbol: "function:maybe_hash_hex_color"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `maybe_hash_hex_color()` puts a `#` before a valid hex colour that has none, and returns anything else as it was. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+It asks `sanitize_hex_color_no_hash()` and hashes a non-empty answer other than `0`. It runs no hook. <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L161-L168" hash="ee49cad2dabe1aa27ac14a8040532c45b01d8a698fb678ba681b78b4c12a3db3"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L716-L718" hash="985d2d29d7c588ca85f269289c7c07f82a38cafa4c38dca13d05e498de1b9d33"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L912" hash="ac5ef813c8cd27bca1ab1369f4ecc955d3d615c1d9ab4b0648b3ccf51d83ebfd"/>
+
+## Evidence
+
+- **31 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="maybe_hash_hex_color/capture/test_maybe_hash_hex_color/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::sanitize::hex_color_corpora"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

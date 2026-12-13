@@ -1,0 +1,22 @@
+---
+symbol: "function:sanitize_file_name"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_file_name()` makes a name safe for a file system: accents removed, special characters removed, whitespace and runs of `-` collapsed to one `-`, extensions munged against the MIME table, and the `sanitize_file_name_chars` and `sanitize_file_name` filters run. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API runs `remove_accents()`, the preparation step, then the special-character removal with the (filterable) character list, then the core; the MIME tables come from the MIME port. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L221-L259" hash="b48df176dd33c3a8b3abdb672bcfb9fe94749767e803fb25134ef955194bb3b6"/> <Ev source="ss:crates/speedyspec-wp-text/src/file_name.rs#L90-L109" hash="771044a661c7151802846713cb1b24bea22cb70b78c2c88b47b55ccdd5d31671"/> <Ev source="ss:crates/speedyspec-wp-text/src/file_name.rs#L204-L265" hash="94a96512f3b5f78af1161e76054f9d1b6aba26394fa026169f1295a52d123d71"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L643-L647" hash="417671e69875d4c64527586e7f2f81d8376ee93ca7773086742105dd3b884c3e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L896" hash="2442996e4ebfbcbdec7e2247ca5ecd17ba6d80740f43af558605227dcb831be4"/>
+
+## Evidence
+
+- **30 recorded scenarios** replay through the native function: munged extensions, special characters, accents, spaces, hyphen runs, percent signs, unnamed extensions, consecutive periods and invalid UTF-8. <Ev area="formatting" scenario="sanitize_file_name/capture/test_munges_extensions/0"/> <Ev area="formatting" scenario="sanitize_file_name/capture/test_removes_special_chars/0"/> <Ev area="formatting" scenario="sanitize_file_name/capture/test_replaces_invalid_utf8_characters/0"/> <Ev area="formatting" scenario="sanitize_file_name/literal/file_name_invalid_utf8"/>
+- **Checked against WordPress** over the corpus with WordPress's MIME tables, and through the text API. <Ev test="speedyspec-wp-text::title::sanitize_file_name_corpus"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/>
+- **The filter:** a `sanitize_file_name_chars` answer that is a string is searched as one string, not as a list of characters. <Ev test="speedyspec-wp-text::api_sanitize::sanitize_file_name_chars_string_is_one_search"/>
+
+## Limits
+
+- A site that replaces the MIME tables relies on the MIME port; the corpus runs with WordPress's default tables only.

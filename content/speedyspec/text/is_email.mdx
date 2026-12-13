@@ -1,0 +1,22 @@
+---
+symbol: "function:is_email"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `is_email()` returns the address when it is valid and `false` when it is not, and runs the `is_email` filter with the address and the reason it failed, or `null`. A non-empty second argument is reported as deprecated. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The core decides the verdict and the context string; the text API reports the deprecated argument and runs the filter. <Ev source="ss:crates/speedyspec-wp-text/src/email.rs#L39-L75" hash="1f12b3afd7a16a4f87634326ad80ae301c44a3d853eee0f79d4cceb06c503846"/> <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L534-L554" hash="09de81cb2904da134d59f21d313cd1af4c35b55b202f62ad771c0217d2431b2f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L691-L701" hash="1a87a8bd6f6c9bfee83c7825c888026b500a636663af82cbc5ceb46b1d10b497"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L904" hash="1e458f0fb13d955f8c279557cb52e3e982e13e2417d0060036bee784ce74f5ae"/>
+
+## Evidence
+
+- **13 recorded scenarios** replay through the native function, with the diagnostics they raise: valid and invalid addresses and the deprecated argument. <Ev area="formatting" scenario="is_email/capture/test_returns_the_email_address_if_it_is_valid/0"/> <Ev area="formatting" scenario="is_email/capture/test_returns_false_if_given_an_invalid_email_address/0"/> <Ev area="formatting" scenario="is_email/literal/is_email_deprecated"/>
+- **Checked against WordPress** over the corpus, including the diagnostics. <Ev test="speedyspec-wp-text::api_sanitize::email_and_field_corpora_through_text_api"/>
+- **The filter** gets the failing context, or `null` for a valid address. <Ev test="speedyspec-wp-text::api_sanitize::is_email_context_reaches_filter"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

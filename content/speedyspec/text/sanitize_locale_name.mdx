@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_locale_name"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_locale_name()` keeps `A-Za-z0-9_-` in a locale name and runs the `sanitize_locale_name` filter. A value that is not a string gives `''` without the filter, as WordPress 7.2 does. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The native returns `''` for a non-string before asking the text API, which cleans and filters. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L668-L675" hash="a49dee4e26c6b4a43bdc3e06a0af3f65a37ced63614842d1b4ed66d4f16e944a"/> <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L107-L114" hash="15e37eaa8609d654bd3bc914eaba960531ebfe6c51b96bf76cb6a9ea638ce46d"/> <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L107-L109" hash="067c3f3120b6d8d90da636beb67168061b473016638fdf1e1064b30f8dad9f21"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L900" hash="ab6c541af987eeaf0707f7cdb3e7064e10360ac9ebf87b8c9b4c47c876ca55ad"/>
+
+## Evidence
+
+- **14 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="sanitize_locale_name/capture/test_sanitize_locale_name_returns_non_empty_string/0"/> <Ev area="formatting" scenario="sanitize_locale_name/capture/test_sanitize_locale_name_returns_empty_string/0"/>
+- **Checked against WordPress** over the corpus, directly and through the text API. <Ev test="speedyspec-wp-text::sanitize::sanitize_locale_name_corpus"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/>
+
+## Limits
+
+- No scenario passes a non-string, so the 7.2 early return is read from the code, not replayed.

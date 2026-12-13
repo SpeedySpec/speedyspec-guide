@@ -1,0 +1,22 @@
+---
+symbol: "function:sanitize_email"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_email()` returns a valid, cleaned address or `''`, and runs the `sanitize_email` filter with the raw address and the reason it was rejected, or `null`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The core checks the length, the `@`, the local part and each domain label, and names the failing step as the context. The native takes its argument as a string. <Ev source="ss:crates/speedyspec-wp-text/src/email.rs#L84-L137" hash="fb451c307ef652523900d212b83fa9507d854a6b965815eb5c42f318e9eb0dd7"/> <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L562-L568" hash="8b7a5d13d57eee522730e6891e56e945cb2ec56b0abe19e8b3fbcb7d56ade892"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L685-L689" hash="4e1189698e71d754658c1115eba8f461348838d198dcb2e085f9fe9ba8ed409a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L903" hash="7acc34c5244c358089d050604e543f75255b0d524d73d179350a11aa737092b6"/>
+
+## Evidence
+
+- **12 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="sanitize_email/literal/sanitize_email_0"/> <Ev area="formatting" scenario="sanitize_email/literal/sanitize_email_11"/>
+- **Checked against WordPress** over the corpus through the text API. <Ev test="speedyspec-wp-text::api_sanitize::email_and_field_corpora_through_text_api"/>
+
+## Limits
+
+- The recorded scenarios are literals made for the seam, not WordPress's own test cases.
+- A non-string argument is cast by the engine's `(string)` rule and is not checked here.
