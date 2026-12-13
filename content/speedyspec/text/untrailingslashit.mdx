@@ -1,0 +1,21 @@
+---
+symbol: "function:untrailingslashit"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `untrailingslashit()` removes every trailing `/` and `\`, like `rtrim( $value, '/\\' )`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`helpers::untrailingslashit` finds the last byte that isn't `/` or `\` and cuts there; an all-slash value gives `''`. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L33-L45" hash="170c3c543140021340d2adc716742fc089a4f0059c89b54b27fe1bb0a4db7e9d"/> The native passes the value as a string. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L793-L795" hash="8a171b41f5d5583bbbfd56c663477563e2f590cec3b2f99e170c789f60d00f75"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L925" hash="a101f63ba4ab75b5f67b06594de62d5101feaedfcf098f38e786f587a35cb850"/>
+
+## Evidence
+
+- **12 recorded scenarios** replay through the native function: trailing slashes, backslashes and mixed runs. <Ev area="formatting" scenario="untrailingslashit/capture/test_removes_trailing_slashes/0"/> <Ev area="formatting" scenario="untrailingslashit/capture/test_removes_trailing_backslashes/0"/> <Ev area="formatting" scenario="untrailingslashit/capture/test_removes_trailing_mixed_slashes/0"/>
+- **Checked against WordPress** over the corpus, together with `trailingslashit()`. <Ev test="speedyspec-wp-text::helpers::slashit_corpora"/>
+
+## Limits
+
+- Null and array arguments are the engine-wide differences on the seam page: WordPress's `rtrim()` raises a deprecation for null and throws for an array, where the native does neither.

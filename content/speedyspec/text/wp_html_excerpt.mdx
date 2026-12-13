@@ -1,0 +1,21 @@
+---
+symbol: "function:wp_html_excerpt"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_html_excerpt()` strips the tags from the text, collapsing whitespace, cuts it to `$count` characters, drops a partly cut entity at the end, and adds `$more` (default `''`) when it cut. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`wp_html_excerpt` strips tags with `remove_breaks`, cuts with the character counting of PHP's `mb_substr()`, removes a trailing `&...` of up to six characters, and if the text changed, trims it and appends `$more`. <Ev source="ss:crates/speedyspec-wp-text/src/trim.rs#L75-L97" hash="82c9fac821d62b329e9b33c2af548d248455b5a9022e0c2259250bff8e047981"/> The text API has no filter to run. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L553-L570" hash="06e85ea3ec48d7c750f02eaa34f600ac48f720c3d03f77a4e797a2348c23b40f"/> The native takes the text, the count and an optional `$more`. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L451-L457" hash="004d6351560781eba6882b46f8e519eba7d36bff7c09c99c670c31fc359c1ead"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L856" hash="7913e0dac25dbf9185e4a542fa3c416f46a3411cca43faad7f12afb74db93899"/>
+
+## Evidence
+
+- **9 recorded scenarios** replay through the native function: a simple cut, HTML, entities, multibyte text, an entity cut in two and invalid UTF-8. <Ev area="formatting" scenario="wp_html_excerpt/capture/test_simple/0"/> <Ev area="formatting" scenario="wp_html_excerpt/capture/test_entities/0"/> <Ev area="formatting" scenario="wp_html_excerpt/literal/excerpt_entity_cut"/> <Ev area="formatting" scenario="wp_html_excerpt/literal/excerpt_invalid_utf8"/>
+- **Checked against WordPress** over the corpus, directly and through the text API. <Ev test="speedyspec-wp-text::trim::wp_html_excerpt_matches_wordpress"/> <Ev test="speedyspec-wp-text::corpus::wp_html_excerpt"/>
+
+## Limits
+
+- For invalid UTF-8 the port follows mbstring's `mb_substr()`, where each invalid part counts as one character and comes out as `?`. The recorder's PHP has mbstring; WordPress's own fallback on a PHP without it does not do this, and that case is not proven.
