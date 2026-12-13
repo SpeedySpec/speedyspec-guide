@@ -43,6 +43,19 @@ describe('benchEligible', () => {
     expect(benchEligible(inventory(['function:a'], [calls('function:a', 'function:strlen')]), states, seamOf(['function:a'])).seams.query!.eligible).toEqual(['function:a']);
   });
 
+  test('a hook it fires blocks it through the default listener WordPress registers on it', () => {
+    const all = ['function:a', 'filter:f', 'function:listener', 'function:other'];
+    const states: Record<string, ConversionState> = { 'function:a': 'runtime' };
+    const at = (file: string) => ({ kind: 'source' as const, base: 'wp' as const, file, from: 1, to: 1 });
+    const edges: Edge[] = [
+      { from: 'function:a', to: 'filter:f', kind: 'fires' },
+      { from: 'filter:f', to: 'function:listener', kind: 'runs', at: at('wp-includes/default-filters.php') },
+      // A listener some other file adds (a theme, an admin screen) isn't there by default.
+      { from: 'filter:f', to: 'function:other', kind: 'runs', at: at('wp-admin/includes/screen.php') },
+    ];
+    expect(benchEligible(inventory(all, edges), states, seamOf(all)).seams.query!.blocked).toEqual({ 'function:a': ['function:listener'] });
+  });
+
   test('classes are not benchmarked and PHP symbols are neither eligible nor blocked', () => {
     const all = ['class:K', 'method:K::m', 'function:p'];
     const states: Record<string, ConversionState> = { 'class:K': 'runtime', 'method:K::m': 'runtime' };
