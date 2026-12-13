@@ -106,6 +106,8 @@ symbols:
   - "method:SpeedySpec\\Rest\\Internal\\Adapter::error"
   - "method:SpeedySpec\\Rest\\Internal\\Adapter::request"
   - "method:SpeedySpec\\Rest\\Internal\\Adapter::response"
+  - "method:SpeedySpec\\Rest\\Internal\\Adapter::empty_object"
+  - "method:SpeedySpec\\Rest\\Internal\\Adapter::empty_objects"
   - "class:SpeedySpec_TrunkRestServer"
   - "method:SpeedySpec_TrunkRestServer::__construct"
   - "method:SpeedySpec_TrunkRestServer::check_authentication"

@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => 'guide-files/guide-files.php',\n  1 => 'guide-files/inc/helper.php',\n)",
+ "error": null
+}

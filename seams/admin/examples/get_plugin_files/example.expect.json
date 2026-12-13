@@ -1,8 +1,0 @@
-{
- "sides": [
-  "wordpress"
- ],
- "output": "",
- "return": "array (\n  0 => 'hello.php',\n)",
- "error": null
-}

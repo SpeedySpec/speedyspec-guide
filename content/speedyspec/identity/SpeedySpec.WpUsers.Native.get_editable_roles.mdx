@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\get_editable_roles"
 verdict: new-in-speedyspec
 ---
 
-Used by the prepared wp-admin/includes/user.php's [get_editable_roles()](/speedyspec/identity/get_editable_roles/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L128-L131" hash="0f839a2c25557358d7fbe19b4bd1c0297f436bb0858ddf183e6603b6ce85b7a5"/>
+Used by the prepared wp-admin/includes/user.php's [get_editable_roles()](/speedyspec/identity/get_editable_roles/) to reach the native users rules; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L147-L150" hash="0f839a2c25557358d7fbe19b4bd1c0297f436bb0858ddf183e6603b6ce85b7a5"/>
 
 `get_editable_roles()`: calls the `UserWrites` bound at `SpeedySpec\WpUsers\UserWrites` and hands back its answer as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/write_native.rs#L281-L285" hash="233def16aed68acf18331a76d5eecd2c49067259dfc5ade7450d343fb602d0a0"/>
 

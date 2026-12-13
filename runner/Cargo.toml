@@ -94,8 +94,10 @@ speedyspec-wp-updates-contracts = "0.1.0"
 speedyspec-wp-upgrader-contracts = "0.1.0"
 speedyspec-wp-utf8 = "0.6.0"
 speedyspec-xmlrpc-contracts = "0.2.0"
-# The server's one non-speedyspec workspace dependency, at its range (ureq 3.6 changed its rustls crypto provider).
+# The server's non-speedyspec workspace dependencies: ureq at its range (3.6 changed its rustls crypto provider) and regex
+# (speedyspec-wp-file-header).
 ureq = ">=3.5, <3.6"
+regex = "1"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -135,6 +137,8 @@ speedyspec-wp-posts-contracts.workspace = true
 speedyspec-wp-query-php = { path = "server/crates/speedyspec-wp-query-php" }
 # The taxonomy registry, booted with the database areas.
 speedyspec-wp-taxonomy-php = { path = "server/crates/speedyspec-wp-taxonomy-php" }
+# get_file_data(), plugin_basename() and the plugin hooks, booted after the taxonomy registry with the database areas.
+speedyspec-wp-plugins-php = { path = "server/crates/speedyspec-wp-plugins-php" }
 # Roles and capability mapping, booted after the taxonomy registry with the database areas.
 speedyspec-wp-users-php = { path = "server/crates/speedyspec-wp-users-php" }
 speedyspec-wp-options-php = { path = "server/crates/speedyspec-wp-options-php" }

@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => \n  array (\n    0 => 'a.php',\n    1 => 'c.php',\n    2 => 'b.php',\n  ),\n  1 => 0,\n)",
+ "error": null
+}
