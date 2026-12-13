@@ -989,8 +989,8 @@ before then; re-pin to the squash merge when the PR lands.
   seam. The guide topic on the admin embeds the plugins seam's `is_plugin_active` example.
 - **Pages:** 18 SpeedySpec pages in `content/speedyspec/plugins`, and the seam page's section "The native reads". Verdicts:
   `get_dropins()`, `_get_dropins()` and `wp_clean_plugins_cache()` work as WordPress; the others work with differences. The
-  one break recorded in `compat/plugins/breaks.json` (`gettext-throws` step 1: a throw from a `gettext` callback is
-  rethrown when the call ends, with the hooks WordPress never reaches still firing) is on the pages of the functions that
+  one break then recorded in `compat/plugins/breaks.json` (`gettext-throws` step 1: a throw from a `gettext` callback
+  rethrown when the call ends, with the hooks WordPress never reaches still firing; gone since activation's `KeptGate`) was on the pages of the functions that
   translate, escape or texturize; the other differences are read from the code and not tested (non-UTF-8 names read lossily,
   a live PHP object in an option, a cache entry or the paused list, the message formatter's specifiers, a non-array
   argument to `_sort_uname_callback()`).
@@ -1006,7 +1006,7 @@ before then; re-pin to the squash merge when the PR lands.
 
 ## Plugin activation, native (2026-12-12)
 
-speedyspec-server `97d859fe` (branch `feat/wp-plugins-activation`, PR #272, third slice of the admin plugins port, based on
+speedyspec-server `f0c7511c` (branch `feat/wp-plugins-activation`, PR #272, third slice of the admin plugins port, based on
 the reads slice and not merged yet) makes six more functions of `wp-admin/includes/plugin.php` native in
 `speedyspec-wp-plugins-php`: `activate_plugin()`, `activate_plugins()`, `deactivate_plugins()`,
 `validate_active_plugins()`, `resume_plugin()` and `plugin_sandbox_scrape()`. It also binds the plugin API for Rust
@@ -1014,9 +1014,8 @@ callers: `PLUGINS`, `PLUGIN_CATALOG` and `PLUGIN_STATE` to one `NativePlugins`, 
 `PLUGIN_ENVIRONMENT`, `PAUSED_PLUGINS`, `PLUGIN_DEPENDENCIES`, `PLUGIN_TEXT_DOMAINS`, `LEGACY_PLUGIN_DELETION`) bound at
 their own keys with the PHP adapter as the default, and a `#[php_port]` twin for each of the nine ports. Deletion is still
 WordPress's: `Plugins::delete()` calls `delete_plugins()` through `LegacyPluginDeletion` until the filesystem phase. The
-server is pinned at that commit; like the reads' pin it needs speedyspec-platform's unpublished
-`speedyspec-wp-plugins-contracts` 0.2 (platform PR #89), so the guide's CI cannot build it until that is published, and
-the pin is to be re-pointed at the squash merge when the PR lands.
+server is pinned at that commit, which builds on `speedyspec-wp-plugins-contracts` 0.2 from crates.io; the pin is to be
+re-pointed at the squash merge when the PR lands.
 
 - **Seams:** the plugins seam lists the six functions in `symbols` and `ported_symbols`, the nine twin classes with their
   52 methods and the `credentials_answer` native (the filter behind the deletion's credentials) in `symbols`, and says so
@@ -1039,6 +1038,17 @@ the pin is to be re-pointed at the squash merge when the PR lands.
 - **Re-pinning** from `ebd545d1` re-pointed the citations whose text only moved (the natives table of `lib.rs`, which grew
   by the six functions, and `release.rs`'s list) and re-read the ones whose text changed in ways that leave their claims
   true (the front crates' module docs, `adapters.rs`'s module doc, `state.rs`'s module doc and `is_active()`).
+
+- **Re-pinning to `f0c7511c`** (2026-12-13: activation with reads merged in, after main's #266 and #270 and contracts 0.2 on
+  crates.io; it contains main's pin `af9e139d`) moved 219 citations whose text only moved. The `gettext-throws` break is
+  gone: `KeptGate` (`kept_gate.rs`) gates the Hook API, options, network options, `WP_Error`, diagnostics and kses ports
+  while a throw is kept, so nothing WordPress would not reach runs, and `gettext-throws`, `validate-active-throws`,
+  `ms-validate-active-throws` and `act-many-throws` replay equal. The eight pages that cited the break now cite those
+  scenarios and say what still differs: an option read's own filters and an object-cache drop-in can still run after the
+  throw (read from the code, not tested). The reads' pages now say 299 steps on a single site and 71 on multisite.
+  `container_port.rs`'s module doc and three `Cargo.toml` versions were re-read and re-hashed. Not done here: the identity
+  pages' 12 citations into `speedyspec-wp-users`/`speedyspec-wp-users-php` that #266 (users phase 7) changed; their twins
+  gained methods and the shims list grew, which is the users lane's guide update.
 
 ## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
 
@@ -1074,3 +1084,46 @@ speedyspec-platform `82b730f6` (unchanged; the server needs nothing newer).
   for them; 6E adds no PHP functions.
 - **The runner** needs no change: its copied files are unchanged at the new pin, and its workspace list already
   matches.
+
+## Members are untrusted, and token scopes cross the boundary (admin API phase 6 final review, 2026-12-12)
+
+speedyspec-server `01dd1b06` (main after #271, the phase 6 final-review fixes) and speedyspec-platform `82b730f6`
+(unchanged; the server needs nothing newer).
+
+- **The operator page, [Connected installations](content/install/connected-installations.mdx)**, gains a "Trust
+  model" section:
+  - members are untrusted code that runs as the front's OS user, so run the front under a dedicated user;
+  - what a member can do today (read other members' files and `secrets/master.key`, signal the front), and that
+    per-member users are not done yet;
+  - the per-front internal key, the tagged internal calls (`SPEEDYSPEC_FRONT_CALL`), the tagged hub requests and the
+    `0.0.0.0` `REMOTE_ADDR` on the main socket.
+
+  The error table gains 403 `ss_front_internal_refused` and 403 `ss_front_hop_refused` with their events, the
+  expired-token 400 and the token member's form-body 404. The token section adds that `expires` must be in the future
+  and how a hub token's scopes hold on member routes.
+- **Architecture:**
+  - a new "Members are untrusted" section covers the internal tag (`"ss-front internal v1"`), the hop tag
+    (`"ss-front hop v1"`) and the public socket's address, with the tests that prove them;
+  - a new "A token across the member boundary" section covers `admit_allows`, the `scp` claim, the fail-closed scope
+    lookup on a member, and the 16 KiB assertion limit;
+  - `AdmitDecision::Token { site }`, token answers in the front-wide body budget, the expired-token 400 and the
+    form-body 404 are added where those behaviours are described;
+  - "Not done yet" gains per-member OS users, held connections, the parity replay's token scenarios, zeroizing the
+    front's spec, and the contracts' next releases.
+- **The members seam** names the `scp` claim and the 16 KiB assertion limit, and
+  `_ss_admin_member_determine_current_user()` says what the claim does on a member.
+- **Re-pinning** re-points the citations that moved, and re-reads by hand those whose text changed. The pin also
+  brings speedyspec-server #267 (native plugin headers and paths), which this change does not document.
+
+## No WordPress login cookies for the detached admin (2026-12-12)
+
+speedyspec-server `af9e139d` (main after #269, the detached admin never gets WordPress login cookies).
+
+- **The admin architecture page's Sessions** say the JWT is the session: `POST session` asks `Authentication` for no
+  WordPress cookies and sends none (a same-site sign-in's only cookie is the carrier cookie); a bearer request that
+  also carries WordPress's login cookie is the bearer's user (or nobody, when the bearer is refused), never user 0;
+  and a password change on the admin API sends no WordPress cookie (`AdminArea` decorates `AUTH_COOKIE_REFRESH` for
+  each request). No new PHP functions, so no new symbol pages.
+- **Citations**: `sign_on.rs`, `auth.rs`, `cookie_refresh.rs` and `lib.rs`'s module docs and `request_start` were
+  re-read and re-hashed; every other citation of `auth.rs` and `lib.rs` kept its text and only moved. The renamed
+  test `same_site_gets_token_and_only_the_carrier_cookie` is cited by its new name.
