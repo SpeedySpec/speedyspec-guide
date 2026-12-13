@@ -1006,8 +1006,8 @@ before then; re-pin to the squash merge when the PR lands.
 
 ## Plugin activation, native (2026-12-12)
 
-speedyspec-server `3d9e0544` (branch `feat/wp-plugins-activation`, PR #272, third slice of the admin plugins port, based on
-the reads slice and not merged yet) makes six more functions of `wp-admin/includes/plugin.php` native in
+speedyspec-server `7781ef54` (main after #272, third slice of the admin plugins port; the reads slice is #268, merged as
+`f7e0abd2`) makes six more functions of `wp-admin/includes/plugin.php` native in
 `speedyspec-wp-plugins-php`: `activate_plugin()`, `activate_plugins()`, `deactivate_plugins()`,
 `validate_active_plugins()`, `resume_plugin()` and `plugin_sandbox_scrape()`. It also binds the plugin API for Rust
 callers: `PLUGINS`, `PLUGIN_CATALOG` and `PLUGIN_STATE` to one `NativePlugins`, with the driven ports (`PLUGIN_CODE`,
@@ -1054,6 +1054,9 @@ re-pointed at the squash merge when the PR lands.
   records the case that used to reach one (fails at `f0c7511c`, equal now). The pages now name only a PHP object-cache
   drop-in as what can still run after the throw, `kept_gate.rs`'s module doc is cited as lines 1-33, and the reads'
   pages say 317 steps on a single site and 75 on multisite.
+- **Re-pinning to `7781ef54`** (2026-12-13: main after #268 and #272 were squash-merged, with #276 and #277) moved 6
+  citations in three admin pages whose text only moved; every other citation's text is unchanged. Still not done here:
+  the identity pages' 12 citations into the users crates, as above.
 
 ## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
 
