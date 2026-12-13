@@ -1065,6 +1065,18 @@ re-pointed at the squash merge when the PR lands.
   `is_subdomain_install`, and `Urls::lostpassword_url` and `login_url_for`. The new phase 7 twins themselves (sessions,
   auth cookies, file mods and the rest) have no pages yet; that's the users lane's guide work.
 
+- **Re-pinning to `796fa2f7`** (2026-12-13: main after #284, the worker strips the release's native declarations as it
+  compiles, with #283, #285 and release #279) moved 274 citations whose text only moved, 23 of them single lines. Five
+  were re-read and re-hashed: the users area's module doc on who owns the current user (now lines 28-33; it names the
+  two cookie callbacks on `determine_current_user`, which the identity pages' claims don't contradict) and three query
+  `Cargo.toml` files whose versions moved. The admin and plugins seam pages and the admin architecture page now cite
+  `speedyspec-php-runtime`'s `native_strip` tests and `strip_roots()`'s doc in `worker.rs`; they still say "from the next
+  server release", because the php-runtime 2.1.1 release that carries #284 hasn't shipped. The text seam's
+  East Asian multibyte charsets difference is gone: #285 validates those sequences as PHP does, and #283 removed the
+  break. The runner moves to the server's platform crates (`speedyspec-php` 0.10.1, `speedyspec-php-ext` and
+  `speedyspec-wp-hooks-php` 0.3.1, `speedyspec-container-php` 0.3.0, `speedyspec-compat` 0.14.1), and its
+  `BootOptions` gains `strip_native_under: Vec::new()`, so the examples' worker strips nothing.
+
 ## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
 
 speedyspec-server `a48168e0` (main after #265, the server runs the runtime's front for admin-api apps) and
@@ -1145,7 +1157,7 @@ speedyspec-server `af9e139d` (main after #269, the detached admin never gets Wor
 
 ## Sessions and sign-in, native (2026-12-12)
 
-speedyspec-server `7781ef54` (main after #272, which contains #266, phase 7 of the users port, merged as `93fbdd23`) is the pin; speedyspec-platform
+speedyspec-server `796fa2f7` (main after #284 and #285; it contains #272 and #266, phase 7 of the users port, merged as `93fbdd23`) is the pin; speedyspec-platform
 stays at `82b730f6`, which carries speedyspec-wp-users-contracts 0.8.0 (the sign-in and session ports), and the runner
 asks for 0.8.0.
 

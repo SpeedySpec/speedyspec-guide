@@ -75,6 +75,7 @@ pub fn boot(side: Side) -> Result<Booted, String> {
         hooks: legacy,
         preload: &[],
         areas,
+        strip_native_under: Vec::new(),
     })
     .map_err(|e| format!("booting PHP: {e}"))?;
     php.redirect_output(Output::Stderr);
