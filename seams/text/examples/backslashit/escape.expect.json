@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "'\\\\\\\\1\\\\s\\\\t \\\\d\\\\a\\\\y'",

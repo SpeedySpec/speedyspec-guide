@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "'<a href=\"alert(1)\">x</a><a href=\"https://example.org\">y</a>'",
