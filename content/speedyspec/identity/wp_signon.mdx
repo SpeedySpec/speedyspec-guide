@@ -3,7 +3,7 @@ symbol: "function:wp_signon"
 verdict: works-with-differences
 differences:
   - summary: "A phpass ($P$, $H$) or raw MD5 password hash never signs anyone in, even when wp_check_password() (or a rebinding of the Passwords port) answers true, and it is never rehashed; RC2 accepts and rehashes it. The user resets the password instead."
-  - summary: "A password that needs rehashing is rehashed by SpeedySpec's password area, with argon2id by default, where RC2 stores a $wp$2y$12$ bcrypt hash."
+  - summary: "A password that needs rehashing is rehashed with argon2id by default, where RC2 stores a $wp$2y$12$ bcrypt hash. On a site still on the pre-4.4 users table (a 64-byte user_pass column), the 97-byte argon2id hash is truncated and that user can no longer sign in, until they reset their password."
 ---
 
 ## Behaviour
@@ -18,4 +18,4 @@ It runs RC2's body in Rust over the area's ports: `$_POST`'s `log` (unslashed), 
 
 ## Differences
 
-A phpass (`$P$`, `$H$`) or raw MD5 hash never signs anyone in, and a password that needs rehashing is rehashed with argon2id: see [wp_authenticate_username_password()](/speedyspec/identity/wp_authenticate_username_password/). <Ev break="signon_phpass" step="1" area="users-auth"/> <Ev break="signon_md5" step="1" area="users-auth"/> <Ev break="signon_activation_key" step="1" area="users-auth"/> <Ev break="signon_plain_bcrypt" step="1" area="users-auth"/>
+A phpass (`$P$`, `$H$`) or raw MD5 hash never signs anyone in, and a password that needs rehashing is rehashed with argon2id, which locks a user out on a site still on the pre-4.4 users table: see [wp_authenticate_username_password()](/speedyspec/identity/wp_authenticate_username_password/#the-old-users-table). <Ev break="signon_phpass" step="1" area="users-auth"/> <Ev break="signon_md5" step="1" area="users-auth"/> <Ev break="signon_activation_key" step="1" area="users-auth"/> <Ev break="signon_plain_bcrypt" step="1" area="users-auth"/>

@@ -407,7 +407,7 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
 
 /// Prepares a fresh request for one example: its time limit, and on the WordPress side, WordPress's files, as the
 /// compat recorder loads them, then the seam's setup file (the runtime side loads nothing: its port is native; it
-/// only makes wp-settings.php's `wp_cookie_constants()` call).
+/// only makes the users area's `muplugins_loaded` call, `wp_cookie_constants()`, which defines the cookie constants).
 pub fn prepare(
     php: &Php,
     side: Side,
@@ -434,11 +434,14 @@ pub fn prepare(
             quote(&setup.display().to_string())
         ));
     }
-    // The runtime side runs no wp-settings.php, so the users area's `muplugins_loaded` callback never defines the
-    // cookie constants, which a worker always has; make wp-settings.php's own `wp_cookie_constants()` call, so the
-    // sign-in natives (`wp_validate_auth_cookie()` on `determine_current_user`) find them.
+    // The runtime side runs no wp-settings.php, so `muplugins_loaded` never fires and the users area's callback on it
+    // (`SpeedySpec\WpUsers\Php\cookie_constants()`) never defines the cookie constants, which a worker always has.
+    // Make that callback's single-site call, `wp_cookie_constants()`, so the sign-in natives (`wp_validate_auth_cookie()`
+    // on `determine_current_user`) find them. Not the callback itself: it asks load.php's `is_multisite()`, which the
+    // runtime side never loads (and it runs no multisite setup). Unguarded, so an area that stops declaring
+    // `wp_cookie_constants()` fails loudly.
     if side == Side::Runtime {
-        code.push_str(" if ( function_exists( 'wp_cookie_constants' ) ) { wp_cookie_constants(); }");
+        code.push_str(" wp_cookie_constants();");
     }
     php.eval("speedyspec://guide/setup", &code)
         .map(|_| ())

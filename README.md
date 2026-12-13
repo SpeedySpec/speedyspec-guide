@@ -1038,7 +1038,7 @@ asks for 0.8.0.
   new `Constants`, `Sites`, `Passwords`, `Urls`, `ErrorObjects`, `RequestValues` and `Redirects` methods are listed in
   the seam and have pages. The REST seam lists `SpeedySpec\Rest\Internal\Adapter::empty_objects()` and
   `empty_object()`, which #261 added and the runtime symbols now report.
-- **Differences:** a phpass or raw MD5 hash never signs anyone in and a rehash is argon2id (documented breaks); on a
+- **Differences:** a phpass or raw MD5 hash never signs anyone in and a rehash is argon2id, which locks a user out on a site still on the pre-4.4 users table (64-byte `user_pass`) until they reset the password (documented breaks); on a
   REST request a cookie signs nobody in unless rest-api.php's REST cookie lines are wired, so the `wp_rest` nonce is
   always demanded; a stand-in key refuses every cookie; `auth_redirect()` raises no warning for an unset
   `REQUEST_URI` or `HTTP_HOST`; and the cookie constants are defined on `muplugins_loaded` at `PHP_INT_MAX`, or as the
@@ -1052,7 +1052,7 @@ asks for 0.8.0.
 - **Examples:** the ten moved examples run on the WordPress side as before and print no cookie value, token, full HMAC
   or `Set-Cookie` line.
 - **The runner** follows the pin: it asks for speedyspec-wp-users-contracts 0.8.0, and since the runtime side runs no
-  wp-settings.php, its `prepare()` makes wp-settings.php's `wp_cookie_constants()` call before each example. Without
+  wp-settings.php, its `prepare()` makes the users area's `muplugins_loaded` call, `wp_cookie_constants()` (the single-site branch of `SpeedySpec\WpUsers\Php\cookie_constants()`, which asks load.php's `is_multisite()`, never loaded there), unguarded, before each example. Without
   it, `get_current_user_id()` and `is_user_logged_in()` threw "Undefined constant AUTH_COOKIE" on the runtime side,
   as `wp_validate_auth_cookie()` now runs on `determine_current_user`.
 - **Repinning to `93fbdd23`:** the citations whose text only moved were re-pointed with `repoint.ts`; the users area's
