@@ -1,0 +1,10 @@
+---
+symbol: "constant:IMAGETYPE_AVIF"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `IMAGETYPE_AVIF` is defined by PHP itself (PHP 8.1 and later define it). compat.php declares it only inside `if ( ! defined( 'IMAGETYPE_AVIF' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L755-L755" hash="d6c2b2c8e0a79da65b7be9736f65c6f13ea02f8fa51fbfe2d3c6271f4143bc96"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `IMAGETYPE_AVIF`: the guard is false and the polyfill is never declared.

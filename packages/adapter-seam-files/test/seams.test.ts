@@ -67,12 +67,12 @@ describe('SeamFiles', () => {
     rmSync(dir, { recursive: true });
   });
 
-  test('ported_symbols_lists_the_native_functions_and_classes_of_an_unported_seam', async () => {
+  test('ported_symbols_lists_the_native_functions_classes_and_constants_of_an_unported_seam', async () => {
     const dir = only('ported-symbols', 'a');
     const [a, p] = await new SeamFiles(dir).all();
     rmSync(dir, { recursive: true });
     expect(a?.portedSymbols).toBeUndefined();
-    expect(p).toMatchObject({ ported: false, portedSymbols: ['function:native_one', 'class:Native_Class'] });
+    expect(p).toMatchObject({ ported: false, portedSymbols: ['function:native_one', 'class:Native_Class', 'constant:NATIVE_CONSTANT'] });
   });
 
   test('ported_symbols_is_refused_in_a_ported_seam', async () => {
@@ -83,7 +83,7 @@ describe('SeamFiles', () => {
 
   test('ported_symbols_refuses_a_method', async () => {
     const dir = only('ported-symbols-method');
-    await expect(new SeamFiles(dir).all()).rejects.toThrow('ported-symbols-method/seam.yaml: "ported_symbols" lists method:Native_Class::run; list functions and classes (a class\'s methods come with it)');
+    await expect(new SeamFiles(dir).all()).rejects.toThrow('ported-symbols-method/seam.yaml: "ported_symbols" lists method:Native_Class::run; list functions, classes and constants (a class\'s methods come with it)');
     rmSync(dir, { recursive: true });
   });
 

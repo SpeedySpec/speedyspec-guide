@@ -1,0 +1,12 @@
+---
+symbol: "function:utf8_decode"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `utf8_decode()` comes from PHP itself. compat.php declares it only inside `if ( ! function_exists( 'utf8_decode' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L415-L415" hash="fec1a82d55ac27e21d459410302c43f74e4838fb57817cb96ae147ff67eb5bdd"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `utf8_decode()`: the guard is false and the polyfill is never declared.
+
+PHP deprecated `utf8_decode()` in 8.2, so a plugin that calls it gets the engine's `E_DEPRECATED` notice, as on stock WordPress with that PHP, where the polyfill is not declared either.
