@@ -15,7 +15,7 @@ differences:
 
 - **An argument that is not an array** is read as an empty name. WordPress reads `$a['Name']` on it, which warns or throws according to its type; the native does neither. Read from the code; no test covers it.
 
-**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (299 steps on a single site and 71 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out), and 20 pairs the build's PHP 8.5 binary compared, pinned in the unit tests. <Ev test="speedyspec-wp-plugins::catalog::catalog_strnatcasecmp_matches_php"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (317 steps on a single site and 75 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out), and 20 pairs the build's PHP 8.5 binary compared, pinned in the unit tests. <Ev test="speedyspec-wp-plugins::catalog::catalog_strnatcasecmp_matches_php"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
 
 ## Override
 

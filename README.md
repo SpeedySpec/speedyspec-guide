@@ -1006,7 +1006,7 @@ before then; re-pin to the squash merge when the PR lands.
 
 ## Plugin activation, native (2026-12-12)
 
-speedyspec-server `f0c7511c` (branch `feat/wp-plugins-activation`, PR #272, third slice of the admin plugins port, based on
+speedyspec-server `3d9e0544` (branch `feat/wp-plugins-activation`, PR #272, third slice of the admin plugins port, based on
 the reads slice and not merged yet) makes six more functions of `wp-admin/includes/plugin.php` native in
 `speedyspec-wp-plugins-php`: `activate_plugin()`, `activate_plugins()`, `deactivate_plugins()`,
 `validate_active_plugins()`, `resume_plugin()` and `plugin_sandbox_scrape()`. It also binds the plugin API for Rust
@@ -1049,6 +1049,11 @@ re-pointed at the squash merge when the PR lands.
   `container_port.rs`'s module doc and three `Cargo.toml` versions were re-read and re-hashed. Not done here: the identity
   pages' 12 citations into `speedyspec-wp-users`/`speedyspec-wp-users-php` that #266 (users phase 7) changed; their twins
   gained methods and the shims list grew, which is the users lane's guide update.
+- **Re-pinning to `3d9e0544`** (the option-read gate, R35): while a throw is kept, `KeptGate` answers option reads with
+  their default without the options API, so no `pre_option_*` or `option_*` filter runs; `act-many-active-throws`
+  records the case that used to reach one (fails at `f0c7511c`, equal now). The pages now name only a PHP object-cache
+  drop-in as what can still run after the throw, `kept_gate.rs`'s module doc is cited as lines 1-33, and the reads'
+  pages say 317 steps on a single site and 75 on multisite.
 
 ## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
 

@@ -11,7 +11,7 @@ The domain holds the table untranslated (eight rows, and four more on multisite)
 
 A throw from a `gettext` callback reaches the caller where WordPress throws it, since the native calls `__()` itself. <Ev scenario="gettext-throws" area="plugins"/>
 
-**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (299 steps on a single site and 71 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_dropin_table_follows_rc2"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (317 steps on a single site and 75 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_dropin_table_follows_rc2"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
 
 Its example runs on WordPress only: the native calls `__()`, which the examples runner's runtime side has no WordPress files to answer.
 

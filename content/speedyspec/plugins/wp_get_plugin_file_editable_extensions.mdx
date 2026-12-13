@@ -15,7 +15,7 @@ The defaults are WordPress's 33 (`bash`, `conf`, `css` and on to `yaml` and `yml
 
 - **A plugin name that is not UTF-8** is read lossily, with the replacement character for each invalid byte, before it is matched or turned into a path, so such a name can differ from what WordPress compares. Read from the code; no test covers it. Here it is the path the filter receives.
 
-**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (299 steps on a single site and 71 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_editable_extensions_are_rc2_defaults_through_the_filter"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
+**Verified against WordPress 7.2-RC2** by the `compat/plugins` replay through the natives (317 steps on a single site and 75 on multisite recorded from WordPress 7.2-RC2, all equal besides the one documented break) and by WordPress's own `Tests_Admin_IncludesPlugin` (copied from 7.2-RC2: 21 tests on a single site and on multisite, the four activation tests among them; its menu tests are left out). <Ev test="speedyspec-wp-plugins::catalog::catalog_editable_extensions_are_rc2_defaults_through_the_filter"/> <Ev test="speedyspec-wp-plugins-php::compat::main"/> <Ev test="speedyspec-wp-plugins-php::wordpress::main"/>
 
 ## Override
 
