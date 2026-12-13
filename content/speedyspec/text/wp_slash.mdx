@@ -1,0 +1,17 @@
+---
+symbol: "function:wp_slash"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_slash()` adds slashes with PHP's `addslashes()` to a string, and recursively to the strings of an array (keys kept). Any other value comes back as it is. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`wp_slash_value` maps `addslashes()` over strings and arrays; the native passes the first argument to it. <Ev source="ss:crates/speedyspec-wp-text-escape/src/slash.rs#L121-L125" hash="5c2d3a081b542654a224560e7994373fb678fe79d12ffb159cfa0bf74915d277"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L332-L334" hash="cc4fc8f0c7fdb3cde40b95bf59c5c33573ea908ba0da092d2a328bf93f72e88f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L831" hash="ee3fe0fa90a7305075e4092dc568bbf1f0f5fadd9ff82135d84f28112381352c"/>
+
+## Evidence
+
+- **6 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="wp_slash/data_wp_slash/0"/> <Ev area="formatting" scenario="wp_slash/data_wp_slash/5"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::slash::wp_slash_matches_wordpress"/>

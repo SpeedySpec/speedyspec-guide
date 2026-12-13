@@ -1,0 +1,22 @@
+---
+symbol: "function:esc_html"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `esc_html()` checks the text for invalid UTF-8, escapes `& < > " '` without double-encoding existing entities, and runs the `esc_html` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The escape API runs `wp_check_invalid_utf8()` then `_wp_specialchars( ..., ENT_QUOTES )`, then fires the `esc_html` filter with the result and the original text. <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L181-L184" hash="de7d28429c9b9f5328317ad0fd8e70af587046c4636a10a913084e49a16352da"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L192-L195" hash="109183867e0f419ceac2798e2959f3ebefae8e6132f5cb21bfacf3b5cd2dde84"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L298-L302" hash="f2a90ba6904961fd2cf5d0839b0b800a18741dcd57dff8bf7cf6910b65e3951d"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L825" hash="268db8801a166f187e95531bd3cf61dea1aaeba7323f1a4d90e0ce493e048e04"/>
+
+## Evidence
+
+- **11 recorded scenarios** replay through the native function: three whole posts, WordPress's test strings, invalid UTF-8 and empty input. <Ev area="formatting" scenario="esc_html/whole_posts/0"/> <Ev area="formatting" scenario="esc_html/literal/wp_test_0"/> <Ev area="formatting" scenario="esc_html/literal/invalid_utf8"/> <Ev area="formatting" scenario="esc_html/literal/empty"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::esc_html"/>
+- **The filter:** `esc_html` fires, and fires for empty input too. <Ev test="speedyspec-wp-text-escape::api::esc_html_fires_its_filter"/> <Ev test="speedyspec-wp-text-escape::api::empty_input_still_fires"/>
+
+## Limits
+
+- On a site whose `blog_charset` is Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP, the port treats the charset as single-byte. PHP's `htmlspecialchars()` returns `''` for an invalid sequence in those sets; the port escapes the bytes it is given. The output stays safe, because none of `< > & " '` can be a trail byte there. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

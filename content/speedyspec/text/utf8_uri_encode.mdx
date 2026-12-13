@@ -1,0 +1,17 @@
+---
+symbol: "function:utf8_uri_encode"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `utf8_uri_encode()` percent-encodes the non-ASCII bytes of UTF-8 text in lowercase hex, optionally the ASCII too, and stops before a character that would pass the length limit. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`speedyspec_wp_text::helpers::utf8_uri_encode` encodes whole characters only. The native reads the length as an integer (a negative length counts as 0, no limit) and the third argument as a boolean. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L205-L248" hash="af83d6a2924825aa1d044b82881b693f8d1dbf0576b10f1133c1e99c5f70400f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L630-L637" hash="08b76fc4be9cc582f5196b4a5a12ee27e0eb2b77e30468100dd375a83c9387c0"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L894" hash="35dd1438bad53e9133595553d9dfeb8561628e10fd03f1d7d9e03741093ebb71"/>
+
+## Evidence
+
+- **14 recorded scenarios** replay through the native function: WordPress's percent-encoding and length-limit providers, and cuts with and without ASCII encoding. <Ev area="formatting" scenario="utf8_uri_encode/capture/test_percent_encodes_non_reserved_characters/0"/> <Ev area="formatting" scenario="utf8_uri_encode/capture/test_output_is_not_longer_than_optional_length_argument/0"/> <Ev area="formatting" scenario="utf8_uri_encode/literal/utf8_uri_encode_cut"/> <Ev area="formatting" scenario="utf8_uri_encode/literal/utf8_uri_encode_cut_ascii"/>
+- **Tests** check the Rust function against the corpus and that it never cuts a character. <Ev test="speedyspec-wp-text::helpers::utf8_uri_encode_corpus"/> <Ev test="speedyspec-wp-text::helpers::utf8_uri_encode_cuts_whole_characters"/>

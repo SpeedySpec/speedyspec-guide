@@ -1,0 +1,21 @@
+---
+symbol: "function:esc_js"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `esc_js()` prepares text for a quoted JavaScript string: it escapes the text, turns the single-quote references back into `'`, drops carriage returns, adds slashes and writes newlines as `\n`. It fires the `js_escape` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The escape API checks for invalid UTF-8, escapes with `_wp_specialchars( ..., ENT_COMPAT )`, then `esc_js_after_specialchars` strips slashes, unquotes the references, drops `\r`, adds slashes and writes `\n`. <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L239-L244" hash="48ee13897ea46bd84bafcb9c4661607b8d2048c61610c9c9a2b9e32a0780e716"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/js.rs#L5-L34" hash="21e5d1cd85e07ed216b9b7816f561ad219da16dfba35fe7bbf22f222d42599dd"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L322-L326" hash="5ed3c35b0c5ce090c114e9960f305bb9a1d365df56cf91237c5c6b6fd705145e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L829" hash="393ed464677dd1a59a38b681e311c17dba868bca825a18439e62343d43deea79"/>
+
+## Evidence
+
+- **15 recorded scenarios** replay through the native function: whole posts, WordPress's test strings, slashes, quote entities and CRLF. <Ev area="formatting" scenario="esc_js/whole_posts/0"/> <Ev area="formatting" scenario="esc_js/literal/wp_test_0"/> <Ev area="formatting" scenario="esc_js/literal/js_slashes"/> <Ev area="formatting" scenario="esc_js/literal/js_entity_quotes"/> <Ev area="formatting" scenario="esc_js/literal/js_crlf"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::esc_js"/> <Ev test="speedyspec-wp-text-escape::js::js_steps"/>
+
+## Limits
+
+- On a site whose `blog_charset` is Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP, the port treats the charset as single-byte. PHP's `htmlspecialchars()` returns `''` for an invalid sequence in those sets; the port escapes the bytes it is given. The output stays safe, because none of `< > & " '` can be a trail byte there. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

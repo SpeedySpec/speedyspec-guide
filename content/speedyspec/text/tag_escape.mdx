@@ -1,0 +1,17 @@
+---
+symbol: "function:tag_escape"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `tag_escape()` keeps `[a-zA-Z0-9_:-]` of a tag name and lowercases it, then fires the `tag_escape` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`tag_escape_core` does the filtering, borrowing the input when it is already clean; the escape API then fires the filter. <Ev source="ss:crates/speedyspec-wp-text-escape/src/tag.rs#L16-L30" hash="2a8005eed97c37ec754469cda1e8b85eca4602cb4954b00e02a5dc174c904614"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L252-L255" hash="e7b3553e3f89b82808d174c295a1761566db77192e4ba2182e4176891537ff8e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L350-L354" hash="aa92eeee0424b5e826de4bdbbce18189c1d0958d3d22c1b995054772926f7a88"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L834" hash="61ffe867e6b76f909191c6047f49325d001a6eaa47bb270c0dffd7834499e60b"/>
+
+## Evidence
+
+- **3 recorded scenarios** replay through the native function: empty input, mixed case and Unicode. <Ev area="formatting" scenario="tag_escape/literal/empty"/> <Ev area="formatting" scenario="tag_escape/literal/tag_mixed"/> <Ev area="formatting" scenario="tag_escape/literal/tag_unicode"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::tag_escape"/> <Ev test="speedyspec-wp-text-escape::slash::tag_escape_matches_wordpress"/>
