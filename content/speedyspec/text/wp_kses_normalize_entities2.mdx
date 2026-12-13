@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_kses_normalize_entities2"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The callback of `wp_kses_normalize_entities()` for a decimal reference: it keeps a valid code point as `&#NNN;` (leading zeroes trimmed, then padded to three digits), and writes `&amp;#...;` for an invalid one. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L148-L151" hash="ea7e797b216ed43013cc6b68f01e15b369865ffc3792b8d863bdf3120a3e6faa"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native reads group 1 and checks it with `valid_unicode()`. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L641-L658" hash="6fbaf92f9688bd7187329e9757e29d3c8e0b9a5d591d7c7f19e721f2760b9e5e"/>
+
+## Evidence
+
+- **A recorded scenario** replays it. <Ev area="kses" scenario="entities"/>
+- **PHP check:** `0065` gives `&#065;`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L185" hash="0c6dceff09e84d71ec706fd31d4fe9acb49c5105b24b460b645c2a4a9655028a"/>
+
+## Limits
+
+- Only the recorded shapes and the PHP check are proven here.

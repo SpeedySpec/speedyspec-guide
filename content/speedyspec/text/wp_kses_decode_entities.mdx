@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_kses_decode_entities"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Decodes numeric character references (`&#65;`, `&#x41;`). It does nothing with named entities such as `&auml;`. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L163-L166" hash="862fe9831f0d899887d9a7433292bafa235585b38f2b2e7a08b56745fa3b4c20"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native passes the text to the lexical rule. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L680-L682" hash="194577531607d7c61735bdd5da05a9234afc21c2b2ff762560da3b8700afd12f"/> The lexical rule comes from the `speedyspec_wp_kses_lexical` crate, which is not part of the pinned server checkout the guide cites, so this page cites the native that calls it, not the rule's own lines. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L22" hash="cf6d9b1b802686098c1eb89a1d9905dff6580a0cb578d7389a42df0ebea4ed7d"/>
+
+## Evidence
+
+- **A recorded scenario** replays it with the other entity functions. <Ev area="kses" scenario="entities"/>
+- **PHP check:** `&#65;&#x42;` gives `AB`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L190" hash="370c617a371ffa8363b611fc2d723a2802832424b8cd315b40915f51b4a96ad4"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- Only the recorded shapes and the PHP check are proven here.

@@ -1,0 +1,23 @@
+---
+symbol: "function:kses_init_filters"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Registers kses on the save filters: `wp_filter_kses` on `title_save_pre`, and `wp_filter_post_kses` or `wp_filter_kses` on `pre_comment_content` depending on `unfiltered_html`, and `wp_filter_post_kses` on `content_save_pre`, `excerpt_save_pre` and `content_filtered_save_pre`. It also registers `wp_filter_global_styles_post` at priority 9 on the content filters when that function exists. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L211-L214" hash="9e2ae336fa96d6171d946bce86d8038a6f9ca5b13c029c0eb26b63e37478ada5"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function registers the filters by name, at WordPress's priorities. <Ev source="ss:crates/speedyspec-wp-kses/src/init.rs#L71-L100" hash="37208630bd98fb862d3ceeea6e6aa8afd88c7b3de04cf17c1c98eed2e79f5dd9"/> The native sends it. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L724-L727" hash="985929f13d6a1d9971efa4068bc4b8ea12db5dc66aad917fb10be7183559df29"/> The filters it registers are the native `wp_filter_kses` and `wp_filter_post_kses`; `wp_filter_global_styles_post()` stays WordPress's PHP, and is registered only when it exists.
+
+## Evidence
+
+- **A recorded scenario** checks each registration with `has_filter()` and runs a filter. <Ev area="kses" scenario="init_filters"/>
+- **Tests:** registration on every save filter, and the named functions are preferred. <Ev test="speedyspec-wp-kses::init::init_filters_registers_kses_on_save_filters"/> <Ev test="speedyspec-wp-kses::init::unfiltered_users_get_post_kses_on_comments"/> <Ev test="speedyspec-wp-kses::init::init_filters_prefer_the_bridges_named_functions"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L202-L210" hash="2fa017849e2907fb33539f0c5beabe8c3ec413f71ae24370e2aadfbca9c13eed"/>
+
+## Limits
+
+- `wp_filter_global_styles_post()` is WordPress's PHP, not part of this port; the scenario records WordPress's answer for it.

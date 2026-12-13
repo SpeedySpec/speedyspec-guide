@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_kses_xml_named_entities"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The callback of `wp_kses_normalize_entities()` for a named reference when the context is `xml`: an XML entity stays as it is, an HTML entity is decoded to its character, and any other name has its `&` escaped to `&amp;`. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L143-L146" hash="5691c8ba7e31357f073879c6bff4e9aabbba95ff31588caa1d0afaf0efef9062"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native reads the XML and HTML allowed-name lists from the kses globals and decodes with the lexical rule's `html_entity_decode`. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L618-L635" hash="3a48a0b0df26d1014b2f40555b1e0aa1cd9434e495dc99dca62f02e8956ba14a"/> The lexical rule comes from the `speedyspec_wp_kses_lexical` crate, which is not part of the pinned server checkout the guide cites, so this page cites the native that calls it, not the rule's own lines. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L22" hash="cf6d9b1b802686098c1eb89a1d9905dff6580a0cb578d7389a42df0ebea4ed7d"/>
+
+## Evidence
+
+- **A recorded scenario** replays it. <Ev area="kses" scenario="entities"/>
+- **PHP check:** `nbsp` gives the non-breaking space character. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L184" hash="d07fd7ef0d60cb63e074f63cf0548e5cb77d5fd25338a9368a4cd8d656e6f356"/>
+
+## Limits
+
+- Only the recorded shapes and the PHP check are proven here.

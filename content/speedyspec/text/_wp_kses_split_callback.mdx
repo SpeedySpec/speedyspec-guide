@@ -1,0 +1,24 @@
+---
+symbol: "function:_wp_kses_split_callback"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The `preg_replace_callback()` callback of `wp_kses_split()`: it sanitizes the one token in `$matches[0]`, with the allowlist and protocols `wp_kses_split()` left in the `$pass_allowed_html` and `$pass_allowed_protocols` globals. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L56-L59" hash="2bd13b0e40c68a3e1928f24a270c4abcc7ee2dd67e63e79a87c8a5dcd12e566d"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native reads the two globals and hands the token to the same code as `wp_kses_split2()`, so a token that never settles and the nested work budget apply to it as they do to `wp_kses_split2()`. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L379-L391" hash="84f405439f0a5e82786d30300521668e55c7bd8a44b67d0413f7c35b51a11345"/> <Ev area="kses" break="kses:never-settling-token"/>
+
+## Evidence
+
+- **Through `wp_kses_split()`:** the recorded `wp_kses_split` calls make the same token pass. <Ev area="kses" scenario="lexical_functions"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- No recorded scenario or test calls it by name; it runs inside `wp_kses_split()`.
+- The two kses differences, a never-settling token and the nested work budget, are listed on the [text seam](/speedyspec/text/_seam/).

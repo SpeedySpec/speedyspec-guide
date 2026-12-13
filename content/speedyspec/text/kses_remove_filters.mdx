@@ -1,0 +1,23 @@
+---
+symbol: "function:kses_remove_filters"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Removes every filter `kses_init_filters()` adds, including `wp_filter_global_styles_post` at priority 9 on the two content filters. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L216-L219" hash="3fdd5d49708dbf03577d6acfe925fa19f3a79ffe9e7405a22460ec04b71ed5f1"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function removes each of the eight registrations by name and priority. <Ev source="ss:crates/speedyspec-wp-kses/src/init.rs#L102-L116" hash="2ce818a69796335c91c4a18d297ea5351a428dbcd6f6fd3371f84bdab3076e6c"/> The native sends it. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L729-L732" hash="b46a403dd4fd86d886b3f2ad0606bb692ca6353a1a89c83b5745e1d645e4e253"/>
+
+## Evidence
+
+- **A recorded scenario** removes the filters and checks they are gone with `has_filter()`. <Ev area="kses" scenario="init_filters"/>
+- **Tests:** after it, every kses filter is gone. <Ev test="speedyspec-wp-kses::init::remove_filters_removes_every_one"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L202-L210" hash="2fa017849e2907fb33539f0c5beabe8c3ec413f71ae24370e2aadfbca9c13eed"/>
+
+## Limits
+
+- It removes by name, so a filter a plugin registered under another name is untouched, as in WordPress.

@@ -1,0 +1,24 @@
+---
+symbol: "function:_wp_kses_allow_note_mention_span"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Lets `span` keep its `class` attribute when the kses context is `pre_comment_content`, for note mention chips: it adds `span => class => true` to the allowlist it is given, and returns the allowlist unchanged for any other context. A non-array allowlist is treated as empty. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L25-L28" hash="8700508a9590ccdc186bd7358fa9e433218ea1f6a3734c545909fade6bf7a730"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function edits the allowlist value in place. <Ev source="ss:crates/speedyspec-wp-kses/src/functions.rs#L48-L86" hash="be567ff4118d994b953cb1e5e876ee92925b51d591add4d04e79745da9a149cc"/> The native passes the two PHP arguments to it. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L345-L350" hash="2bbc39e1b4d46acf38b09ee89c03cd27900d247b3c4a2c917dbc541053d9dcfa"/> The PHP declaration keeps WordPress's `: array` return type. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L25-L28" hash="8700508a9590ccdc186bd7358fa9e433218ea1f6a3734c545909fade6bf7a730"/>
+
+## Evidence
+
+- **A recorded scenario** replays through the native function, and a second one repeats it with the legacy parser turned off first. <Ev area="kses" scenario="note_mention_span"/>
+- **Checked against WordPress.** <Ev test="speedyspec-wp-kses::functions::note_mention_span_matches_php"/>
+
+## Limits
+
+- The `html_api_note_mention_span` scenario proves the hand-off for the comment context, not this function's own answer.
+- Whether the class is kept on the HTML API path is WordPress's PHP's decision, not this native's.

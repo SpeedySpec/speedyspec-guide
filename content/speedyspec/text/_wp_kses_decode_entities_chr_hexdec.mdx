@@ -1,0 +1,23 @@
+---
+symbol: "function:_wp_kses_decode_entities_chr_hexdec"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The callback `wp_kses_decode_entities()` uses for hexadecimal references (`&#x41;`): it returns the character for the hex number in `$matches[1]`, modulo 256. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L173-L176" hash="1dd7fb63da39ae0436f1fd9112390e9603c0d8b6a493323d7463f9275e030cf9"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native reads group 1, reads it as hex, and builds the one-byte string. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L694-L697" hash="826c14ce5b04188cc291c9f9d7e7a90b4edac4dbd167f3f2d96fb751e3e6f558"/>
+
+## Evidence
+
+- **A recorded scenario** calls it with WordPress's own arguments. <Ev area="kses" scenario="entities"/>
+- **PHP check:** `&#x41;` gives `A`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L188" hash="d0f3dbdfc4cc6e9c17bcd7f4e870b092358c6820322c3842b2f8c03d09203c4f"/>
+
+## Limits
+
+- It is a callback of `wp_kses_decode_entities()`; calling it directly with anything but a preg match array is not covered.

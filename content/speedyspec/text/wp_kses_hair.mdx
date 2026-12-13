@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_kses_hair"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Parses an attribute string into an array keyed by attribute name, each entry holding `name`, `value`, `whole` and `vless` (`y` when the attribute has no value). A numeric name becomes an integer key. URL attributes get their protocol checked. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L83-L86" hash="03c72b0cee92c4bd164c5315d3b2af1e12f4657c9061b19d42bd680546963bfa"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native asks for the URI attribute list and the lexical rule parses, then the native shapes the PHP array. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L446-L480" hash="1bb09b0c9c97bb40baf313aecc52a6b6892f87366739adab7f0b27385c9b701a"/> A `wp_kses_uri_attributes` filter that returns a non-array makes WordPress throw a `TypeError`; the port keeps checking WordPress's own list. <Ev area="kses" break="kses:uri-attributes-not-an-array"/> The lexical rule comes from the `speedyspec_wp_kses_lexical` crate, which is not part of the pinned server checkout the guide cites, so this page cites the native that calls it, not the rule's own lines. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L22" hash="cf6d9b1b802686098c1eb89a1d9905dff6580a0cb578d7389a42df0ebea4ed7d"/>
+
+## Evidence
+
+- **A recorded scenario** replays it over plain, valueless, quoted, duplicated, unterminated and numeric-named attributes. <Ev area="kses" scenario="lexical_functions"/>
+- **PHP check:** `1 b="c"` gives integer key 1 with `name` as the integer 1. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L196" hash="6005bb916eba56f30bfc398fe03a46198305b6400d83d8f49489438be34caa9d"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- The difference is listed on the [text seam](/speedyspec/text/_seam/): a broken `wp_kses_uri_attributes` filter fails closed.

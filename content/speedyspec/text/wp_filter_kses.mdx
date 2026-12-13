@@ -1,0 +1,25 @@
+---
+symbol: "function:wp_filter_kses"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Sanitizes slashed data for a save filter with the allowlist the current filter names: it strips slashes, runs `wp_kses()` with that context, and adds slashes back. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L178-L181" hash="899a7bbeccbab099dfa23ac8aaa1a9f54280c84d97e00a9e8cb9e99e7d593357"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function reads `current_filter()` to name the context, then does the strip, kses and add. <Ev source="ss:crates/speedyspec-wp-kses/src/functions.rs#L115-L123" hash="c61393ffe7efb4f3c5d50a1c2d0f167ed6e30d2768bb7d77decb048b0b8a1bd8"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L699-L702" hash="6f47be67e3303f2b67d2a733e38d3e5e6c5f9d6a115aaefb2dbbb67bf5d26b29"/> The default sanitizing is WordPress's PHP until the HTML lane ports it: on a stock 7.2 site `wp_kses()` hands the call to `wp_sanitize_html_kses()` (see [wp_kses](/speedyspec/text/wp_kses/)), so this wrapper's native part is the wrapper itself and the legacy parser path.
+
+## Evidence
+
+- **Recorded scenarios** replay through the native function: the filter family, the "takes the current filter" case, and the save filters registered by `kses_init_filters()`. <Ev area="kses" scenario="post_and_data_functions"/> <Ev area="kses" scenario="filter_kses_takes_the_current_filter"/> <Ev area="kses" scenario="init_filters"/>
+- **Tests:** the filter family matches WordPress over its cases. <Ev test="speedyspec-wp-kses::functions::filter_family_matches_php"/>
+- **The hand-off** is recorded with the legacy parser turned off first. <Ev area="kses" scenario="html_api_post_and_data_functions"/> <Ev area="kses" scenario="html_api_filter_kses_takes_the_current_filter"/>
+
+## Limits
+
+- On a default 7.2 site the sanitizing is WordPress's PHP (`wp_sanitize_html_kses()`), not native. The 20 `html_api_*` scenarios prove only the hand-off to it. See the [text seam](/speedyspec/text/_seam/).
+- When the legacy parser runs, the kses differences listed on the [text seam](/speedyspec/text/_seam/) apply (a token that never settles, the nested work budget, malformed allowlist rules and a broken `wp_kses_uri_attributes` filter all fail closed).

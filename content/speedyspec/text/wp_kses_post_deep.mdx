@@ -1,0 +1,26 @@
+---
+symbol: "function:wp_kses_post_deep"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Applies `wp_kses_post()` to every value of an array or the properties of an object, to any depth, and to a string directly.
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The body is WordPress's own and stays PHP: it maps through WordPress's PHP `map_deep()`, because only PHP can walk an object's properties. Each leaf goes to the native `wp_kses_post()`. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L198-L204" hash="b5dc0cab2cff54a47f07e0a3bfb0fc3b2dfe7c6c6ea9d09186546e49be69e4d5"/> The default sanitizing is WordPress's PHP until the HTML lane ports it: on a stock 7.2 site `wp_kses()` hands the call to `wp_sanitize_html_kses()` (see [wp_kses](/speedyspec/text/wp_kses/)), so this wrapper's native part is the wrapper itself and the legacy parser path.
+
+## Evidence
+
+- **A recorded scenario** replays it. <Ev area="kses" scenario="post_and_data_functions"/>
+- **PHP check:** an array with a nested array and an object gets each leaf sanitized. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L145-L150" hash="3909848ac3ac875ec904088d36f84e9241c00d72e1689530e03b0f6b1d639e63"/>
+- **The hand-off** is recorded with the legacy parser turned off first. <Ev area="kses" scenario="html_api_post_and_data_functions"/>
+
+## Limits
+
+- On a default 7.2 site the sanitizing is WordPress's PHP (`wp_sanitize_html_kses()`), not native. The 20 `html_api_*` scenarios prove only the hand-off to it. See the [text seam](/speedyspec/text/_seam/).
+- When the legacy parser runs, the kses differences listed on the [text seam](/speedyspec/text/_seam/) apply (a token that never settles, the nested work budget, malformed allowlist rules and a broken `wp_kses_uri_attributes` filter all fail closed).
+- The traversal is `map_deep()`'s, WordPress's PHP, not native.

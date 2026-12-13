@@ -1,0 +1,23 @@
+---
+symbol: "function:_wp_kses_directive_binds_value_restricted_attribute"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Tells whether an Interactivity API `data-wp-bind--` directive would replace an attribute whose values kses restricts on that element. A directive that doesn't start with `data-wp-bind--`, or an element with no value-restricted attribute, gives false. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L253-L256" hash="bd5de3042b657dc8926b74815b54b9ac6881c15b14ad2242be92b7e547a9a880"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function reads the element's attribute rules and the bound name, including the `---` suffix form and `data-*`. <Ev source="ss:crates/speedyspec-wp-kses/src/scanner.rs#L176-L206" hash="7de09212e06f65b47ac7278566b5fe81db49e291a57c3c2fb2be485e3442e6a2"/> The native converts the PHP allowlist entry into rules first (a non-array entry has no rules). <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L766-L775" hash="90d4eb17a281fd743e0ea48c6d6d7288dae91069eceaa6c009747e846f934b39"/>
+
+## Evidence
+
+- **A recorded scenario** replays it through the native function. <Ev area="kses" scenario="lexical_functions"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- The `html_api_directives` scenario proves the hand-off for directives on the HTML API path, not this function's own answer.
