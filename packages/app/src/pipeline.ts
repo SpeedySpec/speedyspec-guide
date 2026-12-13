@@ -4,7 +4,7 @@ import { assign } from './assign.ts';
 import { withoutElsewhere } from './elsewhere.ts';
 import { loadOrder } from './load-order.ts';
 import { computeCoverage } from './coverage.ts';
-import { type ConversionFile, conversionStates, nativeBodied } from './conversion.ts';
+import { type ConversionFile, conversionStates, engineProvided, nativeBodied } from './conversion.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildEvidenceIndex, type EvidenceIndex } from './evidence-index.ts';
@@ -126,7 +126,9 @@ export async function runStage(stage: Stage, deps: PipelineDeps, opts: { offline
       const runtimeIds = new Set(runtime.map((s) => s.id));
       const unreflected = ported.symbols.filter((s) => s.kind === 'method' && !runtimeIds.has(s.id));
       const nativeMethods = nativeBodied(unreflected, (file) => readFileSync(join(facades, file), 'utf8'));
-      const states = conversionStates((await need<Inventory>(store, 'inventory-wp')).symbols, runtimeIds, new Set(ported.symbols.map((s) => s.id)), nativeMethods);
+      const wordpress = (await need<Inventory>(store, 'inventory-wp')).symbols;
+      const engine = engineProvided(wordpress, await deps.seams.all());
+      const states = conversionStates(wordpress, runtimeIds, new Set(ported.symbols.map((s) => s.id)), nativeMethods, engine);
       await store.write('conversion', { states } satisfies ConversionFile);
       break;
     }

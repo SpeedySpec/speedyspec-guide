@@ -1,0 +1,10 @@
+---
+symbol: "function:array_first"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `array_first()` comes from PHP itself. compat.php declares it only inside `if ( ! function_exists( 'array_first' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L646-L646" hash="42c9d5095ca814a61d4fa2504c0c8528be542a3df5d58f9b30204edb61492b1f"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `array_first()`: the guard is false and the polyfill is never declared.

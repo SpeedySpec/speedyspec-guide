@@ -1,0 +1,10 @@
+---
+symbol: "function:str_contains"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+The runtime does not run WordPress's polyfill: `str_contains()` comes from PHP itself. compat.php declares it only inside `if ( ! function_exists( 'str_contains' ) )`, so the engine's own answers and compat.php declares nothing. <Ev source="wp:wp-includes/compat.php#L486-L486" hash="5c396cd09b66c5d0b4aa3c11a72c68a23816b91700d39966ce17b4347597dbc4"/> The runtime's PHP is 8.5.12. <Ev source="ss:crates/speedyspec-php/php-version#L1-L1" hash="618ef366d7da715ef14ca39870d65362600b6b086a1fec0aadd632c356e01f09"/>
+
+This is what stock WordPress does on any PHP that has `str_contains()`: the guard is false and the polyfill is never declared.
