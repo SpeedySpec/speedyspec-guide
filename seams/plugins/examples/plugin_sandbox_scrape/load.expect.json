@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => false,\n  1 => NULL,\n  2 => true,\n  3 => true,\n)",
+ "error": null
+}

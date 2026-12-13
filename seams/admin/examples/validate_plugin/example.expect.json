@@ -1,8 +1,0 @@
-{
- "sides": [
-  "wordpress"
- ],
- "output": "",
- "return": "array (\n  0 => 0,\n  1 => 'plugin_not_found',\n)",
- "error": null
-}

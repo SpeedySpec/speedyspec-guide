@@ -939,6 +939,131 @@ SpeedySpec/speedyspec-platform#86).
   contract's named `Extra` parts include the Comments list's. The content-routes tests moved to
   `speedyspec-admin-content-testing` and are cited there. `guide validate --offline` passes.
 
+## Plugin headers and paths, native (2026-12-11)
+
+speedyspec-server `0b6b482f` (branch `feat/wp-plugins-headers`, first slice of the admin plugins port, not merged yet)
+makes eight functions native, declared by `speedyspec-wp-plugins-php` over the Rust path rules in
+`speedyspec-wp-plugins` and the byte-exact header scan in `speedyspec-wp-file-header`: plugin.php's
+`plugin_basename()`, `wp_register_plugin_realpath()`, `plugin_dir_path()`, `register_activation_hook()`,
+`register_deactivation_hook()` and `register_uninstall_hook()`, and functions.php's `get_file_data()` and
+`_cleanup_header_comment()`. The guide pins the server at that commit because the code is not on `main` yet; re-pin to
+the squash merge when the server PR lands (the citations then move, as they did for #217).
+
+- **Seams:** the plugins seam lists the three new crates, the six functions as `ported_symbols`, and the area's own
+  symbols (the five `SpeedySpec\WpPlugins\Native\paths_*` natives, `install_paths_global()` and the `PathsGlobal` class
+  with its six methods). The support seam lists `get_file_data()` and `_cleanup_header_comment()` as `ported_symbols`,
+  so its "natively" count is 18. Both seams stay unported.
+- **Pages:** SpeedySpec pages for the eight functions, the six natives and the class. Verdicts: `get_file_data()` works
+  with differences (the one break recorded in `compat/plugin-headers/breaks.json`: a `$default_headers` key that is not
+  valid UTF-8); `plugin_basename()` and `wp_register_plugin_realpath()` work with differences read from the code
+  (non-UTF-8 paths are read lossily; the map is sorted by bytes where `arsort()` compares numeric strings as numbers; a
+  non-empty scalar `$wp_plugin_paths` is a generic `Error`), not recorded in the server and not tested; the others work
+  as WordPress. They cite the `compat/plugin-headers` replay (113 steps single site, 10 multisite) and WordPress's six
+  copied tests (21 tests, single site and multisite).
+- **Examples:** the basename, dir path, activation and deactivation hooks, `get_file_data()` and
+  `_cleanup_header_comment()` examples now run on both sides. The activation and basename examples define
+  `WP_PLUGIN_DIR` and `WPMU_PLUGIN_DIR` when nothing has, since a worker has no plugin setup. `wp_register_plugin_realpath()`
+  and `register_uninstall_hook()` stay WordPress-only (they need plugin files on disk and the options table).
+- **The runner** boots `PluginsArea` after the taxonomy area, as `database.rs` and `worker.rs` do, takes
+  `speedyspec-wp-plugins-php` and adds `regex` to its workspace dependencies: `speedyspec-wp-file-header` inherits it from
+  the server's workspace, which `runner:check` (speedyspec crates only) does not compare.
+- **Re-pinning** from `dbc837a7` re-pointed 66 citations that only moved and re-read 7 whose text changed
+  (`worker.rs`'s port chain, `database.rs`'s `boot_database`), all about the runtime's wiring.
+
+## Plugin reads, native (2026-12-12)
+
+speedyspec-server `ebd545d1` (branch `feat/wp-plugins-reads`, PR #268, second slice of the admin plugins port, based on the
+headers slice and not merged yet) makes 18 more functions native in `speedyspec-wp-plugins-php`: the 17 reads of
+`wp-admin/includes/plugin.php` (`get_plugin_data()`, `_get_plugin_data_markup_translate()`, `get_plugin_files()`,
+`get_plugins()`, `get_mu_plugins()`, `_sort_uname_callback()`, `get_dropins()`, `_get_dropins()`, `is_plugin_active()`,
+`is_plugin_inactive()`, `is_plugin_active_for_network()`, `is_network_only_plugin()`, `validate_plugin()`,
+`validate_plugin_requirements()`, `is_plugin_paused()`, `wp_get_plugin_error()` and `wp_clean_plugins_cache()`) and
+`wp-admin/includes/file.php`'s `wp_get_plugin_file_editable_extensions()`. The server is pinned at that commit. It needs
+speedyspec-platform's unpublished `speedyspec-wp-plugins-contracts` 0.2 (platform PR #89), so the runner builds only with
+the server's `platform.local.toml` patch (a `--config` of it) until that is published, and the guide's CI cannot build it
+before then; re-pin to the squash merge when the PR lands.
+
+- **Seams:** the plugins seam lists the 18 functions in `symbols` (their files belong to the Admin and App upgrader seams)
+  and in `ported_symbols`, and says so in its comment. The WordPress pages and examples moved with them from
+  `content/wordpress/admin` and `app-upgrader` (and `seams/admin/examples`, `seams/app-upgrader/examples`) to the plugins
+  seam. The guide topic on the admin embeds the plugins seam's `is_plugin_active` example.
+- **Pages:** 18 SpeedySpec pages in `content/speedyspec/plugins`, and the seam page's section "The native reads". Verdicts:
+  `get_dropins()`, `_get_dropins()` and `wp_clean_plugins_cache()` work as WordPress; the others work with differences. The
+  one break then recorded in `compat/plugins/breaks.json` (`gettext-throws` step 1: a throw from a `gettext` callback
+  rethrown when the call ends, with the hooks WordPress never reaches still firing; gone since activation's `KeptGate`) was on the pages of the functions that
+  translate, escape or texturize; the other differences are read from the code and not tested (non-UTF-8 names read lossily,
+  a live PHP object in an option, a cache entry or the paused list, the message formatter's specifiers, a non-array
+  argument to `_sort_uname_callback()`).
+- **Examples:** 21, in the plugins seam. Fourteen run on both sides; the seven that translate run on WordPress only, since
+  the runner's runtime side loads none of WordPress's files and the native `__()` has none to call. They name
+  `WP_PLUGIN_DIR`, `WPMU_PLUGIN_DIR` and `WP_CONTENT_DIR` when nothing has, define `is_multisite()` when nothing has,
+  answer `active_plugins` through `pre_option_active_plugins` (a worker's examples have no options table), and remove every
+  file they write. The plugins seam's setup now also loads `wp-admin/includes/file.php`, supplies the translation stubs
+  `translate()`, `translate_with_gettext_context()`, `is_textdomain_loaded()` and `load_plugin_textdomain()`, and `$shortcode_tags`
+  (for `wptexturize()`), all after `basic-setup.php`.
+- **Re-pinning** from `0b6b482f` re-pointed the 11 `lib.rs` citations of the headers pages (the natives table grew from 8
+  entries to 26 and `request_start` gained a reset).
+
+## Plugin activation, native (2026-12-12)
+
+speedyspec-server `7781ef54` (main after #272, third slice of the admin plugins port; the reads slice is #268, merged as
+`f7e0abd2`) makes six more functions of `wp-admin/includes/plugin.php` native in
+`speedyspec-wp-plugins-php`: `activate_plugin()`, `activate_plugins()`, `deactivate_plugins()`,
+`validate_active_plugins()`, `resume_plugin()` and `plugin_sandbox_scrape()`. It also binds the plugin API for Rust
+callers: `PLUGINS`, `PLUGIN_CATALOG` and `PLUGIN_STATE` to one `NativePlugins`, with the driven ports (`PLUGIN_CODE`,
+`PLUGIN_ENVIRONMENT`, `PAUSED_PLUGINS`, `PLUGIN_DEPENDENCIES`, `PLUGIN_TEXT_DOMAINS`, `LEGACY_PLUGIN_DELETION`) bound at
+their own keys with the PHP adapter as the default, and a `#[php_port]` twin for each of the nine ports. Deletion is still
+WordPress's: `Plugins::delete()` calls `delete_plugins()` through `LegacyPluginDeletion` until the filesystem phase. The
+server is pinned at that commit, which builds on `speedyspec-wp-plugins-contracts` 0.2 from crates.io; the pin is to be
+re-pointed at the squash merge when the PR lands.
+
+- **Seams:** the plugins seam lists the six functions in `symbols` and `ported_symbols`, the nine twin classes with their
+  52 methods and the `credentials_answer` native (the filter behind the deletion's credentials) in `symbols`, and says so
+  in its comment. Their WordPress pages and examples moved from `content/wordpress/admin` and `seams/admin/examples` to
+  the plugins seam.
+- **Pages:** six SpeedySpec pages for the functions, nine class pages for the twins (new in SpeedySpec) and one for
+  `credentials_answer`; the seam page gains "Native activation" and "The implementation" (it replaces "While nothing
+  implements it", which now says what an unbound port does). All six functions work with differences. There is no new
+  recorded break: the differences are read from the code and not tested (a non-UTF-8 path read lossily, a live PHP object in
+  `active_plugins`, a `$network_wide` that is truthy but not a boolean for `deactivate_plugins()`, and the reads'
+  `gettext-throws` case reaching the validation inside activation). The 18 reads' pages now say 281 steps on a single site
+  and 62 on multisite, and 21 tests of WordPress's `Tests_Admin_IncludesPlugin` (the four activation tests included).
+  `plugin_sandbox_scrape()`'s three WordPress tests need a process of their own and are listed as documented breaks; the
+  `sandbox-scrape` scenarios replay their cases.
+- **Examples:** eight, in the plugins seam. `deactivate_plugins` and `plugin_sandbox_scrape` run on both sides (the runtime
+  side's worker has no options table, so `deactivate_plugins` keeps the list in a global behind
+  `pre_option_active_plugins` and `pre_update_option_active_plugins`, and defines `is_multisite()` and
+  `wp_is_recovery_mode()` when nothing has). The others run on WordPress only: building a `WP_Error` or reading a plugin's
+  headers translates, which the runtime side cannot do. Every example removes the files it writes.
+- **Re-pinning** from `ebd545d1` re-pointed the citations whose text only moved (the natives table of `lib.rs`, which grew
+  by the six functions, and `release.rs`'s list) and re-read the ones whose text changed in ways that leave their claims
+  true (the front crates' module docs, `adapters.rs`'s module doc, `state.rs`'s module doc and `is_active()`).
+
+- **Re-pinning to `f0c7511c`** (2026-12-13: activation with reads merged in, after main's #266 and #270 and contracts 0.2 on
+  crates.io; it contains main's pin `af9e139d`) moved 219 citations whose text only moved. The `gettext-throws` break is
+  gone: `KeptGate` (`kept_gate.rs`) gates the Hook API, options, network options, `WP_Error`, diagnostics and kses ports
+  while a throw is kept, so nothing WordPress would not reach runs, and `gettext-throws`, `validate-active-throws`,
+  `ms-validate-active-throws` and `act-many-throws` replay equal. The eight pages that cited the break now cite those
+  scenarios and say what still differs: an option read's own filters and an object-cache drop-in can still run after the
+  throw (read from the code, not tested). The reads' pages now say 299 steps on a single site and 71 on multisite.
+  `container_port.rs`'s module doc and three `Cargo.toml` versions were re-read and re-hashed. Not done here: the identity
+  pages' 12 citations into `speedyspec-wp-users`/`speedyspec-wp-users-php` that #266 (users phase 7) changed; their twins
+  gained methods and the shims list grew, which is the users lane's guide update.
+- **Re-pinning to `3d9e0544`** (the option-read gate, R35): while a throw is kept, `KeptGate` answers option reads with
+  their default without the options API, so no `pre_option_*` or `option_*` filter runs; `act-many-active-throws`
+  records the case that used to reach one (fails at `f0c7511c`, equal now). The pages now name only a PHP object-cache
+  drop-in as what can still run after the throw, `kept_gate.rs`'s module doc is cited as lines 1-33, and the reads'
+  pages say 317 steps on a single site and 75 on multisite.
+- **Re-pinning to `7781ef54`** (2026-12-13: main after #268 and #272 were squash-merged, with #276 and #277) moved 6
+  citations in three admin pages whose text only moved; every other citation's text is unchanged. The identity pages'
+  12 citations into the users crates (14 with their repeats) are fixed here too: re-read at the new pin and re-hashed.
+  The module doc, the salt-cache reset, the shims list (now 8, with the session tokens and sign-in) and the
+  new-user hooks only moved. The seven twins gained users contracts 0.8.0 methods (users phase 7), which their pages
+  now name: `Constants::define`, `ErrorObjects::error_code`, `Passwords::check` and `needs_rehash`, the four
+  `Redirects` additions, `RequestValues::server` and its three request facts, `Sites::is_user_spammy`, `network` and
+  `is_subdomain_install`, and `Urls::lostpassword_url` and `login_url_for`. The new phase 7 twins themselves (sessions,
+  auth cookies, file mods and the rest) have no pages yet; that's the users lane's guide work.
+
 ## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
 
 speedyspec-server `a48168e0` (main after #265, the server runs the runtime's front for admin-api apps) and
@@ -1019,7 +1144,7 @@ speedyspec-server `af9e139d` (main after #269, the detached admin never gets Wor
 
 ## Sessions and sign-in, native (2026-12-12)
 
-speedyspec-server `93fbdd23` (SpeedySpec/speedyspec-server#266, phase 7 of the users port) is the pin; speedyspec-platform
+speedyspec-server `7781ef54` (main after #272, which contains #266, phase 7 of the users port, merged as `93fbdd23`) is the pin; speedyspec-platform
 stays at `82b730f6`, which carries speedyspec-wp-users-contracts 0.8.0 (the sign-in and session ports), and the runner
 asks for 0.8.0.
 
@@ -1052,8 +1177,13 @@ asks for 0.8.0.
 - **Examples:** the ten moved examples run on the WordPress side as before and print no cookie value, token, full HMAC
   or `Set-Cookie` line.
 - **The runner** follows the pin: it asks for speedyspec-wp-users-contracts 0.8.0, and since the runtime side runs no
-  wp-settings.php, its `prepare()` makes the users area's `muplugins_loaded` call, `wp_cookie_constants()` (the single-site branch of `SpeedySpec\WpUsers\Php\cookie_constants()`, which asks load.php's `is_multisite()`, never loaded there), unguarded, before each example. Without
+  wp-settings.php, its `prepare()` makes the users area's `muplugins_loaded` call, `wp_cookie_constants()` (the single-site branch of `SpeedySpec\WpUsers\Php\cookie_constants()`, which asks load.php's `is_multisite()`, never loaded there), before each example, whenever the users area is booted (it comes with the database), and then unguarded. Without
   it, `get_current_user_id()` and `is_user_logged_in()` threw "Undefined constant AUTH_COOKIE" on the runtime side,
   as `wp_validate_auth_cookie()` now runs on `determine_current_user`.
 - **Repinning to `93fbdd23`:** the citations whose text only moved were re-pointed with `repoint.ts`; the users area's
   `lib.rs` and `adapters.rs` citations whose text changed were re-read and re-hashed.
+- **Merged with main at speedyspec-server `7781ef54`** (SpeedySpec/speedyspec-server#272, which contains `93fbdd23`):
+  main's pin is taken, and every citation still matched its text there, so `repoint.ts` moved none. The conflicting
+  identity pages keep both the phase 7 text and main's plugins changes. `generated/` was regenerated, not merged. The
+  runner asks for speedyspec-wp-plugins-contracts 0.2.0, as the server at that pin does, and boots `PluginsArea` as
+  main's runner does.

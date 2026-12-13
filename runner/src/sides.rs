@@ -24,6 +24,7 @@ use speedyspec_wp_meta_php::MetaArea;
 use speedyspec_wp_password_php::PasswordArea;
 use speedyspec_wp_posts_php::PostsArea;
 use speedyspec_wp_query_php::QueryArea;
+use speedyspec_wp_plugins_php::PluginsArea;
 use speedyspec_wp_taxonomy_php::TaxonomyArea;
 use speedyspec_wp_text_diff_php::TextDiffArea;
 use speedyspec_wp_users_php::UsersArea;
@@ -41,6 +42,11 @@ pub struct Booted {
 }
 
 impl Booted {
+    /// Whether the runtime side booted the database areas, the users area among them (`database.rs`).
+    pub fn has_users_area(&self) -> bool {
+        self.database.is_some()
+    }
+
     /// Ends an example as the worker ends a request: a transaction it left open is rolled back, and the
     /// connections stay.
     pub fn end_example(&self) -> Result<(), String> {
@@ -128,9 +134,9 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
         .bindings(Vec::new());
     let hook_api = hooks.api();
     let media = media_area(hook_api.clone(), &container);
-    let container_area = UsersArea::ports(TaxonomyArea::ports(QueryArea::ports(PostsArea::ports(
-        MetaArea::ports(media.ports(TextDiffArea::ports(PasswordArea::ports(
-            SecretsArea::ports(container_area),
+    let container_area = PluginsArea::ports(UsersArea::ports(TaxonomyArea::ports(QueryArea::ports(
+        PostsArea::ports(MetaArea::ports(media.ports(TextDiffArea::ports(
+            PasswordArea::ports(SecretsArea::ports(container_area)),
         )))),
     ))));
     let next_wake = NextWake::new();
@@ -413,6 +419,7 @@ pub fn prepare(
     side: Side,
     manifest: &Manifest,
     example: &ManifestExample,
+    users_area: bool,
 ) -> Result<(), String> {
     let mut code = format!("set_time_limit({});", manifest.timeout_seconds);
     if side == Side::WordPress && !example.load.is_empty() {
@@ -438,9 +445,9 @@ pub fn prepare(
     // (`SpeedySpec\WpUsers\Php\cookie_constants()`) never defines the cookie constants, which a worker always has.
     // Make that callback's single-site call, `wp_cookie_constants()`, so the sign-in natives (`wp_validate_auth_cookie()`
     // on `determine_current_user`) find them. Not the callback itself: it asks load.php's `is_multisite()`, which the
-    // runtime side never loads (and it runs no multisite setup). Unguarded, so an area that stops declaring
-    // `wp_cookie_constants()` fails loudly.
-    if side == Side::Runtime {
+    // runtime side never loads (and it runs no multisite setup). Only when the users area is booted (it comes with the
+    // database), and then unguarded, so an area that stops declaring `wp_cookie_constants()` fails loudly.
+    if side == Side::Runtime && users_area {
         code.push_str(" wp_cookie_constants();");
     }
     php.eval("speedyspec://guide/setup", &code)

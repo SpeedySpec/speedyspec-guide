@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  0 => \n  array (\n    0 => 'payments/payments.php',\n  ),\n  1 => \n  array (\n  ),\n  2 => \n  array (\n    0 => \n    array (\n      0 => 'deactivate_plugin',\n      1 => 'shop/shop.php',\n      2 => false,\n    ),\n    1 => \n    array (\n      0 => 'deactivate_{plugin}',\n      1 => false,\n    ),\n    2 => \n    array (\n      0 => 'deactivated_plugin',\n      1 => 'shop/shop.php',\n      2 => false,\n    ),\n    3 => 'silent',\n  ),\n)",
+ "error": null
+}

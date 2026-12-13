@@ -23,6 +23,7 @@ use speedyspec_wp_options_php::OptionsArea;
 use speedyspec_wp_posts_contracts::{POST_WRITES, POSTS, PostQuery, PostWrites, Posts};
 use speedyspec_wp_posts_php::{POST_QUERY, PostsArea};
 use speedyspec_wp_query_php::QueryArea;
+use speedyspec_wp_plugins_php::PluginsArea;
 use speedyspec_wp_taxonomy_php::TaxonomyArea;
 use speedyspec_wp_users_php::UsersArea;
 
@@ -199,6 +200,15 @@ pub fn boot_database(
     container.bind_port::<dyn Posts>(POSTS, move |_, _| Ok(bound_reads.clone()));
     // The taxonomy registry, over the Hook API and the options API; its ports resolve from the container.
     let taxonomy = TaxonomyArea::new(container.clone(), hook_api.clone(), options.api());
+    // get_file_data(), plugin_basename() and the plugin hooks, over the Hook API, the options and network options
+    // APIs and the object cache; `$wp_plugin_paths` is installed when each request starts.
+    let plugins = PluginsArea::new(
+        container.clone(),
+        hook_api.clone(),
+        options.api(),
+        options.network_api(),
+        cache.api(),
+    );
     // Roles, capability mapping, `WP_User` and the user read functions, over the Hook API, the options and network
     // options APIs, the object cache, wpdb and the metadata API; their ports resolve from the container.
     let users = UsersArea::new(
@@ -233,6 +243,7 @@ pub fn boot_database(
         Rc::new(cron),
         Rc::new(rewrite),
         Rc::new(taxonomy),
+        Rc::new(plugins),
         Rc::new(users),
     ];
     Ok((database, areas))

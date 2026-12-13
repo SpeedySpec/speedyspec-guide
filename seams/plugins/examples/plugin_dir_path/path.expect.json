@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "array (\n  0 => '/srv/site/wp-content/plugins/shop/',\n  1 => '/srv/site/wp-content/plugins/shop/',\n)",
