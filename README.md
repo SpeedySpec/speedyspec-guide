@@ -1055,8 +1055,14 @@ re-pointed at the squash merge when the PR lands.
   drop-in as what can still run after the throw, `kept_gate.rs`'s module doc is cited as lines 1-33, and the reads'
   pages say 317 steps on a single site and 75 on multisite.
 - **Re-pinning to `7781ef54`** (2026-12-13: main after #268 and #272 were squash-merged, with #276 and #277) moved 6
-  citations in three admin pages whose text only moved; every other citation's text is unchanged. Still not done here:
-  the identity pages' 12 citations into the users crates, as above.
+  citations in three admin pages whose text only moved; every other citation's text is unchanged. The identity pages'
+  12 citations into the users crates (14 with their repeats) are fixed here too: re-read at the new pin and re-hashed.
+  The module doc, the salt-cache reset, the shims list (now 8, with the session tokens and sign-in) and the
+  new-user hooks only moved. The seven twins gained users contracts 0.8.0 methods (users phase 7), which their pages
+  now name: `Constants::define`, `ErrorObjects::error_code`, `Passwords::check` and `needs_rehash`, the four
+  `Redirects` additions, `RequestValues::server` and its three request facts, `Sites::is_user_spammy`, `network` and
+  `is_subdomain_install`, and `Urls::lostpassword_url` and `login_url_for`. The new phase 7 twins themselves (sessions,
+  auth cookies, file mods and the rest) have no pages yet; that's the users lane's guide work.
 
 ## The runtime's front under speedyspec-server (admin API phase 6E, 2026-12-11)
 
