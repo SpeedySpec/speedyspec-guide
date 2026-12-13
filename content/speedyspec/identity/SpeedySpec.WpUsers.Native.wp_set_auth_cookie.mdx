@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_set_auth_cookie"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_set_auth_cookie()](/speedyspec/identity/wp_set_auth_cookie/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L143" hash="ad5f1a3ac92ccdf76f880ff4912ea6ed56c21857ba023cb891d050e51daf6086"/>
+
+`wp_set_auth_cookie( $user_id, $remember, $secure, $token )`: calls the `AuthCookieSetter` bound at `SpeedySpec\WpUsers\AuthCookieSetter` and hands back nothing as PHP holds it, so a PHP object bound there replaces `wp_set_auth_cookie()` for every caller, the natives included. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L512-L518" hash="35eb9b8fe33093c3d6994cf1f160944586d0eb8df62903422926550c9e32f4dd"/> <Ev scenario="set_cookie_default" area="users-auth"/> <Ev scenario="set_cookie_remember" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\meta_sessions_destroy_all_sessions"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Meta_Session_Tokens::destroy_all_sessions()](/speedyspec/identity/class/wp_user_meta_session_tokens/#destroy_all_sessions) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L165" hash="3c65ef758937e00553de4ce994d4a32037b8a2a5ecdd53e4f75f0794a9832953"/>
+
+`destroy_all_sessions()`: `$this->update_sessions( array() )`. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L363-L373" hash="d7ca5d9d3e34c7d01313f40e29b717512dcf4cf37018c4d36ee74557f8664a3f"/> <Ev scenario="session_tokens" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

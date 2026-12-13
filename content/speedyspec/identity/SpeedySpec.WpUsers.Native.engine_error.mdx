@@ -3,7 +3,7 @@ symbol: "function:SpeedySpec\\WpUsers\\Native\\engine_error"
 verdict: new-in-speedyspec
 ---
 
-Used by the users area's `Notices` adapter to raise a PHP warning, notice or deprecation the way PHP's engine raises its own; not for plugins. PHP's `trigger_error()` takes only the `E_USER_*` levels, so a rule that must warn as PHP does ("A non-numeric value encountered", "Array to string conversion") comes through here. <Ev source="ss:crates/speedyspec-wp-users-php/src/adapters.rs#L648-L660" hash="5c9b507dbfc7f64c308f9e40d13febfd206723f9eb9488fa87ae2c9de5426fe4"/>
+Used by the users area's `Notices` adapter to raise a PHP warning, notice or deprecation the way PHP's engine raises its own; not for plugins. PHP's `trigger_error()` takes only the `E_USER_*` levels, so a rule that must warn as PHP does ("A non-numeric value encountered", "Array to string conversion") comes through here. <Ev source="ss:crates/speedyspec-wp-users-php/src/adapters.rs#L696-L708" hash="5c9b507dbfc7f64c308f9e40d13febfd206723f9eb9488fa87ae2c9de5426fe4"/>
 
 `engine_error( $level, $message )` raises `$level` when it is `E_WARNING`, `E_NOTICE` or `E_DEPRECATED`, else `E_WARNING`, with `$message` (its NUL bytes dropped) as the error's text and no function prefix. The message is always the format's argument, never the format. It returns `null`.
 

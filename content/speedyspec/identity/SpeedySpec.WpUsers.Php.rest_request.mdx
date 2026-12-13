@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\rest_request"
+verdict: new-in-speedyspec
+---
+
+A helper the native sign-in calls in PHP; not for plugins. Whether this request is a REST request, as the worker routes it, before `rest_api_loaded()` defines `REST_REQUEST`: that constant, a `rest_route` query var (`$_POST`, then `$_GET`), or a path under `rest_get_url_prefix()` below the home path, with or without `/index.php`. The REST guard of `wp_validate_auth_cookie()` reads it (see [wp_validate_auth_cookie()](/speedyspec/identity/wp_validate_auth_cookie/)). <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L51-L85" hash="bf1f09d419125ccbaa07d4c32b194647041422262a697661d59d8aeaa25802e1"/> <Ev test="speedyspec-wp-users-php::auth_sessions::cookie_rest_needs_nonce"/>

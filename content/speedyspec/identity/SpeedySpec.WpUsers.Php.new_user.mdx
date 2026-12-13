@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\new_user"
+verdict: new-in-speedyspec
+---
+
+A helper the native sign-in calls in PHP; not for plugins. `new WP_User( $id )`, as `wp_authenticate_cookie()` makes the user a valid cookie names. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L101-L105" hash="7f24f8a1cdaef979bf823361c9034b1a2107136cad58316bb0acba69dd034ab7"/> <Ev test="speedyspec-wp-users-php::compat::main"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_get_session_token"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_session_token()](/speedyspec/identity/wp_get_session_token/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L188" hash="e48749e587c31008263dddf14c046022a45c793ef6f68ef0aaaa3bb851630f27"/>
+
+`wp_get_session_token()`: parses the `logged_in` cookie through the `AuthCookieParser` port and answers its `token`, or `''` when there is none. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L605-L607" hash="8a31ab2b721a6d50e4ccccfc9769577cbf77aa47870be07b2f057ba6f8b18679"/> <Ev scenario="session_functions" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

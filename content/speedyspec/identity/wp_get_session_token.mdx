@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_get_session_token"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_get_session_token()` at the start of every request, and the prepared release's `user.php` loses it. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L95-L105" hash="aeb722b4c92174e48c4dbe0f9839e1d0f0c9b802f0349218572902e6f6eea1d0"/> Its one line calls `SpeedySpec\WpUsers\Native\wp_get_session_token`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L186-L189" hash="85b45a697a4990c8acb086ba97dc9448bfc520d0d1ca774b7b268bd5f3d53990"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L605-L607" hash="8a31ab2b721a6d50e4ccccfc9769577cbf77aa47870be07b2f057ba6f8b18679"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/>
+
+It parses the `logged_in` cookie through the `AuthCookieParser` port and answers its `token`, or `''`, as RC2 does. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L585-L603" hash="b2dfa5740c1efeedf352ce3629dd6e4a6ac6f8c245efc92ba59ec26bf10f92f6"/> <Ev scenario="session_functions" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

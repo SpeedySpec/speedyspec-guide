@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\session_create"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Session_Tokens::create()](/speedyspec/identity/class/wp_session_tokens/#create) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L80" hash="928983b59dc649b3615f8bf549e435a677bd907b4498c61cb90d28a0c4b74af7"/>
+
+`create( $expiration )`: the Rust rule's new session (the `attach_session_information` keys, then `expiration`, `ip`, `ua` and `login`) and its 43-character token, then `$this->update_session( $verifier, $session )` through PHP dispatch. Answers the token. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L66-L84" hash="17dc7601f977f62c9f2e2cc67b844b0af30a5decef00ca6aa6263ecf882fd252"/> <Ev scenario="session_tokens" area="users-auth"/> <Ev scenario="session_subclass" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

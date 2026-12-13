@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_destroy_current_session"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_destroy_current_session()` at the start of every request, and the prepared release's `user.php` loses it. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L95-L105" hash="aeb722b4c92174e48c4dbe0f9839e1d0f0c9b802f0349218572902e6f6eea1d0"/> Its one line calls `SpeedySpec\WpUsers\Native\wp_destroy_current_session`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L196-L199" hash="6a189b9b5814ece75a6a221ddcdc325039f4cd1d62a294327c0820bfdc6be442"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L628-L630" hash="b34c238eda82125cb8e188c5246b8fe8600b38732b0a3572fe5af5dd832b63ad"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/>
+
+It reads the current session's token as `wp_get_session_token()` does and, when there is one, calls `WP_Session_Tokens::get_instance( get_current_user_id() )->destroy( $token )` in PHP. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L619-L626" hash="3ef5f8f64bafb4da730889116d85396c4577733e676aeea2963cee854d2038fb"/> <Ev scenario="session_functions" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

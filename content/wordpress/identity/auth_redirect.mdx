@@ -1,0 +1,13 @@
+---
+symbol: "function:auth_redirect"
+---
+
+## Behaviour
+
+Lets only logged-in users through: with a valid login cookie it fires auth_redirect and returns; without one, it redirects to the login page with the address to return to (reauth=1) and ends the request. <Ev source="wp:wp-includes/pluggable.php#L1286-L1356" hash="b8a14d697f4fe797f9c685b5902901a49f6c0169abd5654098f713aa0e95f472"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-auth`, signed in and out, over http and https, with `force_ssl_admin()`, `use_ssl` and a filtered scheme: <Ev scenario="auth_redirect_signed_in" area="users-auth"/> <Ev scenario="auth_redirect_signed_out" area="users-auth"/> <Ev scenario="auth_redirect_https_upgrade" area="users-auth"/> <Ev scenario="auth_redirect_force_ssl_admin" area="users-auth"/> <Ev scenario="auth_redirect_use_ssl" area="users-auth"/> <Ev scenario="auth_redirect_scheme" area="users-auth"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+`secure_auth_redirect`, `auth_redirect_scheme` filter it; `auth_redirect` fires. It is pluggable.

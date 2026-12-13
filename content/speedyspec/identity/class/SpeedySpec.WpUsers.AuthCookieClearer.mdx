@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\AuthCookieClearer"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `AuthCookieClearer` port (since 0.8.0): pluggable.php's `wp_clear_auth_cookie()`, as a port PHP may rebind: `clear()`. The default, `NativeAuthCookieClearer`, runs the Rust rule and expires the cookies through the `ResponseCookies` port. `wp_logout()` clears through this port. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L2339-L2343" hash="cec92e0fb307864d6e8cef992e6c1be933ca7a77d296c6ad7175731c250565d9"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/auth.rs#L332-L337" hash="f87fc4e2c57c290ca841a51b642655a04b4266b328c43419eaf09f24a87d7f75"/> <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\AuthCookieClearer` (the contracts' `AUTH_COOKIE_CLEARER`, since 0.8.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L152-L153" hash="9a55d8b14d8c4325a5acdf5d33e981b116d99161ab89d2bfa042418c70d1597d"/> The default binding is `NativeAuthCookieClearer`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L805-L809" hash="6ededc94316075dbfc5cd2e0b891105f51a009090235445e46156706f6a9b115"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L945" hash="85112ab35b46049ac21ec51f6b02a2523863dd82c72895612ab24ccee9eb3064"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::auth_keys_are_the_contracts"/>

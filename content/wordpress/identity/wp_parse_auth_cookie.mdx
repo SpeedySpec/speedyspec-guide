@@ -1,0 +1,13 @@
+---
+symbol: "function:wp_parse_auth_cookie"
+---
+
+## Behaviour
+
+A login cookie's parts (username, expiration, token, hmac, scheme), from the value or the request's cookie of a scheme; false when malformed. <Ev source="wp:wp-includes/pluggable.php#L1019-L1055" hash="78ad44a55ba7cd0d9173adc31668e1772e3670b671af0b45184cbb2a7fa52720"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-auth`, with values of every shape and the request's cookies: <Ev scenario="parse_cookie" area="users-auth"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Override
+
+Not filtered. It is pluggable.

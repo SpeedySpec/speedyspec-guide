@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\session_user_id"
+verdict: new-in-speedyspec
+---
+
+A helper the native sessions call in PHP; not for plugins. `$this->user_id`, read from inside the object's class (it is protected), for the session natives that take `$this`. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L31-L35" hash="a15db903c2feb582f86daffe1e682a2cce79b33e196ec8efb3243ebe2a40baba"/> <Ev test="speedyspec-wp-users-php::auth_sessions::subclass_storage_runs"/>

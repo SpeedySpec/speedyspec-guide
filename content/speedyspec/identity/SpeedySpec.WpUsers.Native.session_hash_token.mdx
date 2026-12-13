@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\session_hash_token"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Session_Tokens::hash_token()](/speedyspec/identity/class/wp_session_tokens/#hash_token) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L65" hash="d5b6d9918347abd1f4f580aee9133f17518d43e46fb83a179dea592724f29003"/>
+
+`hash_token( $token )`: the session's verifier, `hash( 'sha256', $token )` in lowercase hex. The token is held redacted and never logged. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L49-L52" hash="477d81201cfc41d3e115f7711f50c65ad8dc5da7cfd075898b31526dd612af35"/> <Ev scenario="session_tokens" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

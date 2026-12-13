@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\network_facts"
+verdict: new-in-speedyspec
+---
+
+A helper the native sign-in calls in PHP; not for plugins. `get_network()`'s `path`, `domain` and `cookie_domain` as an array, or `null` without a network: `PhpSites::network()` calls it for `ms_cookie_constants()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L23-L35" hash="8f453df4af489803db0251b531525498c1eb3e80490181835b51350e26f68e3f"/> <Ev test="speedyspec-wp-users-php::auth_sessions::outside_calls_are_bound"/>

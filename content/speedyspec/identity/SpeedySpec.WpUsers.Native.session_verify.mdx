@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\session_verify"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_Session_Tokens::verify()](/speedyspec/identity/class/wp_session_tokens/#verify) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L75" hash="5add169213bf95f106e77b452dccfbdb883e8dd9d847426d7a48d53d698ae565"/>
+
+`verify( $token )`: whether `$this->get_session( $verifier )` answered a non-empty session. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L60-L64" hash="ebc9f8f6ffd0a1cf4d03bfdf0acc5fec005aa63471e0d023e075074cfb144507"/> <Ev scenario="session_tokens" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

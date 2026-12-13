@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\auth_redirect"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [auth_redirect()](/speedyspec/identity/auth_redirect/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L153" hash="a018d80686af47e39d8ef510f254c28f71d2cd1c8c1cf54c8ba646a3f320d98c"/>
+
+`auth_redirect()`: calls the `AuthRedirect` bound at `SpeedySpec\WpUsers\AuthRedirect` and hands back nothing (a redirect has ended the request by then) as PHP holds it, so a PHP object bound there replaces `auth_redirect()` for every caller, the natives included. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L524-L526" hash="ee37e62b1fc3901a9f69e50f15fbec6abd4dda7d86499b50e16057001d53cbfe"/> <Ev scenario="auth_redirect_signed_in" area="users-auth"/> <Ev scenario="auth_redirect_signed_out" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

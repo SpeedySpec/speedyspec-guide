@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\meta_sessions_drop_sessions"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [WP_User_Meta_Session_Tokens::drop_sessions()](/speedyspec/identity/class/wp_user_meta_session_tokens/#drop_sessions) to reach the native sessions; not for plugins. Call the WordPress method instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L170" hash="9f7378a1683ed4127747069b3d9dc0e0b0a4e5a0c232ab0eddd1c6936e5e977d"/>
+
+`drop_sessions()`: `delete_metadata( 'user', 0, 'session_tokens', false, true )`, or the `drop_sessions()` of the store bound at `SESSION_MANAGER` when another one is. It is static, so while another store is bound, every class that keeps this method drops that store's sessions. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L375-L394" hash="1c9ca9efc7805c739f9b0bfccefe37d89181260d0a976fff997ab0d359624121"/> <Ev scenario="session_drop_all" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

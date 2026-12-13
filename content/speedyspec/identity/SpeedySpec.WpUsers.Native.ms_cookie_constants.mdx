@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\ms_cookie_constants"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [ms_cookie_constants()](/speedyspec/identity/ms_cookie_constants/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L218" hash="5c1ae3806d98048f0eeae2dd57d5c529fd75d2bd9c3b1f336b1a9402400faab4"/>
+
+`ms_cookie_constants()`: defines, through the `Constants` port's `define()`, the four multisite constants (`COOKIEPATH`, `SITECOOKIEPATH`, `ADMIN_COOKIE_PATH` and `COOKIE_DOMAIN`) not yet defined, with the values the Rust rule computes. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L647-L650" hash="5a20a1013bf7947cbeee91f0eb60fb1b1444a13c47d6526361ffe6365cf87346"/> <Ev scenario="constants_ms_subdirectory" area="users-auth"/> <Ev scenario="constants_ms_subdomain" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

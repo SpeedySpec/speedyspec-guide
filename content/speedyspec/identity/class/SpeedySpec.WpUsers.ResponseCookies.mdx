@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\ResponseCookies"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `ResponseCookies` port (since 0.8.0): PHP's `setcookie()` with the seven arguments RC2 passes: `set( $name, $value, $expires, $path, $domain, $secure, $httponly )`. The default, `PhpResponseCookies`, calls PHP's own `setcookie()`, so the line reaches `headers_list()`. The area decorates whatever is bound here with `CapturingCookies` (Decorator), which keeps the `Set-Cookie` lines instead of sending them while the Rust `Authentication` surface runs, so that caller decides where they go. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L2351-L2365" hash="ac15032fe6a5ab8a001d6e5a35c29b861725b724f20f70690ee08a19e683adf8"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/cookies.rs#L43-L51" hash="407398ee4c927bd9fc5150b18704dc88ace148c3a90456ea65ce62b668b5c546"/> <Ev test="speedyspec-wp-users-php::auth_sessions::authentication_captures_cookies"/> <Ev test="speedyspec-wp-users-php::auth_sessions::line_matches_php"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\ResponseCookies` (the contracts' `RESPONSE_COOKIES`, since 0.8.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L160-L161" hash="9c4a9148ac6d9aa637d2fcbf5f56e9a7220630aff5ef0e067075a24922e390fc"/> The default binding is `PhpResponseCookies`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L815-L821" hash="6645e198fd7414a0ec996524f682d28ee3dc3e2540f91e9cc50844444743ab06"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L947" hash="d0101bb725b06f1d0cd6f539f9ffaca994036ab40c7a2a0ff2b2a942d2feafab"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::auth_keys_are_the_contracts"/>

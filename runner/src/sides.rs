@@ -406,7 +406,8 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
 }
 
 /// Prepares a fresh request for one example: its time limit, and on the WordPress side, WordPress's files, as the
-/// compat recorder loads them, then the seam's setup file (the runtime side loads nothing: its port is native).
+/// compat recorder loads them, then the seam's setup file (the runtime side loads nothing: its port is native; it
+/// only makes wp-settings.php's `wp_cookie_constants()` call).
 pub fn prepare(
     php: &Php,
     side: Side,
@@ -432,6 +433,12 @@ pub fn prepare(
             example.multisite,
             quote(&setup.display().to_string())
         ));
+    }
+    // The runtime side runs no wp-settings.php, so the users area's `muplugins_loaded` callback never defines the
+    // cookie constants, which a worker always has; make wp-settings.php's own `wp_cookie_constants()` call, so the
+    // sign-in natives (`wp_validate_auth_cookie()` on `determine_current_user`) find them.
+    if side == Side::Runtime {
+        code.push_str(" if ( function_exists( 'wp_cookie_constants' ) ) { wp_cookie_constants(); }");
     }
     php.eval("speedyspec://guide/setup", &code)
         .map(|_| ())

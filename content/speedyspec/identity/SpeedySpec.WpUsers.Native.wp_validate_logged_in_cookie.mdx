@@ -1,0 +1,10 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Native\\wp_validate_logged_in_cookie"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_validate_logged_in_cookie()](/speedyspec/identity/wp_validate_logged_in_cookie/) to reach the native sessions and sign-in; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L183" hash="9aae8796b037bc7d536a855b8adcffc54d92a1013129c46b13ae6370f3468539"/>
+
+`wp_validate_logged_in_cookie( $user_id )`: runs the Rust rule over the area's ports, which validates the cookie through the `AuthCookieValidator` port, and hands back the id or `false` as PHP holds it. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L578-L583" hash="57f9a538fd0bc0c993fb9f9681b6257bd3e7ed7885b16e3f0419f0d6b0f6a5f3"/> <Ev scenario="determine_current_user" area="users-auth"/>
+
+An exception a callback or a port throws reaches the caller as the same object: every native runs in `guarded()`. <Ev source="ss:crates/speedyspec-wp-users-php/src/native.rs#L618-L654" hash="13a0edfbdc2caa2c2ebe176c3425546f8c4ef2ef1e65b635665bf3738b17f85f"/> <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::auth_sessions::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/>

@@ -3,3 +3,5 @@ symbol: "class:WP_Session_Tokens"
 ---
 
 A user's login sessions, by token: the abstract manager that creates, verifies and destroys them; the storage is left to a subclass, chosen by `session_token_manager`. <Ev source="wp:wp-includes/class-wp-session-tokens.php#L15-L290" hash="8a8cfc43f186338a61f7c1f7c55fccd60094f9a09a5ba8daca3e3e765897881a"/>
+
+Recorded on WordPress 7.2-RC2 in `compat/users-auth`, with sessions made, read, purged, destroyed and dropped, and a plugin's own manager class: <Ev scenario="session_tokens" area="users-auth"/> <Ev scenario="session_purge" area="users-auth"/> <Ev scenario="session_subclass" area="users-auth"/> <Ev scenario="session_drop_all" area="users-auth"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

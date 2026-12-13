@@ -6,6 +6,8 @@ symbol: "function:wp_signon"
 
 Logs a user in from credentials (or the posted log and pwd): authenticates through authenticate, sets the auth cookies, fires wp_login, and returns the user or a WP_Error. <Ev source="wp:wp-includes/user.php#L41-L141" hash="ea03a9a81f792a9d9c60778ae76a375ba0b8a2ff02edbbae5c1fc3ef560c7f6d"/>
 
+Recorded on WordPress 7.2-RC2 in `compat/users-auth`, with credentials and with the posted form, empty, wrong and unsafe values, an activation key, listeners on every hook, and a spammer on multisite: <Ev scenario="signon_credentials" area="users-auth"/> <Ev scenario="signon_post" area="users-auth"/> <Ev scenario="signon_post_apostrophe" area="users-auth"/> <Ev scenario="signon_post_arrays" area="users-auth"/> <Ev scenario="signon_empty" area="users-auth"/> <Ev scenario="signon_wrong_password" area="users-auth"/> <Ev scenario="signon_unsafe_username" area="users-auth"/> <Ev scenario="signon_activation_key" area="users-auth"/> <Ev scenario="signon_listeners" area="users-auth"/> <Ev scenario="signon_spammer" area="users-auth"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
 ## Override
 
 `secure_signon_cookie` filters it; `wp_authenticate`, `wp_login` fire.

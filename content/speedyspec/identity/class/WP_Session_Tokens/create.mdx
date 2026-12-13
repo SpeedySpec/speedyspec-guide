@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Session_Tokens::create"
+verdict: works-as-wordpress
+---
+
+SpeedySpec declares `WP_Session_Tokens` at the start of every request; this method is one line over `SpeedySpec\WpUsers\Native\session_create`, with the object first. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L78-L81" hash="ea0c792626d5905981d27a0a12b71f6f4d12b0b96b6491077ebcb65aa76d4e60"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L66-L84" hash="17dc7601f977f62c9f2e2cc67b844b0af30a5decef00ca6aa6263ecf882fd252"/>
+
+A new session expiring at `$expiration`, with the `attach_session_information` keys, then `expiration`, `ip`, `ua` and `login`, stored through `$this->update_session()`; answers the new 43-character token. <Ev scenario="session_tokens" area="users-auth"/> <Ev scenario="session_subclass" area="users-auth"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), whose `session_*` scenarios compare each answer, the `session_tokens` user meta, and every hook with its arguments, in order; and by WordPress's own `Tests_User_Session` (copied from 7.2-RC2), which passes with the rest of the user suites on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

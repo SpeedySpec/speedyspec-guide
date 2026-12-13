@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_authenticate_cookie"
+verdict: works-with-differences
+differences:
+  - summary: "On a REST request (read from the request: REST_REQUEST, a rest_route query var, or a path under the REST prefix), a cookie signs nobody in unless rest-api.php's rest_cookie_collect_status() and rest_cookie_check_errors() are declared and wired this request, so a cookie-signed REST request always demands its wp_rest nonce. RC2 has no such guard; with both declared (a worker's case) nothing differs."
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_authenticate_cookie()` at the start of every request, and the prepared release's `user.php` loses it. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L95-L105" hash="aeb722b4c92174e48c4dbe0f9839e1d0f0c9b802f0349218572902e6f6eea1d0"/> Its one line calls `SpeedySpec\WpUsers\Native\wp_authenticate_cookie`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L171-L174" hash="c4d15c8437629340a320cc741b34b4cd73a0b68b9c99c659e9ce9a9719cc36a8"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L559-L569" hash="5eab9f4fc7ec3cd8244d0cbeca719b78b7964f2d538161a664a7003f8f77f39b"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/>
+
+It runs RC2's body: a `WP_User` passes through; with both fields empty, the cookie validated through the `AuthCookieValidator` port signs in `new WP_User( $id )`, or, when the cookie `$auth_secure_cookie` names is set but didn't validate, `expired_session`; otherwise it is silent. `wp_signon()` adds it on `authenticate` at 30. <Ev source="ss:crates/speedyspec-wp-users/src/auth/sign_in.rs#L409-L447" hash="2b367cc7c29e29d599acbaeb93914c6c975e23764c7dc938a149231bdd288262"/> <Ev scenario="authenticate_cookie" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::cookie_and_logged_in_callbacks"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+It validates through the `AuthCookieValidator` port, so the REST guard holds: see [wp_validate_auth_cookie()](/speedyspec/identity/wp_validate_auth_cookie/). <Ev test="speedyspec-wp-users-php::auth_sessions::cookie_rest_needs_nonce"/>

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpUsers\\Php\\server_value"
+verdict: new-in-speedyspec
+---
+
+A helper the native sign-in calls in PHP; not for plugins. `array( isset, $_SERVER[ $name ] )`, without PHP's warning for an unset key: `PhpRequestValues::server()` calls it, as `wp_validate_auth_cookie()` reads `REQUEST_METHOD` and `auth_redirect()` reads `REQUEST_URI` and `HTTP_HOST`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L17-L21" hash="7d4149c6c390ed02424d7ae19f86863928deb35130b7afaa7a05add8f59007fc"/> <Ev test="speedyspec-wp-users-php::auth_sessions::outside_calls_are_bound"/>

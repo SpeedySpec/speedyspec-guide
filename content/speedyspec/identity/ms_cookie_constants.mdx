@@ -1,0 +1,18 @@
+---
+symbol: "function:ms_cookie_constants"
+verdict: works-with-differences
+differences:
+  - summary: "The constants are defined on muplugins_loaded at PHP_INT_MAX, as for wp_cookie_constants(); in the admin API's roles, as the request starts, from the wp-config.php network constants."
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `ms_cookie_constants()` at the start of every request, and the prepared release's `ms-default-constants.php` loses it. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L108-L115" hash="87616d900e5d1b3a9b0ccfb7b794bd3d4d302234567375a02218b9c86d77bc47"/> Its one line calls `SpeedySpec\WpUsers\Native\ms_cookie_constants`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L216-L219" hash="04e47ead36f759c51377e67430e767cba17fa7869d0ba584d764fb4d8a693ddc"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L647-L650" hash="5a20a1013bf7947cbeee91f0eb60fb1b1444a13c47d6526361ffe6365cf87346"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/>
+
+It computes RC2's four multisite values from the network (`get_network()`'s path, domain and cookie domain, read through the `Sites` port's `network()`, and `is_subdomain_install()`): `COOKIEPATH`, `SITECOOKIEPATH`, `ADMIN_COOKIE_PATH` and `COOKIE_DOMAIN`, skipping any already defined, and defines each through the `Constants` port. <Ev scenario="constants_ms_subdirectory" area="users-auth"/> <Ev scenario="constants_ms_subdirectory_path" area="users-auth"/> <Ev scenario="constants_ms_subdomain" area="users-auth"/> <Ev scenario="constants_ms_subdomain_cookie_domain" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::constants_single_and_multisite"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+When they are defined: see [wp_cookie_constants()](/speedyspec/identity/wp_cookie_constants/). <Ev test="speedyspec-wp-users-php::auth_sessions::constants_per_request"/>

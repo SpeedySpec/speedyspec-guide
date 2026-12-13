@@ -1,0 +1,20 @@
+---
+symbol: "function:wp_validate_logged_in_cookie"
+verdict: works-with-differences
+differences:
+  - summary: "On a REST request (read from the request: REST_REQUEST, a rest_route query var, or a path under the REST prefix), a cookie signs nobody in unless rest-api.php's rest_cookie_collect_status() and rest_cookie_check_errors() are declared and wired this request, so a cookie-signed REST request always demands its wp_rest nonce. RC2 has no such guard; with both declared (a worker's case) nothing differs."
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_validate_logged_in_cookie()` at the start of every request, and the prepared release's `user.php` loses it. <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L95-L105" hash="aeb722b4c92174e48c4dbe0f9839e1d0f0c9b802f0349218572902e6f6eea1d0"/> Its one line calls `SpeedySpec\WpUsers\Native\wp_validate_logged_in_cookie`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L181-L184" hash="b263ed829cb82dc0f603c19bf154247f2c1eff0801a88103477196e407d404f4"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L578-L583" hash="57f9a538fd0bc0c993fb9f9681b6257bd3e7ed7885b16e3f0419f0d6b0f6a5f3"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/>
+
+It runs RC2's body: a truthy id as it is; `false` in the site or network admin (`RequestValues`' `is_blog_admin()` and `is_network_admin()`) or without a `logged_in` cookie; otherwise the cookie validated through the `AuthCookieValidator` port with the `logged_in` scheme. So a `logged_in` cookie alone never signs anyone in on an admin screen. <Ev source="ss:crates/speedyspec-wp-users/src/auth/sign_in.rs#L474-L497" hash="d1da4ba6a885d5ad70d864dba7bf860172ec946ffe0d63eda8d8f3aa96e6a85f"/> <Ev scenario="determine_current_user" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::cookie_and_logged_in_callbacks"/> <Ev test="speedyspec-php-runtime::users_auth::logged_in_cookie_alone_is_refused_in_admin"/>
+
+**The area hooks it** on `determine_current_user` at 20 when each request starts, as default-filters.php does. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L1097-L1102" hash="6432f59843bcd5f3a59d4d903a65be3f1dccb851db4ffa20a3730d304411a792"/> <Ev test="speedyspec-wp-users-php::auth_sessions::determine_current_user_order"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
+
+## Differences
+
+It validates through the `AuthCookieValidator` port, so the REST guard holds: see [wp_validate_auth_cookie()](/speedyspec/identity/wp_validate_auth_cookie/). <Ev test="speedyspec-wp-users-php::auth_sessions::cookie_rest_needs_nonce"/>

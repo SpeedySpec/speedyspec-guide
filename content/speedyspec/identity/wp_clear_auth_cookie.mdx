@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_clear_auth_cookie"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 7 of the users port: the area's `auth.php` declares `wp_clear_auth_cookie()` at the start of every request, so pluggable.php's guarded copy is never declared. Its one line calls `SpeedySpec\WpUsers\Native\wp_clear_auth_cookie`. <Ev source="ss:crates/speedyspec-wp-users-php/src/auth.php#L146-L149" hash="9800147bb049c9474cd5fce9aea6ac4ad411f16bfbb8bc577f4d366a21cb1f1d"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/auth_native.rs#L520-L522" hash="d2011606ada99a35f5101ede1f08ee87676952966565e6fe87cc8b701aa66544"/> <Ev test="speedyspec-wp-users-php::auth_sessions::functions_are_whole"/> It always calls the `AuthCookieClearer` bound at `SpeedySpec\WpUsers\AuthCookieClearer`: a PHP binding replaces it for every caller, the other natives included, as defining the pluggable does in WordPress. <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+The default, `NativeAuthCookieClearer`, runs RC2's body: `clear_auth_cookie`, then, unless `send_auth_cookies` answers `false`, the seventeen cookies RC2 expires, sent through the `ResponseCookies` port. <Ev source="ss:crates/speedyspec-wp-users/src/auth/cookies.rs#L741-L794" hash="1e28f543fece5f1f4ebb496da48c654cf502be75f03d5fdd975c62309653135c"/> <Ev scenario="clear_cookie" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::clear_seventeen"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), which compares each answer, the objects' properties, the `session_tokens` user meta, the statements, the cookies set, and every hook and notice with its arguments, in order; and by WordPress's own `Tests_Auth`, `Tests_User_Session` and `Tests_User_wpAuthenticateSpamCheck` (copied from 7.2-RC2), which pass with the rest of the user suites on a single site and on multisite (1,331 and 1,388 tests), the 13 documented `Tests_Auth` breaks aside (see the [seam page](/speedyspec/identity/)). <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>

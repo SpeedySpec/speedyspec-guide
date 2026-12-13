@@ -1,0 +1,12 @@
+---
+symbol: "class:SpeedySpec\\WpUsers\\Logout"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the users contracts' `Logout` port (since 0.8.0): pluggable.php's `wp_logout()`, as a port PHP may rebind: `logout()`. The default, `NativeLogout`, destroys the session the `logged_in` cookie names, clears the cookies through the `AuthCookieClearer` port, sets the current user to 0 through the `CurrentUserSetter` port, then fires `wp_logout` with the user's id. Values cross as PHP holds them, and "nothing" is `null` or `false`. A PHP class implementing it must define every method. <Ev source="ss:crates/speedyspec-wp-users-php/src/port_twins.rs#L2297-L2301" hash="9804260eb324be58375802971282a07b2917bb34a2ba868b55e424c04980f42b"/> <Ev source="ss:crates/speedyspec-wp-users-contracts/src/auth.rs#L281-L286" hash="4aabdd04654115b8a532d64896d12543fd8fe65f7a3c0499ce9b177fb4048f71"/> <Ev test="speedyspec-wp-users-php::auth_sessions::rebinding_a_pluggable"/> <Ev test="speedyspec-wp-users-php::replacement::main"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpUsers\Logout` (the contracts' `LOGOUT`, since 0.8.0) in the container. <Ev source="ss:crates/speedyspec-wp-users-contracts/src/keys.rs#L156-L157" hash="d47d8da2ee530bd60544a0632805b1d3b70571ee039003986915b807bbc5af4d"/> The default binding is `NativeLogout`. The area resolves the port on every call (`Resolved`, a Proxy), so a binding made for the request applies; an exception the object throws reaches the caller as the same object. <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L780-L784" hash="039cba0156d1331a013a654ebb6f92cf47bfa400699b7f15623a56ea90a71dff"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/lib.rs#L934" hash="08b7a6ead55dc9326baf8f382a00d53c6eb69db43f6dc6f9ab15f4a0e9c500bf"/> <Ev test="speedyspec-wp-users-php::replacement::main"/> <Ev test="speedyspec-wp-users-php::errors::main"/> <Ev test="speedyspec-wp-users-php::keys::auth_keys_are_the_contracts"/>

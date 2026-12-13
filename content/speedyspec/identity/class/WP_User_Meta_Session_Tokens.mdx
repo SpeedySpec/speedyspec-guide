@@ -1,0 +1,14 @@
+---
+symbol: "class:WP_User_Meta_Session_Tokens"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 7 of the users port. SpeedySpec declares WordPress 7.2-RC2's `WP_User_Meta_Session_Tokens` at the start of every request, from `sessions.php`, after `WP_Session_Tokens`; the prepared release's `class-wp-user-meta-session-tokens.php` declares nothing. The class is not `final`, so a plugin may extend it. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions.php#L131-L172" hash="229feabd03c128ff72481ace2f800f417c0af286e4f2fcfec2f91e1f6a1ea65a"/> <Ev source="ss:crates/speedyspec-wp-users-php/src/release.rs#L162-L172" hash="ed8d8c6abbfcf46c3af98e8f57e123f7f9711ee2102d6f80fd21d3a69237b073"/>
+
+Each method is one line over a native. With the default store, they keep RC2's path over the metadata API: `get_sessions()` reads the `session_tokens` user meta, each session through `prepare_session()` (a bare integer becomes `array( 'expiration' => $int )`), drops the expired ones in the stored order and never writes the purge back on its own; `update_sessions()` writes with `update_user_meta()`, or `delete_user_meta()` for an empty set, so every meta hook RC2 fires still fires, in RC2's order. <Ev source="ss:crates/speedyspec-wp-users/src/auth/sessions.rs#L461-L467" hash="895abbed6808943e01b295cf3bcda6a26d07bcad4435bd5b1137a1419c49c3ed"/> <Ev scenario="session_tokens" area="users-auth"/> <Ev scenario="session_purge" area="users-auth"/> <Ev test="speedyspec-wp-users::auth_sessions::expired_purged_on_read"/> <Ev test="speedyspec-wp-users::auth_sessions::bare_int_becomes_expiration"/> <Ev test="speedyspec-wp-users::auth_sessions::empty_set_deletes_meta"/>
+
+**Another store:** while a store other than the default is bound at `SpeedySpec\WpUsers\SessionManager`, WordPress's own class keeps its sessions there, through the bound port, as the Rust rules do; so `wp_get_all_sessions()`, `wp_destroy_other_sessions()`, `wp_destroy_all_sessions()` and `WP_Session_Tokens::destroy_all_for_all_users()` revoke what the sign-in made. A subclass's own methods run as they are. <Ev source="ss:crates/speedyspec-wp-users-php/src/sessions_native.rs#L169-L182" hash="145ed0bb5eaac8f121e7e0be217faa6d6b4a81868b92a394d086311795d55965"/> <Ev test="speedyspec-wp-users-php::auth_sessions::php_session_api_reaches_the_bound_store"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/users-auth` replay through the natives (52 scenarios, 331 steps, on a single site; 56 scenarios, 339 steps, on multisite), whose `session_*` scenarios compare each answer, the `session_tokens` user meta, and every hook with its arguments, in order; and by WordPress's own `Tests_User_Session` (copied from 7.2-RC2), which passes with the rest of the user suites on a single site and on multisite. <Ev test="speedyspec-wp-users-php::compat::main"/> <Ev test="speedyspec-wp-users-php::wordpress::main"/>
