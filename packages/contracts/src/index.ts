@@ -61,6 +61,21 @@ export interface ContentPages {
   versions(): Promise<PageVersion[]>;
 }
 
+/** One benchmark's raw numbers, `content/benchmarks/<seam>/<bench>.json`: the symbols it measures. */
+export interface BenchmarkFile {
+  /** Its path under `content/`. */
+  file: string;
+  seam: string;
+  bench: string;
+  /** The symbol ids it measures, native against WordPress. */
+  symbols: string[];
+}
+
+/** The benchmarks under `content/benchmarks/`. Repository. */
+export interface BenchmarkSource {
+  benchmarks(): Promise<BenchmarkFile[]>;
+}
+
 /** The developer guides under `content/guides/`. Repository. */
 export interface GuideSource {
   guides(): Promise<Guide[]>;

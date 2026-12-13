@@ -516,3 +516,24 @@ export const GuideFrontAndOrder: Rule = {
     return f;
   },
 };
+
+/**
+ * A benchmark measures only symbols whose dependencies are all native (`generated/bench-eligible.json`): a partly
+ * ported symbol is expected to be about as fast as WordPress or slower, so its graph would say nothing.
+ */
+export const BenchmarkEligible: Rule = {
+  id: 'BenchmarkEligible',
+  async check(ctx) {
+    const benchmarks = ctx.benchmarks ?? [];
+    if (benchmarks.length === 0) return [];
+    if (!ctx.benchEligible) return benchmarks.map((b) => ({ rule: this.id, where: b.file, message: 'needs generated/bench-eligible.json (bun run guide bench-eligible)' }));
+    const f: Failure[] = [];
+    for (const b of benchmarks) {
+      const eligible = new Set(ctx.benchEligible.seams[b.seam]?.eligible ?? []);
+      for (const id of [...b.symbols].sort()) {
+        if (!eligible.has(id)) f.push({ rule: this.id, where: b.file, message: `benchmarks ${id}, whose dependencies are not all native in the ${b.seam} seam (generated/bench-eligible.json)` });
+      }
+    }
+    return f;
+  },
+};

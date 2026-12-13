@@ -1,5 +1,6 @@
-import type { EvidenceSource } from '@speedyspec-guide/contracts';
+import type { BenchmarkFile, EvidenceSource } from '@speedyspec-guide/contracts';
 import type { Assignment, ContentPage, Guide, Inventory, PageCitation, PageVersion, Seam, Side } from '@speedyspec-guide/domain';
+import type { BenchEligibleFile } from '../bench-eligible.ts';
 import type { ExamplesFile } from '../examples.ts';
 import type { EvidenceIndex } from '../evidence-index.ts';
 import type { HistoryFile } from '../history.ts';
@@ -34,6 +35,10 @@ export interface ValidationContext {
   crossSeam: { from: string; to: string; kind: string; fromSeam: string; toSeam: string }[];
   /** The developer guides under content/guides/. */
   guides: Guide[];
+  /** `generated/bench-eligible.json`, or null when that stage has not run. */
+  benchEligible?: BenchEligibleFile | null;
+  /** The benchmarks under content/benchmarks/. */
+  benchmarks?: BenchmarkFile[];
 }
 
 /** One validation rule. Specification. */
