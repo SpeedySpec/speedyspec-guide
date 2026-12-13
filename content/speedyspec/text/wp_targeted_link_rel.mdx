@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_targeted_link_rel"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_targeted_link_rel( $text )` adds `rel="noopener"` to links that have a `target`, outside `script` and `style`. The `wp_targeted_link_rel` filter can change the value or return false to leave the link. It is deprecated since 6.7.0 and raises that notice. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API raises the deprecation, returns text without `target`, `<a ` or that is serialized data unchanged, splits out `script` and `style`, and rebuilds each link that has a `target` with `wp_targeted_link_rel_callback()`. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L499-L542" hash="e849a8a63dc4e27d2a87360df6e82d0048cd989ac87761932a88a7a036da0a9f"/> See [wp_targeted_link_rel_callback](/speedyspec/text/wp_targeted_link_rel_callback/).
+
+The text PHP area declares it natively under WordPress's name, and the swap table adds it by name to the functions run as Rust callbacks, though it isn't one of the default formatting registrations. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L536-L540" hash="c9ec79b0497b5554803d6a56c425266dad806f585f21722fd79dd477ba136442"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L874" hash="da6972887ae682072bec7c02c6783b72afb146628028ef90fc48f6e913630138"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L49" hash="4de31ad2b07aba3bb4df1eb7f45c10433be1203ecb06a1496f216423fe525ea9"/>
+
+## Evidence
+
+- **4 recorded scenarios** from WordPress 7.2-RC2 replay through the native function, with the deprecation notice. <Ev area="formatting" scenario="wp_targeted_link_rel/literal/targeted_link_rel_0"/> <Ev area="formatting" scenario="wp_targeted_link_rel/literal/targeted_link_rel_3"/>
+- **Checked against WordPress** through the text API, with its diagnostics, and a filter that returns false. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/> <Ev test="speedyspec-wp-text::links::targeted_rel_false_leaves_link"/>
+
+## Limits
+
+- The rebuilt attribute values and `rel` runs through `esc_attr()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>
+- Only four literals are recorded; WordPress's own `wp_targeted_link_rel` tests are not among the scenarios.

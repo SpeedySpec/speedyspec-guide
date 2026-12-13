@@ -1,0 +1,24 @@
+---
+symbol: "function:format_to_edit"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `format_to_edit( $content, $rich_text )` runs the `format_to_edit` filter and, unless `$rich_text` is true, `esc_textarea()` on the result, so the content can go inside a `<textarea>`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API runs the filter, returns the result when `$rich_text` is true, and otherwise escapes it with the escape port's `esc_textarea()`. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L503-L523" hash="5656db45bf5c42c2c361f09482424b5ba649a54a3af5e7bde28832da51783c7a"/>
+
+The text PHP area declares it natively under WordPress's name and leaves it out of the `formatting.php` it loads. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L574-L579" hash="eb275edb822167ed5e63db4e1e21813585e157eee6c1384e840404ff512fa0d6"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L883" hash="9c976bf3df9ea71a871012357514aea65f1b52e970ba209bf33a27ade97be4d1"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L53" hash="a48a15cec633790ddf674e277cf63afd81f91bb5f3887c90c5ed4f0d0b39a324"/>
+
+## Evidence
+
+- **3 recorded scenarios** from WordPress 7.2-RC2 replay through the native function. <Ev area="formatting" scenario="format_to_edit/literal/format_to_edit_0"/> <Ev area="formatting" scenario="format_to_edit/literal/format_to_edit_1"/> <Ev area="formatting" scenario="format_to_edit/literal/format_to_edit_2"/>
+- **Checked against WordPress** with the sanitizer corpora. <Ev test="speedyspec-wp-text::api_sanitize::email_and_field_corpora_through_text_api"/>
+
+## Limits
+
+- The non-rich path runs through `esc_textarea()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>
+- The `format_to_edit` filter and the rich-text path have no scenario of their own.

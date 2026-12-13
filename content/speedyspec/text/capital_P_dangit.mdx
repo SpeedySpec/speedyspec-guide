@@ -1,0 +1,23 @@
+---
+symbol: "function:capital_P_dangit"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `capital_P_dangit()` corrects `Wordpress` to `WordPress`. In a `the_title` or `wp_title` filter it corrects every occurrence; elsewhere only one that follows a space, `&#8216;`, the translated opening double quote, `>` or `(`, so URLs and code are left alone. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API reads the current filter, and translates the opening double quote on the first call, as WordPress's static does. It returns text without `Wordpress` as it is. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L381-L416" hash="28ea3ce29b0256e5f4fa5c02fb166c50949fd964e932a1c102e3a0b137453218"/> <Ev source="ss:crates/speedyspec-wp-text/src/small.rs#L158-L180" hash="f90f598acf1eab4e89807094066faaf84f304cb774cb5f77c631257e75b96a91"/>
+
+The text PHP area declares it natively under WordPress's name, leaves it out of the `formatting.php` it loads, and runs it as a Rust callback when it is added to a hook by name. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L437-L441" hash="3fdde3dabbd0e42cd1ce5c7c912b102a0d246f45379942acc324533666d485af"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L854" hash="c042ad313a710faf4f90be5361f191ea35d1c1c8203b0a9f4332c34f13e5e72c"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L34" hash="cffb652963dc16e4d7190e454e4e95edae5a9926ced6199f9f0255d2bb2ae04d"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **10 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: six from WordPress's test, three whole posts and one literal. <Ev area="formatting" scenario="capital_P_dangit/capture/test_esc_attr_quotes/0"/> <Ev area="formatting" scenario="capital_P_dangit/literal/dangit_all"/> <Ev area="formatting" scenario="capital_P_dangit/whole_posts/0"/>
+- **Checked against WordPress** through the text API, outside a title and inside a title filter. <Ev test="speedyspec-wp-text::corpus::capital_p_dangit"/> <Ev test="speedyspec-wp-text::small::capital_p_dangit_matches_wordpress"/> <Ev test="speedyspec-wp-text::small::capital_p_dangit_in_titles_matches_wordpress"/> <Ev test="speedyspec-wp-text::corpus::capital_p_dangit_inside_a_title_filter"/> <Ev test="speedyspec-wp-text::api::capital_p_outside_a_title"/>
+
+## Limits
+
+- One of WordPress's own tests for it, `test_esc_attr_quotes`, is not run: it writes `$wp_current_filter` to pretend `the_title` is running, and with the native Hook API the filter stack is in Rust, so the write doesn't change `current_filter()`. Its other assertions are in the recorded corpus, and the title case is checked through a real filter. <Ev source="ss:compat/formatting/breaks.json#L44-L53" hash="8e058982391f7ca1c32173fccff96749a355b9c41b560a52b98ffa9b93480ead"/>

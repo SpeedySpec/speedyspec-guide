@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_targeted_link_rel_callback"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_targeted_link_rel_callback( $matches )` adds the filtered `rel` (by default `noopener`) to one `<a ...>` tag that has a `target` attribute. It is deprecated since 6.7.0. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API raises the deprecation, merges the filtered value into the tag's `rel` without repeats, writes it back with `esc_attr()`, and puts a backslash before quotes when the match was slashed. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L436-L497" hash="27697855aa0860e3f150d427db5f10b929c43305793cf890820529c18d852898"/>
+
+The text PHP area declares it natively under WordPress's name; it reads the first array element as the match. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L542-L546" hash="997ccfd3ceda14498610a61b4165e76e47d6fc0998d11ceaeba70f85c1a8227c"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L875-L879" hash="7601ba4cb441f4abf811668a9150bdd5ee4e0614b20acc65c4a8eb1be57af6e4"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L50" hash="3c498b2eef82df01e3f2ab9b0824a26c134a246314f4fe1f87e6fe6b30a7ae81"/>
+
+## Evidence
+
+- **No recorded scenario of its own.** The `wp_targeted_link_rel()` scenarios run it for every link. <Ev area="formatting" scenario="wp_targeted_link_rel/literal/targeted_link_rel_0"/> <Ev area="formatting" scenario="wp_targeted_link_rel/literal/targeted_link_rel_1"/>
+- **Checked against WordPress** through `wp_targeted_link_rel()`'s corpus. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/>
+
+## Limits
+
+- The `rel` value it writes back runs through `esc_attr()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

@@ -1,0 +1,26 @@
+---
+symbol: "function:wptexturize"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wptexturize()` turns plain punctuation into typographic characters (curly quotes, dashes, ellipses, primes, `&#215;`) in text outside tags, shortcodes and the `no_texturize_tags` and `no_texturize_shortcodes` elements. The `run_wptexturize` filter can switch it off. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API returns a PHP-empty value (including `"0"`) as it is, builds the translated replacement tables once per request (and again when `$reset` is true), reads the two filtered lists, and runs the texturizer over the text. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L294-L345" hash="c0a2314b210ec1276f26d135b3c5ad16ac6bcae58ce2b2e8d1bab412959c1e65"/> The default texturizer is the hand-written one, which hands the tables it cannot run to a texturizer that runs WordPress's own patterns. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L134-L164" hash="2723223bc2a3790564d09658bf09f3dbcb4055ad5f540cf5e9515229182c268f"/> <Ev source="ss:crates/speedyspec-wp-text/src/texturize/hand.rs#L528-L530" hash="1170eb5e9e18d08cd5bb1dbd97069d7ce3e3e451e81146a7a29f17eccbac8eb8"/>
+
+The text PHP area declares it natively under WordPress's name, leaves it out of the `formatting.php` it loads, and runs it as a Rust callback when it is added to a hook by name, as `default-filters.php` does. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L359-L364" hash="510dc647c93154abbd84173642392853a2049c94fbd8226ceac22368e31a1847"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L835" hash="9a665e2a7508b8ed1e7b6680ad3debb10e77bcf30b014db60fafbc1450990c4c"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L25" hash="7625c2021cc630bd1aea9caf56716356797ab9912eabd36c194c4e094555b78b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **374 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: WordPress's own test strings (quotes, primes, dashes, apostrophes, cockney, shortcodes, tag avoidance, the element stack), recorded literals and three whole posts. <Ev area="formatting" scenario="wptexturize/capture/test_dashes/0"/> <Ev area="formatting" scenario="wptexturize/capture/test_tag_avoidance/0"/> <Ev area="formatting" scenario="wptexturize/capture/test_element_stack/0"/> <Ev area="formatting" scenario="wptexturize/whole_posts/0"/>
+- **Checked against WordPress** through the text API and through the Rust texturizer, including a translated table and the `no_texturize_shortcodes` filter. <Ev test="speedyspec-wp-text::corpus::wptexturize"/> <Ev test="speedyspec-wp-text::texturize::wptexturize_matches_wordpress"/> <Ev test="speedyspec-wp-text::texturize::translated_wptexturize_matches_wordpress"/> <Ev test="speedyspec-wp-text::texturize::no_texturize_shortcodes_filter_matches_wordpress"/>
+- **The hand-written texturizer gives the pattern texturizer's bytes** on the corpus, and falls back to the patterns for a custom spaces fragment. <Ev test="speedyspec-wp-text::differential::hand_texturizer_matches_reference_on_corpus"/> <Ev test="speedyspec-wp-text::differential::texturize_falls_back_on_custom_spaces"/>
+- **The `run_wptexturize` filter** is sticky until a new request, and `"0"` builds no tables. <Ev test="speedyspec-wp-text::api::run_wptexturize_false_is_sticky"/> <Ev test="speedyspec-wp-text::api::zero_does_not_build_tables"/>
+
+## Limits
+
+- Where a `no_texturize_tags` or `no_texturize_shortcodes` filter returns a non-array, WordPress throws a `TypeError` from `in_array()`; the port reads the value as an empty list and texturizes. <Ev area="formatting" break="wptexturize/unrecorded/no_texturize_list_not_array"/> <Ev test="speedyspec-wp-text::api::no_texturize_tags_odd_values"/>
+- Two more cases are recorded as differences that no scenario replays, because they need a filter or a bad argument. When a locale translates the closing curly quote to `''`, PHP 8 throws from `substr_count()` and the port texturizes. A `wp_spaces_regexp` fragment that doesn't compile makes PHP warn and blank the chunk, where the port's text API returns a `TextError`; a non-scalar argument makes PHP throw or warn, where the port returns it unchanged. <Ev area="formatting" break="wptexturize/unrecorded/closing_quote_translated_empty"/> <Ev area="formatting" break="wptexturize/unrecorded/broken_input_or_spaces"/>

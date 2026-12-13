@@ -1,0 +1,23 @@
+---
+symbol: "function:links_add_target"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `links_add_target( $content, $target, $tags )` sets `target` on the named tags (by default `a`) and replaces one already there. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API builds the same pattern WordPress builds, with the tag names joined as they are given, strips an existing `target` attribute, and adds `target="..."` with the value escaped by `esc_attr()`. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L592-L630" hash="3f655dd683193a09a474740b8d9495f814d01fa1197b68249cee4093bdc32634"/>
+
+The text PHP area declares it natively under WordPress's name; with no second argument it uses `_blank`, and with no third `a`. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L561-L572" hash="3acdb28cc6c369beb3f1cdddbc60e2aeb4a00ec848031d85159b4560c5b26fd9"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L882" hash="78353d643b3061ff3e0961ed7f66e339a972f8da30fd4a0bea7101d8f7e47c1a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L52" hash="c27bb42bcb2ed8017d0e2f3a8f72f3b21f37ce706ded7bd7235c1490a8446350"/>
+
+## Evidence
+
+- **13 recorded scenarios** from WordPress 7.2-RC2 replay through the native function, from WordPress's `links_add_target` tests. <Ev area="formatting" scenario="links_add_target/capture/test_links_add_target/0"/> <Ev area="formatting" scenario="links_add_target/capture/test_links_add_target/12"/>
+- **Checked against WordPress** through the text API. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/>
+
+## Limits
+
+- The `target` value runs through `esc_attr()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_rel_nofollow_callback"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_rel_nofollow_callback( $matches )` rebuilds one `<a ...>` tag with `nofollow` in its `rel`. It is `wp_rel_callback( $matches, 'nofollow' )`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API calls `wp_rel_callback()` with `nofollow`. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L385-L393" hash="e7431e61fff46b877d75c74873c91da01294978ecc341ae84bc9ff534483f6f0"/> See [wp_rel_callback](/speedyspec/text/wp_rel_callback/).
+
+The text PHP area declares it natively under WordPress's name; it reads the first array element as the match. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L524-L528" hash="da276fe1a603488dba8973850b6262bfc49edc07174db633cb086a710937a624"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L872" hash="7ca60ba5d854cad23696919d1779a2462fa1a98b07311162a6010949ef5fc84e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L47" hash="155509d768430cce3cfefa7911c34112dcbe2c6bb7727b99abba4d5348e98841"/>
+
+## Evidence
+
+- **No recorded scenario of its own.** The `wp_rel_nofollow()` scenarios run it for every link. <Ev area="formatting" scenario="wp_rel_nofollow/capture/test_wp_rel_nofollow/0"/> <Ev area="formatting" scenario="wp_rel_nofollow/whole_posts/0"/>
+- **Checked against WordPress** through `wp_rel_nofollow()`'s corpus. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/>
+
+## Limits
+
+- The attribute values it writes back runs through `esc_attr()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

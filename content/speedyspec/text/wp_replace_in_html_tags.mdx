@@ -1,0 +1,21 @@
+---
+symbol: "function:wp_replace_in_html_tags"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_replace_in_html_tags( $haystack, $replace_pairs )` replaces text inside tags and comments only, never in the text between them. `wptexturize()` and `wpautop()` use it to protect newlines in tags. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The Rust function splits the HTML with `wp_html_split()` and, in each tag that contains a needle, replaces with `str_replace` for one pair or `strtr` for several, as WordPress does. <Ev source="ss:crates/speedyspec-wp-text/src/autop.rs#L12-L55" hash="5a9754f121aa99f189ee862fe99fad3d73fed9551d122b62fea2b8a923fa98d6"/> The native reads the pairs array in order, each key and value as a PHP string. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L373-L396" hash="2bbcd0f55ff7ad6ee6fad756c9fd907092ba64c007737f493d00dbd31ca56c58"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L837-L841" hash="dd1d518bad21bfebf33d60e4f279cfb5ac6b1e54268470aa8c3da7ec9afe746a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L27" hash="f172c9698feef9abf0164adafad9ebecdb4ff444712b6d7f8c7a6a293800440d"/>
+
+## Evidence
+
+- **4 recorded scenarios** from WordPress 7.2-RC2 replay through the native function, from WordPress's `wp_replace_in_html_tags` test. <Ev area="formatting" scenario="wp_replace_in_html_tags/capture/test_wp_replace_in_html_tags/0"/> <Ev area="formatting" scenario="wp_replace_in_html_tags/capture/test_wp_replace_in_html_tags/3"/>
+- **Checked against WordPress** over the same corpus. <Ev test="speedyspec-wp-text::autop::wp_replace_in_html_tags_matches_wordpress"/>
+
+## Limits
+
+- The recorded cases are WordPress's four. A pairs argument that isn't an array reads as no pairs; WordPress's behaviour for it is not proven to match.

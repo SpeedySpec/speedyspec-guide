@@ -1,0 +1,24 @@
+---
+symbol: "function:format_for_editor"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `format_for_editor( $text, $default_editor )` escapes the text with `htmlspecialchars( $text, ENT_NOQUOTES, $charset )` so it can be shown in the editor, then runs the `format_for_editor` filter. `""` and `"0"` come back as they are. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API reads `blog_charset`, escapes with the Rust `htmlspecialchars()` for that charset, and runs the filter with the default editor as its second argument. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L572-L592" hash="83da4ea7f4fb9e34bd3458a339c15976e12bfa4bcd34cf798a0a7a9a89b41201"/> <Ev source="ss:crates/speedyspec-wp-text/src/small.rs#L198-L213" hash="f6fdc082a7848aa66360916369186c03ec8cfb1851ffdc55523a6ec017984468"/>
+
+The text PHP area declares it natively under WordPress's name and leaves it out of the `formatting.php` it loads. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L470-L475" hash="63ad01de3fd6d689d55d264866e79cf1fbfefbb1fef76ea0237644d6b6af1914"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L859" hash="92ce0edd043981d61a2e99afbb4af1669e1341a1945abda7e779e7a0084e7435"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L39" hash="de724189e2e1265ee654a4be8e895fc6f91e1a2e6261b21225f5dee0b19f3d67"/>
+
+## Evidence
+
+- **3 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: a basic string, an empty one and `"0"`. <Ev area="formatting" scenario="format_for_editor/literal/editor_basic"/> <Ev area="formatting" scenario="format_for_editor/literal/editor_empty"/> <Ev area="formatting" scenario="format_for_editor/literal/editor_zero"/>
+- **Checked against WordPress** in a UTF-8 charset, through the text API and the Rust function. <Ev test="speedyspec-wp-text::corpus::format_for_editor"/> <Ev test="speedyspec-wp-text::small::format_for_editor_matches_wordpress"/>
+
+## Limits
+
+- On a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records a non-UTF-8 charset; this case is the recorded `htmlspecialchars` break, applied directly. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>
+- The `format_for_editor` filter's arguments are checked in a test; a filter returning a non-string is not proven to match. <Ev test="speedyspec-wp-text::api::format_for_editor_filter_args"/>

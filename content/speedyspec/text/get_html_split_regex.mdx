@@ -1,0 +1,20 @@
+---
+symbol: "function:get_html_split_regex"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `get_html_split_regex()` returns the regular-expression string `wp_html_split()` splits with. WordPress builds it once and keeps it in a static. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text PHP area declares it natively and returns the splitter crate's constant. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L251-L255" hash="1b59eab2fd3c065c50220d2e592186a029e105aa17cbd43deb7ec1b838090520"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L815" hash="3643c6f6d31fe1d5320237e1a35d701f69650af36393b651a32011de606908b5"/> It is left out of the `formatting.php` the area loads. <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L10" hash="90c7674483b0dfd5c94918e8811c6039f971027a258abe6b75b1aeeadbbc27c6"/>
+
+## Evidence
+
+- **No recorded scenario of its own.** The scenarios and corpus test for `wp_html_split()` run the splitter, not this string. See [wp_html_split](/speedyspec/text/wp_html_split/).
+
+## Limits
+
+- No cited test compares the returned string with WordPress's byte for byte, so that it is identical is not proven here. The verdict rests on the native returning the constant the splitter is built from.

@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_rel_nofollow"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_rel_nofollow( $text )` adds `rel="nofollow"` to every link in slashed HTML, except links to the site itself, and merges it into an existing `rel`. `wp_rel_ugc()` and `wp_targeted_link_rel()` work the same way for other values. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API unslashes the text, rebuilds every `<a ...>` with `wp_rel_callback()`, and slashes it again. Text with no `<a ` skips the rebuild. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L395-L424" hash="4a43073341882dd6488f379530b8ff5f6ea6b090c1969920d465e097d875b5f4"/> See [wp_rel_callback](/speedyspec/text/wp_rel_callback/).
+
+The text PHP area declares it natively under WordPress's name and gives a one-argument call on text without links a fast path that does only the unslash and slash. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L518-L522" hash="bf34ea40b2f1dd22cb3fd7293c45bbd1694a0dc9070c5aff198bd9b976d65fe4"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L871" hash="703ecae9c8f91f25e36b0d610a69a4c5c16cf24eb506b3e66da355c1ca3f4230"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/fast.rs#L30-L37" hash="b3d8865c37e05d3628f63799b8d92e2ab11d0fbffa1bd948aa4747869a5f7b94"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/fast.rs#L161-L178" hash="21770b602ffe502466e8b0415e6ebc473caf6aac5967219e7704dc81a61f763c"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L46" hash="92743fcd5f5f511e97c463a7f8d179f5e98d885da04a9f25e879dbb9e8fd8a9b"/>
+
+## Evidence
+
+- **15 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: WordPress's `wp_rel_nofollow` tests and three whole posts. <Ev area="formatting" scenario="wp_rel_nofollow/capture/test_add_no_follow/0"/> <Ev area="formatting" scenario="wp_rel_nofollow/capture/test_convert_no_follow/0"/> <Ev area="formatting" scenario="wp_rel_nofollow/capture/test_append_no_follow_with_valueless_attribute/0"/> <Ev area="formatting" scenario="wp_rel_nofollow/whole_posts/0"/>
+- **Checked against WordPress** through the text API. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/>
+
+## Limits
+
+- The rebuilt attribute values and `rel` runs through `esc_attr()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>
+- No cited test runs the fast path on its own; it is covered through the scenarios above.
