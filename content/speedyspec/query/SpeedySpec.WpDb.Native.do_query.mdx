@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpDb\\Native\\do_query"
+verdict: new-in-speedyspec
+---
+
+Called by the private `wpdb::_do_query()` with the instance's handle. As in WordPress, it sends the statement without the `query` filter, counts it in `num_queries`, and logs it under `SAVEQUERIES` with its own time, even when the engine rejects it. It records no `last_error`; `wpdb::query()` does that afterwards. Used by SpeedySpec's `wpdb` class; not for plugins. Call `wpdb::query()` instead. <Ev source="ss:crates/speedyspec-wp-db-php/src/wpdb.php#L759-L759" hash="d943c9862d0db8f17577efb326fc75d736064412ce3024b518d3eb2bc9749baf"/> <Ev test="speedyspec-wp-db::private_methods::do_query_skips_the_query_filter"/> <Ev test="speedyspec-wp-db::private_methods::do_query_logs_a_rejected_statement_under_savequeries"/> <Ev test="speedyspec-wp-db-php::php::main"/>

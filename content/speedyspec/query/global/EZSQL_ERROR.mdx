@@ -1,0 +1,6 @@
+---
+symbol: "global:EZSQL_ERROR"
+verdict: works-as-wordpress
+---
+
+Each database error the native `wpdb` records is appended as `array( 'query' => …, 'error_str' => … )`, as WordPress's `wpdb::print_error()` does, and the array is created when it is unset. <Ev source="ss:crates/speedyspec-wp-db-php/src/host.rs#L125-L137" hash="81a2de8aea836fc198ed143c1a07108a33f7e4d2191583bb93d59b66b8d8e117"/> <Ev test="speedyspec-wp-db-php::wordpress::wordpress_db_tests_pass"/>

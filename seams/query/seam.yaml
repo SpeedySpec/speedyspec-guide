@@ -17,12 +17,14 @@ files:
   - 'wp-includes/post.php'
   - 'wp-includes/query.php'
   - 'wp-includes/revision.php'
-# Wholly native (phases 1 to 4 of the WP_Query port), though the seam is not: every symbol in these files is in Rust.
+# Wholly native (phases 1 to 4 of the WP_Query port, and wpdb with phase 1 of the seam's completion), though the seam
+# is not: every symbol in these files is in Rust.
 ported_files:
   - 'wp-includes/class-wp-date-query.php'
   - 'wp-includes/class-wp-meta-query.php'
   - 'wp-includes/class-wp-query.php'
   - 'wp-includes/query.php'
+  - 'wp-includes/class-wpdb.php'
 # WordPress is booted by the setup (see boot.php); the runner needs one file to load first.
 wordpress:
   - wp-includes/version.php
@@ -110,6 +112,8 @@ symbols:
   - "function:SpeedySpec\\WpDb\\Native\\prop_set"
   - "function:SpeedySpec\\WpDb\\Native\\query"
   - "function:SpeedySpec\\WpDb\\Native\\quote_identifier"
+  - "function:SpeedySpec\\WpDb\\Native\\escape_identifier_value"
+  - "function:SpeedySpec\\WpDb\\Native\\do_query"
   - "function:SpeedySpec\\WpDb\\Native\\real_escape"
   - "function:SpeedySpec\\WpDb\\Native\\remove_placeholder_escape"
   - "function:SpeedySpec\\WpDb\\Native\\replace"

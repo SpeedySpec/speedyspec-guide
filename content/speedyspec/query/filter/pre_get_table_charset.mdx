@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_get_table_charset"
+verdict: works-as-wordpress
+---
+
+Run by the native `wpdb::get_table_charset()` before the table is looked up; a non-null answer is returned as WordPress returns it. <Ev source="ss:crates/speedyspec-wp-db/src/lookups.rs#L62-L65" hash="a6b9016247381f03b75d334dea606bc9538a6d37c53c4cec93a7aedbf0dea1c9"/> <Ev test="speedyspec-wp-db-php::wordpress::wordpress_db_tests_pass"/>
