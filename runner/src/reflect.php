@@ -4,8 +4,8 @@
  */
 function speedyspec_guide_reflect(): string {
 	$out = array();
-	$sym = static function ( string $kind, string $id, string $name, ?string $signature ) use ( &$out ): void {
-		$entry = array( 'id' => $id, 'kind' => $kind, 'name' => $name, 'file' => 'native', 'line' => 0 );
+	$sym = static function ( string $kind, string $id, string $name, ?string $signature, array $extra = array() ) use ( &$out ): void {
+		$entry = array( 'id' => $id, 'kind' => $kind, 'name' => $name, 'file' => 'native', 'line' => 0 ) + $extra;
 		if ( null !== $signature ) {
 			$entry['signature'] = $signature;
 		}
@@ -15,7 +15,7 @@ function speedyspec_guide_reflect(): string {
 	$functions = get_defined_functions();
 	foreach ( array_merge( $functions['internal'], $functions['user'] ) as $name ) {
 		$f = new \ReflectionFunction( $name );
-		$sym( 'function', 'function:' . $f->getName(), $f->getName(), $f->getName() . speedyspec_guide_params( $f ) );
+		$sym( 'function', 'function:' . $f->getName(), $f->getName(), $f->getName() . speedyspec_guide_params( $f ), speedyspec_guide_definition( $f ) );
 	}
 
 	foreach ( array_merge( get_declared_classes(), get_declared_interfaces(), get_declared_traits() ) as $name ) {
@@ -39,7 +39,7 @@ function speedyspec_guide_reflect(): string {
 			if ( $m->isStatic() ) {
 				$mods[] = 'static';
 			}
-			$sym( 'method', "method:{$class}::{$m->getName()}", $m->getName(), implode( ' ', $mods ) . ' ' . $m->getName() . speedyspec_guide_params( $m ) );
+			$sym( 'method', "method:{$class}::{$m->getName()}", $m->getName(), implode( ' ', $mods ) . ' ' . $m->getName() . speedyspec_guide_params( $m ), speedyspec_guide_definition( $m ) );
 		}
 	}
 
@@ -50,8 +50,18 @@ function speedyspec_guide_reflect(): string {
 	return json_encode( $out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR );
 }
 
-/** `($a, int $b = 10, ...$rest): type`, with defaults as PHP writes them in the parameter's string form. */
+/** `($a, int $b = 10, ...$rest): type`, built from the same list as `params` and `returns`. */
 function speedyspec_guide_params( \ReflectionFunctionAbstract $f ): string {
+	$d = speedyspec_guide_definition( $f );
+	return '(' . implode( ', ', $d['params'] ) . ')' . ( isset( $d['returns'] ) ? ': ' . $d['returns'] : '' );
+}
+
+/**
+ * Each parameter as source text, with defaults as PHP writes them in the parameter's string form, and the return type.
+ *
+ * @return array{params: list<string>, returns?: string}
+ */
+function speedyspec_guide_definition( \ReflectionFunctionAbstract $f ): array {
 	$params = array();
 	foreach ( $f->getParameters() as $p ) {
 		$text = '';
@@ -76,7 +86,7 @@ function speedyspec_guide_params( \ReflectionFunctionAbstract $f ): string {
 	} elseif ( $f->hasTentativeReturnType() ) {
 		$return = (string) $f->getTentativeReturnType();
 	}
-	return '(' . implode( ', ', $params ) . ')' . ( null === $return ? '' : ': ' . $return );
+	return array( 'params' => $params ) + ( null === $return ? array() : array( 'returns' => $return ) );
 }
 
 function speedyspec_guide_class_signature( \ReflectionClass $c ): string {
