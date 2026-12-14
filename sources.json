@@ -8,7 +8,7 @@
   },
   "server": {
     "repo": "https://github.com/SpeedySpec/speedyspec-server.git",
-    "commit": "7781ef543dbdc8fa23a4f987664d337ba8a50368"
+    "commit": "796fa2f7ca447795c992329dc8939275096eab18"
   },
   "platform": {
     "repo": "https://github.com/SpeedySpec/speedyspec-platform.git",
