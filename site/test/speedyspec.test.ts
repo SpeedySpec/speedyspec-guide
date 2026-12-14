@@ -44,17 +44,20 @@ describe('the SpeedySpec API section', () => {
 
   test('a symbol page shows the verdict, its differences with their break, and links back to WordPress', async () => {
     const p = await html(dist, '/speedyspec/hooks/add_filter/');
-    expect(p.text('.verdict .pill')).toEqual(['Works with differences']);
+    expect(p.text('.symbol-card .side[data-side=speedyspec] .pill')).toEqual(['Works with differences']);
+    expect(p.text('.symbol-card .side[data-side=speedyspec] .main')).toEqual(['Unreleased']);
+    expect(p.text('.symbol-card .side[data-side=speedyspec] .small')).toEqual(['Native (Rust)']);
+    expect(p.text('.symbol-card .definition .where')).toEqual(['Definition · Native (Rust)']);
     expect(p.text('.differences li')).toEqual(['Replacing $wp_filter wholesale is not seen. break hooks/wp_filter_replace_wholesale']);
-    expect(p.text('.provenance .muted')).toEqual(['Added in SpeedySpec unreleased · Native (Rust)']);
     expect(p.raw).toContain('Swap the hook store adapter.');
-    expect(p.attr('.wordpress-link a', 'href')).toEqual(['/wordpress/hooks/add_filter/']);
+    expect(p.attr('.symbol-card .side[data-side=wordpress] a', 'href')).toEqual(['/wordpress/hooks/add_filter/']);
+    expect(p.count('.verdict') + p.count('.wordpress-link') + p.count('.history') + p.count('.head .pill')).toBe(0);
   });
 
   test('a SpeedySpec class page has a section per method, and its page content from a nested file', async () => {
     const p = await html(dist, '/speedyspec/hooks/class/WP_Hook/');
     expect(p.attr('.method > h2', 'id')).toEqual(['add_filter', 'apply_filters']);
-    expect(p.text('.method .signature')).toEqual(['public add_filter($hook_name, $callback, $priority, $accepted_args)', 'public apply_filters($value, $args)']);
+    expect(p.text('.method .symbol-card.slim pre')).toEqual(['public add_filter( $hook_name, $callback, $priority, $accepted_args )', 'public apply_filters( $value, $args )']);
     expect(p.raw).toContain('The same class, backed by the native store.');
   });
 

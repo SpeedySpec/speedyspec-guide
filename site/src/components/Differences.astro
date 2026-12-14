@@ -1,0 +1,16 @@
+---
+/** How SpeedySpec differs from WordPress for a symbol, each difference with its break evidence; nothing when none. */
+import type { SymbolView } from '../model/views.ts';
+import Ev from './Ev.astro';
+
+interface Props {
+  verdict: SymbolView['verdict'];
+}
+const { verdict } = Astro.props;
+---
+{verdict.differences.length > 0 && (
+  <section class="differences">
+    <h2>How SpeedySpec differs</h2>
+    <ul>{verdict.differences.map((x) => <li>{x.summary}{x.break && ' '}{x.break && <Ev break={x.break} />}</li>)}</ul>
+  </section>
+)}

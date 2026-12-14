@@ -48,7 +48,6 @@ h1, h2, h3 { line-height: 1.25; }
 
 .head h1 { font-size: 1.5rem; margin: 0.1rem 0 0.4rem; }
 .crumbs { font-size: 0.8125rem; color: var(--muted); }
-.provenance { font-size: 0.8125rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .pill { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.05rem 0.55rem; border-radius: 999px; white-space: nowrap; }
 .tone-ok { background: var(--ok-soft); color: var(--ok); }
 .tone-warn { background: var(--warn-soft); color: var(--warn); }
@@ -65,7 +64,29 @@ h1, h2, h3 { line-height: 1.25; }
 .chip { font-family: var(--mono); font-size: 0.75rem; border: 1px solid var(--line); border-radius: 6px; padding: 0.1rem 0.45rem; color: var(--text); background: var(--surface); }
 .chip.circular, tr.circular td:first-child { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
 .chip-note { font-family: var(--font); font-size: 0.6875rem; font-weight: 600; }
-.signature { background: var(--surface-2); color: var(--text); }
+
+/* The symbol card: WordPress and SpeedySpec side by side, then the definition. */
+.symbol-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1.25rem; }
+/* Starlight spaces sibling blocks in page content; the card sets its own spacing. */
+.symbol-card > *, .symbol-card .sides > *, .symbol-card .side > *, .symbol-card .definition > .where { margin: 0; }
+.symbol-card .sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.symbol-card .side { padding: 0.75rem 1rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; min-width: 0; }
+.symbol-card .side + .side { border-left: 1px solid var(--line); }
+.symbol-card .side .label { font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.symbol-card .side .main { font-size: 0.9375rem; font-weight: 600; }
+.symbol-card .side .small { font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
+.symbol-card .side a { font-size: 0.8125rem; }
+.symbol-card .side.greyed .main { color: var(--muted); }
+.symbol-card .strip { padding: 0.5rem 1rem; font-size: 0.8125rem; color: var(--muted); border-bottom: 1px solid var(--line); }
+.symbol-card .definition { padding: 0.75rem 1rem; background: var(--surface-2); }
+.symbol-card .sides + .definition { border-top: 1px solid var(--line); }
+.symbol-card .definition .where { font-size: 0.8125rem; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+.symbol-card .definition pre { margin: 0.4rem 0 0; }
+.symbol-card.slim { margin: 0.5rem 0 1rem; }
+@media (max-width: 40rem) {
+  .symbol-card .sides { grid-template-columns: minmax(0, 1fr); }
+  .symbol-card .side + .side { border-left: 0; border-top: 1px solid var(--line); }
+}
 
 .examples h3 { font-size: 0.9375rem; margin: 1.1rem 0 0.3rem; }
 .example-head { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
@@ -78,8 +99,7 @@ h1, h2, h3 { line-height: 1.25; }
 .content h2 { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 1.75rem 0 0.5rem; }
 .ev { font-size: 0.6875rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35rem; margin-left: 0.3rem; white-space: nowrap; }
 .change { font-size: 0.875rem; }
-.on-speedyspec { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.6rem 0.9rem; margin: 1.5rem 0; font-size: 0.875rem; }
-.on-head { display: flex; gap: 0.5rem; align-items: center; }
+.differences ul { margin: 0.25rem 0 0; font-size: 0.875rem; }
 .diagram { margin: 1rem 0; }
 .diagram img { max-width: 100%; height: auto; }
 .compat { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
