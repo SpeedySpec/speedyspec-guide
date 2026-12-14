@@ -1,0 +1,6 @@
+---
+symbol: "filter:incompatible_sql_modes"
+verdict: works-as-wordpress
+---
+
+Run by the native `wpdb::set_sql_mode()` with WordPress's default list of incompatible modes, after the requested modes are upper-cased. <Ev source="ss:crates/speedyspec-wp-db/src/connection.rs#L191-L193" hash="e32fe96f8523bb4a7abcc4dc051434be554d2ff7371282894a71d0a0b421234d"/> <Ev test="speedyspec-wp-db-php::wordpress::wordpress_db_tests_pass"/>

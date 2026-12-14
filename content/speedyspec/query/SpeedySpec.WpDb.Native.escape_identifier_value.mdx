@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpDb\\Native\\escape_identifier_value"
+verdict: new-in-speedyspec
+---
+
+Called by the private `wpdb::_escape_identifier_value()` with the instance's handle; the Rust port doubles each backtick, byte for byte, as WordPress's `str_replace()` does, and `quote_identifier()` uses the same rule. Used by SpeedySpec's `wpdb` class; not for plugins. Call `wpdb::quote_identifier()` instead. <Ev source="ss:crates/speedyspec-wp-db-php/src/wpdb.php#L699-L699" hash="403da1a341126a5a3a4973012e1f8ea167585f4b7962e0212140c50b416f2162"/> <Ev test="speedyspec-wp-db::private_methods::escape_doubles_backticks_only"/> <Ev test="speedyspec-wp-db-php::php::main"/>

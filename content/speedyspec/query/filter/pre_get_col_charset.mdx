@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_get_col_charset"
+verdict: works-as-wordpress
+---
+
+Run by the native `wpdb::get_col_charset()` before the column is looked up; a non-null answer is returned as WordPress returns it. <Ev source="ss:crates/speedyspec-wp-db/src/lookups.rs#L181-L186" hash="471dddcab535910244705fc4617725e57cc04c3a242d644dce2a4b02f912ac4d"/> <Ev test="speedyspec-wp-db-php::wordpress::wordpress_db_tests_pass"/>

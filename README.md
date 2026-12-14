@@ -1225,3 +1225,20 @@ Benchmark gates that counted them as unported i18n symbols can read them as `run
   Only the 19 entries were added to `conversion.json`: regenerating the rest at the pinned server also picks up the
   session-token and auth-cookie ports, which are not part of this change.
 - **Citations:** the platform citations were hashed against the guide's platform pin (`82b730f6`), not a newer checkout.
+
+## wpdb's private methods, and the query seam's benchmarks (2026-12-14)
+
+speedyspec-server e54cd973 (in the pinned 796fa2f7) makes `wpdb::_escape_identifier_value()` and `wpdb::_do_query()`
+native, over `SpeedySpec\WpDb\Native\escape_identifier_value` and `do_query`, so `class-wpdb.php` is in the query
+seam's `ported_files`, with SpeedySpec pages for its constants, filters and `$EZSQL_ERROR`.
+
+This also creates `content/benchmarks/<seam>/`: per bench, the raw numbers (`<bench>.json`: server and WordPress
+commits, machine, and each symbol's median and interval on both sides) and the graph drawn from them
+(`<bench>.svg`, `bun run bench:graph`). The site serves them at `/benchmarks/<seam>/<file>`, and the seam page links
+them. The `bench-eligible` stage writes `generated/bench-eligible.json`: a symbol is eligible when it is `runtime` and
+so is everything it reaches through calls (literal callbacks included), hooks it fires, and listeners
+default-filters.php adds. `BenchmarkEligible` fails for a benchmarked symbol that isn't. A benchmark is a
+measurement, never a gate. The query seam has 118 benchmarked symbols in six benches; at this pin 120 are eligible. `wpdb::close()` is
+left out because it closes the connection the bench runs on, and `WP_Meta_Query::get_sql()` gets its case with the
+next re-run. `wpdb::_do_query()` is not eligible, because it reaches `wp_debug_backtrace_summary()`.
+

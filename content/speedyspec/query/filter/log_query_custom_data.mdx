@@ -1,0 +1,6 @@
+---
+symbol: "filter:log_query_custom_data"
+verdict: works-as-wordpress
+---
+
+Run by the native query log under `SAVEQUERIES` with WordPress's arguments, so a callback can add its own data to each entry. <Ev source="ss:crates/speedyspec-wp-db/src/log.rs#L97-L98" hash="94e42acf350b5580360bf6f407df4cb4a08fc2552543e59516b1f5186943823c"/> <Ev test="speedyspec-wp-db-php::wordpress::wordpress_db_tests_pass"/>

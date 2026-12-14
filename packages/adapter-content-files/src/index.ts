@@ -1,4 +1,4 @@
-import type { ContentPages, GuideSource } from '@speedyspec-guide/contracts';
+import type { BenchmarkFile, BenchmarkSource, ContentPages, GuideSource } from '@speedyspec-guide/contracts';
 import { type ContentPage, type Guide, type PageCitation, type PageVersion, parseCitation } from '@speedyspec-guide/domain';
 import { existsSync } from 'node:fs';
 import { join, sep } from 'node:path';
@@ -139,5 +139,22 @@ export class GuideFiles implements GuideSource {
     if (parts[1] === 'contributing') return { ...base, kind: 'contributing', part: parts[2] as 'wordpress' | 'speedyspec', slug, ...placed };
     if (parts[1] === 'themes') return { ...base, kind: 'theme', slug, ...placed };
     return { ...base, kind: 'path', slug, ...placed };
+  }
+}
+
+/** The benchmarks under `content/benchmarks/<seam>/<bench>.json`. Repository; each file is mapped to a `BenchmarkFile`. */
+export class BenchmarkFiles implements BenchmarkSource {
+  constructor(private readonly dir: string) {}
+
+  async benchmarks(): Promise<BenchmarkFile[]> {
+    const root = join(this.dir, 'benchmarks');
+    if (!existsSync(root)) return [];
+    const out: BenchmarkFile[] = [];
+    for await (const found of new Bun.Glob('*/*.json').scan({ cwd: root })) {
+      const [seam, name] = found.split('/') as [string, string];
+      const data = (await Bun.file(join(root, found)).json()) as { bench?: string; symbols?: { id: string }[] };
+      out.push({ file: `benchmarks/${found}`, seam, bench: data.bench ?? name.slice(0, -'.json'.length), symbols: (data.symbols ?? []).map((s) => s.id) });
+    }
+    return out.sort((a, b) => (a.file < b.file ? -1 : 1));
   }
 }

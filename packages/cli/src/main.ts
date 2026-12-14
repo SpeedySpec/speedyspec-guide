@@ -6,7 +6,7 @@
  * GUIDE_SERVER_DIR and GUIDE_PLATFORM_DIR. Composition root.
  */
 import { CompatFilesEvidence } from '@speedyspec-guide/adapter-compat-files-evidence';
-import { ContentFiles, GuideFiles } from '@speedyspec-guide/adapter-content-files';
+import { BenchmarkFiles, ContentFiles, GuideFiles } from '@speedyspec-guide/adapter-content-files';
 import { ExampleFiles } from '@speedyspec-guide/adapter-example-files';
 import { RunnerCrate } from '@speedyspec-guide/adapter-runner-crate';
 import { GitTagHistory } from '@speedyspec-guide/adapter-git-tag-history';
@@ -100,6 +100,7 @@ async function main(argv: string[]): Promise<number> {
     evidence: async () => new CompatFilesEvidence([await serverDir(), await platformDir()], await wordpressDir()),
     content: new ContentFiles(join(root, 'content')),
     guides: new GuideFiles(join(root, 'content')),
+    benchmarks: new BenchmarkFiles(join(root, 'content')),
     crates: {
       // The server's crates, then the platform's: a crate is in one of them.
       manifests: async () => {
