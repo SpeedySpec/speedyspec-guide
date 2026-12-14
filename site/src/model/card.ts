@@ -108,8 +108,9 @@ function speedyspecPanel(view: SymbolView, section: Section, d: GuideData): Pane
   const s = view.provenance.speedyspec;
   const chip = { verdict: view.verdict.verdict };
   // No SpeedySpec history also reads `added: 'unreleased'`; only a native symbol is truly unreleased.
-  if (!native(view, d)) return { side: 'speedyspec', chip, main: "Runs WordPress's PHP", small: 'Not ported to Rust yet', greyed: true, href };
+  // A removed symbol is no longer in the runtime, so Removed is checked before whether it is native.
   if (s.removed) return { side: 'speedyspec', chip, main: `Removed in ${s.removed}`, small: `Since ${s.added}`, greyed: false, href };
+  if (!native(view, d)) return { side: 'speedyspec', chip, main: "Runs WordPress's PHP", small: 'Not ported to Rust yet', greyed: true, href };
   return { side: 'speedyspec', chip, main: s.added === 'unreleased' ? 'Unreleased' : `Since ${s.added}`, small: 'Native (Rust)', greyed: false, href };
 }
 

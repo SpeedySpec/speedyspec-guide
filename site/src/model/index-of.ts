@@ -11,6 +11,8 @@ export interface GuideIndex {
   symbol(id: string): GuideSymbol | undefined;
   /** The runtime's own declaration, for SpeedySpec pages. */
   runtimeSymbol(id: string): GuideSymbol | undefined;
+  /** The symbol in WordPress's inventory only (`symbol` falls back to the runtime's). */
+  wordpressSymbol(id: string): GuideSymbol | undefined;
   /** The seam of a WordPress symbol, or of a runtime symbol a seam lists. */
   seamOf(id: string): string | undefined;
   /** WordPress symbols assigned to the seam, methods included. */
@@ -106,6 +108,7 @@ export function indexOf(d: GuideData): GuideIndex {
   const index: GuideIndex = {
     symbol: (id) => symbols.get(id) ?? runtime.get(id),
     runtimeSymbol: (id) => runtime.get(id),
+    wordpressSymbol: (id) => symbols.get(id),
     seamOf: (id) => d.assignment.seamOf[id] ?? d.runtimeSeamOf[id],
     wordpressMembers: (seam) => wordpressMembers.get(seam) ?? [],
     runtimeMembers: (seam) => runtimeMembers.get(seam) ?? [],

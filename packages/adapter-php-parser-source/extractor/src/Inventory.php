@@ -56,7 +56,6 @@ final class Inventory {
 		$this->symbols[ $id ] = $kept;
 	}
 
-	/** @param array<string, mixed> $symbol */
 	/**
 	 * A hook at one of its sites. A higher rank replaces the kept site (its file, line and call); equal or lower keeps
 	 * the first, so the output does not depend on anything but the walk order.
@@ -72,6 +71,11 @@ final class Inventory {
 		$this->rank[ $id ]    = $rank;
 	}
 
+	/**
+	 * A symbol kept the first time its id is seen (constants and globals).
+	 *
+	 * @param array<string, mixed> $symbol
+	 */
 	public function addSymbol( array $symbol ): void {
 		if ( ! isset( $this->symbols[ $symbol['id'] ] ) ) {
 			$this->symbols[ $symbol['id'] ] = $symbol;

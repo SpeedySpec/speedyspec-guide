@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cardView, definitionLines, slimView } from '../src/model/card.ts';
 import { type GuideData, readGuideData } from '../src/model/data.ts';
@@ -9,6 +11,14 @@ let d: GuideData;
 beforeAll(async () => {
   d = await readGuideData({ GUIDE_DATA_DIR: join(fixtures, 'generated'), GUIDE_SOURCES: join(fixtures, 'sources.json'), GUIDE_SEAMS_DIR: join(fixtures, 'seams'), GUIDE_CONTENT_DIR: join(fixtures, 'content') });
 });
+/** The fixtures with the runtime-only class listed by the hooks seam, as pages.test.ts lists it. */
+async function withRuntimeListed(): Promise<GuideData> {
+  const seams = mkdtempSync(join(tmpdir(), 'guide-seams-'));
+  cpSync(join(fixtures, 'seams'), seams, { recursive: true });
+  const file = join(seams, 'hooks', 'seam.yaml');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('symbols: [global:wp_filter]', 'symbols: [global:wp_filter, "class:SpeedySpec\\\\Hooks\\\\Hook"]'));
+  return readGuideData({ GUIDE_DATA_DIR: join(fixtures, 'generated'), GUIDE_SOURCES: join(fixtures, 'sources.json'), GUIDE_SEAMS_DIR: seams, GUIDE_CONTENT_DIR: join(fixtures, 'content') });
+}
 const card = (id: string, section: 'wordpress' | 'speedyspec' = 'wordpress') => cardView(symbolView(id, section, d), section, d);
 
 describe('definitionLines', () => {
@@ -47,6 +57,25 @@ describe('the WordPress panel', () => {
     const only = { ...symbolView('function:add_filter', 'speedyspec', d), inWordPress: false };
     const c = cardView(only, 'speedyspec', d);
     expect(c.panels[0]).toMatchObject({ chip: { label: 'Not in WordPress', tone: 'muted' }, main: 'Not in WordPress', small: null, greyed: true, href: null });
+  });
+});
+
+describe('from real data', () => {
+  test('a runtime-only symbol a seam lists is not in WordPress', async () => {
+    const r = await withRuntimeListed();
+    const c = cardView(symbolView('class:SpeedySpec\\Hooks\\Hook', 'speedyspec', r), 'speedyspec', r);
+    expect(c.panels[0]).toMatchObject({ main: 'Not in WordPress', greyed: true, href: null });
+    expect(c.definition).toEqual({ label: 'Definition', where: 'Native (Rust)', lines: ['final class SpeedySpec\\Hooks\\Hook'] });
+  });
+  test('a symbol SpeedySpec removed reads Removed, not Runs WordPress’s PHP', () => {
+    const v = symbolView('function:get_option', 'wordpress', d);
+    const removed = { ...v, provenance: { ...v.provenance, speedyspec: { added: '1.0.0', removed: '2.0.0', native: false } } };
+    expect(cardView(removed, 'wordpress', d).panels[1]).toMatchObject({ main: 'Removed in 2.0.0', small: 'Since 1.0.0', greyed: false });
+  });
+  test('a symbol WordPress removed reads Removed', () => {
+    const v = symbolView('function:get_option', 'wordpress', d);
+    const removed = { ...v, provenance: { ...v.provenance, wordpress: { ...v.provenance.wordpress, removed: '6.0.0' } } };
+    expect(cardView(removed, 'wordpress', d).panels[0]).toMatchObject({ chip: { label: 'Removed', tone: 'bad' }, main: 'Removed in 6.0.0', small: 'Since 0.71' });
   });
 });
 

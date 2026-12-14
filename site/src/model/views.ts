@@ -298,7 +298,7 @@ export function symbolView(id: string, section: Section, d: GuideData): SymbolVi
     ...(sym?.returns ? { returns: sym.returns } : {}),
     ...(sym?.call ? { call: sym.call } : {}),
     ...(sym ? { file: sym.file, line: sym.line } : {}),
-    inWordPress: ix.symbol(id) !== undefined,
+    inWordPress: ix.wordpressSymbol(id) !== undefined,
     seam: seamView(seamId, section, d),
     role,
     provenance: { wordpress: wordpressProvenance(id, d), speedyspec: speedyspecProvenance(id, d) },
