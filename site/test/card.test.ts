@@ -59,6 +59,17 @@ describe('the SpeedySpec panel', () => {
   test('an unported symbol never reads Unreleased', () => {
     expect(card('function:get_option').panels[1]).toMatchObject({ chip: { verdict: 'not-in-speedyspec' }, main: "Runs WordPress's PHP", small: 'Not ported to Rust yet', greyed: true });
   });
+  test('a hook fired from a ported seam is native (Reflection never lists hooks)', () => {
+    expect(card('filter:the_content').panels[1]).toMatchObject({ main: 'Unreleased', small: 'Native (Rust)', greyed: false });
+  });
+  test('a hook whose home file is one of an unported seam’s ported files is native', () => {
+    const seams = d.seams.map((s) => (s.id === 'options' ? { ...s, portedFiles: ['wp-includes/option.php'] } : s));
+    const c = cardView(symbolView('filter:pre_option_{$option}', 'wordpress', d), 'wordpress', { ...d, seams });
+    expect(c.panels[1]).toMatchObject({ main: 'Unreleased', small: 'Native (Rust)' });
+  });
+  test('a hook of an unported seam runs WordPress’s PHP', () => {
+    expect(card('filter:pre_option_{$option}').panels[1]).toMatchObject({ main: "Runs WordPress's PHP", greyed: true });
+  });
   test('on the SpeedySpec page the WordPress panel links back and the SpeedySpec one does not', () => {
     const c = card('function:add_filter', 'speedyspec');
     expect(c.panels[0].href).toBe('/wordpress/hooks/add_filter/');

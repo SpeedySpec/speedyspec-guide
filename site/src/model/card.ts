@@ -93,12 +93,22 @@ function wordpressPanel(view: SymbolView, section: Section, d: GuideData): Panel
   return { side: 'wordpress', chip: { label: 'In WordPress', tone: 'ok' }, main: p.since ? `Since ${p.since}` : 'Since: not known yet', small, greyed: false, href };
 }
 
+/**
+ * Whether SpeedySpec runs the symbol natively. Reflection lists functions and classes but never hooks, so a hook is
+ * native when the code that fires it is: its seam is ported, or its home file is one of the seam's ported files.
+ */
+function native(view: SymbolView, d: GuideData): boolean {
+  if (view.kind !== 'filter' && view.kind !== 'action') return view.provenance.speedyspec.native;
+  const seam = d.seams.find((s) => s.id === view.seam.id);
+  return seam !== undefined && (seam.ported || (view.file !== undefined && (seam.portedFiles ?? []).includes(view.file)));
+}
+
 function speedyspecPanel(view: SymbolView, section: Section, d: GuideData): Panel {
   const href = section === 'speedyspec' ? null : pageOf(view.id, 'speedyspec', d);
   const s = view.provenance.speedyspec;
   const chip = { verdict: view.verdict.verdict };
   // No SpeedySpec history also reads `added: 'unreleased'`; only a native symbol is truly unreleased.
-  if (!s.native) return { side: 'speedyspec', chip, main: "Runs WordPress's PHP", small: 'Not ported to Rust yet', greyed: true, href };
+  if (!native(view, d)) return { side: 'speedyspec', chip, main: "Runs WordPress's PHP", small: 'Not ported to Rust yet', greyed: true, href };
   if (s.removed) return { side: 'speedyspec', chip, main: `Removed in ${s.removed}`, small: `Since ${s.added}`, greyed: false, href };
   return { side: 'speedyspec', chip, main: s.added === 'unreleased' ? 'Unreleased' : `Since ${s.added}`, small: 'Native (Rust)', greyed: false, href };
 }
