@@ -57,6 +57,21 @@ final class Inventory {
 	}
 
 	/** @param array<string, mixed> $symbol */
+	/**
+	 * A hook at one of its sites. A higher rank replaces the kept site (its file, line and call); equal or lower keeps
+	 * the first, so the output does not depend on anything but the walk order.
+	 *
+	 * @param array<string, mixed> $symbol
+	 */
+	public function addHook( array $symbol, int $rank ): void {
+		$id = $symbol['id'];
+		if ( isset( $this->symbols[ $id ] ) && $rank <= $this->rank[ $id ] ) {
+			return;
+		}
+		$this->symbols[ $id ] = $symbol;
+		$this->rank[ $id ]    = $rank;
+	}
+
 	public function addSymbol( array $symbol ): void {
 		if ( ! isset( $this->symbols[ $symbol['id'] ] ) ) {
 			$this->symbols[ $symbol['id'] ] = $symbol;

@@ -12,6 +12,12 @@ export interface GuideSymbol {
   dynamic?: boolean;
   /** Other declarations of the same id, as `file:line`. */
   alternates?: string[];
+  /** Each parameter as source text, in order: `$priority = 10`, `int ...$ids`. Functions and methods. */
+  params?: string[];
+  /** The declared return type as source text. Functions and methods. */
+  returns?: string;
+  /** A hook's firing call at its home site: the called function and each argument as source text. Filters and actions. */
+  call?: { fn: string; args: string[] };
   /** sha256 of the symbol's syntax tree with comments stripped. */
   hash?: string;
 }

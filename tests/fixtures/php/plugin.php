@@ -23,6 +23,10 @@ function wpautop( $text ) {
 	return $text;
 }
 
+function wp_parse_list_fixture( $input, $sep = array( ',', ' ' ), int ...$rest ): array {
+	return array();
+}
+
 add_filter( 'the_content', 'wpautop' );
 add_filter( 'a', function () {} );
 do_action( 'x_' . get_post_type() );
