@@ -226,3 +226,25 @@ describe('modern syntax next to old syntax', () => {
     expect(inv.errors?.some((e) => e.file === 'new.php')).toBe(false);
   });
 });
+
+describe('string and array callbacks', () => {
+  const cb = () => run(join(fixtures, 'php-callbacks'));
+  const calls = (inv: Inventory, from: string, to: string) => inv.edges.some((e) => e.from === from && e.to === to && e.kind === 'calls');
+
+  test('a literal callback handed to a function that calls it is a call from the caller', () => {
+    const inv = cb();
+    expect(calls(inv, 'function:cleans', 'function:_cleans_callback')).toBe(true);
+    expect(calls(inv, 'function:cleans', 'function:absint')).toBe(true);
+    expect(calls(inv, 'function:cleans', 'function:_validate_id')).toBe(true);
+    expect(calls(inv, 'function:cleans', 'method:Sorter::compare')).toBe(true);
+    expect(calls(inv, 'function:cleans', 'function:y_callback')).toBe(true);
+    expect(calls(inv, 'function:cleans', 'function:trim_it')).toBe(true);
+    expect(calls(inv, 'method:Sorter::sort', 'method:Sorter::compare')).toBe(true);
+  });
+
+  test('a callback in a variable resolves to nothing', () => {
+    const inv = cb();
+    expect(inv.edges.filter((e) => e.from === 'function:variable_callback' && e.kind === 'calls').map((e) => e.to)).toEqual(['function:array_map']);
+  });
+});
+

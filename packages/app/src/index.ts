@@ -8,6 +8,8 @@ export * from './validate/rules.ts';
 export * from './validate/run.ts';
 export * from './pipeline.ts';
 export * from './examples.ts';
+export * from './bench-eligible.ts';
+export * from './bench-graph.ts';
 export * from './runtime-history.ts';
 export * from './crates.ts';
 export * from './coverage.ts';

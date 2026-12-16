@@ -1,0 +1,74 @@
+{
+  "bench": "date_query",
+  "server": "43998b775e8756b42d909ad1fa9a50faabfca035",
+  "wordpress": "1ccce2133e92fad7cea0837fb5da432ea6ba980f",
+  "machine": "Darwin arm64, Apple M4 Max",
+  "unit": "ns",
+  "symbols": [
+    {
+      "id": "method:WP_Date_Query::build_time_query",
+      "native": {
+        "median": 11996.485,
+        "low": 11957.392,
+        "high": 12039.244
+      },
+      "wordpress": {
+        "median": 2161.029,
+        "low": 2103.591,
+        "high": 2184.805
+      }
+    },
+    {
+      "id": "method:WP_Date_Query::build_value",
+      "native": {
+        "median": 562.576,
+        "low": 560.861,
+        "high": 565.066
+      },
+      "wordpress": {
+        "median": 355.32,
+        "low": 343.631,
+        "high": 356.253
+      }
+    },
+    {
+      "id": "method:WP_Date_Query::get_compare",
+      "native": {
+        "median": 9897.661,
+        "low": 9878.048,
+        "high": 9939.869
+      },
+      "wordpress": {
+        "median": 122.511,
+        "low": 119.058,
+        "high": 165.995
+      }
+    },
+    {
+      "id": "method:WP_Date_Query::is_first_order_clause",
+      "native": {
+        "median": 9817.754,
+        "low": 9759.92,
+        "high": 9862.13
+      },
+      "wordpress": {
+        "median": 683.489,
+        "low": 674.632,
+        "high": 733.095
+      }
+    },
+    {
+      "id": "method:WP_Date_Query::sanitize_relation",
+      "native": {
+        "median": 328.961,
+        "low": 328.035,
+        "high": 329.827
+      },
+      "wordpress": {
+        "median": 74.237,
+        "low": 70.824,
+        "high": 77.518
+      }
+    }
+  ]
+}

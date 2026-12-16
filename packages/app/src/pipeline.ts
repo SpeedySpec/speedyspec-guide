@@ -1,9 +1,10 @@
-import type { ContentPages, CrateSource, EvidenceSource, ExampleRunner, ExampleSource, GeneratedStore, GuideSource, ReleaseHistory, SeamRepository, SymbolSource } from '@speedyspec-guide/contracts';
+import type { BenchmarkSource, ContentPages, CrateSource, EvidenceSource, ExampleRunner, ExampleSource, GeneratedStore, GuideSource, ReleaseHistory, SeamRepository, SymbolSource } from '@speedyspec-guide/contracts';
 import type { Assignment, GuideSymbol, Inventory } from '@speedyspec-guide/domain';
 import { assign } from './assign.ts';
 import { withoutElsewhere } from './elsewhere.ts';
 import { loadOrder } from './load-order.ts';
 import { computeCoverage } from './coverage.ts';
+import { type BenchEligibleFile, benchEligible } from './bench-eligible.ts';
 import { type ConversionFile, conversionStates, engineProvided, nativeBodied } from './conversion.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,7 +18,7 @@ import { computeHistory, type HistoryFile } from './history.ts';
 import type { Failure, ValidationContext } from './validate/rule.ts';
 import { ALL_RULES, runRules } from './validate/run.ts';
 
-export const STAGES = ['extract', 'assign', 'graph', 'history', 'examples', 'reflect', 'runtime-history', 'conversion', 'crates', 'coverage', 'evidence', 'validate'] as const;
+export const STAGES = ['extract', 'assign', 'graph', 'history', 'examples', 'reflect', 'runtime-history', 'conversion', 'bench-eligible', 'crates', 'coverage', 'evidence', 'validate'] as const;
 export type Stage = (typeof STAGES)[number];
 
 /** What the stages need from outside. The CLI wires the adapters. */
@@ -33,6 +34,8 @@ export interface PipelineDeps {
   content: ContentPages;
   /** The developer guides; none when absent. */
   guides?: GuideSource;
+  /** The benchmarks under content/benchmarks/; none when absent. */
+  benchmarks?: BenchmarkSource;
   crates: CrateSource;
   examples: ExampleSource;
   /** Null when the runner binary is not built. */
@@ -132,6 +135,13 @@ export async function runStage(stage: Stage, deps: PipelineDeps, opts: { offline
       await store.write('conversion', { states } satisfies ConversionFile);
       break;
     }
+    case 'bench-eligible': {
+      const conversion = await store.read<ConversionFile>('conversion');
+      if (conversion === null) return { ok: true, failures: [], skipped: 'no conversion.json (bun run guide conversion)' };
+      const assignment = await need<Assignment>(store, 'assignment');
+      await store.write('bench-eligible', benchEligible(await need<Inventory>(store, 'inventory-wp'), conversion.states, assignment.seamOf));
+      break;
+    }
     case 'crates':
       await store.write('crates', readCrates(await deps.crates.manifests()));
       break;
@@ -162,6 +172,8 @@ export async function runStage(stage: Stage, deps: PipelineDeps, opts: { offline
         runtimeIds: (await store.read<GuideSymbol[]>('inventory-runtime'))?.map((s) => s.id) ?? null,
         crossSeam: (await store.read<{ crossSeam: ValidationContext['crossSeam'] }>('graph'))?.crossSeam ?? [],
         guides: (await deps.guides?.guides()) ?? [],
+        benchEligible: await store.read<BenchEligibleFile>('bench-eligible'),
+        benchmarks: (await deps.benchmarks?.benchmarks()) ?? [],
         runtimeTags: opts.offline
           ? ((await store.read<RuntimeHistoryFile>('speedyspec-history'))?.versions ?? [])
           : await deps.runtimeTags(opts.offline),

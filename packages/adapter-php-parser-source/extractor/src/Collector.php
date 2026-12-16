@@ -15,6 +15,25 @@ final class Collector extends NodeVisitorAbstract {
 	private const FILTERS       = array( 'apply_filters', 'apply_filters_ref_array', 'apply_filters_deprecated' );
 	private const ACTIONS       = array( 'do_action', 'do_action_ref_array', 'do_action_deprecated' );
 	private const REGISTRATIONS = array( 'add_filter' => 'filter', 'add_action' => 'action' );
+	/**
+	 * PHP and WordPress functions that call a callback they're given, and the argument it's in. A literal callback
+	 * there is a call from the caller: `preg_replace_callback( $re, '_cb', $s )` depends on `_cb`.
+	 */
+	private const CALLBACK_ARGS = array(
+		'array_filter'               => 1,
+		'array_map'                  => 0,
+		'array_reduce'               => 1,
+		'array_walk'                 => 1,
+		'array_walk_recursive'       => 1,
+		'iterator_apply'             => 1,
+		'map_deep'                   => 1,
+		'preg_replace_callback'      => 1,
+		'register_shutdown_function' => 0,
+		'spl_autoload_register'      => 0,
+		'uasort'                     => 1,
+		'uksort'                     => 1,
+		'usort'                      => 1,
+	);
 
 	/** @var list<array{id: string, globals: array<string, true>}> */
 	private array $scopes = array();
@@ -220,8 +239,24 @@ final class Collector extends NodeVisitorAbstract {
 			} else {
 				$this->edge( $target, 'calls', $node );
 			}
+		} elseif ( isset( self::CALLBACK_ARGS[ $lower ] ) ) {
+			$this->callbackArg( $args[ self::CALLBACK_ARGS[ $lower ] ] ?? null, $node );
+		} elseif ( 'preg_replace_callback_array' === $lower && isset( $args[0] ) && $args[0]->value instanceof Expr\Array_ ) {
+			foreach ( $args[0]->value->items as $item ) {
+				if ( null !== $item ) {
+					$this->callbackArg( $item, $node );
+				}
+			}
 		} elseif ( 'define' === $lower && isset( $args[0] ) && $args[0]->value instanceof Node\Scalar\String_ ) {
 			$this->addSymbol( "constant:{$args[0]->value->value}", 'constant', $args[0]->value->value, $node );
+		}
+	}
+
+	/** A callback argument: a literal one is a call; one in a variable or a closure resolves to nothing here. */
+	private function callbackArg( Node\Arg|Node\ArrayItem|null $arg, Node $at ): void {
+		$target = null === $arg ? null : $this->callable( $arg->value );
+		if ( null !== $target ) {
+			$this->edge( $target, 'calls', $at );
 		}
 	}
 
