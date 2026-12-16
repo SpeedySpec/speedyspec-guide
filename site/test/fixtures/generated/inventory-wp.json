@@ -9,7 +9,13 @@
    "name": "add_filter",
    "file": "wp-includes/plugin.php",
    "line": 122,
-   "signature": "add_filter($hook_name, $callback, $priority = 10, $accepted_args = 1)"
+   "signature": "add_filter($hook_name, $callback, $priority = 10, $accepted_args = 1)",
+   "params": [
+    "$hook_name",
+    "$callback",
+    "$priority = 10",
+    "$accepted_args = 1"
+   ]
   },
   {
    "id": "function:apply_filters",
@@ -17,7 +23,12 @@
    "name": "apply_filters",
    "file": "wp-includes/plugin.php",
    "line": 205,
-   "signature": "apply_filters($hook_name, $value, ...$args)"
+   "signature": "apply_filters($hook_name, $value, ...$args)",
+   "params": [
+    "$hook_name",
+    "$value",
+    "...$args"
+   ]
   },
   {
    "id": "class:WP_Hook",
@@ -33,7 +44,13 @@
    "name": "add_filter",
    "file": "wp-includes/class-wp-hook.php",
    "line": 70,
-   "signature": "public add_filter($hook_name, $callback, $priority, $accepted_args)"
+   "signature": "public add_filter($hook_name, $callback, $priority, $accepted_args)",
+   "params": [
+    "$hook_name",
+    "$callback",
+    "$priority",
+    "$accepted_args"
+   ]
   },
   {
    "id": "method:WP_Hook::apply_filters",
@@ -41,7 +58,11 @@
    "name": "apply_filters",
    "file": "wp-includes/class-wp-hook.php",
    "line": 300,
-   "signature": "public apply_filters($value, $args)"
+   "signature": "public apply_filters($value, $args)",
+   "params": [
+    "$value",
+    "$args"
+   ]
   },
   {
    "id": "global:wp_filter",
@@ -55,7 +76,14 @@
    "kind": "filter",
    "name": "the_content",
    "file": "wp-includes/post-template.php",
-   "line": 256
+   "line": 256,
+   "call": {
+    "fn": "apply_filters",
+    "args": [
+     "'the_content'",
+     "$content"
+    ]
+   }
   },
   {
    "id": "function:get_option",
@@ -63,7 +91,11 @@
    "name": "get_option",
    "file": "wp-includes/option.php",
    "line": 78,
-   "signature": "get_option($option, $default_value = false)"
+   "signature": "get_option($option, $default_value = false)",
+   "params": [
+    "$option",
+    "$default_value = false"
+   ]
   },
   {
    "id": "filter:pre_option_{$option}",

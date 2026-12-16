@@ -105,6 +105,45 @@ describe('extract.php', () => {
   });
 });
 
+describe('definitions and hook homes', () => {
+  test('a function lists its params and keeps its signature', () => {
+    expect(sym('function:add_filter')).toMatchObject({
+      signature: 'add_filter($hook_name, $callback, $priority = 10, $accepted_args = 1)',
+      params: ['$hook_name', '$callback', '$priority = 10', '$accepted_args = 1'],
+    });
+    expect(sym('function:add_filter')?.returns).toBeUndefined();
+  });
+
+  test('a default with commas stays one param; variadic, types and return type are kept', () => {
+    const s = sym('function:wp_parse_list_fixture');
+    expect(s?.params).toHaveLength(3);
+    expect(s?.params?.[1]).toStartWith('$sep = array(');
+    expect(s?.params?.[2]).toBe('int ...$rest');
+    expect(s?.returns).toBe('array');
+    expect(s?.signature).toBe(`wp_parse_list_fixture(${s?.params?.join(', ')}): array`);
+  });
+
+  test('a method lists its params', () => {
+    expect(sym('method:WP_Hook::apply_filters')?.params).toEqual(['$value', '$args']);
+  });
+
+  test('a hook fired in core takes its home and call from the core site, not a theme or a registration', () => {
+    expect(sym('filter:the_content')).toMatchObject({
+      file: 'wp-includes/post-template.php', line: 4,
+      call: { fn: 'apply_filters', args: ["'the_content'", '$content'] },
+    });
+  });
+
+  test('a hook that is only registered has no call', () => {
+    expect(sym('filter:b')).toBeDefined();
+    expect(sym('filter:b')?.call).toBeUndefined();
+  });
+
+  test('a hook fired in core: do_action with its arguments', () => {
+    expect(sym('action:updated_option')?.call).toEqual({ fn: 'do_action', args: ["'updated_option'", '$option'] });
+  });
+});
+
 describe('a function declared in more than one file', () => {
   test('the declaration with a body wins over an empty stub, and the others are listed', () => {
     expect(sym('function:add_filter')).toMatchObject({ file: 'plugin.php', line: 5, alternates: ['noop.php:3'] });

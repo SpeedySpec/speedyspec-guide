@@ -58,12 +58,12 @@ final class Collector extends NodeVisitorAbstract {
 		} elseif ( $node instanceof Stmt\ClassMethod && $this->classes ) {
 			$class = end( $this->classes );
 			$id    = "method:{$class}::{$node->name->toString()}";
-			$this->addSymbol( $id, 'method', $node->name->toString(), $node, $this->methodSignature( $node ), $node, false, empty( $node->stmts ) );
+			$this->addSymbol( $id, 'method', $node->name->toString(), $node, $this->methodSignature( $node ), $node, false, empty( $node->stmts ), $this->definition( $node ) );
 			$this->scopes[] = array( 'id' => $id, 'globals' => array() );
 		} elseif ( $node instanceof Stmt\Function_ ) {
 			$name = $this->declaredName( $node );
 			$id   = "function:{$name}";
-			$this->addSymbol( $id, 'function', $name, $node, $name . $this->params( $node ), $node, $this->insideFunctionExists( $node ), array() === $node->stmts );
+			$this->addSymbol( $id, 'function', $name, $node, $name . $this->params( $node ), $node, $this->insideFunctionExists( $node ), array() === $node->stmts, $this->definition( $node ) );
 			$this->scopes[] = array( 'id' => $id, 'globals' => array() );
 		} elseif ( $node instanceof Expr\Closure || $node instanceof Expr\ArrowFunction ) {
 			// A closure gets its own `global` names. One passed to add_filter/add_action runs later, from the hook, so it
@@ -107,14 +107,15 @@ final class Collector extends NodeVisitorAbstract {
 		return false === $scope ? "file:{$this->file}" : $scope['id'];
 	}
 
-	private function addSymbol( string $id, string $kind, string $name, Node $at, ?string $signature = null, ?Node $hashed = null, bool $pluggable = false, ?bool $empty = null ): void {
+	/** @param array<string, mixed> $extra Fields added after the common ones (`params`, `returns`). */
+	private function addSymbol( string $id, string $kind, string $name, Node $at, ?string $signature = null, ?Node $hashed = null, bool $pluggable = false, ?bool $empty = null, array $extra = array() ): void {
 		$symbol = array(
 			'id'   => $id,
 			'kind' => $kind,
 			'name' => $name,
 			'file' => $this->file,
 			'line' => $at->getStartLine(),
-		);
+		) + $extra;
 		if ( null !== $signature ) {
 			$symbol['signature'] = $signature;
 		}
@@ -225,7 +226,7 @@ final class Collector extends NodeVisitorAbstract {
 		$args = $node->getArgs();
 		if ( in_array( $lower, self::FILTERS, true ) || in_array( $lower, self::ACTIONS, true ) ) {
 			if ( isset( $args[0] ) ) {
-				$this->fires( in_array( $lower, self::FILTERS, true ) ? 'filter' : 'action', $args[0]->value, $node );
+				$this->fires( in_array( $lower, self::FILTERS, true ) ? 'filter' : 'action', $args[0]->value, $node, $lower, $args );
 			}
 		} elseif ( isset( self::REGISTRATIONS[ $lower ] ) ) {
 			if ( isset( $args[0], $args[1] ) ) {
@@ -293,14 +294,19 @@ final class Collector extends NodeVisitorAbstract {
 
 	// Hooks.
 
-	private function fires( string $kind, Expr $nameExpr, Node $at ): void {
+	/** @param array<Node\Arg|Node\VariadicPlaceholder> $args */
+	private function fires( string $kind, Expr $nameExpr, Node $at, string $fn, array $args ): void {
 		$hook = $this->hookName->from( $nameExpr );
 		if ( null === $hook ) {
 			$this->unresolved( $nameExpr );
 			return;
 		}
-		$id = "{$kind}:{$hook['name']}";
-		$this->addHook( $id, $kind, $hook, $at );
+		$id   = "{$kind}:{$hook['name']}";
+		$call = array(
+			'fn'   => $fn,
+			'args' => array_map( fn( Node $a ) => $this->printer->node( $a ), $args ),
+		);
+		$this->addHook( $id, $kind, $hook, $at, $this->isCore() ? 2 : 1, $call );
 		$this->edge( $id, 'fires', $at );
 	}
 
@@ -314,15 +320,18 @@ final class Collector extends NodeVisitorAbstract {
 			return;
 		}
 		$id = "{$kind}:{$hook['name']}";
-		$this->addHook( $id, $kind, $hook, $at );
+		$this->addHook( $id, $kind, $hook, $at, 0 );
 		$this->inventory->addEdge( $id, $target, 'runs', $this->file, $at->getStartLine() );
 	}
 
-	/** @param array{name: string, dynamic: bool} $hook */
-	private function addHook( string $id, string $kind, array $hook, Node $at ): void {
-		if ( $this->inventory->has( $id ) ) {
-			return;
-		}
+	/**
+	 * A hook at one of its sites; the inventory keeps the best-ranked site as its home.
+	 *
+	 * @param array{name: string, dynamic: bool}           $hook
+	 * @param int                                          $rank 2 a fire in core, 1 a fire elsewhere, 0 a registration.
+	 * @param array{fn: string, args: list<string>}|null $call The firing call; registrations have none.
+	 */
+	private function addHook( string $id, string $kind, array $hook, Node $at, int $rank, ?array $call = null ): void {
 		$symbol = array(
 			'id'   => $id,
 			'kind' => $kind,
@@ -333,7 +342,15 @@ final class Collector extends NodeVisitorAbstract {
 		if ( $hook['dynamic'] ) {
 			$symbol['dynamic'] = true;
 		}
-		$this->inventory->addSymbol( $symbol );
+		if ( null !== $call ) {
+			$symbol['call'] = $call;
+		}
+		$this->inventory->addHook( $symbol, $rank );
+	}
+
+	/** WordPress core: `wp-includes/`, `wp-admin/`, or a file at the root such as `wp-settings.php`. */
+	private function isCore(): bool {
+		return ! str_contains( $this->file, '/' ) || str_starts_with( $this->file, 'wp-includes/' ) || str_starts_with( $this->file, 'wp-admin/' );
 	}
 
 	/** A callback that names its target in code: `'fn'`, `'Class::m'`, `array( 'Class', 'm' )`. */
@@ -423,9 +440,22 @@ final class Collector extends NodeVisitorAbstract {
 	}
 
 	private function params( Node\FunctionLike $node ): string {
-		$params = array_map( fn( Node\Param $p ) => $this->printer->node( $p ), $node->getParams() );
+		$d = $this->definition( $node );
+		return '(' . implode( ', ', $d['params'] ) . ')' . ( isset( $d['returns'] ) ? ': ' . $d['returns'] : '' );
+	}
+
+	/**
+	 * Each parameter and the return type as source text; the signature is built from the same list.
+	 *
+	 * @return array{params: list<string>, returns?: string}
+	 */
+	private function definition( Node\FunctionLike $node ): array {
+		$out    = array( 'params' => array_map( fn( Node\Param $p ) => $this->printer->node( $p ), $node->getParams() ) );
 		$return = $node->getReturnType();
-		return '(' . implode( ', ', $params ) . ')' . ( null === $return ? '' : ': ' . $this->printer->node( $return ) );
+		if ( null !== $return ) {
+			$out['returns'] = $this->printer->node( $return );
+		}
+		return $out;
 	}
 
 	private function methodSignature( Stmt\ClassMethod $node ): string {

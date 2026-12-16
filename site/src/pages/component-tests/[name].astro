@@ -3,8 +3,9 @@
 import Diagram from '../../components/Diagram.astro';
 import Examples from '../../components/Examples.astro';
 import Head from '../../components/Head.astro';
-import OnSpeedySpec from '../../components/OnSpeedySpec.astro';
+import Differences from '../../components/Differences.astro';
 import RelationshipPanel from '../../components/RelationshipPanel.astro';
+import SymbolCard from '../../components/SymbolCard.astro';
 import VerdictPill from '../../components/VerdictPill.astro';
 import Page from '../../layouts/Page.astro';
 import { loadGuideData } from '../../model/data.ts';
@@ -14,7 +15,7 @@ import { seamView, symbolView } from '../../model/views.ts';
 
 export function getStaticPaths() {
   if (process.env.GUIDE_COMPONENT_TESTS !== '1') return [];
-  return ['head', 'panel', 'pills', 'examples', 'diagram', 'on-speedyspec'].map((name) => ({ params: { name } }));
+  return ['head', 'panel', 'pills', 'examples', 'diagram', 'symbol-card', 'differences'].map((name) => ({ params: { name } }));
 }
 
 const { name } = Astro.params;
@@ -30,6 +31,8 @@ const verdicts: SpeedySpecVerdict[] = ['works-as-wordpress', 'works-with-differe
     {name === 'pills' && verdicts.map((v) => <VerdictPill verdict={v} />)}
     {name === 'examples' && <Examples examples={addFilter.examples} />}
     {name === 'diagram' && <Diagram code={seamDiagram(seam, d)!} label="The Hooks seam" />}
-    {name === 'on-speedyspec' && <OnSpeedySpec verdict={addFilter.verdict} href="/speedyspec/hooks/add_filter/" />}
+    {name === 'symbol-card' && <SymbolCard view={addFilter} section="wordpress" data={d} />}
+    {name === 'symbol-card' && <SymbolCard view={addFilter} section="wordpress" data={d} variant="slim" />}
+    {name === 'differences' && <Differences verdict={addFilter.verdict} />}
   </div>
 </Page>

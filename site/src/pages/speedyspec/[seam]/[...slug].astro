@@ -1,17 +1,15 @@
 ---
-import Ev from '../../../components/Ev.astro';
 import Examples from '../../../components/Examples.astro';
 import Head from '../../../components/Head.astro';
-import History from '../../../components/History.astro';
+import Differences from '../../../components/Differences.astro';
 import Prose from '../../../components/Prose.astro';
 import RelationshipPanel from '../../../components/RelationshipPanel.astro';
-import Signature from '../../../components/Signature.astro';
-import VerdictPill from '../../../components/VerdictPill.astro';
+import SymbolCard from '../../../components/SymbolCard.astro';
 import Reference from '../../../layouts/Reference.astro';
 import { loadGuideData } from '../../../model/data.ts';
 import { speedyspecPaths } from '../../../model/sections.ts';
 import { methodAnchor } from '../../../model/slug.ts';
-import { pageOf, symbolView, railView } from '../../../model/views.ts';
+import { symbolView, railView } from '../../../model/views.ts';
 import { notDocumentedText, symbolTitle } from '../../../model/wording.ts';
 
 export async function getStaticPaths() {
@@ -22,31 +20,21 @@ export async function getStaticPaths() {
 const { id } = Astro.props as { id: string };
 const d = await loadGuideData();
 const view = symbolView(id, 'speedyspec', d);
-const wordpressPage = pageOf(id, 'wordpress', d);
 ---
 <Reference title={symbolTitle(view)} rail={railView(id, 'speedyspec', d)} section="speedyspec" current={id}>
   <Head view={view} section="speedyspec" />
-  <section class="verdict">
-    <VerdictPill verdict={view.verdict.verdict} />
-    {view.verdict.differences.length > 0 && (
-      <ul class="differences">
-        {view.verdict.differences.map((x) => <li>{x.summary}{x.break && ' '}{x.break && <Ev break={x.break} />}</li>)}
-      </ul>
-    )}
-  </section>
+  <SymbolCard view={view} section="speedyspec" data={d} />
+  <Differences verdict={view.verdict} />
   <RelationshipPanel edges={view.edges} callsInto={view.callsInto} />
-  <Signature signature={view.signature} />
   <Examples examples={view.examples} />
   {view.content ? <Prose entry={view.content} /> : <p class="not-documented">{notDocumentedText(view.verdict.source, d.inventory.version)}</p>}
   {view.methods?.map((m) => (
     <section class="method">
       <h2 id={methodAnchor(m.id).anchor} class="mono">::{m.name}()</h2>
-      <Signature signature={m.signature} />
+      <SymbolCard view={m} section="speedyspec" data={d} variant="slim" />
       <RelationshipPanel edges={m.edges} callsInto={m.callsInto} />
       <Examples examples={m.examples} />
       {m.content && <Prose entry={m.content} />}
     </section>
   ))}
-  <History view={view} section="speedyspec" />
-  {wordpressPage && <p class="wordpress-link">WordPress's own behaviour: <a href={wordpressPage}>the WordPress page</a></p>}
 </Reference>

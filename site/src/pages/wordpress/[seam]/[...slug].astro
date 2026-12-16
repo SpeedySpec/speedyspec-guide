@@ -3,17 +3,16 @@ import MaybeLink from '../../../components/MaybeLink.astro';
 import Examples from '../../../components/Examples.astro';
 import Fires from '../../../components/Fires.astro';
 import Head from '../../../components/Head.astro';
-import History from '../../../components/History.astro';
-import OnSpeedySpec from '../../../components/OnSpeedySpec.astro';
+import Differences from '../../../components/Differences.astro';
 import Prose from '../../../components/Prose.astro';
 import RelationshipPanel from '../../../components/RelationshipPanel.astro';
-import Signature from '../../../components/Signature.astro';
+import SymbolCard from '../../../components/SymbolCard.astro';
 import Reference from '../../../layouts/Reference.astro';
 import { loadGuideData } from '../../../model/data.ts';
 import { wordpressPaths } from '../../../model/sections.ts';
 import { methodAnchor } from '../../../model/slug.ts';
 import { pageOf, symbolView, railView } from '../../../model/views.ts';
-import { symbolTitle } from '../../../model/wording.ts';
+import { symbolTitle, WORDPRESS_NOT_DOCUMENTED } from '../../../model/wording.ts';
 
 export async function getStaticPaths() {
   const d = await loadGuideData();
@@ -23,7 +22,6 @@ export async function getStaticPaths() {
 const { id } = Astro.props as { id: string };
 const d = await loadGuideData();
 const view = symbolView(id, 'wordpress', d);
-const version = d.inventory.version;
 const isHook = view.kind === 'filter' || view.kind === 'action';
 const firedBy = isHook ? d.graph.edges.filter((e) => e.kind === 'fires' && e.to === id).map((e) => e.from) : [];
 const runs = isHook ? d.graph.edges.filter((e) => e.kind === 'runs' && e.from === id).map((e) => e.to) : [];
@@ -31,10 +29,11 @@ const name = (x: string) => x.slice(x.indexOf(':') + 1);
 ---
 <Reference title={symbolTitle(view)} rail={railView(id, 'wordpress', d)} section="wordpress" current={id}>
   <Head view={view} section="wordpress" />
+  <SymbolCard view={view} section="wordpress" data={d} />
+  <Differences verdict={view.verdict} />
   <RelationshipPanel edges={view.edges} callsInto={view.callsInto} />
-  <Signature signature={view.signature} />
   <Examples examples={view.examples} />
-  {view.content ? <Prose entry={view.content} /> : <p class="not-documented">Not yet documented. Signature and relationships are generated from WordPress {version}.</p>}
+  {view.content ? <Prose entry={view.content} /> : <p class="not-documented">{WORDPRESS_NOT_DOCUMENTED}</p>}
   {isHook && (
     <section class="fired-by">
       <h2>Fired by</h2>
@@ -53,12 +52,10 @@ const name = (x: string) => x.slice(x.indexOf(':') + 1);
   {view.methods?.map((m) => (
     <section class="method">
       <h2 id={methodAnchor(m.id).anchor} class="mono">::{m.name}()</h2>
-      <Signature signature={m.signature} />
+      <SymbolCard view={m} section="wordpress" data={d} variant="slim" />
       <RelationshipPanel edges={m.edges} callsInto={m.callsInto} />
       <Examples examples={m.examples} />
       {m.content && <Prose entry={m.content} />}
     </section>
   ))}
-  <History view={view} section="wordpress" />
-  <OnSpeedySpec verdict={view.verdict} href={pageOf(id, 'speedyspec', d)} />
 </Reference>

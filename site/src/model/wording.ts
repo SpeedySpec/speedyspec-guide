@@ -35,12 +35,20 @@ export function symbolTitle(s: { kind: string; name: string }): string {
   return s.kind === 'global' ? `$${s.name}` : s.name;
 }
 
+/** How a WordPress page's facts were established: verified against a release, or read or generated from the pinned trunk. */
+export function wordpressSourceText(p: SymbolView['provenance']['wordpress']): string {
+  const trunk = `WordPress ${p.wordpress}${p.commit ? ` (trunk ${p.commit.slice(0, 7)})` : ''}`;
+  return p.tier === 'verified' ? `Verified against WordPress ${p.compat ?? p.wordpress}` : p.tier === 'read-from-source' ? `Read from ${trunk}` : `Generated from ${trunk}`;
+}
+
+/** The WordPress page's note where its prose would be; the card already says which WordPress it was read from. */
+export const WORDPRESS_NOT_DOCUMENTED = 'Not yet documented. Signature and relationships are generated from the source.';
+
 /** The one line under a page's name saying how its facts were established and when the symbol arrived. */
 export function provenanceText(view: SymbolView, section: Section): string {
   if (section === 'wordpress') {
     const p = view.provenance.wordpress;
-    const trunk = `WordPress ${p.wordpress}${p.commit ? ` (trunk ${p.commit.slice(0, 7)})` : ''}`;
-    const where = p.tier === 'verified' ? `Verified against WordPress ${p.compat ?? p.wordpress}` : p.tier === 'read-from-source' ? `Read from ${trunk}` : `Generated from ${trunk}`;
+    const where = wordpressSourceText(p);
     const when = p.released ? p.since && `Since ${p.since}` : 'Not in a WordPress release yet';
     return [where, when, p.removed && `Removed in ${p.removed}`].filter(Boolean).join(' · ');
   }

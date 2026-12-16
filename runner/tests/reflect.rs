@@ -113,3 +113,39 @@ fn database_areas_follow_db_name() {
         assert_eq!(find(&runtime, id).is_some(), configured, "{id}");
     }
 }
+
+fn strings(v: &Value) -> Vec<&str> {
+    v.as_array()
+        .unwrap_or_else(|| panic!("not a list: {v}"))
+        .iter()
+        .map(|p| p.as_str().unwrap())
+        .collect()
+}
+
+#[test]
+fn functions_list_their_params() {
+    let runtime = reflect("runtime");
+    let f = find(&runtime, "function:add_filter").unwrap();
+    let params = strings(&f["params"]);
+    assert!(params.contains(&"$priority = 10"), "{params:?}");
+    let sig = f["signature"].as_str().unwrap();
+    assert!(
+        sig.starts_with(&format!("add_filter({})", params.join(", "))),
+        "{sig}"
+    );
+}
+
+#[test]
+fn return_types_are_separate() {
+    let baseline = reflect("baseline");
+    let f = find(&baseline, "function:strlen").unwrap();
+    assert_eq!(f["returns"], "int");
+    assert_eq!(strings(&f["params"]), vec!["string $string"]);
+}
+
+#[test]
+fn methods_list_their_params() {
+    let baseline = reflect("baseline");
+    let m = find(&baseline, "method:ArrayObject::count").unwrap();
+    assert!(strings(&m["params"]).is_empty(), "{m}");
+}

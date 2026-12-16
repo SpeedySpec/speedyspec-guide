@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_allow_query_attachment_by_filename"
+verdict: works-as-wordpress
+---
+
+Filters whether an attachment search also matches file names, starting from `false`. Fired by the native `WP_Query::get_posts()` ([`SpeedySpec\WpQuery\Native\query_get_posts`](/speedyspec/query/speedyspec.wpquery.native.query_get_posts/)) at the step WordPress 7.2-RC2 fires it, right after `pre_get_posts`, through the platform Hook API; what a callback answers is used as RC2 uses it, and every callback on the filter is then removed, as RC2 removes them. <Ev scenario="hooks-wp_allow_query_attachment_by_filename" area="query-run"/> <Ev scenario="search-wp_query_removes_filter_wp_allow_query_attachment_by_filename" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/>

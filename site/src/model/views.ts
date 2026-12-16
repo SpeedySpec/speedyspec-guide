@@ -54,6 +54,16 @@ export interface SymbolView {
   kind: GuideSymbol['kind'];
   name: string;
   signature?: string;
+  /** Each parameter as source text, from this section's inventory. */
+  params?: string[];
+  returns?: string;
+  /** A hook's firing call at its home site. */
+  call?: { fn: string; args: string[] };
+  /** Where this section's inventory says the symbol is defined; `native` for the runtime's own. */
+  file?: string;
+  line?: number;
+  /** Whether WordPress has the symbol (SpeedySpec-only symbols are not in its inventory). */
+  inWordPress: boolean;
   seam: SeamView;
   role: string;
   provenance: { wordpress: ReturnType<typeof wordpressProvenance>; speedyspec: ReturnType<typeof speedyspecProvenance> };
@@ -284,6 +294,11 @@ export function symbolView(id: string, section: Section, d: GuideData): SymbolVi
     kind: sym?.kind ?? kindOf(id, d),
     name: nameOf(id, d),
     ...(sym?.signature ? { signature: sym.signature } : {}),
+    ...(sym?.params ? { params: sym.params } : {}),
+    ...(sym?.returns ? { returns: sym.returns } : {}),
+    ...(sym?.call ? { call: sym.call } : {}),
+    ...(sym ? { file: sym.file, line: sym.line } : {}),
+    inWordPress: ix.wordpressSymbol(id) !== undefined,
     seam: seamView(seamId, section, d),
     role,
     provenance: { wordpress: wordpressProvenance(id, d), speedyspec: speedyspecProvenance(id, d) },

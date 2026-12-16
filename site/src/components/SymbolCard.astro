@@ -1,0 +1,43 @@
+---
+/**
+ * The card under a symbol page's title: WordPress and SpeedySpec side by side, then the definition. The slim variant,
+ * for a class's methods, has one strip in place of the two sides.
+ */
+import type { GuideData } from '../model/data.ts';
+import { cardView, type Definition, slimView } from '../model/card.ts';
+import type { Section, SymbolView } from '../model/views.ts';
+import VerdictPill from './VerdictPill.astro';
+
+interface Props {
+  view: SymbolView;
+  section: Section;
+  data: GuideData;
+  variant?: 'full' | 'slim';
+}
+const { view, section, data, variant = 'full' } = Astro.props;
+const full = variant === 'full' ? cardView(view, section, data) : null;
+const slim = variant === 'slim' ? slimView(view, section, data) : null;
+const def: Definition = (full ?? slim)!.definition;
+const LABEL = { wordpress: 'WordPress', speedyspec: 'SpeedySpec' } as const;
+const PAGE = { wordpress: 'The WordPress page →', speedyspec: 'The SpeedySpec page →' } as const;
+---
+<div class:list={['symbol-card', variant]}>
+  {full && (
+    <div class="sides">
+      {full.panels.map((p) => (
+        <div class:list={['side', { greyed: p.greyed }]} data-side={p.side}>
+          <div class="label">{LABEL[p.side]}</div>
+          {'verdict' in p.chip ? <VerdictPill verdict={p.chip.verdict} /> : <span class:list={['pill', `tone-${p.chip.tone}`]}>{p.chip.label}</span>}
+          <div class="main">{p.main}</div>
+          {p.small && <div class="small">{p.small}</div>}
+          {p.href && <a href={p.href}>{PAGE[p.side]}</a>}
+        </div>
+      ))}
+    </div>
+  )}
+  {slim && <div class="strip">{slim.strip}</div>}
+  <div class="definition">
+    <div class="where">{def.label}{def.where && ` · ${def.where}`}</div>
+    {def.lines && <pre><code>{def.lines.join('\n')}</code></pre>}
+  </div>
+</div>

@@ -19,10 +19,19 @@ describe('components', () => {
     expect(raw).toContain('href="/guides/"');
   });
 
-  test('the head has the pill and the provenance line (the page title is the name)', async () => {
+  test('the head is the breadcrumb only (the page title is the name, the card has the rest)', async () => {
     const p = await page('head');
-    expect(p.text('.head .pill')).toEqual(['Works with differences']);
-    expect(p.text('.provenance .muted')).toEqual(['Verified against WordPress 7.1.5 · Since 0.71']);
+    expect(p.text('.head .crumbs')).toEqual(['Hooks › Register']);
+    expect(p.count('.head .pill') + p.count('.head .provenance')).toBe(0);
+  });
+
+  test('the symbol card: two sides, then the definition; the slim card: a strip and the definition', async () => {
+    const p = await page('symbol-card');
+    expect(p.attr('.symbol-card.full .side', 'data-side')).toEqual(['wordpress', 'speedyspec']);
+    expect(p.text('.symbol-card.full .side .label')).toEqual(['WordPress', 'SpeedySpec']);
+    expect(p.text('.symbol-card.full .side[data-side=wordpress] .pill')).toEqual(['In WordPress']);
+    expect(p.count('.symbol-card.slim .side')).toBe(0);
+    expect(p.text('.symbol-card.slim .strip')).toEqual(['WordPress: Since 0.71 · SpeedySpec: Unreleased']);
   });
 
   test('a circular chip is red and says so', async () => {
@@ -49,9 +58,9 @@ describe('components', () => {
     expect(p.attr('picture img', 'src')[0]).toStartWith('data:image/svg+xml;base64,');
   });
 
-  test('On SpeedySpec lists the difference and links the SpeedySpec page', async () => {
-    const p = await page('on-speedyspec');
-    expect(p.text('.on-speedyspec li')).toEqual(['Replacing $wp_filter wholesale is not seen.']);
-    expect(p.attr('.on-speedyspec a', 'href')).toEqual(['/speedyspec/hooks/add_filter/']);
+  test('How SpeedySpec differs lists each difference with its break evidence', async () => {
+    const p = await page('differences');
+    expect(p.text('.differences h2')).toEqual(['How SpeedySpec differs']);
+    expect(p.text('.differences li')).toEqual(['Replacing $wp_filter wholesale is not seen. break hooks/wp_filter_replace_wholesale']);
   });
 });
