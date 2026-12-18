@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::remove_hooks"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. In Rust, `unregistration` returns its `remove_action()` call, `future_{$post_type}` at priority 5; phase 4's adapter makes it. <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L75-L88" hash="76164318ad249e3434ba2a67a80227ec12caffff758c5ccd831d200f7d5a77b4"/> The recorded `unregister` scenario's removed actions match WordPress 7.2-RC2's. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_remove_hooks`](/speedyspec/query/speedyspec.wpposts.native.post_type_remove_hooks/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L565-L567" hash="4d0db512f17752a8bb14911c3193ef3fa9a8dd082a4153298afb4ae812c9547b"/>
+
+It calls `remove_action( "future_{$name}", '_future_post_hook', 5 )`, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L519-L525" hash="d91faa6e2549e5ff560d09040087d1b35adf006b01e32cd27e309083ee9b922b"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-read` replay of `unregister_post_type()` and by WordPress's own `Tests_Post_Types`, which passes on a single site and on multisite. <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_post_custom_keys"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_post_custom_keys()](/speedyspec/query/get_post_custom_keys/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L50-L53" hash="7dd471b67f24d44524c97fb57cf42df1100d9a2b5f5a6be6123aa09143725cf6"/>
+
+It reads the post's custom fields as [`SpeedySpec\WpPosts\Native\get_post_custom`](/speedyspec/query/speedyspec.wpposts.native.get_post_custom/) does and answers their keys as a list, or `null` when the answer is no array or an empty one. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1227-L1247" hash="5e632f1a811a1c836ba9befeada81cefe8d53d5c66960fd304f46dbb0e828d9d"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>

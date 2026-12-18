@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\update_post_author_caches"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [update_post_author_caches()](/speedyspec/query/update_post_author_caches/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L221-L224" hash="e1736c5f472c918f9c8f9e75aa008421a631ef70f3a73b75a9c182b3a08473b1"/>
+
+It does nothing until `cache_users()` is declared. Then it plucks each `post_author` with `wp_list_pluck()`, runs each through `absint()`, drops zeros and repeats (keys kept), and warms the users in one call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1294-L1319" hash="b0d3e846e501f0c11da51068681ae1c5ac03ede25b82c6ea9b73673fcc2f7172"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>

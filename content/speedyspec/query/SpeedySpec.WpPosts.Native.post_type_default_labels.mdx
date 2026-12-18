@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_default_labels"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::get_default_labels()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `WP_Post_Type::get_default_labels()` instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L604-L606" hash="065d22b651955bcc51fb11f1730576e00dd44ffa0a9a7c1abe9aa0702e224ca0"/>
+
+It is given the class's static `$default_labels` and answers it when it is not empty; otherwise it builds the labels with the Rust rule `default_labels` through PHP's translation functions, as `[key => [non-hierarchical, hierarchical]]` with `null` where WordPress has none, and the method keeps the answer. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L620-L646" hash="e02e0d322da418e8498e35ec437b9f6b12194607e097f682ee63a34713385195"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

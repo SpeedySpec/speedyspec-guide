@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\new_post_type"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. It makes `new WP_Post_Type( $post_type, $args )` for [register_post_type()](/speedyspec/query/register_post_type/), so the declared class's constructor runs `set_props()`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L161-L167" hash="ac85e832633698ae44309c83b27b2b0724adcf8a361dc74821ac5a8397eef6a4"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L280" hash="4b7802e8a2e6214587502721f86051b89347a6a275dd57036a7ffb1604e43bde"/> <Ev scenario="types-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

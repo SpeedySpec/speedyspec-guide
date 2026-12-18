@@ -5173,6 +5173,7 @@ dependencies = [
  "hex",
  "indexmap",
  "md-5",
+ "pcre2",
  "serde_json",
  "speedyspec-container",
  "speedyspec-cqrs",
@@ -5242,6 +5243,7 @@ dependencies = [
  "speedyspec-wp-posts-contracts",
  "speedyspec-wp-posts-sql",
  "speedyspec-wp-query-php",
+ "speedyspec-wp-users-contracts",
  "tempfile",
  "ureq",
 ]

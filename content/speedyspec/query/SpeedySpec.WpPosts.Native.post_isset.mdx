@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_isset"
+verdict: new-in-speedyspec
+---
+
+`WP_Post::__isset()`'s body in Rust, called by the declared [`WP_Post`](/speedyspec/query/class/wp_post/)'s one-line method; not for plugins. Use `isset( $post->$key )` instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-class.php#L217-L219" hash="ad9457cfe78007b0278184c7b2a7975a8a35eba0c85de59033ce077f2fec61ae"/>
+
+It copies the object's properties and sends the `WpPostIsset` message through the handler bound under `SpeedySpec\WpPosts\WpPostIssetHandler`: the four magic keys are always set, another key when the post has meta of it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L423-L430" hash="28452dad56a9a076318c7d317ff50b3216885b8a9907663090a77d91c56a669d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/get.rs#L313-L332" hash="756867b1de86bcd2ca6e79c5938fb782aeaab2e1c2d3c37b4c244944daf04cd9"/> <Ev test="speedyspec-wp-posts-php::post_class::main"/>

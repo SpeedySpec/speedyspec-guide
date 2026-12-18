@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `post_type_exists()` is a line of PHP over `SpeedySpec\WpPosts\Native\post_type_exists`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L34-L37" hash="8e35c624f76b727dcec02dd551519716aeb4e6846e8a4f961ddaa040b0b0ad55"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L483-L485" hash="e02a8b45a2cc7880d1238d34b32cee2aac006331f5ad222bf2264132d1648587"/>
+Native: `post.php`'s `post_type_exists()` is a line of PHP over `SpeedySpec\WpPosts\Native\post_type_exists`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L34-L37" hash="8e35c624f76b727dcec02dd551519716aeb4e6846e8a4f961ddaa040b0b0ad55"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L784-L786" hash="e02a8b45a2cc7880d1238d34b32cee2aac006331f5ad222bf2264132d1648587"/>
 
 It reads the live `$wp_post_types`. <Ev scenario="types-exists" area="posts-read"/> <Ev scenario="types-register" area="posts-read"/> <Ev scenario="types-global-replaced" area="posts-read"/> <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

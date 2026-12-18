@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_unregister_meta_boxes"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::unregister_meta_boxes()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->unregister_meta_boxes()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L551-L553" hash="0b95b469ea9c339bbfab914eedcd073fa64f50c31487efc6455d5525decdc8ad"/>
+
+When `register_meta_box_cb` is truthy, it calls `remove_action( "add_meta_boxes_{$name}", $callback, 10 )` in PHP. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L492-L498" hash="115e7e6adb28414fdc3a0f4d44dd2321d8c5935d87980f7bfcf6452873471edc"/> <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

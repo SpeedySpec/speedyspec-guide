@@ -1,0 +1,14 @@
+---
+symbol: "function:is_post_embeddable"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. Every database worker declares `is_post_embeddable()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress's signature, one line over [`SpeedySpec\WpPosts\Native\is_post_embeddable`](/speedyspec/query/speedyspec.wpposts.native.is_post_embeddable/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L139-L142" hash="9fc1d1a448715e33b9c20a470597c10544b5e8a6db19ed6d5000e1cc9c782807"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L117" hash="17248d640eeff9a10f33357da33e6ba72f0a78d2800d2f3b05bd287366e6e662"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+Whether a post can be embedded: `false` without a post or without a registered type, else the `is_post_embeddable` filter over the type's `embeddable`, with the post. It makes WordPress's calls by name, `get_post()`, `get_post_type_object()` and `apply_filters()`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L46-L61" hash="b1f1a2a139a25d563b7544e2942abb4ef36c968068f2f0a7704f0ddaa2d8b488"/>
+
+## Limits
+
+- No recording or WordPress test calls it: the proof is that it makes WordPress's calls in WordPress's order, each of which is verified on its own page, and that the declared signature is WordPress's. <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>

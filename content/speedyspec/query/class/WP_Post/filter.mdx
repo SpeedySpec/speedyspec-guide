@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Post::filter"
+verdict: works-as-wordpress
+---
+
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post` from `post-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_filter`](/speedyspec/query/speedyspec.wpposts.native.post_filter/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-class.php#L237-L239" hash="d34609c47605734b4c2b4481f43e166be9cd32ac3a5d6d92c0e535cb17cf46cc"/>
+
+The object itself when its `filter` is already the one asked for; for `raw`, the post read again by id, as `WP_Post::get_instance()` reads it; otherwise `sanitize_post( $this, $filter )`, which sanitizes the object in place. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L441-L460" hash="5daf9adf83a990d6e256afe660770d968625486aa8f88d35ccbcea7b4c0d716f"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-read` replay of each filter, by the class's own tests, and by WordPress's own `Tests_Post_Objects`, which passes on a single site and on multisite. <Ev scenario="get-filter-display" area="posts-read"/> <Ev scenario="get-filter-back-to-raw" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::compat::main"/> <Ev test="speedyspec-wp-posts-php::post_class::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

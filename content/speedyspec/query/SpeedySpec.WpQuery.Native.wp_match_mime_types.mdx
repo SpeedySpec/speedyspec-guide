@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_match_mime_types"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_match_mime_types()](/speedyspec/query/wp_match_mime_types/), which the native query area declares; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-query-php/src/post-query-functions.php#L30-L32" hash="5bbdb5f5a952f524f5b621df1b1e6b69bc5ce59eb9efa3e801e3ce42f4b5f1d2"/>
+
+It reads both arguments as PHP values (null when one is missing) and answers the query rule's matches, wildcard type by wildcard type. A PHP type error in the rule is thrown as `TypeError`. <Ev source="ss:crates/speedyspec-wp-query-php/src/mime_native.rs#L19-L24" hash="8d19fbf37e2484f29b043071148e1edb1df61a278d442429d5bcea2d686daa1e"/> <Ev test="speedyspec-wp-query::mime::match_mime_types_matches_stock"/> <Ev test="speedyspec-wp-query-php::declared::main"/>

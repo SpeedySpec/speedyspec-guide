@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_filter"
+verdict: new-in-speedyspec
+---
+
+`WP_Post::filter()`'s body in Rust, called by the declared [`WP_Post`](/speedyspec/query/class/wp_post/)'s one-line method; not for plugins. Call `$post->filter()` instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-class.php#L237-L239" hash="d34609c47605734b4c2b4481f43e166be9cd32ac3a5d6d92c0e535cb17cf46cc"/>
+
+It answers `$this` when the object's `filter` equals the one asked for, the post read again through [`post_instance`](/speedyspec/query/speedyspec.wpposts.native.post_instance/) for `raw`, and otherwise calls `sanitize_post( $this, $filter )`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L441-L460" hash="5daf9adf83a990d6e256afe660770d968625486aa8f88d35ccbcea7b4c0d716f"/> <Ev scenario="get-filter-back-to-raw" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::post_class::main"/>

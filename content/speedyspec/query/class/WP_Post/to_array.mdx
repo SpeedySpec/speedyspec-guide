@@ -1,0 +1,14 @@
+---
+symbol: "method:WP_Post::to_array"
+verdict: works-as-wordpress
+---
+
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post` from `post-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_to_array`](/speedyspec/query/speedyspec.wpposts.native.post_to_array/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-class.php#L246-L248" hash="f7c17e0b7d3908aea8694c7d5645e0943c7ffdaece0d97caf41fa05b3782c72d"/>
+
+The object's properties, then `ancestors`, `page_template`, `post_category` and `tags_input` as `__get()` answers them, set in place where the object already holds the key. <Ev source="ss:crates/speedyspec-wp-posts/src/read/get.rs#L358-L380" hash="4181e5309a0613fe5a7247b53f1ec55f30ade1b54b34e28a14b8aa2b563f4d6e"/>
+
+**Verified against WordPress 7.2-RC2** by the class's own tests and by WordPress's own `Tests_Post_Objects` (`test_get_post_array`), which passes on a single site and on multisite. <Ev scenario="get-array-a" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::post_class::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Performance
+
+Each call copies the object's properties into Rust; the answer is WordPress's. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L462-L468" hash="d787d3ec34e16340105353012015ac552ddc65a24e3062e4fd9dffe1a86e9278"/>

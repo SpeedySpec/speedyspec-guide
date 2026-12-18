@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpQuery\\Native\\wp_post_mime_type_where"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_post_mime_type_where()](/speedyspec/query/wp_post_mime_type_where/), which the native query area declares; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-query-php/src/post-query-functions.php#L34-L36" hash="b9e38ac7a8cb44b173d432a69993be8eac83c455e09f408eac8868df543216e4"/>
+
+It reads the types as a PHP value and the table alias as a string (`''` when missing), and answers the query rule's `AND` clause as a string. <Ev source="ss:crates/speedyspec-wp-query-php/src/mime_native.rs#L26-L32" hash="a13cad71a66a70968934786efca03d9d2a3e42f476a44fd217f0bc764c2bb68a"/> <Ev test="speedyspec-wp-query::mime::post_mime_type_where_matches_stock"/> <Ev test="speedyspec-wp-query-php::declared::main"/>

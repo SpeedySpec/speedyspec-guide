@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_construct"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::__construct()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Use `new WP_Post_Type()` or `register_post_type()` instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L486-L488" hash="f52b58cec00012ad76ab41352e0d8c2913122d44a41eeeab882721c62a79f9bb"/>
+
+It sets `name` on `$this` through the [assign](/speedyspec/query/speedyspec.wpposts.php.assign/) helper, then calls `$this->set_props( $args )` as a method, `$args` defaulting to an empty array. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L307-L316" hash="23fcfd7c24e467044dac967a7088d3bdabe7d7ff27c935032cc39abb3f6d3b70"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

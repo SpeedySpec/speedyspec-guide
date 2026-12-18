@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_add_hooks"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::add_hooks()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->add_hooks()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L523-L525" hash="5a4590eb59a7c3b87d3beace59dcb6e6dca52e9ef19625fee2f3db3008cfa385"/>
+
+It calls `add_action( "future_{$name}", '_future_post_hook', 5, 2 )` in PHP. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L500-L517" hash="5f0443cd03392553e119fa1887b4f235e777781ee4ebde3283383da231a43f29"/> <Ev scenario="types-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

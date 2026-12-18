@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\unset_property"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. It runs `unset( $object->$name )`, for `WP_Post_Type::add_supports()`, which unsets `supports` when the features were added. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L177-L183" hash="d4fcd950715012d524d2323f55808f3158d92f5a011cdaa08401103ad4aac0b1"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L383-L385" hash="273dd92d07c2d1755ea19fa1fae32c5399cf48c6d9538b896e45dcf7a99ac421"/> <Ev scenario="types-supports" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

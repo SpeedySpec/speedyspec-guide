@@ -1,6 +1,6 @@
 {
   "bench": "date_query",
-  "server": "43998b775e8756b42d909ad1fa9a50faabfca035",
+  "server": "e0a003f0ed63e1a8efa7046f690e7b744e55d091",
   "wordpress": "1ccce2133e92fad7cea0837fb5da432ea6ba980f",
   "machine": "Darwin arm64, Apple M4 Max",
   "unit": "ns",
@@ -8,66 +8,66 @@
     {
       "id": "method:WP_Date_Query::build_time_query",
       "native": {
-        "median": 11996.485,
-        "low": 11957.392,
-        "high": 12039.244
+        "median": 11840.031,
+        "low": 11736.071,
+        "high": 11961.493
       },
       "wordpress": {
-        "median": 2161.029,
-        "low": 2103.591,
-        "high": 2184.805
+        "median": 1936.236,
+        "low": 1904.479,
+        "high": 1945.984
       }
     },
     {
       "id": "method:WP_Date_Query::build_value",
       "native": {
-        "median": 562.576,
-        "low": 560.861,
-        "high": 565.066
+        "median": 543.047,
+        "low": 537.496,
+        "high": 549.061
       },
       "wordpress": {
-        "median": 355.32,
-        "low": 343.631,
-        "high": 356.253
+        "median": 204.175,
+        "low": 203.021,
+        "high": 206.666
       }
     },
     {
       "id": "method:WP_Date_Query::get_compare",
       "native": {
-        "median": 9897.661,
-        "low": 9878.048,
-        "high": 9939.869
+        "median": 9900.189,
+        "low": 9838.677,
+        "high": 9939.192
       },
       "wordpress": {
-        "median": 122.511,
-        "low": 119.058,
-        "high": 165.995
+        "median": 107.207,
+        "low": 106.687,
+        "high": 108.127
       }
     },
     {
       "id": "method:WP_Date_Query::is_first_order_clause",
       "native": {
-        "median": 9817.754,
-        "low": 9759.92,
-        "high": 9862.13
+        "median": 9950.701,
+        "low": 9847.897,
+        "high": 9990.407
       },
       "wordpress": {
-        "median": 683.489,
-        "low": 674.632,
-        "high": 733.095
+        "median": 487.672,
+        "low": 482.228,
+        "high": 497.127
       }
     },
     {
       "id": "method:WP_Date_Query::sanitize_relation",
       "native": {
-        "median": 328.961,
-        "low": 328.035,
-        "high": 329.827
+        "median": 320.527,
+        "low": 318.562,
+        "high": 323.824
       },
       "wordpress": {
-        "median": 74.237,
-        "low": 70.824,
-        "high": 77.518
+        "median": 67.708,
+        "low": 66.908,
+        "high": 68.22
       }
     }
   ]

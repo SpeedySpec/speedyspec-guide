@@ -1,0 +1,8 @@
+---
+symbol: "filter:register_post_type_args"
+verdict: works-as-wordpress
+---
+
+Filters a post type's arguments as it is registered, with its name. Fired by the native `WP_Post_Type::set_props()` ([`SpeedySpec\WpPosts\Native\post_type_set_props`](/speedyspec/query/speedyspec.wpposts.native.post_type_set_props/)) through the platform Hook API, after `wp_parse_args()` and before `register_{$post_type}_post_type_args`, as WordPress 7.2-RC2 fires it; what a callback answers is the arguments the Rust rules resolve. It fires for `register_post_type()` and for a direct `new WP_Post_Type()` alike. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L326-L332" hash="c58d7ab20996e5e14e26c19ec1f5879748a02341439ca04352a7e4e49455e5cd"/> <Ev scenario="types-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+A `stdClass` a callback puts inside the arguments crosses into Rust as a copy, so the post type gets an equal object, not the same one; any other object stays itself. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L24-L26" hash="9a00d1d75bb22e66f7375d3752de1f83a4201cdf8c4545760a8e46f9dea90c72"/>

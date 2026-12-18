@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_add_trashed_suffix_to_post_name_for_trashed_posts"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$post_id` is read as 0, so no post is left out of the search; WordPress's query reads it through `absint()` and leaves out the post with that id's absolute value."
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. Every database worker declares `wp_add_trashed_suffix_to_post_name_for_trashed_posts()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress's signature, one line over [`SpeedySpec\WpPosts\Native\wp_add_trashed_suffix_to_post_name_for_trashed_posts`](/speedyspec/query/speedyspec.wpposts.native.wp_add_trashed_suffix_to_post_name_for_trashed_posts/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L124-L127" hash="25005bdc569d0a5f628cdb647c3ca0f730b98e1c07112a5522dbec6f070de863"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L127" hash="e4711d228247552541ddc8b0066e727964388b84b8149b72c9d8235b26ff6f16"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+Frees a slug for a post: every trashed post that holds `$post_name`, other than `$post_id`, takes the `__trashed` suffix through [wp_add_trashed_suffix_to_post_name_for_post()](/speedyspec/query/wp_add_trashed_suffix_to_post_name_for_post/)'s use case. It runs WordPress's own `get_posts()` arguments (`name`, `post_status` `trash`, `post_type` `any`, `nopaging`, `post__not_in`) through the `PostQuery` port, which the worker binds to the native `WP_Query`. The native [wp_insert_post()](/speedyspec/query/wp_insert_post/) runs the same use case. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L1166-L1190" hash="57f39b595b3ae45fd78b3c05333f6936189b2f745daa32e3af6c153dfde6437f"/>
+
+**Verified against WordPress** by the `compat/posts-write` replay, where a new post takes a slug a trashed post holds, by WordPress's own `wp_insert_post()` tests of the `__trashed` suffix, which pass on a single site and on multisite, and by the use case's round trip. <Ev scenario="insert-slug-trashed-suffix" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/> <Ev test="speedyspec-wp-posts-tests::write::trashed_suffix_round_trips"/>
+
+## Differences
+
+- **Negative ids.** The native reads `$post_id` through `(int)` and a negative id as 0, so `post__not_in` leaves no post out. WordPress hands the id to `get_posts()` as given, and `WP_Query` reads it through `absint()`, so `-5` leaves out post 5. An id of 0 or more is the same. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L334-L337" hash="d4e276ca6a2230bc57f828650774c652e7514ca9c27ac3a0bb6a8963a81b5f8a"/>

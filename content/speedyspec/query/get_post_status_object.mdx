@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `get_post_status_object()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_status_object`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L19-L22" hash="eb80e3a29e5975f9fa40c20d749d5fce49cfe6d81811a4a0749595856a32156d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L479-L481" hash="2f0ba4cb6f26efbe7f48ed1221c739c755dec576105236b65975fd15783c41aa"/>
+Native: `post.php`'s `get_post_status_object()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_status_object`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L19-L22" hash="eb80e3a29e5975f9fa40c20d749d5fce49cfe6d81811a4a0749595856a32156d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L780-L782" hash="2f0ba4cb6f26efbe7f48ed1221c739c755dec576105236b65975fd15783c41aa"/>
 
 It reads `$wp_post_statuses` live, so a plugin's change to the global is seen. <Ev scenario="statuses-object" area="posts-read"/> <Ev scenario="statuses-register" area="posts-read"/> <Ev scenario="statuses-mutated-after-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

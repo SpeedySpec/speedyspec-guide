@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_unregister_taxonomies"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::unregister_taxonomies()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->unregister_taxonomies()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L558-L560" hash="bdaea3939ccff3303cd655ff9f69840914436fa6079274ac508f3b54235a347e"/>
+
+For each taxonomy `get_object_taxonomies( $name )` answers, it calls `unregister_taxonomy_for_object_type( $taxonomy, $name )` in PHP. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L543-L558" hash="82d6feb611c1b10ea4482a092839741bafbbc8b363b7832b1a7912402c15d2e8"/> <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

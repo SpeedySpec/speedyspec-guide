@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\unregister_post_meta"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [unregister_post_meta()](/speedyspec/query/unregister_post_meta/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L40-L43" hash="f2ea9872ea17eaf8bf86ab1eb15c581dad02864d2f3237c91848ebd92a39a12b"/>
+
+It calls the meta area's `unregister_meta_key( 'post', $meta_key, $post_type )`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1203-L1205" hash="58d453d46f002ee250a698b5320f715e1f8fb2ccea61d89fee8603cb0bda87db"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

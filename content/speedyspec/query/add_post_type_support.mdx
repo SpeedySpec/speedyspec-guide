@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `add_post_type_support()` is a line of PHP over `SpeedySpec\WpPosts\Native\add_post_type_support`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L74-L77" hash="9a0d8f9acd1c8f3b9f7fb9854cc46c2725c6f7d2a2bb7361fdc9e9cf93f86232"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L724-L730" hash="466367eb0cf69a34671cbf761cb4a600667d6487aad1fb404883e1abcfcd7fe4"/>
+Native: `post.php`'s `add_post_type_support()` is a line of PHP over `SpeedySpec\WpPosts\Native\add_post_type_support`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L79-L82" hash="9a0d8f9acd1c8f3b9f7fb9854cc46c2725c6f7d2a2bb7361fdc9e9cf93f86232"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L1025-L1031" hash="466367eb0cf69a34671cbf761cb4a600667d6487aad1fb404883e1abcfcd7fe4"/>
 
 It writes `$_wp_post_type_features` through a PHP helper that does `(array) $feature` itself, so an object argument keeps its identity and an array feature throws `TypeError` as in WordPress. <Ev scenario="types-supports" area="posts-read"/> <Ev source="ss:crates/speedyspec-wp-posts-php/tests/registry.rs#L481-L493" hash="1212960eda97f8d2ce9c1fc46953c4e45a369ad9fece54c5f1463f68375d7bb0"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

@@ -7,7 +7,7 @@ differences:
 
 ## Behaviour
 
-Native: `post.php`'s `get_post_ancestors()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_ancestors`, which dispatches the `GetPostAncestors` message to the handler bound at `SpeedySpec\WpPosts\GetPostAncestorsHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L30-L33" hash="a68b308571a94933c5cdda5845cd55c656c633e67e36ccd18227276c28ef57d9"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/get.rs#L278-L279" hash="82085ba01b0467001ea2ca05f21a7bb8d672d47f384b1178df3a4b5e443d224e"/>
+Native: `post.php`'s `get_post_ancestors()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_post_ancestors`, which dispatches the `GetPostAncestors` message to the handler bound at `SpeedySpec\WpPosts\GetPostAncestorsHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L31-L34" hash="a68b308571a94933c5cdda5845cd55c656c633e67e36ccd18227276c28ef57d9"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/get.rs#L278-L279" hash="82085ba01b0467001ea2ca05f21a7bb8d672d47f384b1178df3a4b5e443d224e"/>
 
 It reads the post with `get_post()`, then each ancestor through the same cached read, and stops at a post with no parent, a missing post, the post itself, or an ancestor already listed. With no post it answers `array()`. The walk is phase 2's `post_ancestors` rule below, now over the `posts` cache. <Ev scenario="ancestors-nested" area="posts-read"/> <Ev scenario="ancestors-loop" area="posts-read"/> <Ev scenario="ancestors-missing-parent" area="posts-read"/> <Ev scenario="ancestors-self-parent" area="posts-read"/> <Ev scenario="ancestors-missing-post" area="posts-read"/> <Ev scenario="ancestors-object" area="posts-read"/> <Ev scenario="ancestors-cached" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::compat::main"/>
 
@@ -15,7 +15,7 @@ WordPress's own `Tests_Post_Objects` tests, copied from 7.2-RC2, call it and pas
 
 ## Differences
 
-- **An object argument is read as a copy.** The readers beside `get_post()` hand an object argument to the use case as a copy, for one dispatch. WordPress's `get_post()` inside them sanitizes a `stdClass` with no `filter` in place, setting `filter` to `raw` and casting its ids to int; on SpeedySpec the caller's object is left as it was. The answer is the same. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L30-L34" hash="2bc082f37a3aa63398531ebb37534e185fe71501b2fbacd16834877684966948"/>
+- **An object argument is read as a copy.** The readers beside `get_post()` hand an object argument to the use case as a copy, for one dispatch. WordPress's `get_post()` inside them sanitizes a `stdClass` with no `filter` in place, setting `filter` to `raw` and casting its ids to int; on SpeedySpec the caller's object is left as it was. The answer is the same. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L31-L35" hash="2bc082f37a3aa63398531ebb37534e185fe71501b2fbacd16834877684966948"/>
 
 ## The Rust rule
 

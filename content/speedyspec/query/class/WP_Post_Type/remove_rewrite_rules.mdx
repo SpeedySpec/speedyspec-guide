@@ -1,6 +1,16 @@
 ---
 symbol: "method:WP_Post_Type::remove_rewrite_rules"
-verdict: works-as-wordpress
+verdict: works-with-differences
+differences:
+  - summary: "Each `$wp_rewrite->extra_rules_top` query is checked under strict types, so a non-string entry (an int, or null) throws `TypeError` where WordPress coerces it."
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. In WordPress 7.2 it removes only the query var, the rewrite tag, the permastruct and the type's top rules, which belong to the rewrite seam; none of it is in Rust. It no longer touches `$post_type_meta_caps`: `unregister_post_type()` rebuilds that map afterwards, and its page says how the Rust rule does the same. <Ev source="wp:wp-includes/class-wp-post-type.php#L822-L840" hash="018db407e8e6847d9339f061b62982303aa9eb3373948ce92b5ef907bd027c73"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_remove_rewrite_rules`](/speedyspec/query/speedyspec.wpposts.native.post_type_remove_rewrite_rules/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L544-L546" hash="eded5d5722c20c06a39140b67d26e659a272db486b9a96fcaf0eeb2c4b4ded5d"/>
+
+The Rust rule `rewrite_removals` says what to take away: when `query_var !== false`, `$wp->remove_query_var()` gets it; when `rewrite !== false`, `remove_rewrite_tag( "%{$name}%" )`, `remove_permastruct( $name )`, and every `$wp_rewrite->extra_rules_top` rule whose query contains `index.php?post_type={$name}` is unset by the [remove_top_rules](/speedyspec/query/speedyspec.wpposts.php.remove_top_rules/) helper. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L453-L467" hash="a0a29ca794af41eebfcae2f6003b704c54c571cd3c369c87d77a2bc34dbf4e37"/> <Ev source="ss:crates/speedyspec-wp-posts/src/post_type_object.rs#L200-L214" hash="8c8662b4b474918cb2b7d160b466039d2c25aa1dacfac1e4884aad8d60dc9c42"/>
+
+**Verified against WordPress 7.2-RC2** by the class's own tests (`add_rewrite_rules()` then this on a directly built type leave the tags, permastructs and top rules as they were), by the `compat/posts-read` replay of `unregister_post_type()`, and by WordPress's own `Tests_Post_Types`, which passes on a single site and on multisite. <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Differences
+
+- **Strict `str_contains()`.** The helper's file declares `strict_types`, so a non-string query in `$wp_rewrite->extra_rules_top` (an int, or null) throws `TypeError`; WordPress coerces it and goes on. WordPress itself only stores strings there. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L1" hash="20c05dc741ebbcaac4a7b5497452910ac887c5822c692a4922556449c6921156"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L229-L242" hash="f7644fa7bc27cabf4c1e7bd8dabb22a23d08aa8adaf527a1e47bc78264c70c82"/>

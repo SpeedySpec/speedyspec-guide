@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_register_meta_boxes"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::register_meta_boxes()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->register_meta_boxes()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L516-L518" hash="289f9fd9a9e7a17d05344baba07509be1051886e978d9525fcb6a62eaf3938fc"/>
+
+When `register_meta_box_cb` is truthy, it calls `add_action( "add_meta_boxes_{$name}", $callback, 10, 1 )` in PHP. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L469-L490" hash="2c81ca4290a192ace5908c0395c14b4fe2c9dc1ab56625d5a4db314632e3c847"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

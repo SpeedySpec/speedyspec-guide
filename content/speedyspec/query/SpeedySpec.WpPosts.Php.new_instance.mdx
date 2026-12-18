@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\new_instance"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. It makes `new $class( $argument )`, for the REST controller a [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/) getter builds with the type's name. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L169-L175" hash="d06dc18404c59d69e60ec2e582526704d7738c83b1b418bff272c6b7b9631c39"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L595-L601" hash="661c9531496e1f3d1a732cb8aebc057be0eee73b533114821aeb1b4613d5016d"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::add_hooks"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. In Rust, registering returns its `add_action()` call instead of making it: `future_{$post_type}` with `_future_post_hook`, priority 5, two arguments. Phase 4's adapter adds it. <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L62-L69" hash="3575ca0ac3ef1655f55ca6e961acd876ac6b51da878a3c5357086fcdacacafa2"/> Every recorded registration's actions match WordPress 7.2-RC2's. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_add_hooks`](/speedyspec/query/speedyspec.wpposts.native.post_type_add_hooks/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L523-L525" hash="5a4590eb59a7c3b87d3beace59dcb6e6dca52e9ef19625fee2f3db3008cfa385"/>
+
+It calls `add_action( "future_{$name}", '_future_post_hook', 5, 2 )`, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L500-L517" hash="5f0443cd03392553e119fa1887b4f235e777781ee4ebde3283383da231a43f29"/>
+
+**Verified against WordPress 7.2-RC2** by the Rust rules' replay of every recorded registration's actions and by WordPress's own `Tests_Post_WP_Post_Type` (`test_adds_future_post_hook`), which passes on a single site and on multisite. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

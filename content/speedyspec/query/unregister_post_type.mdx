@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `unregister_post_type()` is a line of PHP over `SpeedySpec\WpPosts\Native\unregister_post_type`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L54-L57" hash="d135826de1f4001fb69e01581ead4de2474c64b2d52c4079caffd620c0eba485"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L416-L463" hash="340ebc1ed971a244591a9ee134d68a5dfd20330cd088719f4b4b680578910239"/>
+Native: `post.php`'s `unregister_post_type()` is a line of PHP over `SpeedySpec\WpPosts\Native\unregister_post_type`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L54-L57" hash="d135826de1f4001fb69e01581ead4de2474c64b2d52c4079caffd620c0eba485"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L717-L764" hash="340ebc1ed971a244591a9ee134d68a5dfd20330cd088719f4b4b680578910239"/>
 
 It refuses a built-in or missing type, calls the class's own removal methods, unsets the type with the caller's key, rebuilds `$post_type_meta_caps` from the live types left, and fires `unregistered_post_type`. <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 
