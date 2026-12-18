@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 316" width="960" height="316" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+<title id="t">formatting_whole_posts: native against WordPress</title>
+<desc id="d">Median time per call, native and stock WordPress, for each of 5 symbols. The raw numbers are in formatting_whole_posts.json beside this file.</desc>
+<style>
+svg{--surface:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6e6e6;--native:#257de0;--wordpress:#f47230}
+@media (prefers-color-scheme: dark){svg{--surface:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333333;--native:#338ced;--wordpress:#e76624}}
+.surface{fill:var(--surface)}.t1{fill:var(--text-primary)}.t2{fill:var(--text-secondary)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--text-secondary);stroke-width:1}
+.bar.native,.key.native{fill:var(--native)}.bar.wordpress,.key.wordpress{fill:var(--wordpress)}
+</style>
+<rect class="surface" width="960" height="316"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">formatting_whole_posts: native against WordPress</text>
+<text class="t2" x="16" y="46">Median time per call, log scale. server 796fa2f, WordPress 1ccce21, macos aarch64 Apple M4 Max</text>
+<rect class="key native" x="16" y="62" width="12" height="12" rx="2"/><text class="t1" x="34" y="72">native</text>
+<rect class="key wordpress" x="96" y="62" width="12" height="12" rx="2"/><text class="t1" x="114" y="72">WordPress</text>
+<line class="grid" x1="312" y1="90" x2="312" y2="276"/>
+<text class="t2" x="312" y="294" text-anchor="middle">100 ns</text>
+<line class="grid" x1="449" y1="90" x2="449" y2="276"/>
+<text class="t2" x="449" y="294" text-anchor="middle">1 µs</text>
+<line class="grid" x1="586" y1="90" x2="586" y2="276"/>
+<text class="t2" x="586" y="294" text-anchor="middle">10 µs</text>
+<line class="grid" x1="723" y1="90" x2="723" y2="276"/>
+<text class="t2" x="723" y="294" text-anchor="middle">100 µs</text>
+<line class="grid" x1="860" y1="90" x2="860" y2="276"/>
+<text class="t2" x="860" y="294" text-anchor="middle">1 ms</text>
+<line class="axis" x1="312" y1="90" x2="312" y2="276"/>
+<text class="t1" x="300" y="112" text-anchor="end">_split_str_by_whitespace</text>
+<path class="bar native" d="M312,96H624.96A4,4 0 0 1 628.96,100V102A4,4 0 0 1 624.96,106H312Z"><title>_split_str_by_whitespace, native: median 20.6 µs (20 µs – 21.5 µs)</title></path>
+<text class="t2" x="634.96" y="105" font-size="11">20.6 µs</text>
+<path class="bar wordpress" d="M312,110H833.76A4,4 0 0 1 837.76,114V116A4,4 0 0 1 833.76,120H312Z"><title>_split_str_by_whitespace, WordPress: median 688 µs (672 µs – 707 µs)</title></path>
+<text class="t2" x="843.76" y="119" font-size="11">688 µs</text>
+<text class="t1" x="300" y="148" text-anchor="end">force_balance_tags</text>
+<path class="bar native" d="M312,132H778.61A4,4 0 0 1 782.61,136V138A4,4 0 0 1 778.61,142H312Z"><title>force_balance_tags, native: median 272 µs (269 µs – 277 µs)</title></path>
+<text class="t2" x="788.61" y="141" font-size="11">272 µs</text>
+<path class="bar wordpress" d="M312,146H822.41A4,4 0 0 1 826.41,150V152A4,4 0 0 1 822.41,156H312Z"><title>force_balance_tags, WordPress: median 569 µs (562 µs – 585 µs)</title></path>
+<text class="t2" x="832.41" y="155" font-size="11">569 µs</text>
+<text class="t1" x="300" y="184" text-anchor="end">shortcode_unautop</text>
+<path class="bar native" d="M312,168H414.16A4,4 0 0 1 418.16,172V174A4,4 0 0 1 414.16,178H312Z"><title>shortcode_unautop, native: median 596 ns (587 ns – 663 ns)</title></path>
+<text class="t2" x="424.16" y="177" font-size="11">596 ns</text>
+<path class="bar wordpress" d="M312,182H518.53A4,4 0 0 1 522.53,186V188A4,4 0 0 1 518.53,192H312Z"><title>shortcode_unautop, WordPress: median 3.44 µs (3.41 µs – 3.69 µs)</title></path>
+<text class="t2" x="528.53" y="191" font-size="11">3.44 µs</text>
+<text class="t1" x="300" y="220" text-anchor="end">wp_html_split</text>
+<path class="bar native" d="M312,204H678.89A4,4 0 0 1 682.89,208V210A4,4 0 0 1 678.89,214H312Z"><title>wp_html_split, native: median 51 µs (50.5 µs – 55.6 µs)</title></path>
+<text class="t2" x="688.89" y="213" font-size="11">51 µs</text>
+<path class="bar wordpress" d="M312,218H638.95A4,4 0 0 1 642.95,222V224A4,4 0 0 1 638.95,228H312Z"><title>wp_html_split, WordPress: median 26 µs (25.8 µs – 26.3 µs)</title></path>
+<text class="t2" x="648.95" y="227" font-size="11">26 µs</text>
+<text class="t1" x="300" y="256" text-anchor="end">wp_specialchars_decode</text>
+<path class="bar native" d="M312,240H540.57A4,4 0 0 1 544.57,244V246A4,4 0 0 1 540.57,250H312Z"><title>wp_specialchars_decode, native: median 4.98 µs (4.89 µs – 5.45 µs)</title></path>
+<text class="t2" x="550.57" y="249" font-size="11">4.98 µs</text>
+<path class="bar wordpress" d="M312,254H620.3A4,4 0 0 1 624.3,258V260A4,4 0 0 1 620.3,264H312Z"><title>wp_specialchars_decode, WordPress: median 19 µs (18.6 µs – 20 µs)</title></path>
+<text class="t2" x="630.3" y="263" font-size="11">19 µs</text>
+</svg>
