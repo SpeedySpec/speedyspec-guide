@@ -17,7 +17,7 @@ The native keeps the PHP array a filter returned, with its value callbacks, rath
 
 - **Recorded scenarios** from WordPress 7.2-RC2 replay through the native function: every context, the returned values, and the filter changing the allowlist or adding `input`. <Ev area="kses" scenario="kses_every_context"/> <Ev area="kses" scenario="allowed_html_values"/> <Ev area="kses" scenario="allowed_html_filter_changes_the_allowlist"/> <Ev area="kses" scenario="allowed_html_filter_adds_input_so_post_adds_form"/>
 - **Tests:** the value is the filtered array, an explicit allowlist runs the explicit filter, and a named context falls to `data`. <Ev test="speedyspec-wp-kses::context::allowed_html_value_is_the_filtered_array"/> <Ev test="speedyspec-wp-kses::context::allowed_html_explicit_value_runs_the_explicit_filter"/> <Ev test="speedyspec-wp-kses::context::named_context_falls_to_data"/>
-- **PHP check:** a filter's array comes back with its `value_callback`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L151-L159" hash="066379b17a85c9413860504d1f3121cd185bfbafb5ddaa485b1103ae4bf113b0"/>
+- **PHP check:** a filter's array comes back with its `value_callback`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L152-L160" hash="066379b17a85c9413860504d1f3121cd185bfbafb5ddaa485b1103ae4bf113b0"/>
 
 ## Limits
 

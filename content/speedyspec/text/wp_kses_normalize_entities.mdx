@@ -16,7 +16,7 @@ The native picks the HTML or XML context and calls the lexical rule with the all
 ## Evidence
 
 - **Recorded scenarios** replay it, and plugins writing the entity-name globals. <Ev area="kses" scenario="entities"/> <Ev area="kses" scenario="globals_written_by_plugins"/>
-- **PHP check:** `&amp; &bogus; &#65;` gives `&amp; &amp;bogus; &#065;`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L181" hash="c1adb81c7398be1db56cd04848e397669d17376b79ab2ce1bd4c4c02864a549b"/>
+- **PHP check:** `&amp; &bogus; &#65;` gives `&amp; &amp;bogus; &#065;`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L182" hash="c1adb81c7398be1db56cd04848e397669d17376b79ab2ce1bd4c4c02864a549b"/>
 - **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
 
 ## Limits

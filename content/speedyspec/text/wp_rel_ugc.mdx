@@ -1,6 +1,6 @@
 ---
 symbol: "function:wp_rel_ugc"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -17,7 +17,3 @@ The text PHP area declares it natively under WordPress's name, leaves it out of 
 
 - **12 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: WordPress's `wp_rel_ugc` tests. <Ev area="formatting" scenario="wp_rel_ugc/capture/test_add_ugc/0"/> <Ev area="formatting" scenario="wp_rel_ugc/capture/test_convert_ugc/0"/> <Ev area="formatting" scenario="wp_rel_ugc/capture/test_append_ugc_with_valueless_attribute/0"/>
 - **Checked against WordPress** through the text API. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/>
-
-## Limits
-
-- The rebuilt attribute values and `rel` runs through `esc_attr()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

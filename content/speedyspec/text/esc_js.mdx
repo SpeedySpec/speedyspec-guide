@@ -1,6 +1,6 @@
 ---
 symbol: "function:esc_js"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -15,7 +15,3 @@ The escape API checks for invalid UTF-8, escapes with `_wp_specialchars( ..., EN
 
 - **15 recorded scenarios** replay through the native function: whole posts, WordPress's test strings, slashes, quote entities and CRLF. <Ev area="formatting" scenario="esc_js/whole_posts/0"/> <Ev area="formatting" scenario="esc_js/literal/wp_test_0"/> <Ev area="formatting" scenario="esc_js/literal/js_slashes"/> <Ev area="formatting" scenario="esc_js/literal/js_entity_quotes"/> <Ev area="formatting" scenario="esc_js/literal/js_crlf"/>
 - **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::esc_js"/> <Ev test="speedyspec-wp-text-escape::js::js_steps"/>
-
-## Limits
-
-- On a site whose `blog_charset` is Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP, the port treats the charset as single-byte. PHP's `htmlspecialchars()` returns `''` for an invalid sequence in those sets; the port escapes the bytes it is given. The output stays safe, because none of `< > & " '` can be a trail byte there. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

@@ -1,6 +1,6 @@
 ---
 symbol: "function:wp_rel_nofollow_callback"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -17,7 +17,3 @@ The text PHP area declares it natively under WordPress's name; it reads the firs
 
 - **No recorded scenario of its own.** The `wp_rel_nofollow()` scenarios run it for every link. <Ev area="formatting" scenario="wp_rel_nofollow/capture/test_wp_rel_nofollow/0"/> <Ev area="formatting" scenario="wp_rel_nofollow/whole_posts/0"/>
 - **Checked against WordPress** through `wp_rel_nofollow()`'s corpus. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/>
-
-## Limits
-
-- The attribute values it writes back runs through `esc_attr()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

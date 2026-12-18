@@ -1,6 +1,6 @@
 ---
 symbol: "function:esc_attr"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -15,7 +15,3 @@ It shares the escape API's `wp_check_invalid_utf8()` and `_wp_specialchars( ...,
 
 - **12 recorded scenarios** replay through the native function: whole posts, WordPress's test strings, invalid UTF-8 and empty input. <Ev area="formatting" scenario="esc_attr/whole_posts/0"/> <Ev area="formatting" scenario="esc_attr/literal/wp_test_0"/> <Ev area="formatting" scenario="esc_attr/literal/invalid_utf8"/> <Ev area="formatting" scenario="esc_attr/literal/empty"/>
 - **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::esc_attr"/>
-
-## Limits
-
-- On a site whose `blog_charset` is Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP, the port treats the charset as single-byte. PHP's `htmlspecialchars()` returns `''` for an invalid sequence in those sets; the port escapes the bytes it is given. The output stays safe, because none of `< > & " '` can be a trail byte there. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

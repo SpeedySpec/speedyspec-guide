@@ -1,6 +1,6 @@
 ---
 symbol: "function:format_for_editor"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -20,5 +20,4 @@ The text PHP area declares it natively under WordPress's name and leaves it out 
 
 ## Limits
 
-- On a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records a non-UTF-8 charset; this case is the recorded `htmlspecialchars` break, applied directly. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>
 - The `format_for_editor` filter's arguments are checked in a test; a filter returning a non-string is not proven to match. <Ev test="speedyspec-wp-text::api::format_for_editor_filter_args"/>

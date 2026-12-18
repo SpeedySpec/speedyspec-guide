@@ -17,7 +17,7 @@ The Rust function runs the whole filter and counts the hook runs as WordPress do
 
 - **Recorded scenarios** from WordPress 7.2-RC2: plain declarations, a `safe_style_css` filter, and the `safecss_filter_attr_allow_css` filter allowing and refusing. <Ev area="kses" scenario="safecss"/> <Ev area="kses" scenario="safe_style_css_filter"/> <Ev area="kses" scenario="allow_css_filter_allows"/> <Ev area="kses" scenario="allow_css_filter_refuses"/>
 - **Tests:** the output and hook counts match WordPress over its CSS cases, and the URL test string matches `str_replace()`. <Ev test="speedyspec-wp-kses::safecss::matches_php_with_hook_counts"/> <Ev test="speedyspec-wp-kses::safecss::keeps_allowed_properties"/> <Ev test="speedyspec-wp-kses::safecss::url_test_string_matches_php_str_replace"/>
-- **PHP check:** `color: red; behavior: x` gives `color: red`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L200" hash="8ede9152296cca56029b1dfde72705fe848f51eee60d9781b209dd043901d504"/>
+- **PHP check:** `color: red; behavior: x` gives `color: red`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L201" hash="8ede9152296cca56029b1dfde72705fe848f51eee60d9781b209dd043901d504"/>
 
 ## Limits
 

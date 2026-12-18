@@ -1,6 +1,6 @@
 ---
 symbol: "function:wp_pre_kses_less_than"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -9,15 +9,14 @@ Native: every runtime worker declares the text port. <Ev source="ss:crates/speed
 
 ## The port
 
-The text API matches each such run and escapes it through the escape API's `esc_html()`, so the `esc_html` filter fires for each. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L400-L432" hash="a18ce560fe28c4ba4b94894ab36e878934c200d8411a7183c79c457e5970db8b"/> The native checks the operating mode and returns the argument untouched when it isn't legacy; otherwise it asks the text API. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L581-L598" hash="6479aa40bf22540a3176e9cb14f18e80e2c9ddbea4d950586da4ef0671961921"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L884" hash="225a1489d2d23d740616643887574fd0260046623c445151a7490cabe1bf90e2"/> Because the escaping is `esc_html()`'s, it takes the same path through `htmlspecialchars()`, and inherits its difference (see Limits). See [esc_html](/speedyspec/text/esc_html/).
+The text API matches each such run and escapes it through the escape API's `esc_html()`, so the `esc_html` filter fires for each. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L406-L438" hash="a18ce560fe28c4ba4b94894ab36e878934c200d8411a7183c79c457e5970db8b"/> The native checks the operating mode and returns the argument untouched when it isn't legacy; otherwise it asks the text API. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L581-L598" hash="6479aa40bf22540a3176e9cb14f18e80e2c9ddbea4d950586da4ef0671961921"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L884" hash="225a1489d2d23d740616643887574fd0260046623c445151a7490cabe1bf90e2"/> Because the escaping is `esc_html()`'s, it takes the same path through `htmlspecialchars()`, and inherits its difference (see Limits). See [esc_html](/speedyspec/text/esc_html/).
 
 ## Evidence
 
 - **5 recorded scenarios** replay through the native function: a lone `<`, a real tag, nested `<`, and an entity before a `<`. <Ev area="formatting" scenario="wp_pre_kses_less_than/literal/pre_kses_less_than_0"/> <Ev area="formatting" scenario="wp_pre_kses_less_than/literal/pre_kses_less_than_3"/> <Ev area="formatting" scenario="wp_pre_kses_less_than/literal/pre_kses_less_than_4"/>
 - **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/>
-- **The operating mode:** `legacy`, `html-api` and null are each tried in PHP. <Ev source="ss:crates/speedyspec-wp-text-php/tests/php.rs#L304-L313" hash="ec8bfd8ddd60dfc67b69efa81ed0594d4d988ed354f004d742976fed80acbdef"/>
+- **The operating mode:** `legacy`, `html-api` and null are each tried in PHP. <Ev source="ss:crates/speedyspec-wp-text-php/tests/php.rs#L305-L314" hash="ec8bfd8ddd60dfc67b69efa81ed0594d4d988ed354f004d742976fed80acbdef"/>
 
 ## Limits
 
-- On a site whose `blog_charset` is Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP, the `esc_html()` call treats the charset as single-byte, where PHP's `htmlspecialchars()` returns `''` for an invalid sequence. The escaped `<` stays safe. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>
 - No recorded scenario sets `$wp_kses_operating_mode`; the mode check is shown by the PHP test above, not by the recorded corpus.

@@ -16,7 +16,7 @@ The body is WordPress's own and stays PHP: it maps through WordPress's PHP `map_
 ## Evidence
 
 - **A recorded scenario** replays it. <Ev area="kses" scenario="post_and_data_functions"/>
-- **PHP check:** an array with a nested array and an object gets each leaf sanitized. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L145-L150" hash="3909848ac3ac875ec904088d36f84e9241c00d72e1689530e03b0f6b1d639e63"/>
+- **PHP check:** an array with a nested array and an object gets each leaf sanitized. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L146-L151" hash="3909848ac3ac875ec904088d36f84e9241c00d72e1689530e03b0f6b1d639e63"/>
 - **The hand-off** is recorded with the legacy parser turned off first. <Ev area="kses" scenario="html_api_post_and_data_functions"/>
 
 ## Limits

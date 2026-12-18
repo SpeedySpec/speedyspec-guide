@@ -16,7 +16,7 @@ The Rust function registers the filters by name, at WordPress's priorities. <Ev 
 ## Evidence
 
 - **A recorded scenario** checks each registration with `has_filter()` and runs a filter. <Ev area="kses" scenario="init_filters"/>
-- **Tests:** registration on every save filter, and the named functions are preferred. <Ev test="speedyspec-wp-kses::init::init_filters_registers_kses_on_save_filters"/> <Ev test="speedyspec-wp-kses::init::unfiltered_users_get_post_kses_on_comments"/> <Ev test="speedyspec-wp-kses::init::init_filters_prefer_the_bridges_named_functions"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L202-L210" hash="2fa017849e2907fb33539f0c5beabe8c3ec413f71ae24370e2aadfbca9c13eed"/>
+- **Tests:** registration on every save filter, and the named functions are preferred. <Ev test="speedyspec-wp-kses::init::init_filters_registers_kses_on_save_filters"/> <Ev test="speedyspec-wp-kses::init::unfiltered_users_get_post_kses_on_comments"/> <Ev test="speedyspec-wp-kses::init::init_filters_prefer_the_bridges_named_functions"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L203-L211" hash="2fa017849e2907fb33539f0c5beabe8c3ec413f71ae24370e2aadfbca9c13eed"/>
 
 ## Limits
 

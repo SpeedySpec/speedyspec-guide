@@ -19,4 +19,3 @@ The escape API checks for invalid UTF-8, then `esc_xml_after_check` escapes the 
 ## Limits
 
 - **PCRE backtrack limit.** On pathological input (about 1 MB, or `<![CDATA[` repeated), WordPress's CDATA pattern exhausts PHP's backtrack limit and `esc_xml()` returns `''`. The port's scan is linear and returns the escaped text. <Ev area="formatting" break="esc_xml/literal/xml_cdata_backtrack"/>
-- On a site whose `blog_charset` is Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP, the port treats the charset as single-byte. PHP's `htmlspecialchars()` returns `''` for an invalid sequence in those sets; the port escapes the bytes it is given. The output stays safe, because none of `< > & " '` can be a trail byte there. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

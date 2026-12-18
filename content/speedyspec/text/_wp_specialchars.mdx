@@ -1,6 +1,6 @@
 ---
 symbol: "function:_wp_specialchars"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -15,7 +15,4 @@ Native: every runtime worker declares the text port. <Ev source="ss:crates/speed
 
 - **41 recorded one-call scenarios** replay through the native function: the double-encoding and no-double-encoding providers, entities, quote styles, ISO-8859-1 and unknown charsets. <Ev area="formatting" scenario="_wp_specialchars/data_double_encoding/0"/> <Ev area="formatting" scenario="_wp_specialchars/data_no_double_encoding/0"/> <Ev area="formatting" scenario="_wp_specialchars/literal/quote_styles_none"/> <Ev area="formatting" scenario="_wp_specialchars/literal/iso_8859_1"/> <Ev area="formatting" scenario="_wp_specialchars/literal/charset_unknown_special"/>
 - **The Rust function is checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::specialchars::matches_wordpress"/>
-
-## Limits
-
-- On a site whose `blog_charset` is Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP, the port treats the charset as single-byte. PHP's `htmlspecialchars()` returns `''` for an invalid sequence in those sets; the port escapes the bytes it is given. The output stays safe, because none of `< > & " '` can be a trail byte there. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>
+- **The East Asian multibyte charsets** (Shift_JIS, BIG5, BIG5-HKSCS, GB2312, EUC-JP) are validated as PHP's `htmlspecialchars()` validates them: an invalid sequence gives `''`. <Ev test="speedyspec-wp-text-escape::htmlspecialchars::multibyte_charsets_validate_their_sequences"/> <Ev test="speedyspec-wp-text-escape::htmlspecialchars::matches_php_htmlspecialchars"/>

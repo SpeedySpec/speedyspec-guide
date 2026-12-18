@@ -16,7 +16,7 @@ The Rust function calls the `wp_kses()` path with the `post` context. <Ev source
 ## Evidence
 
 - **Recorded scenarios** replay through the native function: odd content, the post and data functions, the allowlist and CSS filters, protocols and the plugin-written globals. <Ev area="kses" scenario="kses_odd_content"/> <Ev area="kses" scenario="post_and_data_functions"/> <Ev area="kses" scenario="safe_style_css_filter"/> <Ev area="kses" scenario="protocols"/> <Ev area="kses" scenario="globals_written_by_plugins"/>
-- **Tests:** a native `wp_kses_post()` from PHP equals the Rust function over the post corpus, and a write to `$allowedposttags` takes effect. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L88-L102" hash="1c729671bc4e7f713ab31ce52df69d272bfe3e5b7c11391ac8f490f138434494"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L103-L111" hash="a1b7359992920792316be4fdc46981200ef37192941afcab7be5efe8ce60d4a1"/>
+- **Tests:** a native `wp_kses_post()` from PHP equals the Rust function over the post corpus, and a write to `$allowedposttags` takes effect. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L89-L103" hash="1c729671bc4e7f713ab31ce52df69d272bfe3e5b7c11391ac8f490f138434494"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L104-L112" hash="a1b7359992920792316be4fdc46981200ef37192941afcab7be5efe8ce60d4a1"/>
 - **The hand-off** is recorded with the legacy parser turned off first. <Ev area="kses" scenario="html_api_post_and_data_functions"/> <Ev area="kses" scenario="html_api_kses_odd_content"/>
 - **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
 

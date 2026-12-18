@@ -16,7 +16,7 @@ The native passes the text and the allowed protocols to the lexical rule. <Ev so
 ## Evidence
 
 - **A recorded scenario** covers it with the other protocol functions, and `wp_kses_post()` over links. <Ev area="kses" scenario="protocols"/>
-- **PHP check:** `javascript:x` with `http` allowed gives `x`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L191" hash="89bca7eb653733e024854ded2f4d394ed54d12f74003c8448064e7248c966f07"/>
+- **PHP check:** `javascript:x` with `http` allowed gives `x`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L192" hash="89bca7eb653733e024854ded2f4d394ed54d12f74003c8448064e7248c966f07"/>
 - **No exploit in the attack corpus survives** kses with it. <Ev test="speedyspec-wp-kses::security::no_exploit_survives_kses"/>
 - **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
 

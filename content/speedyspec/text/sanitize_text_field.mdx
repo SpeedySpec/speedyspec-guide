@@ -1,6 +1,6 @@
 ---
 symbol: "function:sanitize_text_field"
-verdict: works-with-differences
+verdict: works-as-wordpress
 ---
 
 ## Behaviour
@@ -9,13 +9,9 @@ Native: every runtime worker declares the text port. <Ev source="ss:crates/speed
 
 ## The port
 
-The text API runs the shared field sanitizer, which escapes a lone `<` with `wp_pre_kses_less_than()` (that goes through `esc_html()`) before stripping tags, then filters. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L435-L471" hash="d2cf9114ff3596913140276510a6d93c2d0f8ea5e3f6c2a601f3051f11bd69ca"/> <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L479-L486" hash="8a54d9bda22f7c198cc8527049616ad4f32dffeee09bda123b2615915f6c6dbc"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L677-L679" hash="cfb270cf562538adaf6cb96de82f85b7f930a32483e95766b6b74cd86609bb63"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L901" hash="61f19773b29799ff9e92cd415f356caac915624a9f2b0cf4a7fcb5e07e5b002a"/>
+The text API runs the shared field sanitizer, which escapes a lone `<` with `wp_pre_kses_less_than()` (that goes through `esc_html()`) before stripping tags, then filters. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L441-L477" hash="d2cf9114ff3596913140276510a6d93c2d0f8ea5e3f6c2a601f3051f11bd69ca"/> <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L485-L492" hash="8a54d9bda22f7c198cc8527049616ad4f32dffeee09bda123b2615915f6c6dbc"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L677-L679" hash="cfb270cf562538adaf6cb96de82f85b7f930a32483e95766b6b74cd86609bb63"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L901" hash="61f19773b29799ff9e92cd415f356caac915624a9f2b0cf4a7fcb5e07e5b002a"/>
 
 ## Evidence
 
 - **25 recorded scenarios** replay through the native function: WordPress's test strings and three whole posts. <Ev area="formatting" scenario="sanitize_text_field/capture/test_sanitize_text_field/0"/> <Ev area="formatting" scenario="sanitize_text_field/whole_posts/0"/>
 - **Checked against WordPress** over the corpus through the text API. <Ev test="speedyspec-wp-text::api_sanitize::email_and_field_corpora_through_text_api"/>
-
-## Limits
-
-- The lone-`<` escape runs through `esc_html()`, so the East Asian charset difference applies: on a Shift_JIS, BIG5, BIG5-HKSCS, GB2312 or EUC-JP site, an invalid byte sequence in a `<` fragment is escaped where PHP's `htmlspecialchars()` returns `''`. No scenario here records that case; it is the recorded `htmlspecialchars` break, applied through this path. <Ev area="formatting" break="htmlspecialchars/literal/charset_sjis_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_big5_invalid"/> <Ev area="formatting" break="htmlspecialchars/literal/charset_eucjp_invalid"/>

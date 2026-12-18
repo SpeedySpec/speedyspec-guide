@@ -15,7 +15,7 @@ The PHP declaration takes the name, value and whole by reference. The native ret
 
 ## Evidence
 
-- **PHP check:** a denied `onclick` returns false and blanks its three references; `href` returns true and keeps them. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L160-L168" hash="b2db69c3383c440a8f23f6d4ecc501942bfe2fb098ae084ad04afa299c67e102"/>
+- **PHP check:** a denied `onclick` returns false and blanks its three references; `href` returns true and keeps them. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L161-L169" hash="b2db69c3383c440a8f23f6d4ecc501942bfe2fb098ae084ad04afa299c67e102"/>
 - **Test:** a malformed rule removes the attribute. <Ev test="speedyspec-wp-kses::kses::malformed_rules_reject_the_attribute"/>
 - **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
 

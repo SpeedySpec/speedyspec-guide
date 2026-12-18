@@ -20,4 +20,4 @@ The text PHP area declares it natively under WordPress's name, leaves it out of 
 
 ## Limits
 
-- One of WordPress's own tests for it, `test_esc_attr_quotes`, is not run: it writes `$wp_current_filter` to pretend `the_title` is running, and with the native Hook API the filter stack is in Rust, so the write doesn't change `current_filter()`. Its other assertions are in the recorded corpus, and the title case is checked through a real filter. <Ev source="ss:compat/formatting/breaks.json#L44-L53" hash="8e058982391f7ca1c32173fccff96749a355b9c41b560a52b98ffa9b93480ead"/>
+- One of WordPress's own tests for it, `test_esc_attr_quotes`, is not run: it writes `$wp_current_filter` to pretend `the_title` is running, and with the native Hook API the filter stack is in Rust, so the write doesn't change `current_filter()`. Its other assertions are in the recorded corpus, and the title case is checked through a real filter. <Ev source="ss:compat/formatting/breaks.json#L29-L38" hash="8e058982391f7ca1c32173fccff96749a355b9c41b560a52b98ffa9b93480ead"/>
