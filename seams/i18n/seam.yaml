@@ -140,9 +140,27 @@ symbols:
   - "function:SpeedySpec\\WpI18n\\registry_get"
   - "function:SpeedySpec\\WpI18n\\uses_native"
   - "function:SpeedySpec\\WpI18n\\include_translation_file"
+# The text domain loading functions and WP_Textdomain_Registry, native under WordPress's names (speedyspec-server
+# #293): each runs WordPress's body in Rust, with WordPress's parameters, and no WordPress PHP of its own.
+ported_symbols:
+  - "function:load_textdomain"
+  - "function:unload_textdomain"
+  - "function:load_default_textdomain"
+  - "function:load_plugin_textdomain"
+  - "function:load_muplugin_textdomain"
+  - "function:load_theme_textdomain"
+  - "function:load_child_theme_textdomain"
+  - "function:_load_textdomain_just_in_time"
+  - "function:get_translations_for_domain"
+  - "function:is_textdomain_loaded"
+  - "function:has_translation"
+  - "function:get_available_languages"
+  - "function:wp_get_installed_translations"
+  - "function:wp_get_pomo_file_data"
+  - "function:wp_get_l10n_php_file_data"
+  - "class:WP_Textdomain_Registry"
 # compat.php's polyfills that the runtime's own PHP (8.5 with mbstring and gd) already provides. WordPress declares each
 # only when PHP lacks it, so in the runtime the engine's function or constant answers and compat.php declares nothing.
-ported_symbols:
   - "function:mb_chr"
   - "function:mb_ord"
   - "function:mb_substr"
