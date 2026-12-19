@@ -1,0 +1,17 @@
+---
+symbol: "function:sanitize_textarea_field"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_textarea_field()` is `sanitize_text_field()` that keeps newlines, with the `sanitize_textarea_field` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API runs the shared field sanitizer with newlines kept, then filters. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L441-L477" hash="d2cf9114ff3596913140276510a6d93c2d0f8ea5e3f6c2a601f3051f11bd69ca"/> <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L500-L507" hash="373348878e1d70c86670dcfcb577b44b37d2a7fe3a019487ccb5c43936a9cd31"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L681-L683" hash="26c43e94a0859209f563b3dec612c6c6d9e6f60b4f93151942e3c49da1b0bd84"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L902" hash="7ccdbb8b708db601e776facf14fbeeb45a50e84bf0d8fa75675d1b7586ba0338"/>
+
+## Evidence
+
+- **25 recorded scenarios** replay through the native function: WordPress's test strings and three literals. <Ev area="formatting" scenario="sanitize_textarea_field/capture/test_sanitize_text_field/0"/> <Ev area="formatting" scenario="sanitize_textarea_field/literal/textarea_field_0"/> <Ev area="formatting" scenario="sanitize_textarea_field/literal/textarea_field_2"/>
+- **Checked against WordPress** over the corpus through the text API. <Ev test="speedyspec-wp-text::api_sanitize::email_and_field_corpora_through_text_api"/>

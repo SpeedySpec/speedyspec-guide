@@ -1242,3 +1242,20 @@ measurement, never a gate. The query seam has 118 benchmarked symbols in six ben
 left out because it closes the connection the bench runs on, and `WP_Meta_Query::get_sql()` gets its case with the
 next re-run. `wpdb::_do_query()` is not eligible, because it reaches `wp_debug_backtrace_summary()`.
 
+
+## Formatting and kses, listed native (2026-12-18)
+
+speedyspec-server `796fa2f7` is the pin. It contains #281 (the text bench reports), #282 (`esc_url()`) and #285 (East Asian charsets). WordPress stays at 7.2-RC2 (`1ccce213`).
+
+- **The text seam stays unported.** Its `ported_symbols` list the 125 functions every runtime worker declares natively: 80 of `formatting.php`'s 121 and 45 of `kses.php`'s 48. `wp_sanitize_html_kses()` (the HTML API path `wp_kses()` takes by default in 7.2), `_wp_kses_sanitize_note_mention_classes()`, `wp_filter_global_styles_post()` and 41 formatting functions are still WordPress's PHP, so `ported` stays false.
+- **Pages:** each of the 125 has a SpeedySpec page whose verdict cites `compat/formatting` or `compat/kses` scenarios and the crates' tests; 123 are new. Since #285, the escapers validate Shift_JIS, BIG5, BIG5-HKSCS, GB2312 and EUC-JP as PHP does, and #283 removed the three breaks. So the 21 pages that cited them drop that difference, and 19 of them now work as WordPress. Since #282, `esc_url()` returns `''` before `clean_url` for a URL the characters filter empties or whose protocol is refused, as WordPress does.
+- **Examples:** each of the 125 has at least one; 142 in all. 89 run on both sides and pass. 53 stay WordPress-only, because the runtime side loads none of WordPress's files:
+  - 40 call a function that lives elsewhere in WordPress: `get_option()`, `get_locale()`, `wp_is_internal_link()`, `_deprecated_function()`, `smilies_init()`, `map_deep()`, `wp_upload_dir()` and others.
+  - 3 depend on filters `default-filters.php` adds, such as `capital_P_dangit()` on `the_title` and `sanitize_title_with_dashes()` on `sanitize_title`.
+  - 9 read the allowlist and entity globals `kses.php` sets. The natives read those globals live, so with them unset the output is wrong. The native should own its defaults when the PHP file is retired.
+  - `wp_kses/allowed` takes the HTML API path on WordPress (7.2's default) and the legacy parser on the runtime.
+- **Benchmarks:** `content/benchmarks/text/` holds five benches: formatting on short inputs (32 symbols), on whole posts (5) and on a page (5); kses on fixed arguments and snippets (26) and on a page (6). They come from the two harnesses' `SPEEDYSPEC_BENCH_REPORT` JSON, run at the pin on an idle Apple M4 Max and converted to one row per symbol per input size.
+  - 58 of the 59 symbols the harnesses time are eligible. `antispambot()` is dropped because `bench-eligible` sees it reach `_mb_ord()`, WordPress's fallback behind `mb_ord()`.
+  - The natives win on large inputs (all five formatting symbols on a page, up to 74 times faster) and mostly lose on calls of a few bytes, where crossing into Rust costs more than the work.
+  - `wp_kses_post()`'s own 5x gate in the kses harness measured 4.8x on snippets and 5.3x on a page in this run. That gate is the harness's, not the guide's.
+- **Citations:** the 42 cited ranges that moved at the new pin point at the same lines again, and the `esc_url()` range whose text changed was re-read and re-hashed.

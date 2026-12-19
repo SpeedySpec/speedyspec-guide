@@ -1,0 +1,17 @@
+---
+symbol: "function:wp_check_invalid_utf8"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_check_invalid_utf8()` returns `''` for invalid UTF-8, or the text with the invalid bytes scrubbed to U+FFFD when `$strip` is true. When `blog_charset` is not UTF-8 it returns the text unchanged. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The escape API reads whether `blog_charset` is UTF-8 and calls `check_invalid_utf8_for`, which delegates to `speedyspec_wp_utf8::check_invalid_utf8`. <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L173-L178" hash="fe0b68f6cc3d3687c0b265a9579f7ca40ebb02f42780e672b2d2224cebad75f3"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/specialchars.rs#L108-L113" hash="6d40c5282383320624d7bb0990f9f84008b35a394bac6905a7f30943ce085dab"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L285-L290" hash="646e4be469f5e380b3686c5d0fdfa6008e8333279907c8b41388a2449eb7176a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L823" hash="fc471cc102bac1bdb80794b8477042128788d43dacec7ad0b8ccaf8fa0951c8a"/>
+
+## Evidence
+
+- **3 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="wp_check_invalid_utf8/literal/check_keep"/> <Ev area="formatting" scenario="wp_check_invalid_utf8/literal/check_strip"/> <Ev area="formatting" scenario="wp_check_invalid_utf8/literal/check_valid"/>
+- **Checked against WordPress.** <Ev test="speedyspec-wp-text-escape::specialchars::wp_check_invalid_utf8_matches"/>

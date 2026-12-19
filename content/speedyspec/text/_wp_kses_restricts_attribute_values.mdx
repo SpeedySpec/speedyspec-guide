@@ -1,0 +1,23 @@
+---
+symbol: "function:_wp_kses_restricts_attribute_values"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Tells whether any attribute of an element has a rule beyond `required` and `valueless`, that is, whether kses restricts what values it may carry. A non-array argument gives false. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L248-L251" hash="476513b0ecb4c418c585a2109e21deafcf011df960683cacdba00bf9e4b790b2"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function looks through the attribute rules for any other rule key. <Ev source="ss:crates/speedyspec-wp-kses/src/scanner.rs#L163-L174" hash="8dbe3bf80434b44feee6c6241ff7248450e288bf1cd1345c666ef9202c592d9e"/> The native converts the PHP allowlist entry into rules first. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L754-L764" hash="4ba30764aab1a94042239ac03b028c300b65107ae5fbd76b27bbab4c86dae0bd"/>
+
+## Evidence
+
+- **A recorded scenario** replays it through the native function. <Ev area="kses" scenario="lexical_functions"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- The scenario is one recorded case; there is no separate test for the rule shapes beyond WordPress's own kses tests.

@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_make_link_relative"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_make_link_relative( $link )` strips the scheme and host from a URL that starts with `http://`, `https://` or `//`, and keeps the path, query and fragment. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The Rust function runs WordPress's pattern, `|^(https?:)?//[^/]+(/?.*)|i`, and keeps the second group. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L125-L133" hash="149e8da153894ec84c2e93706875a874cf3fa81b55c18152cb6a8a7e716ddfd6"/>
+
+The text PHP area declares it natively under WordPress's name and leaves it out of the `formatting.php` it loads. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L767-L769" hash="c6670e574707be8886c4ed59ffa298b2738fdfc9c549a1f9ff80bc0ed44de05b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L920" hash="c01d81a49ea2a09f0d7d37d23e269e5fadce4f3367ccbce442091a9581753c24"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L80" hash="5575f5c2504236ca177a6b7b8dbcb079d42a44d040ff5d6bddffc4917bcb0fc6"/>
+
+## Evidence
+
+- **5 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: `http`, `https`, no scheme, no path, and a query value that is itself a URL. <Ev area="formatting" scenario="wp_make_link_relative/capture/test_wp_make_link_relative_with_http_scheme/0"/> <Ev area="formatting" scenario="wp_make_link_relative/capture/test_wp_make_link_relative_with_no_scheme/0"/> <Ev area="formatting" scenario="wp_make_link_relative/capture/test_wp_make_link_relative_should_retain_URL_param_that_is_also_a_URL/0"/>
+- **Checked against WordPress** over the same corpus. <Ev test="speedyspec-wp-text::helpers::wp_make_link_relative_corpus"/>
+
+## Limits
+
+- The recorded cases are WordPress's five. A URL with a scheme other than `http` or `https` is not changed, as WordPress's pattern leaves it, but no scenario records it.

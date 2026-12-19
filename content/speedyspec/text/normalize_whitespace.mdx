@@ -1,0 +1,21 @@
+---
+symbol: "function:normalize_whitespace"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `normalize_whitespace()` trims the text, turns every `\r` into `\n`, collapses runs of newlines to one and runs of spaces and tabs to a single space. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`normalize_whitespace` trims, then copies the bytes once, mapping and collapsing as it goes; text that needs none of that comes back borrowed. <Ev source="ss:crates/speedyspec-wp-text/src/small.rs#L19-L46" hash="f0973fc37ff11d7b2ada9115ec4945cbae74bf87953d06fbbc384a0d64bfbd0b"/> The native passes the text as a string. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L459-L461" hash="8a05c5cd019d582492cfb320cfa794277668e361109141768d21112fa792d405"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L857" hash="060f133065c432b4bbde28e1c59bd562078f2484bfe766b3df71ce9c6324be86"/>
+
+## Evidence
+
+- **7 recorded scenarios** from WordPress's own test replay through the native function. <Ev area="formatting" scenario="normalize_whitespace/capture/test_normalize_whitespace/0"/> <Ev area="formatting" scenario="normalize_whitespace/capture/test_normalize_whitespace/6"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::small::normalize_whitespace_matches_wordpress"/>
+
+## Limits
+
+- Null and array arguments are the engine-wide differences on the seam page: WordPress's `trim()` raises a deprecation for null and throws for an array, where the native does neither.

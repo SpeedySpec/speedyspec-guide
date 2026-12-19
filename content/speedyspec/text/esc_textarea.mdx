@@ -1,0 +1,17 @@
+---
+symbol: "function:esc_textarea"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `esc_textarea()` escapes text for a `<textarea>` with PHP's `htmlspecialchars()`, quotes included, and does double-encode. It fires the `esc_textarea` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The escape API calls the Rust `htmlspecialchars` with `ENT_QUOTES`, `blog_charset` as it is (not canonicalized) and double-encoding on, as WordPress does. <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L215-L219" hash="b5d5c5a0847c5e4f4ba9140ad8d1ab63a72ccdce0107247d700cd7b44b5c065b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L310-L314" hash="90487344beed0324274cc2eea965fac200d7bb90f1bfe1e97a67bb18d8b8259b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L827" hash="d723be5285a4726976823caecda969afaf82ea28c3bd96d29008d1f3a16520cf"/>
+
+## Evidence
+
+- **6 recorded scenarios** replay through the native function: whole posts, a test string, invalid UTF-8 and empty input. <Ev area="formatting" scenario="esc_textarea/whole_posts/0"/> <Ev area="formatting" scenario="esc_textarea/literal/wp_test_0"/> <Ev area="formatting" scenario="esc_textarea/literal/invalid_utf8"/> <Ev area="formatting" scenario="esc_textarea/literal/empty"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::esc_textarea"/>

@@ -1,7 +1,9 @@
 <?php
-// No user is logged in here, and there is no user system: a stand-in current_user_can() says no, as WordPress does for a visitor.
-function current_user_can( $capability ) {
-	return false;
+// With no user system loaded, a stand-in current_user_can() says no, as WordPress does for a visitor; where one is loaded, no one is logged in, so it says no too.
+if ( ! function_exists( 'current_user_can' ) ) {
+	function current_user_can( $capability ) {
+		return false;
+	}
 }
 // Adds kses to the filters that save titles, content, excerpts and comments; comments get the stricter list unless the user may post unfiltered HTML.
 kses_init_filters();

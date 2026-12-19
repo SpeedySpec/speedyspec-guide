@@ -1,0 +1,21 @@
+---
+symbol: "function:_deep_replace"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `_deep_replace()` removes every one of the search strings from the text, again and again, until none is left, so that removing one can't build another (`%0%0a%0a` style tricks). The search is a string or a list of strings; it is replaced by nothing. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`helpers::deep_replace` loops over the needles in order and repeats while any pass changed the text. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L171-L193" hash="c508c719669850b242cdc744f05607509307ae839cf925a0fb21b1ad81cd44fd"/> The native reads the search as a list of strings (a lone string counts as a list of one) and the subject as a string. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L761-L765" hash="eec634144284d2da03e03843f88a07bfd1cacd4fffcc50b53d08920cd2547252"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L919" hash="55431502f577e5d4b00b348d7ace1f2b50d0ed9e293b1c5d6d7525a4f87b96c4"/>
+
+## Evidence
+
+- **3 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="_deep_replace/literal/deep_replace_0"/> <Ev area="formatting" scenario="_deep_replace/literal/deep_replace_1"/> <Ev area="formatting" scenario="_deep_replace/literal/deep_replace_2"/>
+- **Checked against WordPress** over the corpus, with the search as a list or a lone string. <Ev test="speedyspec-wp-text::helpers::deep_replace_corpus"/>
+
+## Limits
+
+- Three scenarios are all the corpus has. An empty needle, a non-string needle and a search that isn't a string or an array have no recorded scenario of their own.

@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_kses_array_lc"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Converts the keys of an allowlist to lowercase, element names and the attribute names under them. Anything that is not an array is cast to one, as PHP's `(array)` does. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L118-L121" hash="cecc3cc5062ebef7fea71e253431d72672f2d1fb45e18d5c19a54724a55c4b9e"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native does the two `(array)` casts and the lowercasing itself, merging keys that collide after lowercasing. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L530-L562" hash="96ff7666f03bd0991b6b89503de1f49480172cfe54308c9b188e0bcc6a61a298"/>
+
+## Evidence
+
+- **A recorded scenario** replays it. <Ev area="kses" scenario="lexical_functions"/>
+- **PHP check:** `array('A' => array('HREF' => true))` gives `array('a' => array('href' => true))`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L195" hash="1c868ab12b734ba6e556d95a2c3650de53d9f3df1318028c25de6bfdc0269452"/>
+
+## Limits
+
+- Non-ASCII key bytes are not lowercased by the native, which is ASCII-only, as `strtolower()` is in PHP 8.

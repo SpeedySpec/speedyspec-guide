@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_html_class"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_html_class()` keeps `A-Za-z0-9_-` in a class name. When nothing is left and the fallback is truthy, it sanitizes the fallback instead. The `sanitize_html_class` filter runs. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API cleans the class, retries with the fallback when it came out empty, and runs the filter with the class and the fallback. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L80-L99" hash="42d9f1a7cc4e3a0ced68565ce596e410bfcc8811041abb6a6afe739e2bb181c3"/> <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L78-L99" hash="58710181dba4f6a6dc99ca6ab599127bc6af3ec46170a6474ff8546e9096a04a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L660-L665" hash="9f402fd9e9f5a4de54204f540daf9cd6a7dcfa9ffc87776b40bc40e9fe8df765"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L899" hash="0df9ed4288f527c4c9aa8abc7aabb4c5b79b6461af52b97dfe06434574eda818"/>
+
+## Evidence
+
+- **6 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="sanitize_html_class/literal/html_class_0"/> <Ev area="formatting" scenario="sanitize_html_class/literal/html_class_5"/>
+- **Checked against WordPress** over the corpus, directly and through the text API, and against WordPress's patterns over random bytes. <Ev test="speedyspec-wp-text::sanitize::sanitize_html_class_corpus"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/> <Ev test="speedyspec-wp-text::sanitize::class_sanitizers_match_patterns"/>
+
+## Limits
+
+- The recorded scenarios are literals made for the seam, not WordPress's own test cases.

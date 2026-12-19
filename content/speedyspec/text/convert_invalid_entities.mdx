@@ -1,0 +1,23 @@
+---
+symbol: "function:convert_invalid_entities"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `convert_invalid_entities()` replaces the numeric references `&#128;` to `&#159;`, which are really Windows-1252 characters, with the references they meant (`&#8364;` for `&#128;`). `default-filters.php` runs it on `content_save_pre` and its siblings. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The Rust function leaves text without `&#1` alone and otherwise translates through WordPress's `$wp_htmltranswinuni` table. <Ev source="ss:crates/speedyspec-wp-text/src/small.rs#L123-L134" hash="5fe0589b42b408b6dd84ab8f00289aed5c3e4dac203390612b647b5b9ba836fe"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L416-L418" hash="bd395d566d79aa8f85e3a10b86d3a170e3664d8fe1852519719befdcde3bef11"/>
+
+It is declared natively under WordPress's name, left out of the `formatting.php` the area loads, and run as a Rust callback when added to a hook by name. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L845-L849" hash="07b2d588a8180492d7b2f042c106c4dab0d73878806ba7a3d1cb04a12b8c1725"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L30" hash="e131ea049e608431adce463a27db993b5dffb8f0573ecb6f8e7eb5f2b8c54c70"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **4 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: WordPress's Windows-1252 and Latin Z-with-caron tests, and one literal with every reference and one with none. <Ev area="formatting" scenario="convert_invalid_entities/capture/test_replaces_windows1252_entities_with_unicode_ones/0"/> <Ev area="formatting" scenario="convert_invalid_entities/capture/test_replaces_latin_letter_z_with_caron/0"/> <Ev area="formatting" scenario="convert_invalid_entities/literal/entities_all"/>
+- **Checked against WordPress** over the same corpus. <Ev test="speedyspec-wp-text::small::convert_invalid_entities_matches_wordpress"/>
+
+## Limits
+
+- A null or array argument is handled as the engine-wide differences describe; no scenario records either.

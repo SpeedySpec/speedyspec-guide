@@ -1,0 +1,22 @@
+---
+symbol: "function:sanitize_title"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_title()` filters a title through the `sanitize_title` filter (WordPress hooks `sanitize_title_with_dashes()` there) and returns the fallback when the answer is `''` or `false`. In the `save` context, accents are removed first. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API removes accents for `save`, runs the filter with the raw title and the context, and substitutes the fallback for an empty or `false` answer. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L160-L186" hash="8b8290143f105b834687552a68ff749a7c783cd43bb54027ac1605b57a2f8236"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L603-L610" hash="585a0c332ae19aedbe52fdca469ae502ef830516a472396aa2feda34472f4216"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L885" hash="b0dbc6fd83e2f5aad6b52b3d1370101ee6e071f5ca77e3770cd6b1d87f77b055"/> The native reads the context as `save` when none is given, as WordPress does.
+
+## Evidence
+
+- **2 recorded scenarios** replay through the native function: WordPress's HTML-stripping and fallback tests. <Ev area="formatting" scenario="sanitize_title/capture/test_strips_html/0"/> <Ev area="formatting" scenario="sanitize_title/capture/test_titles_sanitized_to_nothing_are_replaced_with_optional_fallback/0"/>
+- **Checked against WordPress** through the text API with `sanitize_title_with_dashes()` hooked as WordPress's setup hooks it, and for `sanitize_title_for_query()`. <Ev test="speedyspec-wp-text::api_sanitize::sanitize_title_corpora_through_text_api"/>
+- **The filter:** a `false` answer gives the fallback, and the filter receives the raw title and the context. <Ev test="speedyspec-wp-text::api_sanitize::sanitize_title_filter_false_gives_fallback"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitize_title_filter_gets_raw_and_context"/>
+
+## Limits
+
+- Only 2 scenarios are recorded for the function itself; the default-filter behaviour is also checked through `sanitize_title_with_dashes()`'s 101.

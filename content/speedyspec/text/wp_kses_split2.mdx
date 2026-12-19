@@ -1,0 +1,25 @@
+---
+symbol: "function:wp_kses_split2"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Sanitizes one token (a tag, a comment or a stray `>`): a disallowed tag is removed, an allowed one has its attributes checked, and a comment's text is run through `wp_kses()` again until it stops changing. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L61-L64" hash="50d6cfaa72065e7bf7351feb417bc769fb8926ff2d3372614f36ca6a9a13d54a"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function sanitizes one token. <Ev source="ss:crates/speedyspec-wp-kses/src/scanner.rs#L334-L349" hash="82b9cc5ee2fee69dd9f3b9e4ae9c3554388fb5b34e236892fb1a76e02cfaade3"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L393-L400" hash="4743c0205f6d24d40e1c3b2e12cbe9803aa27f5424a7aa1729cd00b3ae176361"/> WordPress repeats a comment's text through `wp_kses()` until it stops changing; `<!--</<i>` never stops there. The port gives a token at most 16 passes and drops it when it hasn't settled, and gives the nested passes of one call a work budget. <Ev area="kses" break="kses:never-settling-token"/> <Ev area="kses" break="kses:nested-work-budget"/>
+
+## Evidence
+
+- **Recorded scenarios** replay it over a tag, a comment and a stray `>`, and a comment that settles. <Ev area="kses" scenario="lexical_functions"/> <Ev area="kses" scenario="never_settling_comment_ok_in_split2"/>
+- **Tests:** a comment that never settles is dropped. <Ev test="speedyspec-wp-kses::kses::comment_that_never_settles_is_dropped"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- The differences are listed on the [text seam](/speedyspec/text/_seam/): a never-settling token and the nested work budget.
+- No recorded scenario shows the dropped token itself; the recorded comment settles in WordPress too.

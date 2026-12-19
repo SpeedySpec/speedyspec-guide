@@ -1,0 +1,17 @@
+---
+symbol: "function:wp_specialchars_decode"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_specialchars_decode()` turns WordPress's own references for `< > &` and the quotes the style names back into characters, in one pass, so `&amp;lt;` becomes `&lt;`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`speedyspec_wp_text_escape::wp_specialchars_decode` does it and returns the input borrowed when it has no `&`. <Ev source="ss:crates/speedyspec-wp-text-escape/src/decode.rs#L73-L101" hash="9a1e13dd997c69b5c2abd3f636492304e45c63ba257444a3d6f5d8fc3c0a907a"/> The native returns `''` for empty text and reads the quote style as WordPress does. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L277-L283" hash="2acec422776233a913f50f4d1703c281d7874d59f703707d98d33557679bf49a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L818-L822" hash="04a930a4db4888e7caa3e4d2b03dda98564c96dee5837ce2b1798bdf34ce02b0"/>
+
+## Evidence
+
+- **9 recorded scenarios** replay through the native function: whole posts and each quote style. <Ev area="formatting" scenario="wp_specialchars_decode/whole_posts/0"/> <Ev area="formatting" scenario="wp_specialchars_decode/literal/decode_0"/> <Ev area="formatting" scenario="wp_specialchars_decode/literal/decode_single"/> <Ev area="formatting" scenario="wp_specialchars_decode/literal/decode_double"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::decode::matches_wordpress"/> <Ev test="speedyspec-wp-text-escape::decode::no_ampersand_is_borrowed"/>

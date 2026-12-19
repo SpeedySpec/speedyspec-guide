@@ -1,0 +1,22 @@
+---
+symbol: "function:wp_pre_kses_less_than"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_pre_kses_less_than()` escapes a `<` that starts no tag, so kses doesn't read it as markup: each run from a `<` up to the next `<`, `>` or the end of the text that contains no `>` goes through `esc_html()`. In WordPress 7.2 it changes nothing unless `$wp_kses_operating_mode` is `legacy`; unset or null counts as legacy. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API matches each such run and escapes it through the escape API's `esc_html()`, so the `esc_html` filter fires for each. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L406-L438" hash="a18ce560fe28c4ba4b94894ab36e878934c200d8411a7183c79c457e5970db8b"/> The native checks the operating mode and returns the argument untouched when it isn't legacy; otherwise it asks the text API. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L581-L598" hash="6479aa40bf22540a3176e9cb14f18e80e2c9ddbea4d950586da4ef0671961921"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L884" hash="225a1489d2d23d740616643887574fd0260046623c445151a7490cabe1bf90e2"/> Because the escaping is `esc_html()`'s, it takes the same path through `htmlspecialchars()`, and inherits its difference (see Limits). See [esc_html](/speedyspec/text/esc_html/).
+
+## Evidence
+
+- **5 recorded scenarios** replay through the native function: a lone `<`, a real tag, nested `<`, and an entity before a `<`. <Ev area="formatting" scenario="wp_pre_kses_less_than/literal/pre_kses_less_than_0"/> <Ev area="formatting" scenario="wp_pre_kses_less_than/literal/pre_kses_less_than_3"/> <Ev area="formatting" scenario="wp_pre_kses_less_than/literal/pre_kses_less_than_4"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/>
+- **The operating mode:** `legacy`, `html-api` and null are each tried in PHP. <Ev source="ss:crates/speedyspec-wp-text-php/tests/php.rs#L305-L314" hash="ec8bfd8ddd60dfc67b69efa81ed0594d4d988ed354f004d742976fed80acbdef"/>
+
+## Limits
+
+- No recorded scenario sets `$wp_kses_operating_mode`; the mode check is shown by the PHP test above, not by the recorded corpus.

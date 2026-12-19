@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_trim_words"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_trim_words()` strips the tags from the text and keeps the first `$num_words` words (default 55), adding `$more` (default `&hellip;`) when it cut. When the site's word count type is `characters_excluding_spaces` or `characters_including_spaces` and the charset is UTF-8, it counts characters instead. The result goes through the `wp_trim_words` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API reads the word count type and the charset, cuts through `wp_trim_words_core`, then sends the result, the count, `$more` and the original text to the filter. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L514-L551" hash="14685a6d718e30d2e638f6f7c22af1c170195139ddda4114ff1ab4fe1f88f258"/> The core strips tags as `wp_strip_all_tags()` does, then splits on `[\n\r\t ]+` (or on characters), keeping `num_words + 1` pieces to see whether it cut. <Ev source="ss:crates/speedyspec-wp-text/src/trim.rs#L26-L73" hash="fe2d32214fcccdf540bcbefa4e0a130a4d5a8056ec169e8e65b40b15ac1132ee"/> The native takes the text, the count (default 55) and an optional `$more`. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L443-L449" hash="22c88c3cfde2861b8a095071cd703a2fa54d07620b90641ae8e8d90f54ee2720"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L855" hash="e825550421f28775a87da1cacb651925c843525ff1cb54f39f41958221d08ac1"/>
+
+## Evidence
+
+- **15 recorded scenarios** replay through the native function, with the default and a custom count, a custom and a null `$more`, tags, and `script` and `style` content. <Ev area="formatting" scenario="wp_trim_words/capture/test_trims_to_55_by_default/0"/> <Ev area="formatting" scenario="wp_trim_words/capture/test_trims_to_5_and_uses_custom_more/0"/> <Ev area="formatting" scenario="wp_trim_words/capture/test_strips_script_and_style_content/0"/> <Ev area="formatting" scenario="wp_trim_words/literal/trim_more_null"/>
+- **4 more scenarios** set the word count type to characters first, including double-width characters. <Ev area="formatting" scenario="speedyspec_wp_trim_words_characters/capture/test_trims_to_20_counted_by_chars/0"/> <Ev area="formatting" scenario="speedyspec_wp_trim_words_characters/literal/trim_characters_multibyte"/>
+- **Checked against WordPress** over both corpora, directly and through the text API; unit tests cover the character mode and invalid UTF-8, which leaves no characters. <Ev test="speedyspec-wp-text::trim::wp_trim_words_matches_wordpress"/> <Ev test="speedyspec-wp-text::trim::wp_trim_words_by_characters_matches_wordpress"/> <Ev test="speedyspec-wp-text::corpus::wp_trim_words"/> <Ev test="speedyspec-wp-text::corpus::wp_trim_words_by_characters"/> <Ev test="speedyspec-wp-text::trim::character_mode_invalid_utf8"/>
+- **The filter** gets the trimmed text, the count, `$more` and the original text. <Ev test="speedyspec-wp-text::api::trim_words_filter_args"/>
+
+## Limits
+
+- A `num_words` that isn't an integer is read as PHP's `(int)` reads it; a float or numeric string is not proven to match WordPress.
+- Characters are counted only in the two character modes with a UTF-8 charset, as WordPress does; the scenarios set the mode through the recorder's helper, so a site that changes the type some other way is not shown.

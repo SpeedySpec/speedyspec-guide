@@ -1,0 +1,25 @@
+---
+symbol: "function:wp_kses_attr_check"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Checks one attribute against its element's allowlist. It returns true and leaves the name, value and whole as they should be written (the value may be rewritten), or returns false after blanking the three by-reference arguments. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L71-L81" hash="c37c180f42fb1bbd4f654d88bd016c4c896b6a2b94cf0b9d313596ce69f85c27"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The PHP declaration takes the name, value and whole by reference. The native returns `[ok, name, value, whole]` and the declaration writes the three back, blanking them on a rejection. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L71-L81" hash="c37c180f42fb1bbd4f654d88bd016c4c896b6a2b94cf0b9d313596ce69f85c27"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L412-L444" hash="de2ecc35799a0505911e5ec1ce4bbc75800d384f204661b9f781560be01e0e9e"/> The Rust function decides the verdict from the element's rules. <Ev source="ss:crates/speedyspec-wp-kses/src/scanner.rs#L625-L657" hash="6b5658ea9c5c331113fd577cfb4597936e5b6f7e3150368ba0efe541914cb3f5"/> A rule whose `values` isn't a list, or whose `value_callback` nothing can call, rejects the attribute where WordPress throws a `TypeError`. <Ev area="kses" break="kses:values-not-a-list"/> <Ev area="kses" break="kses:value-callback-not-callable"/>
+
+## Evidence
+
+- **PHP check:** a denied `onclick` returns false and blanks its three references; `href` returns true and keeps them. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L161-L169" hash="b2db69c3383c440a8f23f6d4ecc501942bfe2fb098ae084ad04afa299c67e102"/>
+- **Test:** a malformed rule removes the attribute. <Ev test="speedyspec-wp-kses::kses::malformed_rules_reject_the_attribute"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- The differences are listed on the [text seam](/speedyspec/text/_seam/): malformed rules fail closed.
+- No recorded scenario calls it directly; it runs inside `wp_kses_attr()`.

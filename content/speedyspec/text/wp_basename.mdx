@@ -1,0 +1,22 @@
+---
+symbol: "function:wp_basename"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_basename()` is `basename()` that works on multibyte names without depending on the locale: it URL-encodes the path, turns `%2F` and `%5C` into `/`, takes the last part, removes `$suffix` if the name ends with it and isn't only that, and decodes the result. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`helpers::wp_basename` does the same steps on bytes, with its own `basename`. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L57-L83" hash="32cf6d195024ae7cfc7dbd9d41cf0e71038972626e14d1c04c7067ddd113734e"/> The native passes the path and an optional suffix (default `''`). <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L797-L799" hash="6616d351afee79e83847ee4a616c59c3637b35bc59d36a9a57ed14e19750b188"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L926" hash="0014f169459de7e802fa28e56b47cdca4aa566b6b22fae6494db3e98cee0a264"/>
+
+## Evidence
+
+- **4 recorded scenarios** from WordPress's tests replay through the native function: Unix and Windows paths, each with UTF-8 names. <Ev area="formatting" scenario="wp_basename/capture/test_wp_basename_unix/0"/> <Ev area="formatting" scenario="wp_basename/capture/test_wp_basename_unix_utf8_support/0"/> <Ev area="formatting" scenario="wp_basename/capture/test_wp_basename_windows/0"/> <Ev area="formatting" scenario="wp_basename/capture/test_wp_basename_windows_utf8_support/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::helpers::wp_basename_corpus"/>
+
+## Limits
+
+- The recorded scenarios don't name a suffix argument; the corpus test passes one only where a recorded call has it, so the suffix is not shown beyond that.
+- Null and array arguments are the engine-wide differences on the seam page.

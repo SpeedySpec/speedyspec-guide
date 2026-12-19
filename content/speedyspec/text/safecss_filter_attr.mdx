@@ -1,0 +1,25 @@
+---
+symbol: "function:safecss_filter_attr"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Filters the declarations of an inline `style` attribute and keeps only those whose property is allowed (the `safe_style_css` list and custom properties) and whose value has no forbidden content such as `url(javascript:...)` or `expression`. The kept declarations are joined with `;`. The `safe_style_css` and `safecss_filter_attr_allow_css` filters apply. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L226-L236" hash="f7d15e33c6823b97a24d552482edcf5218db6cdb4cb5904640c04076f5b6b684"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function runs the whole filter and counts the hook runs as WordPress does. <Ev source="ss:crates/speedyspec-wp-kses/src/safecss.rs#L515-L609" hash="d2cf4bc300581fddb10d1668376c717629e502a38a5b623b7f4823c4ff28f189"/> The PHP declaration keeps the second, deprecated argument and raises WordPress's deprecation notice for it, then calls the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L226-L236" hash="f7d15e33c6823b97a24d552482edcf5218db6cdb4cb5904640c04076f5b6b684"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L739-L742" hash="21bd473d90ef28f281ae845ce82c21cab822321d49bb1894b1ad7462d5c71e26"/>
+
+## Evidence
+
+- **Recorded scenarios** from WordPress 7.2-RC2: plain declarations, a `safe_style_css` filter, and the `safecss_filter_attr_allow_css` filter allowing and refusing. <Ev area="kses" scenario="safecss"/> <Ev area="kses" scenario="safe_style_css_filter"/> <Ev area="kses" scenario="allow_css_filter_allows"/> <Ev area="kses" scenario="allow_css_filter_refuses"/>
+- **Tests:** the output and hook counts match WordPress over its CSS cases, and the URL test string matches `str_replace()`. <Ev test="speedyspec-wp-kses::safecss::matches_php_with_hook_counts"/> <Ev test="speedyspec-wp-kses::safecss::keeps_allowed_properties"/> <Ev test="speedyspec-wp-kses::safecss::url_test_string_matches_php_str_replace"/>
+- **PHP check:** `color: red; behavior: x` gives `color: red`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L201" hash="8ede9152296cca56029b1dfde72705fe848f51eee60d9781b209dd043901d504"/>
+
+## Limits
+
+- The `html_api_safe_style_css_filter` and `html_api_allow_css_filter_refuses` scenarios prove only the hand-off of `wp_kses_post()` calls, not this function.
+- When `wp_kses()` takes the HTML API path (the default on 7.2) the `style` attribute is sanitized by WordPress's PHP, which calls this function as it is declared in PHP; see the [text seam](/speedyspec/text/_seam/).

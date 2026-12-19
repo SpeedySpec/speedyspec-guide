@@ -1,0 +1,26 @@
+---
+symbol: "function:wp_kses_data"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Sanitizes content with the allowlist for comments and the like: `wp_kses()` with the context the current filter names (the `data` list when none). The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L183-L186" hash="793d609721cfd8f494a86c009b7bf9f692b01a3d9639c9e251778cea657f2af1"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function reads `current_filter()` to name the context and calls the `wp_kses()` path. <Ev source="ss:crates/speedyspec-wp-kses/src/functions.rs#L110-L113" hash="dd261143c41a2bee4e05d7283babe484d889b69900e459ad68ec492940f0f3cb"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L704-L707" hash="cb9586d81741952bda287c70f70c019c859ec2922791f638460d9934a8abf509"/> The default sanitizing is WordPress's PHP until the HTML lane ports it: on a stock 7.2 site `wp_kses()` hands the call to `wp_sanitize_html_kses()` (see [wp_kses](/speedyspec/text/wp_kses/)), so this wrapper's native part is the wrapper itself and the legacy parser path.
+
+## Evidence
+
+- **Recorded scenarios** replay through the native function: odd content, the post and data functions, and the "takes the current filter" case. <Ev area="kses" scenario="kses_odd_content"/> <Ev area="kses" scenario="post_and_data_functions"/> <Ev area="kses" scenario="filter_kses_takes_the_current_filter"/>
+- **Tests:** the filter family matches WordPress over its cases. <Ev test="speedyspec-wp-kses::functions::filter_family_matches_php"/>
+- **The hand-off** is recorded with the legacy parser turned off first. <Ev area="kses" scenario="html_api_post_and_data_functions"/> <Ev area="kses" scenario="html_api_kses_odd_content"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- On a default 7.2 site the sanitizing is WordPress's PHP (`wp_sanitize_html_kses()`), not native. The 20 `html_api_*` scenarios prove only the hand-off to it. See the [text seam](/speedyspec/text/_seam/).
+- When the legacy parser runs, the kses differences listed on the [text seam](/speedyspec/text/_seam/) apply (a token that never settles, the nested work budget, malformed allowlist rules and a broken `wp_kses_uri_attributes` filter all fail closed).

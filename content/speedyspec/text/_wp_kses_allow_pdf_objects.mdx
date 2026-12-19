@@ -1,0 +1,24 @@
+---
+symbol: "function:_wp_kses_allow_pdf_objects"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Decides whether an `object` element's `data` URL may stay: it must end in `.pdf`, carry no query or fragment, and start with the uploads directory's scheme (`http` or `https`), host and port. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L243-L246" hash="ac91ce451aa0b42e8e0475679bb50a9d0ff7000f58f0aed695462fbc0259bd9c"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function compares the URL with the uploads URL's host and port. <Ev source="ss:crates/speedyspec-wp-kses/src/defaults.rs#L145-L153" hash="fd6369c37a5c23b0037b87c7b36621ba6f3d8f8808709b8fc3962392b3d48655"/> The native reads the uploads URL by calling PHP's `wp_upload_dir()` and passes it in. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L748-L752" hash="26670cda49e0dba51ee1474cf64bc2e424b8ca525a7ac5c3e55a2794d27eac5c"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/adapters.rs#L389-L403" hash="c5b3e90af37b28b45910ab1da4234e41e6b56dfdf7f26476fdf45f9fa23488f6"/>
+
+## Evidence
+
+- **Checked against WordPress:** the Rust function matches the release's own over its cases. <Ev test="speedyspec-wp-kses::defaults::pdf_objects_match_php"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- No recorded scenario calls it by name.
+- The uploads URL is read through PHP at call time, so the answer is only as right as that read.
