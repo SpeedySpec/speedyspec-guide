@@ -5,7 +5,7 @@ verdict: works-with-differences
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Returns the list of attribute names kses treats as URLs (`href`, `src`, `action`, and so on), after the `wp_kses_uri_attributes` filter. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L51-L54" hash="e7300e783e3974295c1546ddbc4c9570d8f4dbae0ed2c0a5b7ee65dd915553a6"/>
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> The port follows WordPress 7.2-RC2. Returns the list of attribute names kses treats as URLs (`href`, `src`, `action`, and so on), after the `wp_kses_uri_attributes` filter. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L51-L54" hash="e7300e783e3974295c1546ddbc4c9570d8f4dbae0ed2c0a5b7ee65dd915553a6"/>
 
 See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
 

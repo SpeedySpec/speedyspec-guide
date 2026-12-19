@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The `preg_replace_callback()` callback `wp_kses_decode_entities()` uses for decimal references (`&#65;`): it returns the character for the number in `$matches[1]`, taking the number modulo 256 as PHP's `chr()` does. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L168-L171" hash="760078b3c275e6334022a9e8202d5d4e593a3548a33bfa523bd706234d82ee46"/>
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> The port follows WordPress 7.2-RC2. The `preg_replace_callback()` callback `wp_kses_decode_entities()` uses for decimal references (`&#65;`): it returns the character for the number in `$matches[1]`, taking the number modulo 256 as PHP's `chr()` does. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L168-L171" hash="760078b3c275e6334022a9e8202d5d4e593a3548a33bfa523bd706234d82ee46"/>
 
 See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
 

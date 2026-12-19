@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The callback of `wp_kses_normalize_entities()` for a hexadecimal reference: it keeps a valid code point as `&#xHH;` (leading zeroes trimmed), and writes `&amp;#x...;` for an invalid one. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L153-L156" hash="b789ee459dbaf2cfd0ada6a81a9c7fd22f52bfa69d46e4f19c9ad44157b3dca2"/>
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> The port follows WordPress 7.2-RC2. The callback of `wp_kses_normalize_entities()` for a hexadecimal reference: it keeps a valid code point as `&#xHH;` (leading zeroes trimmed), and writes `&amp;#x...;` for an invalid one. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L153-L156" hash="b789ee459dbaf2cfd0ada6a81a9c7fd22f52bfa69d46e4f19c9ad44157b3dca2"/>
 
 See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
 
