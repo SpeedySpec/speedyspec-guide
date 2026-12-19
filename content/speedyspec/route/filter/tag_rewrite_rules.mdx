@@ -1,0 +1,6 @@
+---
+symbol: "filter:tag_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+Deprecated since WordPress 3.1.0 for `post_tag_rewrite_rules`. The native `WP_Rewrite::rewrite_rules()` fires it for the `post_tag` permastruct only, after `post_tag_rewrite_rules`, through `apply_filters_deprecated()`, so a callback gets WordPress's deprecation notice and what it answers replaces the tag rules. <Ev source="ss:crates/speedyspec-wp-rewrite/src/generate.rs#L281-L292" hash="2605346e87a84e8a372d927d60833a4398683eab4494d339c8855e6541b42dc0"/> <Ev area="rewrite" scenario="filters_and_actions"/>

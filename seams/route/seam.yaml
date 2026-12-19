@@ -1,7 +1,7 @@
 name: "Rewrite and canonical URLs"
 job: "Builds rewrite rules, matches request URLs against them, redirects to canonical URLs, and emits speculation rules."
 ported: false
-crates: [speedyspec-routing, speedyspec-router, speedyspec-router-store-memory, speedyspec-router-php, speedyspec-router-presentation, speedyspec-wp-rewrite, speedyspec-wp-rewrite-php]
+crates: [speedyspec-routing, speedyspec-wp-rewrite-contracts, speedyspec-router, speedyspec-router-store-memory, speedyspec-router-php, speedyspec-router-presentation, speedyspec-wp-rewrite, speedyspec-wp-rewrite-php]
 files:
   - 'wp-includes/canonical.php'
   - 'wp-includes/class-wp-matchesmapregex.php'
@@ -10,6 +10,12 @@ files:
   - 'wp-includes/class-wp-url-pattern-prefixer.php'
   - 'wp-includes/rewrite.php'
   - 'wp-includes/speculative-loading.php'
+# Wholly native since route phase 1 (speedyspec-server #295), though the seam is not: canonical.php and speculative
+# loading are still WordPress's PHP.
+ported_files:
+  - 'wp-includes/class-wp-matchesmapregex.php'
+  - 'wp-includes/class-wp-rewrite.php'
+  - 'wp-includes/rewrite.php'
 # Loaded in this order before each example on the WordPress side. There is no database: setup.php answers the
 # options the rewrite rules and redirects read.
 wordpress:
@@ -73,7 +79,8 @@ symbols:
   - "function:speedyspec_rewrite_match"
   - "function:SpeedySpec\\WpRewrite\\Native\\call"
   - "function:SpeedySpec\\WpRewrite\\Native\\matches_map"
-  - "function:speedyspec_rewrite_match_php"
+  - "function:SpeedySpec\\WpRewrite\\Native\\matches_callback"
+  - "function:SpeedySpec\\WpRewrite\\Native\\matches_map_private"
   - "class:SpeedySpec\\Routing\\RouteTableStore"
   - "method:SpeedySpec\\Routing\\RouteTableStore::get"
   - "method:SpeedySpec\\Routing\\RouteTableStore::put"

@@ -1,0 +1,9 @@
+{
+ "sides": [
+  "wordpress",
+  "runtime"
+ ],
+ "output": "",
+ "return": "array (\n  '' => \n  array (\n    0 => false,\n    1 => false,\n    2 => false,\n  ),\n  '/%postname%/' => \n  array (\n    0 => true,\n    1 => 0,\n    2 => true,\n  ),\n  '/index.php/%postname%/' => \n  array (\n    0 => true,\n    1 => 1,\n    2 => false,\n  ),\n)",
+ "error": null
+}

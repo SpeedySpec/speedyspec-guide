@@ -1,0 +1,6 @@
+---
+symbol: "action:generate_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+Fired by the native `WP_Rewrite::rewrite_rules()` with `$wp_rewrite` itself, after the rules are built and before `rewrite_rules_array`, as WordPress 7.2-RC2 fires it. The port writes its state to the object first and reads it back after, so a callback that changes `$wp_rewrite->rules` (or any other property) changes what follows. <Ev source="ss:crates/speedyspec-wp-rewrite/src/generate.rs#L328-L334" hash="9117b9fe750e945068c56c3a03fb085c5d44c39df9387072234f0fcccd803968"/> <Ev area="rewrite" scenario="filters_and_actions"/>

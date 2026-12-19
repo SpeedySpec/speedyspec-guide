@@ -1,0 +1,12 @@
+---
+symbol: "filter:flush_rewrite_rules_hard"
+verdict: works-with-differences
+differences:
+  - summary: "A hard flush never writes `.htaccess` or `web.config`: SpeedySpec doesn't call `save_mod_rewrite_rules()` or `iis7_save_url_rewrite_rules()`, so the filter's answer changes nothing."
+---
+
+Fired by the native `WP_Rewrite::flush_rules()` after the rules are regenerated and saved, for a hard flush only, as WordPress 7.2-RC2 fires it; a flush requested before `wp_loaded` waits for it, and fires this then. <Ev source="ss:crates/speedyspec-wp-rewrite/src/storage.rs#L85-L111" hash="a3c4aeee18235293e86f1736bd8538a997eead9b96612c9625448c4f5825c94f"/> <Ev test="speedyspec-wp-rewrite::storage::flush_hard_fires_filter"/> <Ev test="speedyspec-wp-rewrite::storage::flush_before_wp_loaded_runs_on_wp_loaded_once_with_hard_kept"/> <Ev area="rewrite" scenario="filters_and_actions"/>
+
+## Differences
+
+- **No server files.** When the filter answers true, WordPress calls `save_mod_rewrite_rules()` and `iis7_save_url_rewrite_rules()` if they exist (they are wp-admin functions, so only in the admin) to rewrite `.htaccess` or `web.config`. SpeedySpec calls neither, so its answer changes nothing; the rules still come from `mod_rewrite_rules()` and `iis7_url_rewrite_rules()` for a tool that writes them. <Ev source="ss:crates/speedyspec-wp-rewrite/src/storage.rs#L85-L86" hash="79237b7bf7efec441909f7e6fef8d4fa2c2e3bbd8564113bcb3c98d68af6ebeb"/>
