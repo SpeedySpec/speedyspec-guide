@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "array (\n  0 => '/path/',\n  1 => '/path/',\n  2 => '/path',\n)",

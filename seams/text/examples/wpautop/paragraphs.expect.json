@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "'<p>One</p>\n<p>Two<br />\nlines</p>\n'",

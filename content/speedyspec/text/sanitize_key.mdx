@@ -1,0 +1,22 @@
+---
+symbol: "function:sanitize_key"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_key()` lowercases a key and keeps only `a-z`, `0-9`, `_` and `-`. An array or other non-scalar gives `''`; the `sanitize_key` filter still runs. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API cleans a scalar through the core and sends the result and the original key to the filter. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L62-L70" hash="d4697bde3e74c6a265db64112d9435f49dabc018cbeedce8fcd00c7b71ac0750"/> <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L60-L70" hash="266ed4efc1036807af127c518ba7ee2d885957a93d409ae8bb209357cf3e2fd2"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L656-L658" hash="2ea8c02d51c307e4de98b31774e62babfc05e20040e94021e98a3c7e88344e78"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L898" hash="eecd122568ad645156d262c7752782d412ff55722bfdea53d06ca80a53f98aea"/>
+
+## Evidence
+
+- **13 recorded scenarios** replay through the native function, including a non-string scalar, an array and `null`. <Ev area="formatting" scenario="sanitize_key/capture/test_sanitize_key/0"/> <Ev area="formatting" scenario="sanitize_key/capture/test_sanitize_key_nonstring_scalar/0"/> <Ev area="formatting" scenario="sanitize_key/literal/sanitize_key_array"/> <Ev area="formatting" scenario="sanitize_key/literal/sanitize_key_null"/>
+- **Checked against WordPress** over the corpus, directly and through the text API. <Ev test="speedyspec-wp-text::sanitize::sanitize_key_corpus"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/>
+- **The filter** gets the original array when the key was one. <Ev test="speedyspec-wp-text::api_sanitize::sanitize_key_non_scalar_is_empty"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

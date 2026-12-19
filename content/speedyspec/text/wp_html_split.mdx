@@ -1,0 +1,22 @@
+---
+symbol: "function:wp_html_split"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_html_split()` splits HTML into an array of alternating text and tag, comment and CDATA pieces. The other content filters (`wptexturize()`, `wp_replace_in_html_tags()`, `make_clickable()`) are built on it. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text PHP area declares it natively under WordPress's name and returns the pieces as a list. The splitting is in the `speedyspec-wp-html-split` crate, which is not part of the pinned checkout the guide cites. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L246-L249" hash="2b3436d44fd949a4cc9a18f7b7302808dd71f7a53a0a2d69a56a02235f45eb1b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L814" hash="3d20ca2b53cab4dd8bc05d3e25100738f0aff0ea511a0984feed11cdafa2d041"/> It leaves the function out of the `formatting.php` it loads. <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L9" hash="2dc2a09c60b93608068d890622fb880725e5741230cdef4c22b6b5e04592ade1"/>
+
+## Evidence
+
+- **7 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: WordPress's four `wp_html_split` data-provider cases and three whole posts. <Ev area="formatting" scenario="wp_html_split/data_basic_features/0"/> <Ev area="formatting" scenario="wp_html_split/data_basic_features/3"/> <Ev area="formatting" scenario="wp_html_split/whole_posts/0"/>
+- **The splitter returns what WordPress returned for every recorded case**, including every whole post. <Ev test="speedyspec-wp-text-corpus::html_split_corpus::matches_wordpress"/>
+
+## Limits
+
+- The splitter's own source is not part of the pinned checkout the guide cites, so this page cannot point at the lines that split. The evidence is the replay and the corpus test.
+- Only those seven cases are recorded.

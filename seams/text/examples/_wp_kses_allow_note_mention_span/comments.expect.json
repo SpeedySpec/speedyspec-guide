@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "array (\n  0 => \n  array (\n    'span' => \n    array (\n      'class' => true,\n    ),\n  ),\n  1 => \n  array (\n  ),\n)",

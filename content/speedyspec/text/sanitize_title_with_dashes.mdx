@@ -1,0 +1,22 @@
+---
+symbol: "function:sanitize_title_with_dashes"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_title_with_dashes()` makes a slug from a title: tags and entities stripped, lowercased, `%XX` octets and reserved characters dropped, spaces and runs of `-` turned into one `-`, and valid UTF-8 percent-encoded in every context. The `save` context also runs extra replacement steps (non-breaking spaces, dashes, marks and symbols) before the final clean-up. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+It runs no hook. The Rust function is checked against a literal transcription of WordPress's pattern sequence, and skips the `%XX` steps when they cannot change the result. <Ev source="ss:crates/speedyspec-wp-text/src/title.rs#L263-L297" hash="0a1b1b1233af252d769b970c24f0d3314cd0335aa83044949024077723c3485c"/> <Ev source="ss:crates/speedyspec-wp-text/src/title.rs#L177-L190" hash="ed74941f9054db997bf862dd2afdd3265c07f2427dc1178e0efa3b867079d6a0"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L616-L619" hash="dbc58372cdafd563801c844906c1e10d5fd41e53dfc92ccfb49262a16ba98c4b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L887-L891" hash="5fe7043cdde4251e6e81681012b112172077c6d57d7ee62fe35bc143cdf314bb"/> The native reads the context as `display` when none is given.
+
+## Evidence
+
+- **101 recorded scenarios** replay through the native function: HTML, percent signs, case, whitespace, hyphen runs, ampersands, entities, non-breaking spaces and trademark signs. <Ev area="formatting" scenario="sanitize_title_with_dashes/capture/test_strips_html/0"/> <Ev area="formatting" scenario="sanitize_title_with_dashes/capture/test_strips_unencoded_percent_signs/0"/> <Ev area="formatting" scenario="sanitize_title_with_dashes/capture/test_handles_non_entity_ampersands/0"/> <Ev area="formatting" scenario="sanitize_title_with_dashes/capture/test_strips_nbsp_ndash_and_amp/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::title::sanitize_title_with_dashes_corpus"/>
+- **Unit tests** cover marks in the `save` and `display` contexts, invalid UTF-8, and the context names. <Ev test="speedyspec-wp-text::title::title_save_context_strips_marks"/> <Ev test="speedyspec-wp-text::title::invalid_utf8_titles_skip_uri_encoding"/> <Ev test="speedyspec-wp-text::title::sanitize_context_round_trips"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

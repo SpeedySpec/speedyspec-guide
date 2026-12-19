@@ -1,0 +1,23 @@
+---
+symbol: "function:kses_init"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Removes kses's save filters, then adds them back for a user who lacks the `unfiltered_html` capability. A user who has it ends with no kses filters. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L221-L224" hash="daa343816d759609ced708de78e5ad09acc34fcdf9910b4677eeca13c7c978ee"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function calls `kses_remove_filters()`, then `kses_init_filters()` unless the capability check passes. <Ev source="ss:crates/speedyspec-wp-kses/src/init.rs#L118-L125" hash="ae6f19c5fe4297fcc0b9b2884dcc03bb5dd2a2976c43273a538aa40ba7df2c57"/> The native sends it. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L734-L737" hash="d13c2eb5e34ee3c511e5497e71167b1ed4f9e78fc4708bb47283b536c484b7b1"/>
+
+## Evidence
+
+- **A recorded scenario** covers users with and without `unfiltered_html`. <Ev area="kses" scenario="init_filters"/>
+- **Tests:** a user with `unfiltered_html` is skipped, and the registered filter sanitizes. <Ev test="speedyspec-wp-kses::init::init_skips_users_with_unfiltered_html"/> <Ev test="speedyspec-wp-kses::init::registered_filter_sanitizes"/>
+
+## Limits
+
+- The capability check goes through the user port, so the recorded answer is the test harness's.

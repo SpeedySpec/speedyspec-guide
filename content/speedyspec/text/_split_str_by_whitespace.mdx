@@ -1,0 +1,23 @@
+---
+symbol: "function:_split_str_by_whitespace"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `_split_str_by_whitespace( $text, $goal )` cuts long text into chunks of about `$goal` bytes, each ending at whitespace where it can. `make_clickable()` uses it to cut very long pieces. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The Rust function cuts at the last whitespace within the goal, or at the next one past it, and keeps each chunk's trailing whitespace so the chunks join back into the text. PHP turns whitespace into NUL before cutting, so a NUL already in the text is a cut point too, and the port counts it. <Ev source="ss:crates/speedyspec-wp-text/src/links.rs#L8-L40" hash="a67c986a2857681796c7d1bf3bc9c4ae51403bda956a8da5ecd076c57f2975fa"/>
+
+The text PHP area declares it natively under WordPress's name and reads the goal as an integer. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L505-L509" hash="18926cc7bbba76bd2de2e27b16c255ef369988e3e724a045afe767a4e106c2f2"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L864-L868" hash="df3ecb47adb4a0ad578b386565ffc0a4c21f1fb39d3acc7e0db6789f346b3cbd"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L44" hash="4e05e837950888f49582fc09db0cd4a6ca54290b49b35609248ecb8791ef301a"/>
+
+## Evidence
+
+- **No recorded scenario of its own.** It is exercised through `make_clickable()`'s long-piece scenarios. <Ev area="formatting" scenario="make_clickable/literal/clickable_long_piece"/> <Ev area="formatting" scenario="make_clickable/literal/clickable_long_spaces"/>
+- **Unit tests** cover the goal and the NUL case. <Ev test="speedyspec-wp-text::links::split_str_by_whitespace_goal"/> <Ev test="speedyspec-wp-text::review_fixes::split_counts_nul_as_whitespace"/>
+
+## Limits
+
+- The cited tests run the Rust function, not the native with a PHP value. A goal that isn't an integer (a float, a numeric string, null) is read as PHP's `(int)` reads it, and is not proven to match WordPress.

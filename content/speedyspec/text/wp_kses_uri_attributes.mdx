@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_kses_uri_attributes"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Returns the list of attribute names kses treats as URLs (`href`, `src`, `action`, and so on), after the `wp_kses_uri_attributes` filter. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L51-L54" hash="e7300e783e3974295c1546ddbc4c9570d8f4dbae0ed2c0a5b7ee65dd915553a6"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function runs the filter on the default list and reads the answer as a list of strings. <Ev source="ss:crates/speedyspec-wp-kses/src/api.rs#L477-L490" hash="1d4b8163d55fbd6d92f4693ea3b2202c5f5fca87edfa3f32c85dab7e8ccb5080"/> A filter that returns something other than an array makes WordPress's `in_array()` throw a `TypeError` when an attribute is checked; the port keeps WordPress's own list, so URLs are still protocol-checked. The native returns that list, not the filter's non-array. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L374-L377" hash="aefd7883ac2b65c47bfcf0ecb58474927e48292a60498a2c574a0c1ebe0db18e"/> <Ev area="kses" break="kses:uri-attributes-not-an-array"/>
+
+## Evidence
+
+- **Recorded scenarios** replay it, with the filter adding a name. <Ev area="kses" scenario="uri_attributes_filter"/> <Ev area="kses" scenario="post_and_data_functions"/>
+- **Tests:** a filter returning no array keeps the defaults, and the filter is applied. <Ev test="speedyspec-wp-kses::kses::uri_attributes_filter_returning_no_array_keeps_the_defaults"/> <Ev test="speedyspec-wp-kses::context::uri_attributes_are_filtered"/>
+- **PHP check:** `href` is in the list. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L200" hash="08bdc8d7ca2f6e4ad7d7ea3855a26a2356379f5ad6391e6786c8d93ece4102a5"/>
+
+## Limits
+
+- The difference is listed on the [text seam](/speedyspec/text/_seam/): a broken filter fails closed. WordPress returns the filter's answer as it is, which the port does not.

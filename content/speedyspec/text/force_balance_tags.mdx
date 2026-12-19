@@ -1,0 +1,23 @@
+---
+symbol: "function:force_balance_tags"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `force_balance_tags()` closes open tags, drops closing tags that have no opener, self-closes void tags, and escapes a `<` before a digit as `&lt;`. Custom-element names with a hyphen count as tags. `default-filters.php` runs it on `comment_text`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The Rust function applies WordPress's tag pattern one tag at a time, with a stack of open tags. It keeps WordPress's quirks (`< !--` survives, a nested tag that can't nest closes the one before it). <Ev source="ss:crates/speedyspec-wp-text/src/balance.rs#L52-L150" hash="47a8f912c586cbea118f05f7a6a5a848f98c5422403ab65071183c1829dd8214"/>
+
+The text PHP area declares it natively and gives a one-argument call a fast path that skips the full function. It leaves the function out of the `formatting.php` it loads, and runs it as a Rust callback when it is added to a hook by name. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L433-L435" hash="98cb5a7c427bbcc8bdfdf9a8baefe1b4591c30cbf32fcf71aff0e4525138cd5f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L853" hash="57a4eb8c0675dd60aec4d440aba0451ceaa5891143215b6f84ed2cb638b0bbf0"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/fast.rs#L30-L37" hash="b3d8865c37e05d3628f63799b8d92e2ab11d0fbffa1bd948aa4747869a5f7b94"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L33" hash="5acae2e8925a11304219eee783f989a9a2b191b928a64b92c073f863effe625e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **10 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: three whole posts and seven literals (comment spacing, a leading digit, deep nesting, and four backtrack-limit cases). <Ev area="formatting" scenario="force_balance_tags/literal/balance_comment_space"/> <Ev area="formatting" scenario="force_balance_tags/literal/balance_digit"/> <Ev area="formatting" scenario="force_balance_tags/literal/balance_deep"/> <Ev area="formatting" scenario="force_balance_tags/whole_posts/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::balance::force_balance_tags_matches_wordpress"/> <Ev test="speedyspec-wp-text::balance::balance_tags_closes_what_is_open"/>
+
+## Limits
+
+- On pathological input a WordPress pattern can exhaust PHP's `pcre.backtrack_limit`, which makes `preg_match()` return `false`, and WordPress treats that as no match. The port's PCRE2 exposes no such limit and still matches. For `<b>x <a-` followed by 18 `a`, then `! <i>y`, PHP stops balancing (`...<i>y</b>`) and the port closes `<i>` too (`...<i>y</i></b>`). At 17 and below both match; at 21 and above both give up. Only crafted input reaches the window. <Ev area="formatting" break="force_balance_tags/literal/balance_backtrack_18"/> <Ev test="speedyspec-wp-text::balance::pcre_limits_are_a_documented_break"/>

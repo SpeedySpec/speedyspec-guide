@@ -1,0 +1,21 @@
+---
+symbol: "function:remove_accents"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `remove_accents()` replaces accented letters with unaccented ones. Text that is all ASCII comes back as it is. A locale of `''` or none asks the Locale port, as WordPress asks `get_locale()`.
+
+## The port
+
+Valid UTF-8 is normalised to NFC, then mapped through the table for the locale's group; text that is not valid UTF-8 is read as ISO-8859-1 and mapped through the Latin-1 tables. <Ev source="ss:crates/speedyspec-wp-text/src/accents.rs#L135-L151" hash="90e7ea03626ed0e978003efe6afd09107efa36f8901c571e3aa6ccbeb6065224"/> The text API short-circuits ASCII and resolves the locale. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L139-L148" hash="bccfd0a12ed7cf2c9ba5fe3af48479ba94db02c845aa1c85a9b44a897566c789"/> The native passes an empty locale as none. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L621-L628" hash="544d4a7d7c6f436375cf880cd708fcfee5f2bb8cf65c99117586b4e4027c2ac6"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L893" hash="a514ec85c024dcc2cd0eb2e4ece24c05115f9ea9551a99ea7a2a594c8cf757c6"/>
+
+## Evidence
+
+- **30 recorded scenarios** replay through the native function: WordPress's Latin, Latin Extended, Danish, Catalan, Serbian and pinyin cases, and three whole posts. <Ev area="formatting" scenario="remove_accents/capture/test_remove_accents_simple/0"/> <Ev area="formatting" scenario="remove_accents/capture/test_remove_accents_latin1_supplement/0"/> <Ev area="formatting" scenario="remove_accents/capture/test_remove_danish_accents/0"/> <Ev area="formatting" scenario="remove_accents/whole_posts/0"/>
+- **Checked against WordPress** over the corpus, directly and through the text API, and against the NFD sweep literal. <Ev test="speedyspec-wp-text::title::remove_accents_corpus"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/> <Ev test="speedyspec-wp-text::title::nfd_sweep_matches_php"/>
+
+## Limits
+
+- Which locale groups the recorded scenarios exercise is not listed here; a locale's table choice is read from the code.

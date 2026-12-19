@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_kses_hair_parse"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Builds an attribute list from a string of attributes, as a list of the pieces. It doesn't modify its input, and returns false on unexpected input rather than stripping things. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L93-L96" hash="58013e5a7e711246479b59329bcfc9983854e7863a90a9c7e3a6d554829b1ea2"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native calls the lexical rule and returns the parts as a list, or false. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L493-L495" hash="8cf32b37808b9b15f6efc8937dc9510fb606776135c3c6cf84a6923b0acd99a0"/> The lexical rule comes from the `speedyspec_wp_kses_lexical` crate, which is not part of the pinned server checkout the guide cites, so this page cites the native that calls it, not the rule's own lines. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L22" hash="cf6d9b1b802686098c1eb89a1d9905dff6580a0cb578d7389a42df0ebea4ed7d"/>
+
+## Evidence
+
+- **A recorded scenario** replays it over quoted, unquoted, bare and unterminated attributes and a bad name. <Ev area="kses" scenario="lexical_functions"/>
+- **PHP check:** `a="b" c` gives `array('a="b" ', 'c')`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L193" hash="34c8b8c771fc433d5bdc97393338faad7632b5d172505b9f36745205015869e1"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- Only the recorded shapes and the PHP check are proven here.

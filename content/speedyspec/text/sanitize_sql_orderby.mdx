@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_sql_orderby"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_sql_orderby()` returns an `ORDER BY` clause when it is a list of columns with an optional `ASC` or `DESC`, or `RAND()`, and `false` otherwise. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+Two patterns, WordPress's, decide it. It runs no hook. <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L186-L190" hash="4d949ef3c8df67b93eb4d56f34d2d8a8bc308e2ce7b92d2540ac61215ccae94b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L732-L737" hash="1391dfe943e9aeadc61d703de17031178c32fa0a985ff8cd2ead8a94db16b47f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L915" hash="0a0d3a202c0398b53b2f4a7efcb93e64b926e046d8f03d740ea482702074d806"/>
+
+## Evidence
+
+- **26 recorded scenarios** replay through the native function: WordPress's valid and invalid clauses. <Ev area="formatting" scenario="sanitize_sql_orderby/capture/test_sanitize_sql_orderby_valid/0"/> <Ev area="formatting" scenario="sanitize_sql_orderby/capture/test_sanitize_sql_orderby_invalid/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::sanitize::sanitize_sql_orderby_corpus"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

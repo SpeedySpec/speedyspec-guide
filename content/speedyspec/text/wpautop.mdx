@@ -1,0 +1,24 @@
+---
+symbol: "function:wpautop"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wpautop()` turns blank-line-separated text into `<p>` paragraphs and, unless `$br` is false, single newlines into `<br />`, leaving block elements, `<pre>`, scripts, styles and the like alone. It is the `the_content` and `the_excerpt` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API calls the autop function it was built with, which is the hand-written one. It runs the same passes as WordPress's `wpautop()`, in the same order, with scanners in place of the patterns that fire often, and gives whitespace-only text `""`. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L134-L164" hash="2723223bc2a3790564d09658bf09f3dbcb4055ad5f540cf5e9515229182c268f"/> <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L347-L357" hash="8dfb11de70e3c3962c3794e71ec421c7fc217e864b5b8902a8ac18f116d7cb6d"/> <Ev source="ss:crates/speedyspec-wp-text/src/autop_fast.rs#L406-L670" hash="c1e7fc7a285aa1734e20a07c05721ea6f42c1cc154aae5a0f1078dc064d7338e"/> The pattern version, which follows the WordPress source, is kept as the reference. <Ev source="ss:crates/speedyspec-wp-text/src/autop.rs#L173-L289" hash="2d6a38277516d6122ba35e3f835fdc0268c765bd89f9cff8d03a2968aa254907"/>
+
+The text PHP area declares it natively under WordPress's name, leaves it out of the `formatting.php` it loads, and runs it as a Rust callback when it is added to a hook by name. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L366-L371" hash="8b26dd8bb0da2a64e0e2c0f22e9dcd9e01ee4b331a624d2e8a698b47a5a4ad8f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L836" hash="f49793773ef4360b9b69176f35522096f45c14580b92eef8e821dde993a873c9"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L26" hash="f0527791f4f993084e8739098acd25da46577c75afdee8c9d2e664453b380ac3"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **42 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: WordPress's tests for `<pre>`, block and inline elements, `<br>`, `<figure>`, scripts, SVG, math and `<source>`, five recorded literals and three whole posts. <Ev area="formatting" scenario="wpautop/capture/test_first_post/0"/> <Ev area="formatting" scenario="wpautop/capture/test_skip_pre_elements/0"/> <Ev area="formatting" scenario="wpautop/literal/autop_crlf"/> <Ev area="formatting" scenario="wpautop/whole_posts/0"/>
+- **Checked against WordPress** through the reference pattern version and through the text API. <Ev test="speedyspec-wp-text::autop::wpautop_matches_wordpress"/> <Ev test="speedyspec-wp-text::corpus::wpautop"/>
+- **The hand-written version gives the reference's bytes** on the corpus. <Ev test="speedyspec-wp-text::differential::wpautop_matches_reference_on_corpus"/>
+
+## Limits
+
+- The hand-written version is compared with the reference on the recorded corpus and on generated input, not on every input. The recorded cases are WordPress's tests, five literals and three whole posts.

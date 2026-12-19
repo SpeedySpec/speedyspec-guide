@@ -1,0 +1,17 @@
+---
+symbol: "function:esc_url"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `esc_url()` cleans a URL for display: it strips unsafe characters, adds `http://` to a bare host, rejects protocols outside the allowed list and encodes `&` and `'` in the `display` context. It fires the `clean_url` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`TextApi::esc_url` returns `''` for an empty URL without the filter and runs `esc_url_core` with the allowed protocols. As in WordPress, a URL the characters filter empties, or whose protocol is refused, is `''` without the filter too. Any other URL fires `clean_url` with the clean URL, the original and the context. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L345-L371" hash="eb23006d00c9e405e4df5ff0873f5260a00c0e3334f0ba53eadd14fe9ccfa01a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L739-L745" hash="ab32e3ceb492d77d431b3b9596adbf401bbf875919a53f38965decffbfa66dcd"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L916" hash="cf113aa91176c58efb836c3146cac8157c00cec3392c12317f4b5603f71205fd"/>
+
+## Evidence
+
+- **78 recorded scenarios** replay through the native function: WordPress's URL providers (spaces, IPv6, mailto line breaks, protocols) and extra cases. <Ev area="formatting" scenario="esc_url/capture/test_spaces/0"/> <Ev area="formatting" scenario="esc_url/literal/esc_url_ipv6"/> <Ev area="formatting" scenario="esc_url/literal/esc_url_mailto_crlf"/> <Ev area="formatting" scenario="esc_url/literal/esc_url_protocols_string"/>
+- **Tests:** the corpus, the empty, emptied and refused URLs returning before any filter, and the filter's arguments. <Ev test="speedyspec-wp-text::esc_url::esc_url_corpus"/> <Ev test="speedyspec-wp-text::esc_url::empty_url_returns_before_any_filter"/> <Ev test="speedyspec-wp-text::api::esc_url_returns_an_empty_url_before_clean_url"/> <Ev test="speedyspec-wp-text::esc_url::clean_url_gets_original_and_context"/>

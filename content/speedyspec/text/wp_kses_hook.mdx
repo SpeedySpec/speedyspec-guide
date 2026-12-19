@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_kses_hook"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Runs the `pre_kses` filter on the content, with the allowlist and the allowed protocols, and returns the filtered content. `wp_kses()` calls it first. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L30-L33" hash="f7b8c3cfbe5cf8cf3c72470398d2ab16e7954bd4157a71ea5f78d4fa24dac756"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function runs the filter on the caller's own allowlist, without changing `$wp_kses_operating_mode`: only `wp_kses()` sets that to `legacy` around the call. <Ev source="ss:crates/speedyspec-wp-kses/src/scanner.rs#L276-L286" hash="6cda01d8572332cf738bd5de7d143615f8e77edd6cc5c16224bfe7cc7201ff14"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L352-L359" hash="04bb64f0c77e0769663d1e51fee30d9aeb934d47a30aef35fb642cc8b88d8c3c"/> A filter that throws leaves its exception to the caller.
+
+## Evidence
+
+- **Tests:** `pre_kses` sees `legacy` through `wp_kses()`, `wp_kses_hook()` alone leaves the mode as it was, the filter sees the caller's own allowlist, and an exception in a filter is rethrown. <Ev test="speedyspec-wp-kses::parser_switch::pre_kses_runs_in_legacy_mode_and_the_mode_is_restored"/> <Ev test="speedyspec-wp-kses::parser_switch::kses_hook_alone_leaves_the_mode"/> <Ev test="speedyspec-wp-kses::kses::pre_kses_sees_the_callers_own_allowlist"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L113-L124" hash="59aef42e84d5a40f5163472c5bfc1f650b753381a3d395fc7429353f367b1088"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L170-L177" hash="d2d34dcf0844d40055b5074179b3e90a8cf369097c8d4ed950f619d59c907505"/>
+- **Recorded scenarios** of `pre_kses` changing and throwing replay through `wp_kses()` and `wp_kses_post()`. <Ev area="kses" scenario="pre_kses_changes_content"/> <Ev area="kses" scenario="pre_kses_throws"/>
+
+## Limits
+
+- No recorded scenario calls `wp_kses_hook()` directly.

@@ -1,0 +1,17 @@
+---
+symbol: "function:seems_utf8"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `seems_utf8()` reports whether a string looks like UTF-8 by WordPress's old byte-pattern test. WordPress deprecated it in 6.9 in favour of `wp_is_valid_utf8()`; the port reports the same deprecation. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`speedyspec_wp_text_escape::seems_utf8_core` is the test; the escape API reports the deprecation first. <Ev source="ss:crates/speedyspec-wp-text-escape/src/legacy.rs#L6" hash="c26642506cae974aefd73b776a3b1fdc1acc5c34c262ca934b56e7ac6659981b"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L263-L269" hash="ea7d2f666705e57e2147b2e6193db38b45de21eb64efc0be2c3f3eda069d6114"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L292-L296" hash="77e3ee1b1d38a886c6da1e0951930cd954ec9f67bd8477c65141b90ebbf63ef2"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L824" hash="7444ba1d95e003bb9e5afee2b7d7a2943371e52ed83b8fd4c2a3f8554ce0b9eb"/>
+
+## Evidence
+
+- **3 recorded scenarios** replay through the native function, including a five-byte sequence. <Ev area="formatting" scenario="seems_utf8/literal/seems_valid"/> <Ev area="formatting" scenario="seems_utf8/literal/seems_invalid"/> <Ev area="formatting" scenario="seems_utf8/literal/seems_five_byte"/>
+- **Checked against WordPress.** <Ev test="speedyspec-wp-text-escape::corpus::seems_utf8"/> <Ev test="speedyspec-wp-text-escape::js::seems_utf8_matches_wordpress"/>

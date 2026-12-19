@@ -1,0 +1,21 @@
+---
+symbol: "function:wp_spaces_regexp"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_spaces_regexp()` returns the regular-expression fragment that counts as whitespace in `wptexturize()`: by default `[\r\n\t ]|\xC2\xA0|&nbsp;`. The `wp_spaces_regexp` filter can change it. It runs once per request, and again while the filter returns an empty value. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API answers from a cached value, or runs the filter on the default and caches the result unless it is empty. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L245-L264" hash="23bf4d407e86e610be6d9b6ec7e78ddf9cfe01a9b7db7690361bf06041919d09"/> The native has no arguments. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L477-L479" hash="2d81279c7bb5b7272578c14c0a20734dc26ca4dd285a247b1d75a308373ba992"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L860" hash="0b8178c5852b4b63fba518ab23e73b6959ef184c15a093e73a90bc8d515104ef"/>
+
+## Evidence
+
+- **A unit test** has a callback return a custom fragment and checks that texturizing uses it, and that an empty answer asks the filter again on the next call. <Ev test="speedyspec-wp-text::api::custom_spaces_fragment"/>
+
+## Limits
+
+- There is no recorded scenario of its own. The default fragment is exercised only inside `wptexturize()` scenarios.
+- A fragment that doesn't compile as a regular expression makes the port return an error where PHP warns and `preg_*` returns null. That is a recorded break of `wptexturize()`, not of this function, which only returns the fragment. <Ev area="formatting" break="wptexturize/unrecorded/broken_input_or_spaces"/>

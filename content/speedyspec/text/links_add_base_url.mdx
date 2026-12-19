@@ -1,0 +1,23 @@
+---
+symbol: "function:links_add_base_url"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `links_add_base_url( $content, $base, $attrs )` makes relative URLs in the named attributes (by default `src` and `href`) absolute against `$base`. A URL with an allowed protocol is left as it is. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API builds the same pattern WordPress builds, with the attribute names joined as they are given, and rewrites each match: a value with an allowed protocol stays, any other goes through `make_absolute_url()`. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L544-L590" hash="44ad00353ecb75b84a8adf8ad30ba959f52b3d023181251490b4653c540fead0"/> <Ev source="ss:crates/speedyspec-wp-text/src/links.rs#L55-L126" hash="44b3bf25c877bf18b13e274e3897a88150bb1469e65f1512bbefecbbf4ab4e40"/>
+
+The text PHP area declares it natively under WordPress's name; with no third argument it uses `src` and `href`. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L548-L559" hash="7d2691b012c90918502c398635f9d7c51747b3f8b74178e3aebd7c3b8f082513"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L881" hash="e59fc2eed8a577362ccbfdc1811ed683e19e8d26166dbd5634355fe15ef73128"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L51" hash="26e46cece8b6ca156ed02fee75d45622fb5c9fd2d264df3268c7aa3a9fbe4c13"/>
+
+## Evidence
+
+- **12 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: WordPress's `links_add_base_url` tests, a base with no scheme and a `mailto:` value. <Ev area="formatting" scenario="links_add_base_url/capture/test_links_add_base_url/0"/> <Ev area="formatting" scenario="links_add_base_url/literal/base_url_no_scheme"/> <Ev area="formatting" scenario="links_add_base_url/literal/base_url_mailto"/>
+- **Checked against WordPress** through the text API. <Ev test="speedyspec-wp-text::links::link_corpora_through_text_api"/> A slashless base path is covered by a unit test. <Ev test="speedyspec-wp-text::review_fixes::absolute_url_with_a_slashless_base_path_keeps_its_first_byte"/>
+
+## Limits
+
+- The attribute names go into the pattern unquoted, as WordPress does. A name that makes the pattern fail to compile gives `''` in the port where PHP warns and `preg_replace_callback()` returns `null`; no scenario records that, so it is not proven to match.

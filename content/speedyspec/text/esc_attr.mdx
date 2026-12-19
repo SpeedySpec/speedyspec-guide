@@ -1,0 +1,17 @@
+---
+symbol: "function:esc_attr"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `esc_attr()` is `esc_html()`'s escaping, filtered through `attribute_escape`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+It shares the escape API's `wp_check_invalid_utf8()` and `_wp_specialchars( ..., ENT_QUOTES )` step with `esc_html()` and fires the `attribute_escape` filter. <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L181-L184" hash="de7d28429c9b9f5328317ad0fd8e70af587046c4636a10a913084e49a16352da"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L203-L206" hash="ab7e952e669d1f8f8946e26abd6576007608c05551fbe46a305195d240849002"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L304-L308" hash="393c068268163858b314c1dc34747ec75ab0c642f29f8f72703fcdd7164cd14e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L826" hash="7ec5a273f1503b81d92bf652018207fda12017cca60ba1d2d47329961c4b82fe"/>
+
+## Evidence
+
+- **12 recorded scenarios** replay through the native function: whole posts, WordPress's test strings, invalid UTF-8 and empty input. <Ev area="formatting" scenario="esc_attr/whole_posts/0"/> <Ev area="formatting" scenario="esc_attr/literal/wp_test_0"/> <Ev area="formatting" scenario="esc_attr/literal/invalid_utf8"/> <Ev area="formatting" scenario="esc_attr/literal/empty"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::esc_attr"/>

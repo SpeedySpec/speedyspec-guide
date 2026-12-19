@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_hex_color"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_hex_color()` returns a `#` and 3 or 6 hex digits as given, `''` for `''`, and `null` otherwise. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+One pattern and no hook. PCRE's `$` lets one final newline through, as WordPress's does. <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L131-L137" hash="f88370ff9d8d16616e402f867853c37545b9a15fcb95ecb5d778d460dc2d8b33"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L708-L710" hash="9f80c49cd3989a294802cf47c8265c6422c257302ca6248eff6d1b73516a3035"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L905" hash="53a2f00fcc526a321fed6236c888c6f00983b4b92522133160e0d678b2332502"/>
+
+## Evidence
+
+- **20 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="sanitize_hex_color/capture/test_sanitize_hex_color/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::sanitize::hex_color_corpora"/> <Ev test="speedyspec-wp-text::sanitize::hex_color_dollar_allows_a_final_newline"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

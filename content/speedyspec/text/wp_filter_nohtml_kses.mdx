@@ -1,0 +1,25 @@
+---
+symbol: "function:wp_filter_nohtml_kses"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Strips all HTML from slashed data: it strips slashes, runs `wp_kses()` with the `strip` context (no tags allowed), and adds slashes back. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L206-L209" hash="e7821dd63777b9430afaa5f9672a8989474935c02740db96db43188cae6cddae"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function does the strip, kses and add with the `strip` context. <Ev source="ss:crates/speedyspec-wp-kses/src/functions.rs#L134-L141" hash="43f2aad6dd36c4baa96efcec13cab5116aeeec3029306b9aa0dd38e834fbe0fc"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L719-L722" hash="d7ad719f6a296504982f60fe529620aaf66591910dcb04263cae2ff146c571be"/> The default sanitizing is WordPress's PHP until the HTML lane ports it: on a stock 7.2 site `wp_kses()` hands the call to `wp_sanitize_html_kses()` (see [wp_kses](/speedyspec/text/wp_kses/)), so this wrapper's native part is the wrapper itself and the legacy parser path.
+
+## Evidence
+
+- **A recorded scenario** replays through the native function. <Ev area="kses" scenario="post_and_data_functions"/>
+- **Tests:** the filter family matches WordPress over its cases. <Ev test="speedyspec-wp-kses::functions::filter_family_matches_php"/>
+- **The hand-off** is recorded with the legacy parser turned off first. <Ev area="kses" scenario="html_api_post_and_data_functions"/>
+
+## Limits
+
+- On a default 7.2 site the sanitizing is WordPress's PHP (`wp_sanitize_html_kses()`), not native. The 20 `html_api_*` scenarios prove only the hand-off to it. See the [text seam](/speedyspec/text/_seam/).
+- When the legacy parser runs, the kses differences listed on the [text seam](/speedyspec/text/_seam/) apply (a token that never settles, the nested work budget, malformed allowlist rules and a broken `wp_kses_uri_attributes` filter all fail closed).

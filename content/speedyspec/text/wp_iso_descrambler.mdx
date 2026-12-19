@@ -1,0 +1,22 @@
+---
+symbol: "function:wp_iso_descrambler"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_iso_descrambler()` decodes an RFC 2047 `Q`-encoded header word (`=?charset?Q?...?=`): `_` becomes a space and each `=XX` the byte it names. Anything else comes back as it was. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`helpers::wp_iso_descrambler` matches the word pattern, replaces `_` with a space in the encoded part, then replaces each `=` and two hex digits with that byte. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L101-L119" hash="3176852be16f42ab822059c7399cd0935108039a6cd96a603543a5e357379383"/> The native passes the subject as a string. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L801-L803" hash="a70f21f899cc9e340d234263990b011667c668293ed608eb0ebf8e4830764fea"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L927" hash="6bb61613b9c2b384f7d043d01c833f0a5b043b5ea9cf55c38f4974848ddd5164"/>
+
+## Evidence
+
+- **1 recorded scenario** from WordPress's own test replays through the native function: an `iso-8859-1` word. <Ev area="formatting" scenario="wp_iso_descrambler/capture/test_decodes_iso_8859_1_rfc2047_q_encoding/0"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text::helpers::wp_iso_descrambler_corpus"/>
+
+## Limits
+
+- The corpus is one scenario. Other charsets, a header that isn't a `Q` word, and several words in one header have no recorded scenario of their own.
+- The decoded bytes are returned as they are, without converting from the named charset, as WordPress's do.

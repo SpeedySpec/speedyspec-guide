@@ -1,0 +1,22 @@
+---
+symbol: "function:sanitize_user"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_user()` cleans a user name: tags stripped, accents removed, `%XX` octets and entities removed, then in strict mode everything but ASCII letters, digits, space and `_.-@`; it ends with whitespace collapsed and the `sanitize_user` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API strips tags with `wp_strip_all_tags()`, resolves the locale, runs the core and then the filter with the raw name and the strict flag. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L206-L213" hash="86f4c604dc8ff229753805d8f44b29827d65b7f39d0c0b97b33080d8381fd3af"/> <Ev source="ss:crates/speedyspec-wp-text/src/title.rs#L234-L250" hash="3b799643aed0e48529f8eeecf2518abf1feee8816ebd754c9e1f41ccc65a1128"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L649-L654" hash="78807f563c08c0cbd282266427ae2d21100ce927a4bb03487cc2cae7eb791ae2"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L897" hash="a7f6b113ec09f39360c303b08512ffacb9a12c28039e26818b3d610474844e46"/>
+
+## Evidence
+
+- **1 recorded scenario** replays through the native function: WordPress's strict-mode test. <Ev area="formatting" scenario="sanitize_user/capture/test_optional_strict_mode_reduces_to_safe_ascii_subset/0"/>
+- **Checked against WordPress** over that corpus, directly and through the text API. <Ev test="speedyspec-wp-text::title::sanitize_user_corpus"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/>
+
+## Limits
+
+- Only one scenario is recorded, in strict mode; non-strict calls and non-ASCII names are not covered by recorded scenarios.
+- The native passes `$strict` as a boolean; a non-boolean `$strict` is read as PHP's truthiness reads it, which no scenario checks.

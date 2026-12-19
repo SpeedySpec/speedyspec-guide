@@ -1,0 +1,23 @@
+---
+symbol: "function:_wp_add_global_attributes"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Adds kses's global attributes (`class`, `id`, `style`, `title`, `role`, `xml:lang` and the rest of the list) to an allowlist entry: `true` becomes an array of them, an array has them merged in, and any other value comes back unchanged. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L238-L241" hash="ba2f3086c5183298d8a8147e78e1f9753b31ac086b0493387221e6ac091c8838"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function merges the way `array_merge()` does: a string key already present is overwritten in place, integer keys renumber. The native passes the PHP value to it. <Ev source="ss:crates/speedyspec-wp-kses/src/defaults.rs#L86-L115" hash="17c9aaab388ae510d6de05c06f783996e0995edfa8e67c5aa519857939a952b9"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L744-L746" hash="72b7bda9756af4d6293415c03ef76d6c84cc279e021be87c1af15a97a306f94f"/>
+
+## Evidence
+
+- **Checked against WordPress:** the global-attribute merge is compared with the release's own function. <Ev test="speedyspec-wp-kses::defaults::global_attributes_match_php"/>
+- **WordPress's own kses tests** pass against the native functions. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- No recorded scenario calls it by name; it is exercised through the comparison test above and the allowlists the other scenarios use.

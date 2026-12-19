@@ -1,0 +1,17 @@
+---
+symbol: "function:htmlentities2"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `htmlentities2()` turns every character with an HTML 4.01 entity into that entity and every `&` that does not already start an entity into `&amp;`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`speedyspec_wp_text_escape::htmlentities2` translates with a table of the HTML 4.01 entities, then escapes the `&` that start nothing entity-shaped. <Ev source="ss:crates/speedyspec-wp-text-escape/src/entities2.rs#L26-L44" hash="52f54fecad98eb74122fb45c9bc0d492dab583e5372a881d0b99bec24d4bac61"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L328-L330" hash="d397a926a657ee781622f696e6252b5d94501b08fcbec9ebb6400881079dfd85"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L830" hash="d8bc1b91f4b4275abfe459c9acb803771b5c59e5a7f3ea7340bce60dd212423d"/>
+
+## Evidence
+
+- **1 recorded scenario** replays through the native function. <Ev area="formatting" scenario="htmlentities2/literal/entities2"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::entities2::matches_wordpress"/>

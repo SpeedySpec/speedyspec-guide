@@ -162,7 +162,9 @@ jobs:
       - name: Install
         run: |
           bun install --frozen-lockfile
-          bunx playwright install --with-deps chromium
+          # From site/, the workspace that depends on playwright: bun links its bin there only, so bunx at the root
+          # fetches the newest playwright, whose browser build differs from the locked one the renderer launches.
+          cd site && bunx playwright install --with-deps chromium-headless-shell
 
       - uses: actions/download-artifact@v4
         with:
