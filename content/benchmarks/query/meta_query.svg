@@ -9,7 +9,7 @@ svg{--surface:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6
 </style>
 <rect class="surface" width="960" height="568"/>
 <text class="t1" x="16" y="26" font-size="16" font-weight="600">meta_query: native against WordPress</text>
-<text class="t2" x="16" y="46">Median time per call, log scale. server 43998b7, WordPress 1ccce21, Darwin arm64, Apple M4 Max</text>
+<text class="t2" x="16" y="46">Median time per call, log scale. server e0a003f, WordPress 1ccce21, Darwin arm64, Apple M4 Max</text>
 <rect class="key native" x="16" y="62" width="12" height="12" rx="2"/><text class="t1" x="34" y="72">native</text>
 <rect class="key wordpress" x="96" y="62" width="12" height="12" rx="2"/><text class="t1" x="114" y="72">WordPress</text>
 <line class="grid" x1="312" y1="90" x2="312" y2="528"/>
@@ -26,63 +26,63 @@ svg{--surface:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6
 <text class="t2" x="860" y="546" text-anchor="middle">1 ms</text>
 <line class="axis" x1="312" y1="90" x2="312" y2="528"/>
 <text class="t1" x="300" y="112" text-anchor="end">WP_Meta_Query::__construct</text>
-<path class="bar native" d="M312,96H609.08A4,4 0 0 1 613.08,100V102A4,4 0 0 1 609.08,106H312Z"><title>WP_Meta_Query::__construct, native: median 5.59 µs (5.56 µs – 5.63 µs)</title></path>
-<text class="t2" x="619.08" y="105" font-size="11">5.59 µs</text>
-<path class="bar wordpress" d="M312,110H512.21A4,4 0 0 1 516.21,114V116A4,4 0 0 1 512.21,120H312Z"><title>WP_Meta_Query::__construct, WordPress: median 730 ns (599 ns – 866 ns)</title></path>
-<text class="t2" x="522.21" y="119" font-size="11">730 ns</text>
+<path class="bar native" d="M312,96H612.15A4,4 0 0 1 616.15,100V102A4,4 0 0 1 612.15,106H312Z"><title>WP_Meta_Query::__construct, native: median 5.96 µs (5.8 µs – 6.14 µs)</title></path>
+<text class="t2" x="622.15" y="105" font-size="11">5.96 µs</text>
+<path class="bar wordpress" d="M312,110H482.21A4,4 0 0 1 486.21,114V116A4,4 0 0 1 482.21,120H312Z"><title>WP_Meta_Query::__construct, WordPress: median 389 ns (384 ns – 393 ns)</title></path>
+<text class="t2" x="492.21" y="119" font-size="11">389 ns</text>
 <text class="t1" x="300" y="148" text-anchor="end">WP_Meta_Query::find_compatible_table_alias</text>
-<path class="bar native" d="M312,132H654.35A4,4 0 0 1 658.35,136V138A4,4 0 0 1 654.35,142H312Z"><title>WP_Meta_Query::find_compatible_table_alias, native: median 14.5 µs (14.4 µs – 14.5 µs)</title></path>
-<text class="t2" x="664.35" y="141" font-size="11">14.5 µs</text>
-<path class="bar wordpress" d="M312,146H454.51A4,4 0 0 1 458.51,150V152A4,4 0 0 1 454.51,156H312Z"><title>WP_Meta_Query::find_compatible_table_alias, WordPress: median 217 ns (205 ns – 219 ns)</title></path>
-<text class="t2" x="464.51" y="155" font-size="11">217 ns</text>
+<path class="bar native" d="M312,132H655.58A4,4 0 0 1 659.58,136V138A4,4 0 0 1 655.58,142H312Z"><title>WP_Meta_Query::find_compatible_table_alias, native: median 14.8 µs (14.7 µs – 15 µs)</title></path>
+<text class="t2" x="665.58" y="141" font-size="11">14.8 µs</text>
+<path class="bar wordpress" d="M312,146H444.95A4,4 0 0 1 448.95,150V152A4,4 0 0 1 444.95,156H312Z"><title>WP_Meta_Query::find_compatible_table_alias, WordPress: median 178 ns (177 ns – 178 ns)</title></path>
+<text class="t2" x="454.95" y="155" font-size="11">178 ns</text>
 <text class="t1" x="300" y="184" text-anchor="end">WP_Meta_Query::get_cast_for_type</text>
-<path class="bar native" d="M312,168H470.72A4,4 0 0 1 474.72,172V174A4,4 0 0 1 470.72,178H312Z"><title>WP_Meta_Query::get_cast_for_type, native: median 305 ns (304 ns – 307 ns)</title></path>
-<text class="t2" x="480.72" y="177" font-size="11">305 ns</text>
-<path class="bar wordpress" d="M312,182H435.47A4,4 0 0 1 439.47,186V188A4,4 0 0 1 435.47,192H312Z"><title>WP_Meta_Query::get_cast_for_type, WordPress: median 146 ns (135 ns – 148 ns)</title></path>
-<text class="t2" x="445.47" y="191" font-size="11">146 ns</text>
+<path class="bar native" d="M312,168H470.86A4,4 0 0 1 474.86,172V174A4,4 0 0 1 470.86,178H312Z"><title>WP_Meta_Query::get_cast_for_type, native: median 306 ns (302 ns – 310 ns)</title></path>
+<text class="t2" x="480.86" y="177" font-size="11">306 ns</text>
+<path class="bar wordpress" d="M312,182H419.94A4,4 0 0 1 423.94,186V188A4,4 0 0 1 419.94,192H312Z"><title>WP_Meta_Query::get_cast_for_type, WordPress: median 105 ns (105 ns – 106 ns)</title></path>
+<text class="t2" x="429.94" y="191" font-size="11">105 ns</text>
 <text class="t1" x="300" y="220" text-anchor="end">WP_Meta_Query::get_clauses</text>
-<path class="bar native" d="M312,204H379.9A4,4 0 0 1 383.9,208V210A4,4 0 0 1 379.9,214H312Z"><title>WP_Meta_Query::get_clauses, native: median 45.3 ns (45.1 ns – 45.6 ns)</title></path>
-<text class="t2" x="389.9" y="213" font-size="11">45.3 ns</text>
-<path class="bar wordpress" d="M312,218H405.08A4,4 0 0 1 409.08,222V224A4,4 0 0 1 405.08,228H312Z"><title>WP_Meta_Query::get_clauses, WordPress: median 76.9 ns (66.3 ns – 86.9 ns)</title></path>
-<text class="t2" x="415.08" y="227" font-size="11">76.9 ns</text>
+<path class="bar native" d="M312,204H379.89A4,4 0 0 1 383.89,208V210A4,4 0 0 1 379.89,214H312Z"><title>WP_Meta_Query::get_clauses, native: median 45.3 ns (44.8 ns – 45.5 ns)</title></path>
+<text class="t2" x="389.89" y="213" font-size="11">45.3 ns</text>
+<path class="bar wordpress" d="M312,218H379.51A4,4 0 0 1 383.51,222V224A4,4 0 0 1 379.51,228H312Z"><title>WP_Meta_Query::get_clauses, WordPress: median 44.9 ns (44.7 ns – 45.3 ns)</title></path>
+<text class="t2" x="389.51" y="227" font-size="11">44.9 ns</text>
 <text class="t1" x="300" y="256" text-anchor="end">WP_Meta_Query::get_sql_clauses</text>
-<path class="bar native" d="M312,240H775.69A4,4 0 0 1 779.69,244V246A4,4 0 0 1 775.69,250H312Z"><title>WP_Meta_Query::get_sql_clauses, native: median 185 µs (132 µs – 241 µs)</title></path>
-<text class="t2" x="785.69" y="249" font-size="11">185 µs</text>
-<path class="bar wordpress" d="M312,254H660.5A4,4 0 0 1 664.5,258V260A4,4 0 0 1 660.5,264H312Z"><title>WP_Meta_Query::get_sql_clauses, WordPress: median 16.5 µs (15 µs – 16.8 µs)</title></path>
-<text class="t2" x="670.5" y="263" font-size="11">16.5 µs</text>
+<path class="bar native" d="M312,240H776.87A4,4 0 0 1 780.87,244V246A4,4 0 0 1 776.87,250H312Z"><title>WP_Meta_Query::get_sql_clauses, native: median 190 µs (132 µs – 242 µs)</title></path>
+<text class="t2" x="786.87" y="249" font-size="11">190 µs</text>
+<path class="bar wordpress" d="M312,254H629.13A4,4 0 0 1 633.13,258V260A4,4 0 0 1 629.13,264H312Z"><title>WP_Meta_Query::get_sql_clauses, WordPress: median 8.51 µs (8.47 µs – 8.54 µs)</title></path>
+<text class="t2" x="639.13" y="263" font-size="11">8.51 µs</text>
 <text class="t1" x="300" y="292" text-anchor="end">WP_Meta_Query::get_sql_for_clause</text>
-<path class="bar native" d="M312,276H807.15A4,4 0 0 1 811.15,280V282A4,4 0 0 1 807.15,286H312Z"><title>WP_Meta_Query::get_sql_for_clause, native: median 358 µs (255 µs – 467 µs)</title></path>
-<text class="t2" x="817.15" y="285" font-size="11">358 µs</text>
-<path class="bar wordpress" d="M312,290H676.12A4,4 0 0 1 680.12,294V296A4,4 0 0 1 676.12,300H312Z"><title>WP_Meta_Query::get_sql_for_clause, WordPress: median 22.8 µs (19.7 µs – 24.8 µs)</title></path>
-<text class="t2" x="686.12" y="299" font-size="11">22.8 µs</text>
+<path class="bar native" d="M312,276H805.91A4,4 0 0 1 809.91,280V282A4,4 0 0 1 805.91,286H312Z"><title>WP_Meta_Query::get_sql_for_clause, native: median 349 µs (250 µs – 453 µs)</title></path>
+<text class="t2" x="815.91" y="285" font-size="11">349 µs</text>
+<path class="bar wordpress" d="M312,290H642.92A4,4 0 0 1 646.92,294V296A4,4 0 0 1 642.92,300H312Z"><title>WP_Meta_Query::get_sql_for_clause, WordPress: median 11.4 µs (11.3 µs – 11.5 µs)</title></path>
+<text class="t2" x="652.92" y="299" font-size="11">11.4 µs</text>
 <text class="t1" x="300" y="328" text-anchor="end">WP_Meta_Query::get_sql_for_query</text>
-<path class="bar native" d="M312,312H821.42A4,4 0 0 1 825.42,316V318A4,4 0 0 1 821.42,322H312Z"><title>WP_Meta_Query::get_sql_for_query, native: median 484 µs (331 µs – 626 µs)</title></path>
-<text class="t2" x="831.42" y="321" font-size="11">484 µs</text>
-<path class="bar wordpress" d="M312,326H671.34A4,4 0 0 1 675.34,330V332A4,4 0 0 1 671.34,336H312Z"><title>WP_Meta_Query::get_sql_for_query, WordPress: median 20.7 µs (20 µs – 21 µs)</title></path>
-<text class="t2" x="681.34" y="335" font-size="11">20.7 µs</text>
+<path class="bar native" d="M312,312H820.88A4,4 0 0 1 824.88,316V318A4,4 0 0 1 820.88,322H312Z"><title>WP_Meta_Query::get_sql_for_query, native: median 478 µs (338 µs – 638 µs)</title></path>
+<text class="t2" x="830.88" y="321" font-size="11">478 µs</text>
+<path class="bar wordpress" d="M312,326H660.93A4,4 0 0 1 664.93,330V332A4,4 0 0 1 660.93,336H312Z"><title>WP_Meta_Query::get_sql_for_query, WordPress: median 16.6 µs (16.5 µs – 16.7 µs)</title></path>
+<text class="t2" x="670.93" y="335" font-size="11">16.6 µs</text>
 <text class="t1" x="300" y="364" text-anchor="end">WP_Meta_Query::has_or_relation</text>
-<path class="bar native" d="M312,348H380.43A4,4 0 0 1 384.43,352V354A4,4 0 0 1 380.43,358H312Z"><title>WP_Meta_Query::has_or_relation, native: median 45.8 ns (45.3 ns – 46.2 ns)</title></path>
-<text class="t2" x="390.43" y="357" font-size="11">45.8 ns</text>
-<path class="bar wordpress" d="M312,362H385.57A4,4 0 0 1 389.57,366V368A4,4 0 0 1 385.57,372H312Z"><title>WP_Meta_Query::has_or_relation, WordPress: median 51 ns (49 ns – 53.8 ns)</title></path>
-<text class="t2" x="395.57" y="371" font-size="11">51 ns</text>
+<path class="bar native" d="M312,348H381.98A4,4 0 0 1 385.98,352V354A4,4 0 0 1 381.98,358H312Z"><title>WP_Meta_Query::has_or_relation, native: median 47.3 ns (46.8 ns – 47.7 ns)</title></path>
+<text class="t2" x="391.98" y="357" font-size="11">47.3 ns</text>
+<path class="bar wordpress" d="M312,362H377.61A4,4 0 0 1 381.61,366V368A4,4 0 0 1 377.61,372H312Z"><title>WP_Meta_Query::has_or_relation, WordPress: median 43.2 ns (42.9 ns – 43.7 ns)</title></path>
+<text class="t2" x="387.61" y="371" font-size="11">43.2 ns</text>
 <text class="t1" x="300" y="400" text-anchor="end">WP_Meta_Query::is_first_order_clause</text>
-<path class="bar native" d="M312,384H479.56A4,4 0 0 1 483.56,388V390A4,4 0 0 1 479.56,394H312Z"><title>WP_Meta_Query::is_first_order_clause, native: median 368 ns (360 ns – 370 ns)</title></path>
-<text class="t2" x="489.56" y="393" font-size="11">368 ns</text>
-<path class="bar wordpress" d="M312,398H404.28A4,4 0 0 1 408.28,402V404A4,4 0 0 1 404.28,408H312Z"><title>WP_Meta_Query::is_first_order_clause, WordPress: median 75.6 ns (75 ns – 75.8 ns)</title></path>
-<text class="t2" x="414.28" y="407" font-size="11">75.6 ns</text>
+<path class="bar native" d="M312,384H478.18A4,4 0 0 1 482.18,388V390A4,4 0 0 1 478.18,394H312Z"><title>WP_Meta_Query::is_first_order_clause, native: median 357 ns (354 ns – 361 ns)</title></path>
+<text class="t2" x="488.18" y="393" font-size="11">357 ns</text>
+<path class="bar wordpress" d="M312,398H395.76A4,4 0 0 1 399.76,402V404A4,4 0 0 1 395.76,408H312Z"><title>WP_Meta_Query::is_first_order_clause, WordPress: median 63.2 ns (62.5 ns – 64.5 ns)</title></path>
+<text class="t2" x="405.76" y="407" font-size="11">63.2 ns</text>
 <text class="t1" x="300" y="436" text-anchor="end">WP_Meta_Query::parse_query_vars</text>
-<path class="bar native" d="M312,420H640.19A4,4 0 0 1 644.19,424V426A4,4 0 0 1 640.19,430H312Z"><title>WP_Meta_Query::parse_query_vars, native: median 10.7 µs (10.7 µs – 10.8 µs)</title></path>
-<text class="t2" x="650.19" y="429" font-size="11">10.7 µs</text>
-<path class="bar wordpress" d="M312,434H505.78A4,4 0 0 1 509.78,438V440A4,4 0 0 1 505.78,444H312Z"><title>WP_Meta_Query::parse_query_vars, WordPress: median 638 ns (537 ns – 704 ns)</title></path>
-<text class="t2" x="515.78" y="443" font-size="11">638 ns</text>
+<path class="bar native" d="M312,420H641.16A4,4 0 0 1 645.16,424V426A4,4 0 0 1 641.16,430H312Z"><title>WP_Meta_Query::parse_query_vars, native: median 11 µs (10.8 µs – 11 µs)</title></path>
+<text class="t2" x="651.16" y="429" font-size="11">11 µs</text>
+<path class="bar wordpress" d="M312,434H479.97A4,4 0 0 1 483.97,438V440A4,4 0 0 1 479.97,444H312Z"><title>WP_Meta_Query::parse_query_vars, WordPress: median 371 ns (368 ns – 375 ns)</title></path>
+<text class="t2" x="489.97" y="443" font-size="11">371 ns</text>
 <text class="t1" x="300" y="472" text-anchor="end">WP_Meta_Query::sanitize_query</text>
-<path class="bar native" d="M312,456H656.57A4,4 0 0 1 660.57,460V462A4,4 0 0 1 656.57,466H312Z"><title>WP_Meta_Query::sanitize_query, native: median 15.1 µs (15.1 µs – 15.2 µs)</title></path>
-<text class="t2" x="666.57" y="465" font-size="11">15.1 µs</text>
-<path class="bar wordpress" d="M312,470H496.21A4,4 0 0 1 500.21,474V476A4,4 0 0 1 496.21,480H312Z"><title>WP_Meta_Query::sanitize_query, WordPress: median 522 ns (489 ns – 574 ns)</title></path>
-<text class="t2" x="506.21" y="479" font-size="11">522 ns</text>
+<path class="bar native" d="M312,456H656.55A4,4 0 0 1 660.55,460V462A4,4 0 0 1 656.55,466H312Z"><title>WP_Meta_Query::sanitize_query, native: median 15.1 µs (15.1 µs – 15.2 µs)</title></path>
+<text class="t2" x="666.55" y="465" font-size="11">15.1 µs</text>
+<path class="bar wordpress" d="M312,470H478.36A4,4 0 0 1 482.36,474V476A4,4 0 0 1 478.36,480H312Z"><title>WP_Meta_Query::sanitize_query, WordPress: median 358 ns (354 ns – 360 ns)</title></path>
+<text class="t2" x="488.36" y="479" font-size="11">358 ns</text>
 <text class="t1" x="300" y="508" text-anchor="end">WP_Meta_Query::sanitize_relation</text>
-<path class="bar native" d="M312,492H465.01A4,4 0 0 1 469.01,496V498A4,4 0 0 1 465.01,502H312Z"><title>WP_Meta_Query::sanitize_relation, native: median 271 ns (267 ns – 274 ns)</title></path>
-<text class="t2" x="475.01" y="501" font-size="11">271 ns</text>
-<path class="bar wordpress" d="M312,506H433.48A4,4 0 0 1 437.48,510V512A4,4 0 0 1 433.48,516H312Z"><title>WP_Meta_Query::sanitize_relation, WordPress: median 140 ns (116 ns – 150 ns)</title></path>
-<text class="t2" x="443.48" y="515" font-size="11">140 ns</text>
+<path class="bar native" d="M312,492H461.75A4,4 0 0 1 465.75,496V498A4,4 0 0 1 461.75,502H312Z"><title>WP_Meta_Query::sanitize_relation, native: median 253 ns (251 ns – 254 ns)</title></path>
+<text class="t2" x="471.75" y="501" font-size="11">253 ns</text>
+<path class="bar wordpress" d="M312,506H399.55A4,4 0 0 1 403.55,510V512A4,4 0 0 1 399.55,516H312Z"><title>WP_Meta_Query::sanitize_relation, WordPress: median 68.4 ns (68 ns – 68.8 ns)</title></path>
+<text class="t2" x="409.55" y="515" font-size="11">68.4 ns</text>
 </svg>

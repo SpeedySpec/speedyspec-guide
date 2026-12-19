@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::__construct"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. Its Rust rule is `resolve_post_type`: the declared properties with their defaults, then `set_props()`. <Ev source="ss:crates/speedyspec-wp-posts/src/post_type.rs#L175-L182" hash="7d8c49550c28cc7da993fd3d3070b2395bcf5a048b691ee8f228d1c90f332900"/> All 27 recorded `new WP_Post_Type()` objects match WordPress 7.2-RC2's, property by property. <Ev test="speedyspec-wp-posts::recorded::set_props_matches_wordpress"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and the constructor is one line over [`SpeedySpec\WpPosts\Native\post_type_construct`](/speedyspec/query/speedyspec.wpposts.native.post_type_construct/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L486-L488" hash="f52b58cec00012ad76ab41352e0d8c2913122d44a41eeeab882721c62a79f9bb"/>
+
+It sets `name`, then calls `$this->set_props( $args )` as a method, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L307-L316" hash="23fcfd7c24e467044dac967a7088d3bdabe7d7ff27c935032cc39abb3f6d3b70"/>
+
+**Verified against WordPress 7.2-RC2** by the class's own tests (`new WP_Post_Type( 'book', $args )` has the registered object's properties), by the `compat/posts-read` replay, whose `register_post_type()` builds each object through it, and by WordPress's own `Tests_Post_WP_Post_Type`, which passes on a single site and on multisite. <Ev scenario="types-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

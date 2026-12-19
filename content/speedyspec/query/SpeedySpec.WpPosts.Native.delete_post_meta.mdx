@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\delete_post_meta"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [delete_post_meta()](/speedyspec/query/delete_post_meta/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L15-L18" hash="14e48029095d1eda83b4fc4a91af3811c2d5a20e426d67eb1f344835c8eef615"/>
+
+It asks the `WpIsPostRevision` query, through the handler bound under `SpeedySpec\WpPosts\WpIsPostRevisionHandler`, whether the id names a revision, and calls the meta area's `delete_metadata( 'post', … )` with the revision's parent, or with the id as given. `$meta_value` defaults to `''`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1121-L1132" hash="3de11a6c3a1e0b1dbae2d9f370fcd9dc7f3122a6707330578ffcccf1179055d3"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1158-L1161" hash="cedfe8b37f26be2539142946384773fcb807e57a0aed505ff55e4e9c06836857"/> <Ev test="speedyspec-wp-posts-php::post_meta::main"/>

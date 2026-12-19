@@ -1,0 +1,20 @@
+---
+symbol: "function:wp_match_mime_types"
+verdict: works-with-differences
+differences:
+  - summary: "A wildcard type that is not valid UTF-8 matches nothing; WordPress's `preg_match()` without `u` matches its bytes."
+  - summary: "An array in the wildcard list throws `TypeError` `Illegal offset type`; WordPress's `TypeError` comes from `explode()`, with that function's message."
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The native query area declares `wp_match_mime_types()` from `speedyspec-wp-query-php`'s `post-query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_match_mime_types`](/speedyspec/query/speedyspec.wpquery.native.wp_match_mime_types/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-query-php/src/post-query-functions.php#L30-L32" hash="5bbdb5f5a952f524f5b621df1b1e6b69bc5ce59eb9efa3e801e3ce42f4b5f1d2"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/release.rs#L45-L54" hash="735f5ccf8ff43c0289676cc6f686fe40cbc55986fb1be5ecc86de6b0e508efbc"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-wp-query-php::release::main"/>
+
+A string argument is split at commas and trimmed. Each wildcard type becomes WordPress's patterns: `*` is `[-._a-z0-9]*`, the rest quoted as `preg_quote()` quotes it, and a type with no `/` also matches as a prefix before `/` and anywhere. The patterns are sorted as `asort()` sorts them, through the crate's port of PHP's sort, and each real type a pattern matches is listed once under the wildcard type's key, in that order. <Ev source="ss:crates/speedyspec-wp-query/src/mime.rs#L97-L173" hash="2520d697c7ddaab2904e55f884c436a71b2c52d73f731eca56d6878214fba470"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/mime_native.rs#L19-L24" hash="8d19fbf37e2484f29b043071148e1edb1df61a278d442429d5bcea2d686daa1e"/>
+
+**Verified** against stock's answers, `serialize()`d from WordPress's own function on the static PHP, so the order `asort()` leaves is PHP's own. No copied WordPress test calls it. <Ev test="speedyspec-wp-query::mime::match_mime_types_matches_stock"/>
+
+## Differences
+
+- **Bytes that are not UTF-8.** Each pattern is compiled from UTF-8 text, so a wildcard type that is not valid UTF-8 matches nothing. WordPress's `preg_match()`, with no `u` modifier, compiles the bytes and matches a real type with the same bytes. Not recorded. <Ev source="ss:crates/speedyspec-wp-query/src/mime.rs#L85-L95" hash="22026be6717fe15740be75f2ea02c319307a251e83727a8ce5a4a0427f9b974f"/>
+- **An array in the wildcard list.** It throws `TypeError` with the message `Illegal offset type`. WordPress throws `TypeError` from `explode()` first (`explode(): Argument #2 ($string) must be of type string, array given`). Same class, different message. Not recorded. <Ev source="ss:crates/speedyspec-wp-query/src/mime.rs#L118-L121" hash="f3bfc4d3d9c6051edaff3beb0cf7370fb88fb76a3c96bea9b8241f72b25cf668"/>

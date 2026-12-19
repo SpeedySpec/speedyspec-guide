@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_get_autosave_rest_controller"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::get_autosave_rest_controller()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->get_autosave_rest_controller()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L595-L597" hash="1fab8161eaa4d3643db5a7a5cfdd0e34e2333b441f841e2a3930fe0d22c1a3fe"/>
+
+It takes the class from the Rust rule `rest_controller_class`, answers `null` unless `class_exists()` and `is_subclass_of( $class, 'WP_REST_Controller' )`, builds the controller once through [new_instance](/speedyspec/query/speedyspec.wpposts.php.new_instance/) with the type's name and keeps it on `$this`, then answers it when it `is_a()` the class, else `null`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L566-L618" hash="e74fb88b12ba10dfd6f7d5986393f4ddb3f7291c84d653bb85d4bceead89eec8"/> <Ev source="ss:crates/speedyspec-wp-posts/src/post_type_object.rs#L216-L253" hash="a23c676a354129ff01131eea0650e5711b785ba1f58759a3d1cef28f01456acc"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

@@ -1,17 +1,27 @@
 ---
 symbol: "function:get_post_statuses"
-verdict: works-as-wordpress
+verdict: works-with-differences
+differences:
+  - summary: "A label whose translation isn't valid UTF-8 comes back with each invalid byte replaced by U+FFFD; WordPress returns the translation's bytes as they are."
 ---
 
 ## Behaviour
 
-Served by WordPress's PHP; the Rust code below is not wired. Phases 4 and 5 of the posts and meta port made 74 of `post.php`'s functions native, the registries, post reading and the writers, but not this one, which the release keeps in `post.php`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L14-L97" hash="69457f1d801502474c815acfc4b73313c9ac66f07e37c98ff6fd05b09c006c4e"/>
+Native since phase 2 of the query seam's completion. Every database worker declares `get_post_statuses()` from `speedyspec-wp-posts-php`'s `posts.php` with WordPress's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_statuses`](/speedyspec/query/speedyspec.wpposts.native.get_post_statuses/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L191-L194" hash="2d694bf7b7b23db6b56e1a26b0ce6524f0d321f77042c6319fadc86274e47272"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L98" hash="a99844802a4dbfeb0ac08eb8b39456f680ff9d6cbb3d3d99b8c70287aa49288d"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+It returns the `draft`, `pending`, `private` and `publish` labels, in that order. Each label goes through the `Translator` port, which the worker binds to PHP's `__()`, so a `gettext` filter sees the same calls. <Ev source="ss:crates/speedyspec-wp-posts-php/src/adapters.rs#L268-L282" hash="9c047914014ddc6a88d5d54e3de2c75e74d3d2febbf86ee989a12705c58001e0"/>
+
+**Verified against WordPress** by the rule's replay of stock's table, printed by running WordPress's own function, and of the 7.2-RC2 recording. No WordPress test calls it. <Ev test="speedyspec-wp-posts::remainder::status_tables_match_stock"/> <Ev test="speedyspec-wp-posts::recorded::status_label_tables_match_wordpress"/>
 
 ## The Rust rule
 
-`post_statuses` gives the `draft`, `pending`, `private` and `publish` labels, each label through the `Translator` port. <Ev source="ss:crates/speedyspec-wp-posts/src/status.rs#L150-L159" hash="43cddac7d636af7ffda59d20faa1c40d5fc1c06a92c32ad16af4ee886e7f7dee"/>
+`post_statuses` gives the `draft`, `pending`, `private` and `publish` labels, each label through the `Translator` port. <Ev source="ss:crates/speedyspec-wp-posts/src/status.rs#L150-L158" hash="3ed1b0b92fea50da1308caae10273614bf418877af132881557822810a08bfa8"/>
 
 The recorded table matches WordPress 7.2-RC2's, in order. <Ev test="speedyspec-wp-posts::recorded::status_label_tables_match_wordpress"/>
+
+## Differences
+
+- **Invalid UTF-8 in a translation.** The translator reads each answer of `__()` as UTF-8, replacing invalid bytes with U+FFFD; WordPress returns the bytes as they are. A valid translation is the same. <Ev source="ss:crates/speedyspec-wp-posts-php/src/adapters.rs#L281" hash="c7c2c75bde6a3fa39d6d5ed8e855468e5d04ac6390cecdc3720ea828e33c1d71"/>
 
 ## Limits
 

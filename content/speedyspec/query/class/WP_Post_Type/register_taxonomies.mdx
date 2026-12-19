@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::register_taxonomies"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. In Rust, registering returns each value of an array `taxonomies` instead of calling `register_taxonomy_for_object_type()`; phase 4's adapter calls it, in the taxonomy seam. <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L70-L73" hash="8ae55d212b83deffa5c7eceb817182966597d018e4cca219b67b4f31cd2fc97b"/> The recorded `taxonomies` scenario's calls match WordPress 7.2-RC2's. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_register_taxonomies`](/speedyspec/query/speedyspec.wpposts.native.post_type_register_taxonomies/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L530-L532" hash="7d98b16b0ebf4e70cb1f66f9bb37622eb790d071c0978406001b11ac571d8c23"/>
+
+For each value of an array `taxonomies`, it calls `register_taxonomy_for_object_type( $taxonomy, $name )`, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L527-L541" hash="82bd3c5557afd7035dd58b01ea380d7bc4c46356e419c89272e103696471630c"/>
+
+**Verified against WordPress 7.2-RC2** by the Rust rules' replay of the recorded `taxonomies` scenario and by WordPress's own `Tests_Post_WP_Post_Type` (`test_register_taxonomies`), which passes on a single site and on multisite. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

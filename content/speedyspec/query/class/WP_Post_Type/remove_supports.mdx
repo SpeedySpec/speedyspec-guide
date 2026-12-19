@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::remove_supports"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. In Rust, `unregistration` names the `$_wp_post_type_features` entry to unset, the post type's name, and `PostTypeRegistry::unregister` unsets it. <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L75-L88" hash="76164318ad249e3434ba2a67a80227ec12caffff758c5ccd831d200f7d5a77b4"/> <Ev test="speedyspec-wp-posts::registry::unregister_removes_features_and_meta_caps"/> The recorded `unregister` scenario matches WordPress 7.2-RC2. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_remove_supports`](/speedyspec/query/speedyspec.wpposts.native.post_type_remove_supports/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L537-L539" hash="f76e736734b163316c07c05fd633bd9e53f9fb218a9b99b97da3a3aa09c2df54"/>
+
+It unsets `$_wp_post_type_features[ $name ]` through the [remove_supports](/speedyspec/query/speedyspec.wpposts.php.remove_supports/) helper, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L560-L564" hash="d912b78ef0343e7783cb44735cfea1f130505c9a2c46d9a62bea279d2409e8ff"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-read` replay of `unregister_post_type()`, by the Rust rules' test of the removal, and by WordPress's own `Tests_Post_Types`, which passes on a single site and on multisite. <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts::registry::unregister_removes_features_and_meta_caps"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

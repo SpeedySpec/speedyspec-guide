@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\prepare_author"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. It runs `$wpdb->prepare( ' AND post_author = %d', $post_author )` for [get_posts_by_author_sql()](/speedyspec/query/get_posts_by_author_sql/), so the placeholder is `wpdb`'s own. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L286-L293" hash="88562bb32e8ae1861de1cbb35f5934755d2a8164d07f823434b0c1b70dd684d1"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/ports.rs#L643-L648" hash="8380a7a79720437a858c2c0c9235c6ab3790dbec17addfcee058c035c1e180df"/> <Ev test="speedyspec-wp-posts::author_sql::author_sql_matches_stock"/>

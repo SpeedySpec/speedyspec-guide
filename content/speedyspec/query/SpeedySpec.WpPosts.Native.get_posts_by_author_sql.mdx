@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_posts_by_author_sql"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_posts_by_author_sql()](/speedyspec/query/get_posts_by_author_sql/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L216-L219" hash="818648e618a6116aa3a44d70cf97cb6bd3a6e3d84bc2f8ad9a7631d0605d9408"/>
+
+It sends the `GetPostsByAuthorSql` message through the handler bound under `SpeedySpec\WpPosts\GetPostsByAuthorSqlHandler`, after reading its arguments as WordPress does: `$full` by truthiness (default `true`), `$post_author` absent for `null`, and `$public_only` true for anything but `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1277-L1292" hash="c2217df32a6ee337eeaf7fce7b3b160fca7c67c98978c6ffdd95760b794762ce"/> <Ev test="speedyspec-wp-posts::author_sql::author_sql_matches_stock"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

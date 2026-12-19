@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `get_available_post_mime_types()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_available_post_mime_types`, which dispatches the `GetAvailablePostMimeTypes` message to the handler bound at `SpeedySpec\WpPosts\GetAvailablePostMimeTypesHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L180-L183" hash="1be774f7b2f7259995fb0f9415351ef2cfd32415bcf75dbe1829d205666099b6"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L349-L352" hash="4fc25ea730c19873c517c9b9343a1b924534582f4ed7548e3968c3945fcf3697"/> <Ev source="ss:crates/speedyspec-wp-posts-sql/src/repository.rs#L646" hash="e8cafd687f60e19c65dcce776af07a88e4251afccb467bfaa5449329e49d52f7"/>
+Native: `post.php`'s `get_available_post_mime_types()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_available_post_mime_types`, which dispatches the `GetAvailablePostMimeTypes` message to the handler bound at `SpeedySpec\WpPosts\GetAvailablePostMimeTypesHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L181-L184" hash="1be774f7b2f7259995fb0f9415351ef2cfd32415bcf75dbe1829d205666099b6"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L349-L352" hash="4fc25ea730c19873c517c9b9343a1b924534582f4ed7548e3968c3945fcf3697"/> <Ev source="ss:crates/speedyspec-wp-posts-sql/src/repository.rs#L646" hash="e8cafd687f60e19c65dcce776af07a88e4251afccb467bfaa5449329e49d52f7"/>
 
 An array from `pre_get_available_post_mime_types` replaces the statement (`SELECT DISTINCT post_mime_type … WHERE post_type = %s`); then the falsy values are dropped and the rest renumbered. <Ev scenario="mime-available" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::compat::main"/>
 
@@ -17,5 +17,5 @@ WordPress's own `Tests_Post_GetAvailablePostMimeTypes` tests, copied from 7.2-RC
 
 ## Limits
 
-- **Not run:** WordPress's `test_should_return_expected_post_mime_types` is left out of the PHPUnit runs, because `create_upload_object()` uploads files, and media isn't loaded. Untested, not different. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L120-L133" hash="92092cc2d4ed9a318be0dc7dae809abdb10df48fb8fe8b2a91cbdc3770a67e5f"/>
+- **Not run:** WordPress's `test_should_return_expected_post_mime_types` is left out of the PHPUnit runs, because `create_upload_object()` uploads files, and media isn't loaded. Untested, not different. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L128" hash="e2a428f1daf0bace1d48a7fa97c6e461cc16d204a427baa8762ff3eba66c6050"/>
 - `MemoryPostRepository`, the in-memory adapter, builds the mime clause by the same rule, trimming items as PHP's `trim()` does. <Ev source="ss:crates/speedyspec-wp-posts-memory/src/lib.rs#L1-L5" hash="4da557478296c6c525b3d3d1ee27edea888be55d3b76287a4a1fca385c07c808"/>

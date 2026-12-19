@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_wp_privacy_statuses"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_wp_privacy_statuses()](/speedyspec/query/_wp_privacy_statuses/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L201-L204" hash="c831228443c3f2cbb72cf50571eee587eaf4fe1788c347bcb176bd3b88015260"/>
+
+It sends the `WpPrivacyStatuses` message through the handler bound under `SpeedySpec\WpPosts\WpPrivacyStatusesHandler`. The use case builds the four `request-*` labels, each through the `Translator` port in the `request status` context, which the worker binds to PHP's `_x()`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1113-L1115" hash="b9adf149fac0acbb2c6b076ca5e5360ef6a60bb3dabc5247d5296dfaa08cc81d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/text.rs#L48-L51" hash="4f97992b425faa77e982728eaf30d444525df0464b31928ef1a4044350e7b97d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/adapters.rs#L268-L282" hash="9c047914014ddc6a88d5d54e3de2c75e74d3d2febbf86ee989a12705c58001e0"/> <Ev test="speedyspec-wp-posts::remainder::status_tables_match_stock"/>

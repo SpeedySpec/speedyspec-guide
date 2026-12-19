@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_remove_rewrite_rules"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::remove_rewrite_rules()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->remove_rewrite_rules()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L544-L546" hash="eded5d5722c20c06a39140b67d26e659a272db486b9a96fcaf0eeb2c4b4ded5d"/>
+
+It applies the Rust rule `rewrite_removals`: the query var goes to [wp_remove_query_var](/speedyspec/query/speedyspec.wpposts.php.wp_remove_query_var/); for a type with rewrites, `remove_rewrite_tag()` and `remove_permastruct()` are called when declared, and [remove_top_rules](/speedyspec/query/speedyspec.wpposts.php.remove_top_rules/) unsets the type's top rules. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L453-L467" hash="a0a29ca794af41eebfcae2f6003b704c54c571cd3c369c87d77a2bc34dbf4e37"/> <Ev source="ss:crates/speedyspec-wp-posts/src/post_type_object.rs#L200-L214" hash="8c8662b4b474918cb2b7d160b466039d2c25aa1dacfac1e4884aad8d60dc9c42"/> <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

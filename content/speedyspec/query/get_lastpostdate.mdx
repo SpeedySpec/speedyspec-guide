@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `get_lastpostdate()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_lastpostdate`, which dispatches the `GetLastPostDate` message to the handler bound at `SpeedySpec\WpPosts\GetLastPostDateHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L120-L123" hash="9fcbe9395245beaa8f2d015acf4c11a04aa7ec1193a815cc12a5e950841fecb2"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L311-L313" hash="96f013f0f8cd1ce2f22bdba4507d586760ee87f9c73c0d16ba69283a4224df83"/>
+Native: `post.php`'s `get_lastpostdate()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_lastpostdate`, which dispatches the `GetLastPostDate` message to the handler bound at `SpeedySpec\WpPosts\GetLastPostDateHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L121-L124" hash="9fcbe9395245beaa8f2d015acf4c11a04aa7ec1193a815cc12a5e950841fecb2"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L311-L313" hash="96f013f0f8cd1ce2f22bdba4507d586760ee87f9c73c0d16ba69283a4224df83"/>
 
 It is `_get_last_post_time( $timezone, 'date', $post_type )`, then the `get_lastpostdate` filter with `( $date, $timezone, $post_type )`, `$timezone` as given. <Ev scenario="last-date-blog" area="posts-read"/> <Ev scenario="last-date-gmt" area="posts-read"/> <Ev scenario="last-date-server" area="posts-read"/> <Ev scenario="last-default" area="posts-read"/> <Ev scenario="last-timezone-case" area="posts-read"/> <Ev scenario="last-type-key" area="posts-read"/> <Ev scenario="ms-count-switch" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::compat::main"/>
 

@@ -17,7 +17,8 @@ files:
   - 'wp-includes/post.php'
   - 'wp-includes/query.php'
   - 'wp-includes/revision.php'
-# Wholly native (phases 1 to 4 of the WP_Query port, and wpdb with phase 1 of the seam's completion), though the seam
+# Wholly native (phases 1 to 4 of the WP_Query port, wpdb with phase 1 of the seam's completion, WP_Post and
+# WP_Post_Type with phase 2), though the seam
 # is not: every symbol in these files is in Rust.
 ported_files:
   - 'wp-includes/class-wp-date-query.php'
@@ -25,6 +26,123 @@ ported_files:
   - 'wp-includes/class-wp-query.php'
   - 'wp-includes/query.php'
   - 'wp-includes/class-wpdb.php'
+  - 'wp-includes/class-wp-post.php'
+  - 'wp-includes/class-wp-post-type.php'
+# post.php's native functions: the file is not wholly native (its attachment, term and comment-trash functions are
+# still WordPress's), so its natives are listed one by one.
+ported_symbols:
+  - 'function:create_initial_post_types'
+  - 'function:get_children'
+  - 'function:get_extended'
+  - 'function:get_post'
+  - 'function:get_post_ancestors'
+  - 'function:get_post_field'
+  - 'function:get_post_mime_type'
+  - 'function:get_post_status'
+  - 'function:get_post_statuses'
+  - 'function:get_page_statuses'
+  - 'function:_wp_privacy_statuses'
+  - 'function:register_post_status'
+  - 'function:get_post_status_object'
+  - 'function:get_post_stati'
+  - 'function:is_post_type_hierarchical'
+  - 'function:post_type_exists'
+  - 'function:get_post_type'
+  - 'function:get_post_type_object'
+  - 'function:get_post_types'
+  - 'function:register_post_type'
+  - 'function:unregister_post_type'
+  - 'function:get_post_type_capabilities'
+  - 'function:_post_type_meta_capabilities'
+  - 'function:get_post_type_labels'
+  - 'function:_get_custom_object_labels'
+  - 'function:add_post_type_support'
+  - 'function:remove_post_type_support'
+  - 'function:get_all_post_type_supports'
+  - 'function:post_type_supports'
+  - 'function:get_post_types_by_support'
+  - 'function:set_post_type'
+  - 'function:is_post_type_viewable'
+  - 'function:is_post_status_viewable'
+  - 'function:is_post_publicly_viewable'
+  - 'function:is_post_embeddable'
+  - 'function:get_posts'
+  - 'function:add_post_meta'
+  - 'function:delete_post_meta'
+  - 'function:get_post_meta'
+  - 'function:update_post_meta'
+  - 'function:delete_post_meta_by_key'
+  - 'function:register_post_meta'
+  - 'function:unregister_post_meta'
+  - 'function:get_post_custom'
+  - 'function:get_post_custom_keys'
+  - 'function:get_post_custom_values'
+  - 'function:is_sticky'
+  - 'function:sanitize_post'
+  - 'function:sanitize_post_field'
+  - 'function:stick_post'
+  - 'function:unstick_post'
+  - 'function:_count_posts_cache_key'
+  - 'function:wp_count_posts'
+  - 'function:wp_count_attachments'
+  - 'function:get_post_mime_types'
+  - 'function:wp_match_mime_types'
+  - 'function:wp_post_mime_type_where'
+  - 'function:wp_delete_post'
+  - 'function:_reset_front_page_settings_for_post'
+  - 'function:_reset_privacy_policy_page_for_post'
+  - 'function:wp_trash_post'
+  - 'function:wp_untrash_post'
+  - 'function:wp_get_recent_posts'
+  - 'function:wp_insert_post'
+  - 'function:wp_update_post'
+  - 'function:wp_publish_post'
+  - 'function:check_and_publish_future_post'
+  - 'function:wp_resolve_post_date'
+  - 'function:wp_unique_post_slug'
+  - 'function:wp_transition_post_status'
+  - 'function:wp_after_insert_post'
+  - 'function:add_ping'
+  - 'function:get_enclosed'
+  - 'function:get_pung'
+  - 'function:get_to_ping'
+  - 'function:get_all_page_ids'
+  - 'function:get_page'
+  - 'function:get_page_by_path'
+  - 'function:get_page_children'
+  - 'function:get_page_hierarchy'
+  - 'function:_page_traverse_name'
+  - 'function:get_page_uri'
+  - 'function:get_pages'
+  - 'function:wp_check_for_changed_slugs'
+  - 'function:wp_check_for_changed_dates'
+  - 'function:get_private_posts_cap_sql'
+  - 'function:get_posts_by_author_sql'
+  - 'function:get_lastpostdate'
+  - 'function:get_lastpostmodified'
+  - 'function:_get_last_post_time'
+  - 'function:update_post_cache'
+  - 'function:clean_post_cache'
+  - 'function:update_post_caches'
+  - 'function:update_post_author_caches'
+  - 'function:update_post_parent_caches'
+  - 'function:update_postmeta_cache'
+  - 'function:_transition_post_status'
+  - 'function:_future_post_hook'
+  - 'function:_publish_post_hook'
+  - 'function:wp_get_post_parent_id'
+  - 'function:wp_check_post_hierarchy_for_loops'
+  - 'function:wp_delete_auto_drafts'
+  - 'function:_prime_post_caches'
+  - 'function:_prime_post_parent_id_caches'
+  - 'function:wp_add_trashed_suffix_to_post_name_for_trashed_posts'
+  - 'function:wp_add_trashed_suffix_to_post_name_for_post'
+  - 'function:wp_cache_set_posts_last_changed'
+  - 'function:get_available_post_mime_types'
+  - 'function:wp_untrash_post_set_previous_status'
+  - 'function:use_block_editor_for_post'
+  - 'function:use_block_editor_for_post_type'
+  - 'function:wp_create_initial_post_meta'
 # WordPress is booted by the setup (see boot.php); the runner needs one file to load first.
 wordpress:
   - wp-includes/version.php
@@ -47,8 +165,11 @@ mysql: true
 # generate_cache_key() and the deprecated lazy-load methods. Phase 4 wires the PHP surface: every database worker
 # declares WP_Query, whose methods call those natives and the loop and conditional ones, and query.php's 62 functions,
 # with post.php's get_posts(), get_children(), get_pages() and wp_get_recent_posts(), so the four files in
-# ported_files are wholly native. The rest of the seam (the meta wrappers, the attachment functions, comments, the
-# bookmarks, revisions, WP) is still WordPress's PHP, so the seam is not ported.
+# ported_files are wholly native. Phase 2 of the seam's completion makes WP_Post and WP_Post_Type native (their
+# classes declared by speedyspec-wp-posts-php, so both files are in ported_files) and 34 more of post.php's
+# functions: the meta wrappers, get_posts_by_author_sql(), the MIME and text readers and the default callbacks. The
+# rest of the seam (post.php's attachment and page-tree functions, comments, the bookmarks, revisions, WP) is still
+# WordPress's PHP, so the seam is not ported.
 crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contracts, speedyspec-wp-query-contracts, speedyspec-wp-query, speedyspec-wp-query-php, speedyspec-wp-posts, speedyspec-wp-posts-memory, speedyspec-wp-posts-sql, speedyspec-wp-posts-php, speedyspec-wp-posts-tests, speedyspec-wp-db-php, speedyspec-data, speedyspec-data-query, speedyspec-data-uow, speedyspec-data-translate, speedyspec-data-mysql, speedyspec-data-postgres, speedyspec-data-sqlite, speedyspec-data-memory, speedyspec-data-file, speedyspec-data-redb, speedyspec-data-valkey, speedyspec-data-counter, speedyspec-data-corpus, speedyspec-data-conformance]
 # Symbols whose file belongs to another seam, then SpeedySpec's wpdb API, then its post API: the natives post.php's
 # one-line functions call (and post_instance(), WP_Post::get_instance()'s swapped body), the PHP helpers beside them,
@@ -59,7 +180,8 @@ crates: [speedyspec-wp-db, speedyspec-wp-db-contracts, speedyspec-wp-posts-contr
 # then its phase 2: WP_Query's parse natives, their PHP helpers, and the twins of the TaxQuery, Terms and Users ports;
 # then its phase 3: WP_Query's run natives, their PHP helpers, and the Comments port's twin; then its phase 4: the
 # natives WP_Query's loop, conditional and magic methods call, query.php's and the get_posts() family's natives, and
-# their PHP helpers.
+# their PHP helpers; then phase 2 of the seam's completion: the natives WP_Post's and WP_Post_Type's one-line methods
+# call, post.php's meta wrappers, author SQL, MIME, text and default-callback natives, and the PHP helpers beside them.
 symbols:
   - "function:_truncate_post_slug"
   - "class:SpeedySpec\\WpDb\\Connection"
@@ -204,7 +326,6 @@ symbols:
   - "function:SpeedySpec\\WpPosts\\Php\\object"
   - "function:SpeedySpec\\WpPosts\\Php\\post"
   - "function:SpeedySpec\\WpPosts\\Php\\post_declared"
-  - "function:SpeedySpec\\WpPosts\\Php\\post_type_object"
   - "function:SpeedySpec\\WpPosts\\Php\\remove_support"
   - "function:SpeedySpec\\WpPosts\\Php\\remove_supports"
   - "function:SpeedySpec\\WpPosts\\Php\\set_prop"
@@ -550,3 +671,69 @@ symbols:
   - "function:SpeedySpec\\WpQuery\\Php\\query_taxonomy_names"
   - "function:SpeedySpec\\WpQuery\\Php\\query_unset_global"
   - "function:SpeedySpec\\WpQuery\\Php\\query_update_post_cache"
+  - "function:SpeedySpec\\WpPosts\\Native\\_post_type_meta_capabilities"
+  - "function:SpeedySpec\\WpPosts\\Native\\_wp_privacy_statuses"
+  - "function:SpeedySpec\\WpPosts\\Native\\add_post_meta"
+  - "function:SpeedySpec\\WpPosts\\Native\\delete_post_meta"
+  - "function:SpeedySpec\\WpPosts\\Native\\delete_post_meta_by_key"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_extended"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_page_statuses"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_post_custom"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_post_custom_keys"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_post_custom_values"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_post_meta"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_post_mime_types"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_post_statuses"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_posts_by_author_sql"
+  - "function:SpeedySpec\\WpPosts\\Native\\get_private_posts_cap_sql"
+  - "function:SpeedySpec\\WpPosts\\Native\\is_post_embeddable"
+  - "function:SpeedySpec\\WpPosts\\Native\\is_post_publicly_viewable"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_construct"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_filter"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_get"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_isset"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_to_array"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_add_hooks"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_add_rewrite_rules"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_add_supports"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_construct"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_default_labels"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_get_autosave_rest_controller"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_get_rest_controller"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_get_revisions_rest_controller"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_register_meta_boxes"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_register_taxonomies"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_remove_hooks"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_remove_rewrite_rules"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_remove_supports"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_set_props"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_unregister_meta_boxes"
+  - "function:SpeedySpec\\WpPosts\\Native\\post_type_unregister_taxonomies"
+  - "function:SpeedySpec\\WpPosts\\Native\\register_post_meta"
+  - "function:SpeedySpec\\WpPosts\\Native\\unregister_post_meta"
+  - "function:SpeedySpec\\WpPosts\\Native\\update_post_author_caches"
+  - "function:SpeedySpec\\WpPosts\\Native\\update_post_meta"
+  - "function:SpeedySpec\\WpPosts\\Native\\use_block_editor_for_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\use_block_editor_for_post_type"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_add_trashed_suffix_to_post_name_for_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_add_trashed_suffix_to_post_name_for_trashed_posts"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_after_insert_post"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_check_for_changed_dates"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_check_for_changed_slugs"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_create_initial_post_meta"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_resolve_post_date"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_unique_post_slug"
+  - "function:SpeedySpec\\WpPosts\\Native\\wp_untrash_post_set_previous_status"
+  - "function:SpeedySpec\\WpPosts\\Php\\author_capability"
+  - "function:SpeedySpec\\WpPosts\\Php\\custom_value"
+  - "function:SpeedySpec\\WpPosts\\Php\\meta_box_loader"
+  - "function:SpeedySpec\\WpPosts\\Php\\new_instance"
+  - "function:SpeedySpec\\WpPosts\\Php\\new_post_type"
+  - "function:SpeedySpec\\WpPosts\\Php\\prepare_author"
+  - "function:SpeedySpec\\WpPosts\\Php\\remove_top_rules"
+  - "function:SpeedySpec\\WpPosts\\Php\\rewrite_context"
+  - "function:SpeedySpec\\WpPosts\\Php\\unset_property"
+  - "function:SpeedySpec\\WpPosts\\Php\\wp_add_query_var"
+  - "function:SpeedySpec\\WpPosts\\Php\\wp_remove_query_var"
+  - "function:SpeedySpec\\WpQuery\\Native\\wp_match_mime_types"
+  - "function:SpeedySpec\\WpQuery\\Native\\wp_post_mime_type_where"

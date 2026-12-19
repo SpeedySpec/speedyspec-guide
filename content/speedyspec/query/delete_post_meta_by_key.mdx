@@ -1,0 +1,12 @@
+---
+symbol: "function:delete_post_meta_by_key"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The posts area declares `delete_post_meta_by_key()` from `speedyspec-wp-posts-php`'s `post-meta.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\delete_post_meta_by_key`](/speedyspec/query/speedyspec.wpposts.native.delete_post_meta_by_key/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L30-L33" hash="62b41a03130bb6890a81dacf15c35dcb8697578c4b3f53b6d55e9f246c75dab2"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L107" hash="18005d019673499ba49743b05d59b7575b8c073c560cd2ae60e4438698fea58d"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It calls [`delete_metadata( 'post', 0, $post_meta_key, '', true )`](/speedyspec/meta/delete_metadata/), which deletes the key from every post, and answers what it answers. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1178-L1183" hash="e0451becd319f4759ce726de57d04f190879dad8a223532b908ba8bb042ea31c"/>
+
+**Verified** by WordPress's own `Tests_Post_Meta::test_delete_post_meta_by_key`, copied from 7.2-RC2, which passes against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -8,7 +8,7 @@ differences:
 
 ## Behaviour
 
-Native: `post.php`'s `get_page_uri()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_page_uri`, which dispatches the `GetPageUri` message to the handler bound at `SpeedySpec\WpPosts\GetPageUriHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L115-L118" hash="862d1aa5a8699ff8cf6a41321eb35f748f68fb4c15c8dd8d97721f027a1e19f5"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/pages.rs#L235-L237" hash="d4408ab44b7caf5e851b3ed4055f5fe1f6d1a757f8dd8296e73705621c4f55a2"/>
+Native: `post.php`'s `get_page_uri()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_page_uri`, which dispatches the `GetPageUri` message to the handler bound at `SpeedySpec\WpPosts\GetPageUriHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L116-L119" hash="862d1aa5a8699ff8cf6a41321eb35f748f68fb4c15c8dd8d97721f027a1e19f5"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/pages.rs#L235-L237" hash="d4408ab44b7caf5e851b3ed4055f5fe1f6d1a757f8dd8296e73705621c4f55a2"/>
 
 It reads the page with `get_post()` (false when there is none), builds the path of ancestor names with phase 2's `page_uri` rule over the cached reads, and runs the `get_page_uri` filter with `( $uri, $page )`. <Ev scenario="page-uri-nested" area="posts-read"/> <Ev scenario="page-uri-encoded" area="posts-read"/> <Ev scenario="page-uri-loop" area="posts-read"/> <Ev scenario="page-uri-missing" area="posts-read"/> <Ev scenario="page-uri-empty-name" area="posts-read"/> <Ev scenario="page-uri-object" area="posts-read"/> <Ev scenario="page-uri-global" area="posts-read"/> <Ev scenario="page-uri-filter" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::compat::main"/>
 
@@ -16,7 +16,7 @@ WordPress's own `Tests_Post_GetPageUri` tests, copied from 7.2-RC2, call it and 
 
 ## Differences
 
-- **An object argument is read as a copy.** The readers beside `get_post()` hand an object argument to the use case as a copy, for one dispatch. WordPress's `get_post()` inside them sanitizes a `stdClass` with no `filter` in place, setting `filter` to `raw` and casting its ids to int; on SpeedySpec the caller's object is left as it was. The answer is the same. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L30-L34" hash="2bc082f37a3aa63398531ebb37534e185fe71501b2fbacd16834877684966948"/>
+- **An object argument is read as a copy.** The readers beside `get_post()` hand an object argument to the use case as a copy, for one dispatch. WordPress's `get_post()` inside them sanitizes a `stdClass` with no `filter` in place, setting `filter` to `raw` and casting its ids to int; on SpeedySpec the caller's object is left as it was. The answer is the same. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L31-L35" hash="2bc082f37a3aa63398531ebb37534e185fe71501b2fbacd16834877684966948"/>
 - **Objects in hook arguments are copies.** The use cases carry PHP values, and `PhpValueHooks` makes them PHP values on the way into a hook, so a callback gets an equal object of the same class, not the one WordPress would hand it. An object a callback returns crosses back as it is (a `stdClass` as an equal copy). Meta has the same limit. <Ev source="ss:crates/speedyspec-wp-posts-php/src/hooks.rs#L1-L10" hash="3cd2bd720922d6aa7bc6261ed8037c27a95cd614acbacee90aea2e58fbfc7cc7"/> <Ev test="speedyspec-wp-posts-php::errors::main"/>
 
 ## The Rust rule
@@ -27,4 +27,4 @@ The 4 recorded calls replay as in WordPress 7.2-RC2, comparing the URI and every
 
 ## Limits
 
-- **Not run:** WordPress's `test_get_page_uri_without_argument` is left out of the PHPUnit runs, because `go_to()` needs WordPress's whole request (`WP::main()` and the template loader), which isn't loaded. Untested, not different. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L120-L133" hash="92092cc2d4ed9a318be0dc7dae809abdb10df48fb8fe8b2a91cbdc3770a67e5f"/>
+- **Not run:** WordPress's `test_get_page_uri_without_argument` is left out of the PHPUnit runs, because `go_to()` needs WordPress's whole request (`WP::main()` and the template loader), which isn't loaded. Untested, not different. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L123-L124" hash="69419595e991964264b67ffc086b8d5d9f03d53a945ec0bba6b12b52bede9a92"/>

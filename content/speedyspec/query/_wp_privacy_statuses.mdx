@@ -1,17 +1,27 @@
 ---
 symbol: "function:_wp_privacy_statuses"
-verdict: works-as-wordpress
+verdict: works-with-differences
+differences:
+  - summary: "A label whose translation isn't valid UTF-8 comes back with each invalid byte replaced by U+FFFD; WordPress returns the translation's bytes as they are."
 ---
 
 ## Behaviour
 
-Served by WordPress's PHP; the Rust code below is not wired. Phases 4 and 5 of the posts and meta port made 74 of `post.php`'s functions native, the registries, post reading and the writers, but not this one, which the release keeps in `post.php`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L14-L97" hash="69457f1d801502474c815acfc4b73313c9ac66f07e37c98ff6fd05b09c006c4e"/>
+Native since phase 2 of the query seam's completion. Every database worker declares `_wp_privacy_statuses()` from `speedyspec-wp-posts-php`'s `posts.php` with WordPress's signature, one line over [`SpeedySpec\WpPosts\Native\_wp_privacy_statuses`](/speedyspec/query/speedyspec.wpposts.native._wp_privacy_statuses/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L201-L204" hash="c831228443c3f2cbb72cf50571eee587eaf4fe1788c347bcb176bd3b88015260"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L100" hash="2a525d92fbaf6eb399246a9d9f4ba436d950e9b1e1c393b0ee1fa9f89f9d2e12"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+It returns the four `request-*` statuses' labels, in the `request status` context. Each label goes through the `Translator` port, which the worker binds to PHP's `_x()`, so a `gettext` filter sees the same calls. <Ev source="ss:crates/speedyspec-wp-posts-php/src/adapters.rs#L268-L282" hash="9c047914014ddc6a88d5d54e3de2c75e74d3d2febbf86ee989a12705c58001e0"/>
+
+**Verified against WordPress** by the rule's replay of stock's table, printed by running WordPress's own function, and of the 7.2-RC2 recording. No WordPress test calls it. <Ev test="speedyspec-wp-posts::remainder::status_tables_match_stock"/> <Ev test="speedyspec-wp-posts::recorded::status_label_tables_match_wordpress"/>
 
 ## The Rust rule
 
 `privacy_statuses` gives the four `request-*` statuses' labels, in the `request status` context, each label through the `Translator` port. <Ev source="ss:crates/speedyspec-wp-posts/src/status.rs#L169-L178" hash="adcbd63c62a05a5f890b99bfada867ab481e8475d2c478e4b9ea46b2f9983cfb"/>
 
 The recorded table matches WordPress 7.2-RC2's, in order. <Ev test="speedyspec-wp-posts::recorded::status_label_tables_match_wordpress"/>
+
+## Differences
+
+- **Invalid UTF-8 in a translation.** The translator reads each answer of `_x()` as UTF-8, replacing invalid bytes with U+FFFD; WordPress returns the bytes as they are. A valid translation is the same. <Ev source="ss:crates/speedyspec-wp-posts-php/src/adapters.rs#L281" hash="c7c2c75bde6a3fa39d6d5ed8e855468e5d04ac6390cecdc3720ea828e33c1d71"/>
 
 ## Limits
 

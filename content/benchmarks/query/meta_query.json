@@ -1,6 +1,6 @@
 {
   "bench": "meta_query",
-  "server": "43998b775e8756b42d909ad1fa9a50faabfca035",
+  "server": "e0a003f0ed63e1a8efa7046f690e7b744e55d091",
   "wordpress": "1ccce2133e92fad7cea0837fb5da432ea6ba980f",
   "machine": "Darwin arm64, Apple M4 Max",
   "unit": "ns",
@@ -8,157 +8,157 @@
     {
       "id": "method:WP_Meta_Query::__construct",
       "native": {
-        "median": 5585.925,
-        "low": 5556.683,
-        "high": 5627.325
+        "median": 5958.309,
+        "low": 5796.525,
+        "high": 6141.973
       },
       "wordpress": {
-        "median": 729.774,
-        "low": 598.998,
-        "high": 866.099
+        "median": 388.583,
+        "low": 384.321,
+        "high": 393.19
       }
     },
     {
       "id": "method:WP_Meta_Query::find_compatible_table_alias",
       "native": {
-        "median": 14460.045,
-        "low": 14430.681,
-        "high": 14489.83
+        "median": 14838.655,
+        "low": 14726.677,
+        "high": 14954.861
       },
       "wordpress": {
-        "median": 217.174,
-        "low": 205.473,
-        "high": 219.31
+        "median": 177.633,
+        "low": 177.147,
+        "high": 178.279
       }
     },
     {
       "id": "method:WP_Meta_Query::get_cast_for_type",
       "native": {
-        "median": 305.251,
-        "low": 303.773,
-        "high": 306.892
+        "median": 306.188,
+        "low": 302.239,
+        "high": 309.748
       },
       "wordpress": {
-        "median": 145.575,
-        "low": 135.082,
-        "high": 147.885
+        "median": 105.048,
+        "low": 104.546,
+        "high": 106.083
       }
     },
     {
       "id": "method:WP_Meta_Query::get_clauses",
       "native": {
-        "median": 45.293,
-        "low": 45.09,
-        "high": 45.627
+        "median": 45.28,
+        "low": 44.837,
+        "high": 45.504
       },
       "wordpress": {
-        "median": 76.87,
-        "low": 66.339,
-        "high": 86.859
+        "median": 44.922,
+        "low": 44.722,
+        "high": 45.279
       }
     },
     {
       "id": "method:WP_Meta_Query::get_sql_clauses",
       "native": {
-        "median": 185019.068,
-        "low": 132023.427,
-        "high": 241154.729
+        "median": 189660.872,
+        "low": 132263.132,
+        "high": 241653.858
       },
       "wordpress": {
-        "median": 16454.506,
-        "low": 14971.775,
-        "high": 16797.86
+        "median": 8511.103,
+        "low": 8472.715,
+        "high": 8537.931
       }
     },
     {
       "id": "method:WP_Meta_Query::get_sql_for_clause",
       "native": {
-        "median": 358304.633,
-        "low": 255081.748,
-        "high": 466613.132
+        "median": 349147.526,
+        "low": 249778.425,
+        "high": 453060.28
       },
       "wordpress": {
-        "median": 22844.946,
-        "low": 19672.733,
-        "high": 24793.31
+        "median": 11371.402,
+        "low": 11296.37,
+        "high": 11455.661
       }
     },
     {
       "id": "method:WP_Meta_Query::get_sql_for_query",
       "native": {
-        "median": 483566.656,
-        "low": 330990.168,
-        "high": 626444.664
+        "median": 478110.2,
+        "low": 337802.55,
+        "high": 637742.08
       },
       "wordpress": {
-        "median": 20659.291,
-        "low": 20003.299,
-        "high": 20955.556
+        "median": 16603.746,
+        "low": 16476.576,
+        "high": 16672.169
       }
     },
     {
       "id": "method:WP_Meta_Query::has_or_relation",
       "native": {
-        "median": 45.795,
-        "low": 45.272,
-        "high": 46.182
+        "median": 47.313,
+        "low": 46.805,
+        "high": 47.676
       },
       "wordpress": {
-        "median": 51.02,
-        "low": 49.023,
-        "high": 53.81
+        "median": 43.165,
+        "low": 42.878,
+        "high": 43.688
       }
     },
     {
       "id": "method:WP_Meta_Query::is_first_order_clause",
       "native": {
-        "median": 367.576,
-        "low": 359.725,
-        "high": 369.565
+        "median": 357.044,
+        "low": 353.689,
+        "high": 361.119
       },
       "wordpress": {
-        "median": 75.585,
-        "low": 75.005,
-        "high": 75.844
+        "median": 63.2,
+        "low": 62.504,
+        "high": 64.478
       }
     },
     {
       "id": "method:WP_Meta_Query::parse_query_vars",
       "native": {
-        "median": 10738.31,
-        "low": 10673.538,
-        "high": 10782.693
+        "median": 10958.404,
+        "low": 10841.936,
+        "high": 11005.328
       },
       "wordpress": {
-        "median": 637.683,
-        "low": 536.708,
-        "high": 703.542
+        "median": 370.737,
+        "low": 368.263,
+        "high": 374.546
       }
     },
     {
       "id": "method:WP_Meta_Query::sanitize_query",
       "native": {
-        "median": 15148.335,
-        "low": 15123.445,
-        "high": 15207.53
+        "median": 15141.393,
+        "low": 15053.875,
+        "high": 15249.745
       },
       "wordpress": {
-        "median": 521.52,
-        "low": 489.238,
-        "high": 573.844
+        "median": 358.444,
+        "low": 353.838,
+        "high": 360.176
       }
     },
     {
       "id": "method:WP_Meta_Query::sanitize_relation",
       "native": {
-        "median": 270.752,
-        "low": 266.932,
-        "high": 273.607
+        "median": 252.839,
+        "low": 251.312,
+        "high": 254.259
       },
       "wordpress": {
-        "median": 139.593,
-        "low": 116.453,
-        "high": 150.301
+        "median": 68.44,
+        "low": 67.959,
+        "high": 68.786
       }
     }
   ]

@@ -1,0 +1,20 @@
+---
+symbol: "function:get_post_mime_types"
+verdict: works-with-differences
+differences:
+  - summary: "It applies the `ext2type` and `mime_types` filters before it translates the group labels; WordPress translates first. Only the order callbacks see differs."
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The posts area declares `get_post_mime_types()` from `speedyspec-wp-posts-php`'s `posts.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_mime_types`](/speedyspec/query/speedyspec.wpposts.native.get_post_mime_types/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L206-L209" hash="85987246bfe26fb221b432ac36f21eecbe6c9066b36e3312421e7f6680f95b5d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L101" hash="f0120bd6fef9dbad8839be94d9ce3604fadfc7f015425742791c1347e5897f1b"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+The native sends the `GetPostMimeTypes` message to the handler bound at `SpeedySpec\WpPosts\GetPostMimeTypesHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1117-L1119" hash="2641ea5eb4f38714d6c04ddecec5386ff259900daa38824e5a2682f04b5196b4"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L132" hash="6c0a2ead8ecf03c992b3c2ab3dfc2a9e650db4a979798a198a330778cb172aac"/>
+
+It answers WordPress's six groups (images, audio, video, documents, spreadsheets, archives), each with its two translated labels and its `_n_noop()` count strings. The document, spreadsheet and archive groups are re-keyed by the MIME types their extensions in `wp_get_ext_types()` map to in `wp_get_mime_types()`, each extension matched as WordPress's `preg_match( '!^(…)$!i' )` matches it (PCRE2, byte mode); a group `wp_get_ext_types()` lacks is dropped. The result goes through the `post_mime_types` filter. <Ev source="ss:crates/speedyspec-wp-posts/src/mime.rs#L110-L171" hash="e120abf788220304a9fe4220bb8c9bc913dd6ec698e161ecf4f8f8d4b421a472"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/text.rs#L79-L85" hash="26999694c02973de91e500797cae22fab53ca821a8ef489c174fe9a3727711a5"/>
+
+**Verified** against stock's answers, printed by running WordPress's own function on the static PHP, with WordPress's lists and with filtered ones, and by WordPress's own `Tests_Post_GetPostMimeTypes`, copied from 7.2-RC2, which passes against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts::remainder::post_mime_types_match_stock"/> <Ev test="speedyspec-wp-posts::remainder::post_mime_types_follow_filtered_ext_types"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Differences
+
+- **Filter order.** It reads `wp_get_ext_types()` and `wp_get_mime_types()`, which fire the `ext2type` and `mime_types` filters, before it translates the group labels. WordPress translates the labels first. Only the order in which callbacks on those filters and on `gettext` run differs; the answer is the same. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/read/text.rs#L80-L83" hash="dc2149346af7a8c3b3a88c509ed5fe732aaf9d2c2cee791143b918e18c713585"/>

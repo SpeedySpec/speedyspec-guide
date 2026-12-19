@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_set_props"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::set_props()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->set_props()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L495-L497" hash="30b99dd7bc5ced6bfe9295408408740914ce37f1750d1ef84df62a8ab4b61422"/>
+
+It parses `$args` with `wp_parse_args()`, runs the `register_post_type_args` and `register_{$post_type}_post_type_args` filters through the Hook API, resolves the properties with the Rust rule `resolve_post_type`, adds the meta capabilities to `$post_type_meta_caps`, runs `post_type_labels_{$post_type}` over the labels when it has callbacks, and sets every resolved property on `$this`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L318-L362" hash="b63734bfa4cf366738295bca3495d6f83547c2fa554279276fbe86c6eb61db31"/> <Ev scenario="types-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

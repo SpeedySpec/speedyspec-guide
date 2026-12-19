@@ -1,0 +1,12 @@
+---
+symbol: "function:get_post_meta"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The posts area declares `get_post_meta()` from `speedyspec-wp-posts-php`'s `post-meta.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_meta`](/speedyspec/query/speedyspec.wpposts.native.get_post_meta/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L20-L23" hash="b7a34ff1c7d7d5d977e8d5beafb3e6c0df8eda9af87c5418fb4c650d15b29c4e"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L105" hash="06b0bbc3fb7be9ac93afdcdcb255f83c4316cbac2f471703bd8a927f1502cbb7"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It calls [`get_metadata( 'post', $post_id, $key, $single )`](/speedyspec/meta/get_metadata/) with the id as given, so a revision's id reads the revision's own meta, as in WordPress. `$key` defaults to `''` (every key) and `$single` to `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1171-L1176" hash="05335ad6aa5c8646dddc70e0d2a1dc2af821e23c16370933d3f5e021f7d524fe"/>
+
+**Verified** on MySQL by the area's own test: a revision's id reads the revision's meta, and a missing key reads `''` with `$single` and `array()` without. WordPress's own `Tests_Post_Meta` tests, copied from 7.2-RC2, pass against the port on a single site and on multisite, but for four the runs leave out: three call wp-admin functions that are not loaded, and `test_funky_post_meta` checks the meta area's unslashing. <Ev test="speedyspec-wp-posts-php::post_meta::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:get_post_custom"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The posts area declares `get_post_custom()` from `speedyspec-wp-posts-php`'s `post-meta.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_custom`](/speedyspec/query/speedyspec.wpposts.native.get_post_custom/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L45-L48" hash="94e2bfd673d635df15b4969be9fb88332be978415a5ca2fcd65f6e97fc9fdbfe"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L110" hash="fc90c387f5600a6a27bdbcf2aa4fc8ccae6a8cba82304003e3e817c234ce432d"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It runs `absint()` on the id. For `0` it takes the current post's id from `get_the_ID()` and answers `false` when there is none, as WordPress's `get_post_meta( false )` does. Then it answers [`get_metadata( 'post', $id )`](/speedyspec/meta/get_metadata/): every key's values. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1207-L1225" hash="8cafe25304a071b2bffb6d036b2d44eaa1da6faf36dc084f218ea5f9303e0a7c"/>
+
+**Verified** by WordPress's own `Tests_Post_PostCustom` tests, copied from 7.2-RC2, which read the global post's fields through `post_custom()` and pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:get_post_custom_keys"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The posts area declares `get_post_custom_keys()` from `speedyspec-wp-posts-php`'s `post-meta.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_custom_keys`](/speedyspec/query/speedyspec.wpposts.native.get_post_custom_keys/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L50-L53" hash="7dd471b67f24d44524c97fb57cf42df1100d9a2b5f5a6be6123aa09143725cf6"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L111" hash="d5b42c047a1216ba1cabf5134a24acaa8ada7acd07956689d3ef77843d87dc4d"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It reads the fields as [get_post_custom()](/speedyspec/query/get_post_custom/) does and answers their keys as a list (a numeric-string key is an int, as PHP made it), or `null` when the answer is not an array or is empty. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1227-L1247" hash="5e632f1a811a1c836ba9befeada81cefe8d53d5c66960fd304f46dbb0e828d9d"/>
+
+## Limits
+
+- No test calls it: no copied WordPress test and none of the area's own. Its proof is the release tests above, which check that the prepared `post.php` no longer declares it and that its parameters are RC2's.

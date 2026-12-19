@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_check_for_changed_slugs"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_check_for_changed_slugs()](/speedyspec/query/wp_check_for_changed_slugs/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L154-L157" hash="5b3f2f32c3df9b22f7963218998c4c8f86a4863b1046c5a983fa46787c415406"/>
+
+It reads `post_name` from the post and the post before, and runs the `old_value_changes` rule for `_wp_old_slug`; it asks `is_post_type_hierarchical()` and `get_post_meta()` only when the rule needs them, then makes each change with `add_post_meta()` or `delete_post_meta()`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L152-L164" hash="6b59d6d9eebec0265a71e6ef04afa11295a13351de2950e372248036187823a2"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L111-L150" hash="562b4c09abd5d3eec94fa849c5c3f897a3096acf06940340a0f25597ebb08ef8"/> <Ev scenario="update-post-updated-arguments" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

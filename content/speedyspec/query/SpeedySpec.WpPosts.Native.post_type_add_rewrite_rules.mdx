@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_add_rewrite_rules"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::add_rewrite_rules()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->add_rewrite_rules()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L509-L511" hash="d5ce2d857dfd1d47ca454bc33974c7bec8116279fd0eff74fc750629d6646e51"/>
+
+It asks for the query var only when `query_var !== false` and `$wp` is set, and then calls `is_post_type_viewable( $this )` in PHP, so the `is_post_type_viewable` filter fires and decides; a yes goes to [wp_add_query_var](/speedyspec/query/speedyspec.wpposts.php.wp_add_query_var/). It then reads `$wp_rewrite` and the permalink setting through [rewrite_context](/speedyspec/query/speedyspec.wpposts.php.rewrite_context/), and makes each call the Rust rule `rewrite_calls` returns with `add_rewrite_tag()`, `add_rewrite_rule()` and `add_permastruct()`, each only when declared. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L397-L451" hash="de1302fd5f00f493ff01cfae2ae50cb6c3f16ff2f4c650f2a300069259a51021"/> <Ev source="ss:crates/speedyspec-wp-posts/src/post_type_object.rs#L76-L90" hash="b2dfa40507bb6f447a4bc6bc880b1891903eba4bc14dde25385dfcc13a2ff83c"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

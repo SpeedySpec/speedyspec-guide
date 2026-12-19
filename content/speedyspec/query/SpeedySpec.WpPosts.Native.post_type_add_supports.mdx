@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_add_supports"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::add_supports()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->add_supports()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L502-L504" hash="8f77b2daa8abd4d4f3a16059d20621540df2aa55c5314fb3242a87c5b343674d"/>
+
+It reads `$this` into the Rust `PostType`, applies the rule `add_supports`, writes each `add_post_type_support()` call to `$_wp_post_type_features` through the [add_support](/speedyspec/query/speedyspec.wpposts.php.add_support/) helper, and unsets `supports` on `$this` through [unset_property](/speedyspec/query/speedyspec.wpposts.php.unset_property/) when the rule dropped it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L364-L387" hash="1d14cddc4ba09c9b33e38d2a918e7d9d126d4857ae3f81a6197313012e25bf83"/> <Ev scenario="types-supports" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

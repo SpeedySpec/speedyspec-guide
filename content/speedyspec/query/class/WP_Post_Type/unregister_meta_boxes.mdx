@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::unregister_meta_boxes"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. In Rust, `unregistration` returns its `remove_action()` call, `add_meta_boxes_{$post_type}` at priority 10, when `register_meta_box_cb` is set; phase 4's adapter makes it. <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L75-L88" hash="76164318ad249e3434ba2a67a80227ec12caffff758c5ccd831d200f7d5a77b4"/> <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_unregister_meta_boxes`](/speedyspec/query/speedyspec.wpposts.native.post_type_unregister_meta_boxes/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L551-L553" hash="0b95b469ea9c339bbfab914eedcd073fa64f50c31487efc6455d5525decdc8ad"/>
+
+When `register_meta_box_cb` is set, it calls `remove_action( "add_meta_boxes_{$name}", $this->register_meta_box_cb, 10 )`, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L492-L498" hash="115e7e6adb28414fdc3a0f4d44dd2321d8c5935d87980f7bfcf6452873471edc"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/posts-read` replay of `unregister_post_type()` and by WordPress's own `Tests_Post_Types`, which passes on a single site and on multisite. <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

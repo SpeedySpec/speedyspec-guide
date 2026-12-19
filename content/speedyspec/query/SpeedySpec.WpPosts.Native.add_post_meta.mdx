@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\add_post_meta"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [add_post_meta()](/speedyspec/query/add_post_meta/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L10-L13" hash="646f81331ff5ecce614f7647cb7bba8fccb2a2f1e3b4ac4415413a1092492d52"/>
+
+It asks the `WpIsPostRevision` query, through the handler bound under `SpeedySpec\WpPosts\WpIsPostRevisionHandler`, whether the id names a revision, and calls the meta area's `add_metadata( 'post', … )` with the revision's parent, or with the id as given. `$unique` defaults to `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1121-L1132" hash="3de11a6c3a1e0b1dbae2d9f370fcd9dc7f3122a6707330578ffcccf1179055d3"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1150-L1156" hash="314c4851deca39dcd8f871a9906627f6df7227b67e6ad7f9ef010417345cc18c"/> <Ev test="speedyspec-wp-posts-php::post_meta::main"/>

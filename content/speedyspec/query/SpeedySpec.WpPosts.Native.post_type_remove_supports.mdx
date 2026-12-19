@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_remove_supports"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::remove_supports()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->remove_supports()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L537-L539" hash="f76e736734b163316c07c05fd633bd9e53f9fb218a9b99b97da3a3aa09c2df54"/>
+
+It unsets `$_wp_post_type_features[ $name ]` through the [remove_supports](/speedyspec/query/speedyspec.wpposts.php.remove_supports/) helper. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L560-L564" hash="d912b78ef0343e7783cb44735cfea1f130505c9a2c46d9a62bea279d2409e8ff"/> <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

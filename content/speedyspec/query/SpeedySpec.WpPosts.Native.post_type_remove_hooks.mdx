@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_remove_hooks"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::remove_hooks()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->remove_hooks()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L565-L567" hash="4d0db512f17752a8bb14911c3193ef3fa9a8dd082a4153298afb4ae812c9547b"/>
+
+It calls `remove_action( "future_{$name}", '_future_post_hook', 5 )` in PHP. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L519-L525" hash="d91faa6e2549e5ff560d09040087d1b35adf006b01e32cd27e309083ee9b922b"/> <Ev scenario="types-unregister" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

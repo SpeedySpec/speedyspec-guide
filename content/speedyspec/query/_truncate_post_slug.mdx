@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Served by WordPress's PHP; the Rust code below is not wired. Phases 4 and 5 of the posts and meta port made 74 of `post.php`'s functions native, the registries, post reading and the writers, but not this one, which the release keeps in `post.php`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L14-L97" hash="69457f1d801502474c815acfc4b73313c9ac66f07e37c98ff6fd05b09c006c4e"/>
+Served by WordPress's PHP. WordPress 7.2 moved it to `deprecated.php`, and the posts area's prepared release rewrites only `post.php` and the `WP_Post` and `WP_Post_Type` class files, so the release's own deprecated function runs. <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L182-L189" hash="c354f61caf5b084aed7b8ee9eab817a762eb44c1de276c4f53abc31b3f27d168"/>
 
 ## The Rust rule
 

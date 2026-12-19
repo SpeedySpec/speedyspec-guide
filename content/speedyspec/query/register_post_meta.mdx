@@ -1,0 +1,12 @@
+---
+symbol: "function:register_post_meta"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The posts area declares `register_post_meta()` from `speedyspec-wp-posts-php`'s `post-meta.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\register_post_meta`](/speedyspec/query/speedyspec.wpposts.native.register_post_meta/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L35-L38" hash="370c6c6962fbdab4d9c0ddbe51197bf76b44efab1cfb5b5a1ef84858a3b942fd"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L108" hash="d47511400acad3f50c26810d78aa33ad429f20150899dceb7593478ad9620a94"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It sets `$args['object_subtype']` to `$post_type` (in place when the key is there, appended when it is not, as PHP's assignment does) and calls [`register_meta( 'post', $meta_key, $args )`](/speedyspec/meta/register_meta/), answering what it answers. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1185-L1201" hash="a2c892c82ef44ac79aae5694cd98583741a046284d8d35ca274a808c6cd3436e"/>
+
+**Verified** by WordPress's own `Tests_Post_Meta::test_register_post_meta` cases, copied from 7.2-RC2, which pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
