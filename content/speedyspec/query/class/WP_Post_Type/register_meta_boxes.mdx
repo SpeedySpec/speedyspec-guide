@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::register_meta_boxes"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. In Rust, registering returns its `add_action()` call instead of making it: `add_meta_boxes_{$post_type}` with the callback, priority 10, one argument, when `register_meta_box_cb` is set. Phase 4's adapter adds it. <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L62-L69" hash="3575ca0ac3ef1655f55ca6e961acd876ac6b51da878a3c5357086fcdacacafa2"/> The recorded `meta-box-cb` scenario's actions match WordPress 7.2-RC2's. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_register_meta_boxes`](/speedyspec/query/speedyspec.wpposts.native.post_type_register_meta_boxes/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L516-L518" hash="289f9fd9a9e7a17d05344baba07509be1051886e978d9525fcb6a62eaf3938fc"/>
+
+When `register_meta_box_cb` is set, it calls `add_action( "add_meta_boxes_{$name}", $this->register_meta_box_cb, 10, 1 )`, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L469-L490" hash="2c81ca4290a192ace5908c0395c14b4fe2c9dc1ab56625d5a4db314632e3c847"/>
+
+**Verified against WordPress 7.2-RC2** by the Rust rules' replay of the recorded `meta-box-cb` scenario and by WordPress's own `Tests_Post_WP_Post_Type` (`test_register_meta_boxes`), which passes on a single site and on multisite. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

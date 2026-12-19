@@ -1,0 +1,20 @@
+---
+symbol: "function:wp_post_mime_type_where"
+verdict: works-with-differences
+differences:
+  - summary: "An array or object inside the list becomes the text `Array` or its class name and makes a clause; WordPress throws `TypeError`."
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. The native query area declares `wp_post_mime_type_where()` from `speedyspec-wp-query-php`'s `post-query-functions.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpQuery\Native\wp_post_mime_type_where`](/speedyspec/query/speedyspec.wpquery.native.wp_post_mime_type_where/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-query-php/src/post-query-functions.php#L34-L36" hash="b9e38ac7a8cb44b173d432a69993be8eac83c455e09f408eac8868df543216e4"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/release.rs#L45-L54" hash="735f5ccf8ff43c0289676cc6f686fe40cbc55986fb1be5ecc86de6b0e508efbc"/> <Ev test="speedyspec-wp-query-php::declared::main"/> <Ev test="speedyspec-wp-query-php::release::main"/>
+
+A string is split at commas, trimmed, and its empty items dropped. Each type loses its whitespace. A `type/subtype` keeps `[-*.a-zA-Z0-9]` in the type and also `+` in the subtype, and an empty subtype is `*`; a bare type gets `/*` unless it holds a `*`. Runs of `*` become `%`. A type that is empty, `%` or `%/%` answers `''`. Each other type is `post_mime_type LIKE '…'` when it holds `%`, else `post_mime_type = '…'`, after the table alias and a dot when one is given; the clauses are joined with `OR` inside ` AND (…) `. <Ev source="ss:crates/speedyspec-wp-query/src/mime.rs#L185-L255" hash="3a2255a44eb6d5597b20efaafbe978662e8f084787c252664fc30c6255b5c23f"/>
+
+`WP_Query`'s `post_mime_type` clause calls it through PHP, so a call from either side runs the same rule. <Ev source="ss:crates/speedyspec-wp-query-php/src/mime_native.rs#L1-L4" hash="775b1f7e5f8cc06a7a99985a81ac74d1da19c990bd3ba216d14642ab396ae1ba"/> <Ev source="ss:crates/speedyspec-wp-query-php/src/run_adapters.rs#L120-L130" hash="87f0cdc2d1a71b8b90f40e773a289886a442300e04b56435df21105d9f057937"/>
+
+**Verified** against stock's answers, `serialize()`d from WordPress's own function on the static PHP, and by the `compat/query-run` replay of a query by `post_mime_type`. <Ev test="speedyspec-wp-query::mime::post_mime_type_where_matches_stock"/> <Ev scenario="results-post_mime_type" area="query-run"/> <Ev test="speedyspec-wp-query-php::run::main"/>
+
+## Differences
+
+- **An array or object in the list.** An item that is an array becomes the text `Array`, and an object its class name, and each makes a clause. In WordPress, `preg_replace()` hands an array back and `strpos()` throws `TypeError` on it; an object that is not `Stringable` makes `preg_replace()` throw `TypeError`. Not recorded. <Ev source="ss:crates/speedyspec-wp-query/src/mime.rs#L197-L201" hash="edd8973dd3d7142edd8a49a3b5bbb617c14e0187f05f4f0f3c30a34caa9f1101"/>

@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `register_post_status()` is a line of PHP over `SpeedySpec\WpPosts\Native\register_post_status`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L14-L17" hash="ad2104f96a9c6d9b8ff8390b498ab503535b0a0905e77a5300de7b84d96f18ea"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L465-L473" hash="81993b034e7d02595220aa566941f543f2ede9425aeda08096a98ddf0ffd0e0c"/>
+Native: `post.php`'s `register_post_status()` is a line of PHP over `SpeedySpec\WpPosts\Native\register_post_status`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L14-L17" hash="ad2104f96a9c6d9b8ff8390b498ab503535b0a0905e77a5300de7b84d96f18ea"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L766-L774" hash="81993b034e7d02595220aa566941f543f2ede9425aeda08096a98ddf0ffd0e0c"/>
 
 It parses `$args` with `wp_parse_args()` and the name with `sanitize_key()` and its filter, resolves the status with phase 2's rules, and stores the object in `$wp_post_statuses` through a PHP helper, so the global keeps PHP's key handling. <Ev scenario="statuses-register" area="posts-read"/> <Ev scenario="count-new-status" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 

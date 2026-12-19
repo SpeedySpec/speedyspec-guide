@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::get_rest_controller"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is. No Rust rule: the REST controllers belong to the REST API, not to the posts and meta port.
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_get_rest_controller`](/speedyspec/query/speedyspec.wpposts.native.post_type_get_rest_controller/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L575-L577" hash="94a0eb36eecae72356c6594f13791f70be4dc5edf1ca14b284f8b6a0ced060ae"/>
+
+The Rust rule `rest_controller_class` gives the class: none when `show_in_rest` is falsy, else the type's `rest_controller_class` or `WP_REST_Posts_Controller`. The adapter then answers `null` unless the class exists and extends `WP_REST_Controller`, builds the controller once with the type's name and keeps it in `rest_controller`, and answers `null` unless the kept object is of the class. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L566-L618" hash="e74fb88b12ba10dfd6f7d5986393f4ddb3f7291c84d653bb85d4bceead89eec8"/> <Ev source="ss:crates/speedyspec-wp-posts/src/post_type_object.rs#L216-L253" hash="a23c676a354129ff01131eea0650e5711b785ba1f58759a3d1cef28f01456acc"/>
+
+**Verified against WordPress 7.2-RC2** by the class's own tests (built once, of the type's class, kept after; none for a type not shown in REST) and by WordPress's own `Tests_Post_WP_Post_Type`, which passes on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::post_type_class::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

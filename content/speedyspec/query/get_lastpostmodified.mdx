@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: `post.php`'s `get_lastpostmodified()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_lastpostmodified`, which dispatches the `GetLastPostModified` message to the handler bound at `SpeedySpec\WpPosts\GetLastPostModifiedHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L125-L128" hash="313b4e03096dde623e26712dbf6c20b5dbd465066bc02fb54ae94bc79b5313bb"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L323-L326" hash="41bd94960bafe44a2f79cbbba18d112b7d9aaf6fdfb3696d0c5e2972fa0072a2"/>
+Native: `post.php`'s `get_lastpostmodified()` is a line of PHP over `SpeedySpec\WpPosts\Native\get_lastpostmodified`, which dispatches the `GetLastPostModified` message to the handler bound at `SpeedySpec\WpPosts\GetLastPostModifiedHandler`, so a handler PHP binds there takes the call. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L126-L129" hash="313b4e03096dde623e26712dbf6c20b5dbd465066bc02fb54ae94bc79b5313bb"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L323-L326" hash="41bd94960bafe44a2f79cbbba18d112b7d9aaf6fdfb3696d0c5e2972fa0072a2"/>
 
 A non-false `pre_get_lastpostmodified` answer is returned; otherwise the `modified` time, raised to `get_lastpostdate()`'s answer when that is greater by PHP's `>`, then the `get_lastpostmodified` filter. <Ev scenario="last-modified-blog" area="posts-read"/> <Ev scenario="last-modified-gmt" area="posts-read"/> <Ev scenario="last-modified-server" area="posts-read"/> <Ev scenario="last-filters" area="posts-read"/> <Ev scenario="last-modified-older-than-date" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::compat::main"/>
 

@@ -1,0 +1,6 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\meta_box_loader"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. It answers `isset( $_GET['meta-box-loader'] )` for the native `use_block_editor_for_post()`, which, in the admin with the loader set, checks the referer and answers `false` as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L241-L247" hash="030b89b6f4f730579fe78145d19f82569ae4a97a64201227dcca467fd1def3ca"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L63-L75" hash="08fec519d3c5ec5b2e06c0386ed9f7c915c0c5cde1ad2bcfc3ed0b06373ee303"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

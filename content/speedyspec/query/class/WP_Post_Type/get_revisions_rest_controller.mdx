@@ -3,4 +3,8 @@ symbol: "method:WP_Post_Type::get_revisions_rest_controller"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is. No Rust rule: the REST controllers belong to the REST API, not to the posts and meta port.
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_get_revisions_rest_controller`](/speedyspec/query/speedyspec.wpposts.native.post_type_get_revisions_rest_controller/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L585-L587" hash="bbf5ed33450dd84a064b0642bd2bb3db591aaccca3d36eb4dfab3af0114eb5a6"/>
+
+The Rust rule `rest_controller_class` gives the class: none when `show_in_rest` is falsy or the type does not support `revisions`, else the type's `revisions_rest_controller_class` or `WP_REST_Revisions_Controller`. The adapter then answers `null` unless the class exists and extends `WP_REST_Controller`, builds the controller once with the type's name and keeps it in `revisions_rest_controller`, and answers `null` unless the kept object is of the class. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L566-L618" hash="e74fb88b12ba10dfd6f7d5986393f4ddb3f7291c84d653bb85d4bceead89eec8"/> <Ev source="ss:crates/speedyspec-wp-posts/src/post_type_object.rs#L216-L253" hash="a23c676a354129ff01131eea0650e5711b785ba1f58759a3d1cef28f01456acc"/>
+
+**Verified against WordPress 7.2-RC2** by the class's own tests and by WordPress's own `Tests_Post_WP_Post_Type` (`test_get_revisions_rest_controller_should_return_correct_values`), which passes on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::post_type_class::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\post_type_register_taxonomies"
+verdict: new-in-speedyspec
+---
+
+`WP_Post_Type::register_taxonomies()`'s body in Rust, called by the declared [`WP_Post_Type`](/speedyspec/query/class/wp_post_type/)'s one-line method; not for plugins. Call `$post_type_object->register_taxonomies()` instead, or let `register_post_type()` call it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L530-L532" hash="7d98b16b0ebf4e70cb1f66f9bb37622eb790d071c0978406001b11ac571d8c23"/>
+
+For each value of an array `taxonomies` on `$this`, it calls `register_taxonomy_for_object_type( $taxonomy, $name )` in PHP. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L527-L541" hash="82bd3c5557afd7035dd58b01ea380d7bc4c46356e419c89272e103696471630c"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

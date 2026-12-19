@@ -1,0 +1,14 @@
+---
+symbol: "method:WP_Post::__isset"
+verdict: works-as-wordpress
+---
+
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post` from `post-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_isset`](/speedyspec/query/speedyspec.wpposts.native.post_isset/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-class.php#L217-L219" hash="ad9457cfe78007b0278184c7b2a7975a8a35eba0c85de59033ce077f2fec61ae"/>
+
+`ancestors`, `page_template`, `post_category` and `tags_input` are always set; another key is set when the post has meta of that key. <Ev source="ss:crates/speedyspec-wp-posts/src/read/get.rs#L313-L332" hash="756867b1de86bcd2ca6e79c5938fb782aeaab2e1c2d3c37b4c244944daf04cd9"/>
+
+**Verified against WordPress 7.2-RC2** by the class's own tests and by WordPress's own `Tests_Post_Objects`, which passes on a single site and on multisite. <Ev scenario="field-magic" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::post_class::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Performance
+
+Each call copies the object's properties into Rust; the answer is WordPress's. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L423-L430" hash="28452dad56a9a076318c7d317ff50b3216885b8a9907663090a77d91c56a669d"/>

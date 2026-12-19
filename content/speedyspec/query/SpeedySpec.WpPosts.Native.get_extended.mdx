@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_extended"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_extended()](/speedyspec/query/get_extended/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L186-L189" hash="bfe19a178e509e7a5ae5c425b3d425cd55e43e00745276e941edeec3ca9632b3"/>
+
+It sends the `GetExtended` message through the handler bound under `SpeedySpec\WpPosts\GetExtendedHandler`, with the argument copied into Rust. The use case reads it as PHP's `(string)` and splits it with the `extended` rule into `main`, `extended` and `more_text`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1098-L1103" hash="23a602e94552f6c6a817817e0ef0e1c29f0402c96e83e760fe3319d42fb390cf"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/text.rs#L27-L36" hash="eeab9ab343e938e511a9f8a83de32ffc8b6fd504ed29c170b778ddec823361dc"/> <Ev test="speedyspec-wp-posts::remainder::get_extended_matches_stock"/>

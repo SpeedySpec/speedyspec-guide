@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\update_post_meta"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [update_post_meta()](/speedyspec/query/update_post_meta/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L25-L28" hash="5ad53c2ac6a401e6f89e02185e5668a3e19e6db41283c6338be54880e9a1b6e1"/>
+
+It asks the `WpIsPostRevision` query, through the handler bound under `SpeedySpec\WpPosts\WpIsPostRevisionHandler`, whether the id names a revision, and calls the meta area's `update_metadata( 'post', … )` with the revision's parent, or with the id as given. `$prev_value` defaults to `''`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1121-L1132" hash="3de11a6c3a1e0b1dbae2d9f370fcd9dc7f3122a6707330578ffcccf1179055d3"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1163-L1169" hash="9a7293eb5934b43d2b754a6a7297aa8b918f917af39ac79af6a499f7da622123"/> <Ev test="speedyspec-wp-posts-php::post_meta::main"/>

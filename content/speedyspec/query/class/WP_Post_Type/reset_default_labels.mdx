@@ -3,4 +3,6 @@ symbol: "method:WP_Post_Type::reset_default_labels"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. The Rust rules keep no cache of the default labels: `default_labels` builds them on each call, so there is nothing to reset. <Ev source="ss:crates/speedyspec-wp-posts/src/initial.rs#L5-L7" hash="5efdad61cc71c2120a0a19f5a16dae6430652b858bcbb88f123ab8099a029046"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this static method keeps WordPress's own one-line body, which empties the class's static `$default_labels`. No native is involved. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L608-L613" hash="6b383be5fe0ecab0c7aeb20850510853d445a7a98ed0c79448e110274fa9dd69"/>
+
+**Verified** by the class's own tests: after a reset the cache is empty, and the next `get_default_labels()` fills it again. <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>

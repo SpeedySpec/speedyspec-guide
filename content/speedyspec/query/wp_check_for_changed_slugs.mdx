@@ -1,0 +1,16 @@
+---
+symbol: "function:wp_check_for_changed_slugs"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 2 of the query seam's completion. Every database worker declares `wp_check_for_changed_slugs()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress's signature, one line over [`SpeedySpec\WpPosts\Native\wp_check_for_changed_slugs`](/speedyspec/query/speedyspec.wpposts.native.wp_check_for_changed_slugs/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L154-L157" hash="5b3f2f32c3df9b22f7963218998c4c8f86a4863b1046c5a983fa46787c415406"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L120" hash="e16f08a24d1fd299a53c744c7be463be9d999735608bef232bd992487ed2e6b9"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+The `post_updated` and `attachment_updated` callback that keeps a published post's old slugs in `_wp_old_slug`, so old links still redirect. It reads `post_name` from the post and the post before, runs the Rust rule below, and makes each change with `add_post_meta()` or `delete_post_meta()`; it asks `is_post_type_hierarchical()` and `get_post_meta()` by name, only when the rule needs them. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L152-L164" hash="6b59d6d9eebec0265a71e6ef04afa11295a13351de2950e372248036187823a2"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L111-L150" hash="562b4c09abd5d3eec94fa849c5c3f897a3096acf06940340a0f25597ebb08ef8"/>
+
+**Verified against WordPress** by the `compat/posts-write` replay through the declared functions, whose setup hooks this callback by name as `default-filters.php` does: a published post renamed, and a post trashed and restored, write the recorded `_wp_old_slug` rows. <Ev scenario="update-post-updated-arguments" area="posts-write"/> <Ev scenario="trash-untrash-round-trip" area="posts-write"/> <Ev scenario="untrash-previous-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev source="ss:compat/posts-write/setup.php#L816-L817" hash="a06804d35cf4dd0c86839779bd1d75c45e3ed55281d1322fc446b9f72290b13b"/>
+
+## The Rust rule
+
+`old_value_changes` is the rule both `post_updated` callbacks share: nothing when the new value is identical to the previous one; nothing unless the post is published, or an `inherit` attachment, and its type isn't hierarchical, the type asked only then, as PHP's `||` asks it; else the previous value is kept when it is not empty and not kept yet, and the new value is dropped when it was kept. The kept values are read only past those checks and compared strictly, as `in_array( …, true )` does. <Ev source="ss:crates/speedyspec-wp-posts/src/callbacks.rs#L26-L57" hash="9a1412d875bcc2549fffeed3f35f682e62ccf40b86081b0439783633ff74150c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/callbacks.rs#L89-L103" hash="cbbdcf6243efcb524b3eab426c3264b52476214f5660ec28471a01b85625ce64"/>

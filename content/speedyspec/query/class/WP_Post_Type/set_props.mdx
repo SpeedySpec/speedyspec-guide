@@ -3,10 +3,22 @@ symbol: "method:WP_Post_Type::set_props"
 verdict: works-as-wordpress
 ---
 
-Served by WordPress's PHP, as the whole class is until phase 4. Its Rust rule is `resolve_post_type`, after the `register_post_type_args` and `register_{$post_type}_post_type_args` filters, which phase 4 runs first. It resolves the null defaults in WordPress's order, `map_meta_cap`'s back-compat rule for `post` and `page`, `cap`, `query_var` (through the `TitleSanitizer` port) and `rewrite`. <Ev source="ss:crates/speedyspec-wp-posts/src/post_type.rs#L175-L182" hash="7d8c49550c28cc7da993fd3d3070b2395bcf5a048b691ee8f228d1c90f332900"/>
+Native since phase 2 of the query seam's completion: every database worker declares `WP_Post_Type` from `post-type-class.php`, and this method is one line over [`SpeedySpec\WpPosts\Native\post_type_set_props`](/speedyspec/query/speedyspec.wpposts.native.post_type_set_props/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-type-class.php#L495-L497" hash="30b99dd7bc5ced6bfe9295408408740914ce37f1750d1ef84df62a8ab4b61422"/>
+
+It runs `wp_parse_args()`, the [register_post_type_args](/speedyspec/query/filter/register_post_type_args/) and `register_{$post_type}_post_type_args` filters, then the Rust rule `resolve_post_type`, remembers the meta capabilities as `get_post_type_capabilities()` does, fires `post_type_labels_{$post_type}` over the labels, and sets each resolved property on the object. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L318-L362" hash="b63734bfa4cf366738295bca3495d6f83547c2fa554279276fbe86c6eb61db31"/>
+
+`resolve_post_type` resolves the null defaults in WordPress's order, `map_meta_cap`'s back-compat rule for `post` and `page`, `cap`, `query_var` (through the `TitleSanitizer` port) and `rewrite`. <Ev source="ss:crates/speedyspec-wp-posts/src/post_type.rs#L175-L182" hash="7d8c49550c28cc7da993fd3d3070b2395bcf5a048b691ee8f228d1c90f332900"/>
 
 WordPress 7.2 adds two properties. `randomable`, when not given, becomes `publicly_queryable && (bool) has_archive`, after the `publicly_queryable` default; a given value is kept as it is. `show_in_abilities` becomes `true` only when it is exactly `true`, so `1` or an array gives `false`. <Ev source="ss:crates/speedyspec-wp-posts/src/post_type.rs#L197-L214" hash="1b9b77638ca51f477e28cba3b60e236d2a1b9d1806d73b4a7e79f3d21844766c"/>
 
 `rewrite` is resolved only when the `RewriteContext` port says `is_admin() || get_option( 'permalink_structure' )`. With neither, `rewrite => true` stays `true`; with one, it becomes an array with `slug`, `with_front`, `pages`, `feeds` (forced to `has_archive` when that is falsy) and `ep_mask` (`permalink_epmask`, else `EP_PERMALINK`). <Ev source="ss:crates/speedyspec-wp-posts-contracts/src/ports.rs#L413-L419" hash="829ab86599108500678e3b3596d128e9bc7fb23ad3536778770a3cc682572c3a"/>
 
-All 27 recorded cases match WordPress 7.2-RC2's objects, including every `rewrite` form with and without permalinks, and `randomable` and `show_in_abilities` defaulted, given and given as non-booleans. Unrecorded approximations: a non-array `capabilities` counts as empty, where PHP throws, and an int argument key becomes an int property name. <Ev test="speedyspec-wp-posts::recorded::set_props_matches_wordpress"/> <Ev source="ss:crates/speedyspec-wp-posts/src/post_type.rs#L9-L17" hash="16d705e34605f277b0ce21a2867ff9b05605ce89c0bb79df47ed7016db112ba3"/>
+**Verified against WordPress 7.2-RC2** by the Rust rules' replay of 27 recorded objects (every `rewrite` form with and without permalinks, and `randomable` and `show_in_abilities` defaulted, given and given as non-booleans), by the `compat/posts-read` replay, by the class's own tests, and by WordPress's own `Tests_Post_WP_Post_Type` (`test_applies_registration_args_filters`), which passes on a single site and on multisite. <Ev test="speedyspec-wp-posts::recorded::set_props_matches_wordpress"/> <Ev scenario="types-register" area="posts-read"/> <Ev scenario="types-capabilities" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Limits
+
+Unrecorded approximations: a non-array `capabilities` counts as empty, where PHP throws, and an int argument key becomes an int property name. <Ev source="ss:crates/speedyspec-wp-posts/src/post_type.rs#L9-L17" hash="16d705e34605f277b0ce21a2867ff9b05605ce89c0bb79df47ed7016db112ba3"/>
+
+## Performance
+
+It translates the default labels on each registration instead of reusing the class's `$default_labels`; the labels are the same. <Ev source="ss:crates/speedyspec-wp-posts/src/labels.rs#L289-L294" hash="835e6df4bae0f569cae460ce856f5e7650e29e40e55e96fd2cdf2117594291e8"/>

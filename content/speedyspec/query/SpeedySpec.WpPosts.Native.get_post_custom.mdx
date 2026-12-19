@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_post_custom"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_post_custom()](/speedyspec/query/get_post_custom/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L45-L48" hash="94e2bfd673d635df15b4969be9fb88332be978415a5ca2fcd65f6e97fc9fdbfe"/>
+
+It runs `absint()` on the id; for `0` it takes the loop's post from `get_the_ID()` and answers `false` when there is none. Then it calls the meta area's `get_metadata( 'post', $id, '', false )`, every key's values. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1207-L1225" hash="8cafe25304a071b2bffb6d036b2d44eaa1da6faf36dc084f218ea5f9303e0a7c"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -9,162 +9,160 @@ svg{--surface:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6
 </style>
 <rect class="surface" width="960" height="1144"/>
 <text class="t1" x="16" y="26" font-size="16" font-weight="600">wpdb: native against WordPress</text>
-<text class="t2" x="16" y="46">Median time per call, log scale. server 43998b7, WordPress 1ccce21, Darwin arm64, Apple M4 Max</text>
+<text class="t2" x="16" y="46">Median time per call, log scale. server e0a003f, WordPress 1ccce21, Darwin arm64, Apple M4 Max</text>
 <rect class="key native" x="16" y="62" width="12" height="12" rx="2"/><text class="t1" x="34" y="72">native</text>
 <rect class="key wordpress" x="96" y="62" width="12" height="12" rx="2"/><text class="t1" x="114" y="72">WordPress</text>
 <line class="grid" x1="312" y1="90" x2="312" y2="1104"/>
 <text class="t2" x="312" y="1122" text-anchor="middle">10 ns</text>
-<line class="grid" x1="403.33" y1="90" x2="403.33" y2="1104"/>
-<text class="t2" x="403.33" y="1122" text-anchor="middle">100 ns</text>
-<line class="grid" x1="494.67" y1="90" x2="494.67" y2="1104"/>
-<text class="t2" x="494.67" y="1122" text-anchor="middle">1 µs</text>
-<line class="grid" x1="586" y1="90" x2="586" y2="1104"/>
-<text class="t2" x="586" y="1122" text-anchor="middle">10 µs</text>
-<line class="grid" x1="677.33" y1="90" x2="677.33" y2="1104"/>
-<text class="t2" x="677.33" y="1122" text-anchor="middle">100 µs</text>
-<line class="grid" x1="768.67" y1="90" x2="768.67" y2="1104"/>
-<text class="t2" x="768.67" y="1122" text-anchor="middle">1 ms</text>
+<line class="grid" x1="421.6" y1="90" x2="421.6" y2="1104"/>
+<text class="t2" x="421.6" y="1122" text-anchor="middle">100 ns</text>
+<line class="grid" x1="531.2" y1="90" x2="531.2" y2="1104"/>
+<text class="t2" x="531.2" y="1122" text-anchor="middle">1 µs</text>
+<line class="grid" x1="640.8" y1="90" x2="640.8" y2="1104"/>
+<text class="t2" x="640.8" y="1122" text-anchor="middle">10 µs</text>
+<line class="grid" x1="750.4" y1="90" x2="750.4" y2="1104"/>
+<text class="t2" x="750.4" y="1122" text-anchor="middle">100 µs</text>
 <line class="grid" x1="860" y1="90" x2="860" y2="1104"/>
-<text class="t2" x="860" y="1122" text-anchor="middle">10 ms</text>
+<text class="t2" x="860" y="1122" text-anchor="middle">1 ms</text>
 <line class="axis" x1="312" y1="90" x2="312" y2="1104"/>
 <text class="t1" x="300" y="112" text-anchor="end">wpdb::__get</text>
-<path class="bar native" d="M312,96H652.2A4,4 0 0 1 656.2,100V102A4,4 0 0 1 652.2,106H312Z"><title>wpdb::__get, native: median 58.7 µs (52.2 µs – 59.5 µs)</title></path>
-<text class="t2" x="662.2" y="105" font-size="11">58.7 µs</text>
-<path class="bar wordpress" d="M312,110H370.91A4,4 0 0 1 374.91,114V116A4,4 0 0 1 370.91,120H312Z"><title>wpdb::__get, WordPress: median 48.8 ns (48.4 ns – 49.2 ns)</title></path>
-<text class="t2" x="380.91" y="119" font-size="11">48.8 ns</text>
+<path class="bar native" d="M312,96H702.15A4,4 0 0 1 706.15,100V102A4,4 0 0 1 702.15,106H312Z"><title>wpdb::__get, native: median 39.5 µs (38.9 µs – 39.9 µs)</title></path>
+<text class="t2" x="712.15" y="105" font-size="11">39.5 µs</text>
+<path class="bar wordpress" d="M312,110H381.05A4,4 0 0 1 385.05,114V116A4,4 0 0 1 381.05,120H312Z"><title>wpdb::__get, WordPress: median 46.4 ns (45.8 ns – 47.1 ns)</title></path>
+<text class="t2" x="391.05" y="119" font-size="11">46.4 ns</text>
 <text class="t1" x="300" y="148" text-anchor="end">wpdb::__isset</text>
-<path class="bar native" d="M312,132H642A4,4 0 0 1 646,136V138A4,4 0 0 1 642,142H312Z"><title>wpdb::__isset, native: median 45.4 µs (40.4 µs – 58.4 µs)</title></path>
-<text class="t2" x="652" y="141" font-size="11">45.4 µs</text>
-<path class="bar wordpress" d="M312,146H379.26A4,4 0 0 1 383.26,150V152A4,4 0 0 1 379.26,156H312Z"><title>wpdb::__isset, WordPress: median 60.3 ns (53.9 ns – 67.8 ns)</title></path>
-<text class="t2" x="389.26" y="155" font-size="11">60.3 ns</text>
+<path class="bar native" d="M312,132H671.38A4,4 0 0 1 675.38,136V138A4,4 0 0 1 671.38,142H312Z"><title>wpdb::__isset, native: median 20.7 µs (20.6 µs – 20.9 µs)</title></path>
+<text class="t2" x="681.38" y="141" font-size="11">20.7 µs</text>
+<path class="bar wordpress" d="M312,146H361.58A4,4 0 0 1 365.58,150V152A4,4 0 0 1 361.58,156H312Z"><title>wpdb::__isset, WordPress: median 30.8 ns (30.7 ns – 31 ns)</title></path>
+<text class="t2" x="371.58" y="155" font-size="11">30.8 ns</text>
 <text class="t1" x="300" y="184" text-anchor="end">wpdb::__set</text>
-<path class="bar native" d="M312,168H453.31A4,4 0 0 1 457.31,172V174A4,4 0 0 1 453.31,178H312Z"><title>wpdb::__set, native: median 390 ns (368 ns – 561 ns)</title></path>
-<text class="t2" x="463.31" y="177" font-size="11">390 ns</text>
-<path class="bar wordpress" d="M312,182H357.41A4,4 0 0 1 361.41,186V188A4,4 0 0 1 357.41,192H312Z"><title>wpdb::__set, WordPress: median 34.8 ns (33.4 ns – 35.4 ns)</title></path>
-<text class="t2" x="367.41" y="191" font-size="11">34.8 ns</text>
+<path class="bar native" d="M312,168H451.37A4,4 0 0 1 455.37,172V174A4,4 0 0 1 451.37,178H312Z"><title>wpdb::__set, native: median 203 ns (202 ns – 206 ns)</title></path>
+<text class="t2" x="461.37" y="177" font-size="11">203 ns</text>
+<path class="bar wordpress" d="M312,182H362.29A4,4 0 0 1 366.29,186V188A4,4 0 0 1 362.29,192H312Z"><title>wpdb::__set, WordPress: median 31.3 ns (31.1 ns – 31.6 ns)</title></path>
+<text class="t2" x="372.29" y="191" font-size="11">31.3 ns</text>
 <text class="t1" x="300" y="220" text-anchor="end">wpdb::__unset</text>
-<path class="bar native" d="M312,204H459.1A4,4 0 0 1 463.1,208V210A4,4 0 0 1 459.1,214H312Z"><title>wpdb::__unset, native: median 451 ns (418 ns – 2.29 µs)</title></path>
-<text class="t2" x="469.1" y="213" font-size="11">451 ns</text>
-<path class="bar wordpress" d="M312,218H402.3A4,4 0 0 1 406.3,222V224A4,4 0 0 1 402.3,228H312Z"><title>wpdb::__unset, WordPress: median 108 ns (107 ns – 108 ns)</title></path>
-<text class="t2" x="412.3" y="227" font-size="11">108 ns</text>
+<path class="bar native" d="M312,204H454.58A4,4 0 0 1 458.58,208V210A4,4 0 0 1 454.58,214H312Z"><title>wpdb::__unset, native: median 217 ns (217 ns – 218 ns)</title></path>
+<text class="t2" x="464.58" y="213" font-size="11">217 ns</text>
+<path class="bar wordpress" d="M312,218H415.77A4,4 0 0 1 419.77,222V224A4,4 0 0 1 415.77,228H312Z"><title>wpdb::__unset, WordPress: median 96.2 ns (96 ns – 96.8 ns)</title></path>
+<text class="t2" x="425.77" y="227" font-size="11">96.2 ns</text>
 <text class="t1" x="300" y="256" text-anchor="end">wpdb::_escape_identifier_value</text>
-<path class="bar native" d="M312,240H461.65A4,4 0 0 1 465.65,244V246A4,4 0 0 1 461.65,250H312Z"><title>wpdb::_escape_identifier_value, native: median 481 ns (422 ns – 1.52 µs)</title></path>
-<text class="t2" x="471.65" y="249" font-size="11">481 ns</text>
-<path class="bar wordpress" d="M312,254H396.28A4,4 0 0 1 400.28,258V260A4,4 0 0 1 396.28,264H312Z"><title>wpdb::_escape_identifier_value, WordPress: median 92.6 ns (92.2 ns – 93.3 ns)</title></path>
-<text class="t2" x="406.28" y="263" font-size="11">92.6 ns</text>
+<path class="bar native" d="M312,240H456.35A4,4 0 0 1 460.35,244V246A4,4 0 0 1 456.35,250H312Z"><title>wpdb::_escape_identifier_value, native: median 226 ns (224 ns – 227 ns)</title></path>
+<text class="t2" x="466.35" y="249" font-size="11">226 ns</text>
+<path class="bar wordpress" d="M312,254H409.73A4,4 0 0 1 413.73,258V260A4,4 0 0 1 409.73,264H312Z"><title>wpdb::_escape_identifier_value, WordPress: median 84.8 ns (83.8 ns – 85.3 ns)</title></path>
+<text class="t2" x="419.73" y="263" font-size="11">84.8 ns</text>
 <text class="t1" x="300" y="292" text-anchor="end">wpdb::add_placeholder_escape</text>
-<path class="bar native" d="M312,276H460.79A4,4 0 0 1 464.79,280V282A4,4 0 0 1 460.79,286H312Z"><title>wpdb::add_placeholder_escape, native: median 471 ns (433 ns – 506 ns)</title></path>
-<text class="t2" x="470.79" y="285" font-size="11">471 ns</text>
-<path class="bar wordpress" d="M312,290H424.72A4,4 0 0 1 428.72,294V296A4,4 0 0 1 424.72,300H312Z"><title>wpdb::add_placeholder_escape, WordPress: median 190 ns (188 ns – 191 ns)</title></path>
-<text class="t2" x="434.72" y="299" font-size="11">190 ns</text>
+<path class="bar native" d="M312,276H464.67A4,4 0 0 1 468.67,280V282A4,4 0 0 1 464.67,286H312Z"><title>wpdb::add_placeholder_escape, native: median 269 ns (268 ns – 273 ns)</title></path>
+<text class="t2" x="474.67" y="285" font-size="11">269 ns</text>
+<path class="bar wordpress" d="M312,290H448.38A4,4 0 0 1 452.38,294V296A4,4 0 0 1 448.38,300H312Z"><title>wpdb::add_placeholder_escape, WordPress: median 191 ns (189 ns – 193 ns)</title></path>
+<text class="t2" x="458.38" y="299" font-size="11">191 ns</text>
 <text class="t1" x="300" y="328" text-anchor="end">wpdb::check_ascii</text>
-<path class="bar native" d="M312,312H431.23A4,4 0 0 1 435.23,316V318A4,4 0 0 1 431.23,322H312Z"><title>wpdb::check_ascii, native: median 223 ns (223 ns – 225 ns)</title></path>
-<text class="t2" x="441.23" y="321" font-size="11">223 ns</text>
-<path class="bar wordpress" d="M312,326H397.04A4,4 0 0 1 401.04,330V332A4,4 0 0 1 397.04,336H312Z"><title>wpdb::check_ascii, WordPress: median 94.4 ns (93.5 ns – 95.1 ns)</title></path>
-<text class="t2" x="407.04" y="335" font-size="11">94.4 ns</text>
+<path class="bar native" d="M312,312H448.68A4,4 0 0 1 452.68,316V318A4,4 0 0 1 448.68,322H312Z"><title>wpdb::check_ascii, native: median 192 ns (190 ns – 194 ns)</title></path>
+<text class="t2" x="458.68" y="321" font-size="11">192 ns</text>
+<path class="bar wordpress" d="M312,326H413.08A4,4 0 0 1 417.08,330V332A4,4 0 0 1 413.08,336H312Z"><title>wpdb::check_ascii, WordPress: median 90.9 ns (90.3 ns – 92.1 ns)</title></path>
+<text class="t2" x="423.08" y="335" font-size="11">90.9 ns</text>
 <text class="t1" x="300" y="364" text-anchor="end">wpdb::db_server_info</text>
-<path class="bar native" d="M312,348H445.29A4,4 0 0 1 449.29,352V354A4,4 0 0 1 445.29,358H312Z"><title>wpdb::db_server_info, native: median 319 ns (273 ns – 361 ns)</title></path>
-<text class="t2" x="455.29" y="357" font-size="11">319 ns</text>
-<path class="bar wordpress" d="M312,362H365.06A4,4 0 0 1 369.06,366V368A4,4 0 0 1 365.06,372H312Z"><title>wpdb::db_server_info, WordPress: median 42.1 ns (42.1 ns – 42.6 ns)</title></path>
-<text class="t2" x="375.06" y="371" font-size="11">42.1 ns</text>
+<path class="bar native" d="M312,348H431.03A4,4 0 0 1 435.03,352V354A4,4 0 0 1 431.03,358H312Z"><title>wpdb::db_server_info, native: median 133 ns (131 ns – 133 ns)</title></path>
+<text class="t2" x="441.03" y="357" font-size="11">133 ns</text>
+<path class="bar wordpress" d="M312,362H365.12A4,4 0 0 1 369.12,366V368A4,4 0 0 1 365.12,372H312Z"><title>wpdb::db_server_info, WordPress: median 33.2 ns (33 ns – 33.6 ns)</title></path>
+<text class="t2" x="375.12" y="371" font-size="11">33.2 ns</text>
 <text class="t1" x="300" y="400" text-anchor="end">wpdb::db_version</text>
-<path class="bar native" d="M312,384H440.65A4,4 0 0 1 444.65,388V390A4,4 0 0 1 440.65,394H312Z"><title>wpdb::db_version, native: median 283 ns (246 ns – 287 ns)</title></path>
-<text class="t2" x="450.65" y="393" font-size="11">283 ns</text>
-<path class="bar wordpress" d="M312,398H384.24A4,4 0 0 1 388.24,402V404A4,4 0 0 1 384.24,408H312Z"><title>wpdb::db_version, WordPress: median 68.3 ns (67.5 ns – 69.3 ns)</title></path>
-<text class="t2" x="394.24" y="407" font-size="11">68.3 ns</text>
+<path class="bar native" d="M312,384H428.46A4,4 0 0 1 432.46,388V390A4,4 0 0 1 428.46,394H312Z"><title>wpdb::db_version, native: median 126 ns (125 ns – 126 ns)</title></path>
+<text class="t2" x="438.46" y="393" font-size="11">126 ns</text>
+<path class="bar wordpress" d="M312,398H394.37A4,4 0 0 1 398.37,402V404A4,4 0 0 1 394.37,408H312Z"><title>wpdb::db_version, WordPress: median 61.4 ns (61.2 ns – 61.9 ns)</title></path>
+<text class="t2" x="404.37" y="407" font-size="11">61.4 ns</text>
 <text class="t1" x="300" y="436" text-anchor="end">wpdb::determine_charset</text>
-<path class="bar native" d="M312,420H484.15A4,4 0 0 1 488.15,424V426A4,4 0 0 1 484.15,430H312Z"><title>wpdb::determine_charset, native: median 848 ns (831 ns – 861 ns)</title></path>
-<text class="t2" x="494.15" y="429" font-size="11">848 ns</text>
-<path class="bar wordpress" d="M312,434H441A4,4 0 0 1 445,438V440A4,4 0 0 1 441,444H312Z"><title>wpdb::determine_charset, WordPress: median 286 ns (284 ns – 287 ns)</title></path>
-<text class="t2" x="451" y="443" font-size="11">286 ns</text>
+<path class="bar native" d="M312,420H511.88A4,4 0 0 1 515.88,424V426A4,4 0 0 1 511.88,430H312Z"><title>wpdb::determine_charset, native: median 725 ns (722 ns – 729 ns)</title></path>
+<text class="t2" x="521.88" y="429" font-size="11">725 ns</text>
+<path class="bar wordpress" d="M312,434H467.02A4,4 0 0 1 471.02,438V440A4,4 0 0 1 467.02,444H312Z"><title>wpdb::determine_charset, WordPress: median 282 ns (280 ns – 284 ns)</title></path>
+<text class="t2" x="477.02" y="443" font-size="11">282 ns</text>
 <text class="t1" x="300" y="472" text-anchor="end">wpdb::esc_like</text>
-<path class="bar native" d="M312,456H447.14A4,4 0 0 1 451.14,460V462A4,4 0 0 1 447.14,466H312Z"><title>wpdb::esc_like, native: median 334 ns (326 ns – 374 ns)</title></path>
-<text class="t2" x="457.14" y="465" font-size="11">334 ns</text>
-<path class="bar wordpress" d="M312,470H368.44A4,4 0 0 1 372.44,474V476A4,4 0 0 1 368.44,480H312Z"><title>wpdb::esc_like, WordPress: median 45.9 ns (45.6 ns – 46.2 ns)</title></path>
-<text class="t2" x="378.44" y="479" font-size="11">45.9 ns</text>
+<path class="bar native" d="M312,456H443.51A4,4 0 0 1 447.51,460V462A4,4 0 0 1 443.51,466H312Z"><title>wpdb::esc_like, native: median 172 ns (171 ns – 173 ns)</title></path>
+<text class="t2" x="453.51" y="465" font-size="11">172 ns</text>
+<path class="bar wordpress" d="M312,470H375.87A4,4 0 0 1 379.87,474V476A4,4 0 0 1 375.87,480H312Z"><title>wpdb::esc_like, WordPress: median 41.6 ns (41.4 ns – 41.9 ns)</title></path>
+<text class="t2" x="385.87" y="479" font-size="11">41.6 ns</text>
 <text class="t1" x="300" y="508" text-anchor="end">wpdb::flush</text>
-<path class="bar native" d="M312,492H477.59A4,4 0 0 1 481.59,496V498A4,4 0 0 1 477.59,502H312Z"><title>wpdb::flush, native: median 719 ns (461 ns – 907 ns)</title></path>
-<text class="t2" x="487.59" y="501" font-size="11">719 ns</text>
-<path class="bar wordpress" d="M312,506H353.22A4,4 0 0 1 357.22,510V512A4,4 0 0 1 353.22,516H312Z"><title>wpdb::flush, WordPress: median 31.3 ns (30.1 ns – 39.2 ns)</title></path>
-<text class="t2" x="363.22" y="515" font-size="11">31.3 ns</text>
+<path class="bar native" d="M312,492H452.01A4,4 0 0 1 456.01,496V498A4,4 0 0 1 452.01,502H312Z"><title>wpdb::flush, native: median 206 ns (205 ns – 206 ns)</title></path>
+<text class="t2" x="462.01" y="501" font-size="11">206 ns</text>
+<path class="bar wordpress" d="M312,506H350.78A4,4 0 0 1 354.78,510V512A4,4 0 0 1 350.78,516H312Z"><title>wpdb::flush, WordPress: median 24.6 ns (24.4 ns – 24.7 ns)</title></path>
+<text class="t2" x="360.78" y="515" font-size="11">24.6 ns</text>
 <text class="t1" x="300" y="544" text-anchor="end">wpdb::get_charset_collate</text>
-<path class="bar native" d="M312,528H459.72A4,4 0 0 1 463.72,532V534A4,4 0 0 1 459.72,538H312Z"><title>wpdb::get_charset_collate, native: median 458 ns (437 ns – 493 ns)</title></path>
-<text class="t2" x="469.72" y="537" font-size="11">458 ns</text>
-<path class="bar wordpress" d="M312,542H373.04A4,4 0 0 1 377.04,546V548A4,4 0 0 1 373.04,552H312Z"><title>wpdb::get_charset_collate, WordPress: median 51.5 ns (51.1 ns – 51.8 ns)</title></path>
-<text class="t2" x="383.04" y="551" font-size="11">51.5 ns</text>
+<path class="bar native" d="M312,528H460.15A4,4 0 0 1 464.15,532V534A4,4 0 0 1 460.15,538H312Z"><title>wpdb::get_charset_collate, native: median 244 ns (243 ns – 247 ns)</title></path>
+<text class="t2" x="470.15" y="537" font-size="11">244 ns</text>
+<path class="bar wordpress" d="M312,542H386.56A4,4 0 0 1 390.56,546V548A4,4 0 0 1 386.56,552H312Z"><title>wpdb::get_charset_collate, WordPress: median 52.1 ns (51.6 ns – 52.5 ns)</title></path>
+<text class="t2" x="396.56" y="551" font-size="11">52.1 ns</text>
 <text class="t1" x="300" y="580" text-anchor="end">wpdb::get_col_info</text>
-<path class="bar native" d="M312,564H498.68A4,4 0 0 1 502.68,568V570A4,4 0 0 1 498.68,574H312Z"><title>wpdb::get_col_info, native: median 1.22 µs (1.07 µs – 1.34 µs)</title></path>
-<text class="t2" x="508.68" y="573" font-size="11">1.22 µs</text>
-<path class="bar wordpress" d="M312,578H393.94A4,4 0 0 1 397.94,582V584A4,4 0 0 1 393.94,588H312Z"><title>wpdb::get_col_info, WordPress: median 87.3 ns (86.8 ns – 88.2 ns)</title></path>
-<text class="t2" x="403.94" y="587" font-size="11">87.3 ns</text>
+<path class="bar native" d="M312,564H482.8A4,4 0 0 1 486.8,568V570A4,4 0 0 1 482.8,574H312Z"><title>wpdb::get_col_info, native: median 393 ns (391 ns – 396 ns)</title></path>
+<text class="t2" x="492.8" y="573" font-size="11">393 ns</text>
+<path class="bar wordpress" d="M312,578H413.49A4,4 0 0 1 417.49,582V584A4,4 0 0 1 413.49,588H312Z"><title>wpdb::get_col_info, WordPress: median 91.7 ns (90.9 ns – 95.2 ns)</title></path>
+<text class="t2" x="423.49" y="587" font-size="11">91.7 ns</text>
 <text class="t1" x="300" y="616" text-anchor="end">wpdb::get_table_from_query</text>
-<path class="bar native" d="M312,600H499.89A4,4 0 0 1 503.89,604V606A4,4 0 0 1 499.89,610H312Z"><title>wpdb::get_table_from_query, native: median 1.26 µs (1.24 µs – 1.45 µs)</title></path>
-<text class="t2" x="509.89" y="609" font-size="11">1.26 µs</text>
-<path class="bar wordpress" d="M312,614H437.92A4,4 0 0 1 441.92,618V620A4,4 0 0 1 437.92,624H312Z"><title>wpdb::get_table_from_query, WordPress: median 265 ns (243 ns – 274 ns)</title></path>
-<text class="t2" x="447.92" y="623" font-size="11">265 ns</text>
+<path class="bar native" d="M312,600H500.54A4,4 0 0 1 504.54,604V606A4,4 0 0 1 500.54,610H312Z"><title>wpdb::get_table_from_query, native: median 571 ns (566 ns – 578 ns)</title></path>
+<text class="t2" x="510.54" y="609" font-size="11">571 ns</text>
+<path class="bar wordpress" d="M312,614H458.67A4,4 0 0 1 462.67,618V620A4,4 0 0 1 458.67,624H312Z"><title>wpdb::get_table_from_query, WordPress: median 237 ns (236 ns – 238 ns)</title></path>
+<text class="t2" x="468.67" y="623" font-size="11">237 ns</text>
 <text class="t1" x="300" y="652" text-anchor="end">wpdb::has_cap</text>
-<path class="bar native" d="M312,636H442.99A4,4 0 0 1 446.99,640V642A4,4 0 0 1 442.99,646H312Z"><title>wpdb::has_cap, native: median 301 ns (297 ns – 310 ns)</title></path>
-<text class="t2" x="452.99" y="645" font-size="11">301 ns</text>
-<path class="bar wordpress" d="M312,650H425.94A4,4 0 0 1 429.94,654V656A4,4 0 0 1 425.94,660H312Z"><title>wpdb::has_cap, WordPress: median 196 ns (194 ns – 197 ns)</title></path>
-<text class="t2" x="435.94" y="659" font-size="11">196 ns</text>
+<path class="bar native" d="M312,636H461.67A4,4 0 0 1 465.67,640V642A4,4 0 0 1 461.67,646H312Z"><title>wpdb::has_cap, native: median 252 ns (251 ns – 254 ns)</title></path>
+<text class="t2" x="471.67" y="645" font-size="11">252 ns</text>
+<path class="bar wordpress" d="M312,650H446.52A4,4 0 0 1 450.52,654V656A4,4 0 0 1 446.52,660H312Z"><title>wpdb::has_cap, WordPress: median 184 ns (183 ns – 185 ns)</title></path>
+<text class="t2" x="456.52" y="659" font-size="11">184 ns</text>
 <text class="t1" x="300" y="688" text-anchor="end">wpdb::hide_errors</text>
-<path class="bar native" d="M312,672H435.07A4,4 0 0 1 439.07,676V678A4,4 0 0 1 435.07,682H312Z"><title>wpdb::hide_errors, native: median 246 ns (238 ns – 249 ns)</title></path>
-<text class="t2" x="445.07" y="681" font-size="11">246 ns</text>
-<path class="bar wordpress" d="M312,686H327.98A4,4 0 0 1 331.98,690V692A4,4 0 0 1 327.98,696H312Z"><title>wpdb::hide_errors, WordPress: median 16.5 ns (15.7 ns – 16.7 ns)</title></path>
-<text class="t2" x="337.98" y="695" font-size="11">16.5 ns</text>
+<path class="bar native" d="M312,672H448.14A4,4 0 0 1 452.14,676V678A4,4 0 0 1 448.14,682H312Z"><title>wpdb::hide_errors, native: median 190 ns (189 ns – 191 ns)</title></path>
+<text class="t2" x="458.14" y="681" font-size="11">190 ns</text>
+<path class="bar wordpress" d="M312,686H323.93A4,4 0 0 1 327.93,690V692A4,4 0 0 1 323.93,696H312Z"><title>wpdb::hide_errors, WordPress: median 14 ns (13.8 ns – 14.1 ns)</title></path>
+<text class="t2" x="333.93" y="695" font-size="11">14 ns</text>
 <text class="t1" x="300" y="724" text-anchor="end">wpdb::load_col_info</text>
-<path class="bar native" d="M312,708H413.3A4,4 0 0 1 417.3,712V714A4,4 0 0 1 413.3,718H312Z"><title>wpdb::load_col_info, native: median 142 ns (124 ns – 151 ns)</title></path>
-<text class="t2" x="423.3" y="717" font-size="11">142 ns</text>
-<path class="bar wordpress" d="M312,722H371.37A4,4 0 0 1 375.37,726V728A4,4 0 0 1 371.37,732H312Z"><title>wpdb::load_col_info, WordPress: median 49.4 ns (48.4 ns – 50.1 ns)</title></path>
-<text class="t2" x="381.37" y="731" font-size="11">49.4 ns</text>
+<path class="bar native" d="M312,708H382.11A4,4 0 0 1 386.11,712V714A4,4 0 0 1 382.11,718H312Z"><title>wpdb::load_col_info, native: median 47.4 ns (47.3 ns – 47.7 ns)</title></path>
+<text class="t2" x="392.11" y="717" font-size="11">47.4 ns</text>
+<path class="bar wordpress" d="M312,722H386.63A4,4 0 0 1 390.63,726V728A4,4 0 0 1 386.63,732H312Z"><title>wpdb::load_col_info, WordPress: median 52.2 ns (51.9 ns – 52.5 ns)</title></path>
+<text class="t2" x="396.63" y="731" font-size="11">52.2 ns</text>
 <text class="t1" x="300" y="760" text-anchor="end">wpdb::log_query</text>
-<path class="bar native" d="M312,744H548.4A4,4 0 0 1 552.4,748V750A4,4 0 0 1 548.4,754H312Z"><title>wpdb::log_query, native: median 4.29 µs (2.65 µs – 6.68 µs)</title></path>
-<text class="t2" x="558.4" y="753" font-size="11">4.29 µs</text>
-<path class="bar wordpress" d="M312,758H416.14A4,4 0 0 1 420.14,762V764A4,4 0 0 1 416.14,768H312Z"><title>wpdb::log_query, WordPress: median 153 ns (149 ns – 160 ns)</title></path>
-<text class="t2" x="426.14" y="767" font-size="11">153 ns</text>
+<path class="bar native" d="M312,744H533.03A4,4 0 0 1 537.03,748V750A4,4 0 0 1 533.03,754H312Z"><title>wpdb::log_query, native: median 1.13 µs (1.13 µs – 1.14 µs)</title></path>
+<text class="t2" x="543.03" y="753" font-size="11">1.13 µs</text>
+<path class="bar wordpress" d="M312,758H425.87A4,4 0 0 1 429.87,762V764A4,4 0 0 1 425.87,768H312Z"><title>wpdb::log_query, WordPress: median 119 ns (118 ns – 120 ns)</title></path>
+<text class="t2" x="435.87" y="767" font-size="11">119 ns</text>
 <text class="t1" x="300" y="796" text-anchor="end">wpdb::placeholder_escape</text>
-<path class="bar native" d="M312,780H430.15A4,4 0 0 1 434.15,784V786A4,4 0 0 1 430.15,790H312Z"><title>wpdb::placeholder_escape, native: median 217 ns (209 ns – 240 ns)</title></path>
-<text class="t2" x="440.15" y="789" font-size="11">217 ns</text>
-<path class="bar wordpress" d="M312,794H417.54A4,4 0 0 1 421.54,798V800A4,4 0 0 1 417.54,804H312Z"><title>wpdb::placeholder_escape, WordPress: median 158 ns (154 ns – 160 ns)</title></path>
-<text class="t2" x="427.54" y="803" font-size="11">158 ns</text>
+<path class="bar native" d="M312,780H422.59A4,4 0 0 1 426.59,784V786A4,4 0 0 1 422.59,790H312Z"><title>wpdb::placeholder_escape, native: median 111 ns (110 ns – 112 ns)</title></path>
+<text class="t2" x="432.59" y="789" font-size="11">111 ns</text>
+<path class="bar wordpress" d="M312,794H435.17A4,4 0 0 1 439.17,798V800A4,4 0 0 1 435.17,804H312Z"><title>wpdb::placeholder_escape, WordPress: median 145 ns (144 ns – 146 ns)</title></path>
+<text class="t2" x="445.17" y="803" font-size="11">145 ns</text>
 <text class="t1" x="300" y="832" text-anchor="end">wpdb::process_field_formats</text>
-<path class="bar native" d="M312,816H517.33A4,4 0 0 1 521.33,820V822A4,4 0 0 1 517.33,826H312Z"><title>wpdb::process_field_formats, native: median 1.96 µs (1.9 µs – 2.22 µs)</title></path>
-<text class="t2" x="527.33" y="825" font-size="11">1.96 µs</text>
-<path class="bar wordpress" d="M312,830H430.04A4,4 0 0 1 434.04,834V836A4,4 0 0 1 430.04,840H312Z"><title>wpdb::process_field_formats, WordPress: median 217 ns (215 ns – 218 ns)</title></path>
-<text class="t2" x="440.04" y="839" font-size="11">217 ns</text>
+<path class="bar native" d="M312,816H526.82A4,4 0 0 1 530.82,820V822A4,4 0 0 1 526.82,826H312Z"><title>wpdb::process_field_formats, native: median 992 ns (983 ns – 998 ns)</title></path>
+<text class="t2" x="536.82" y="825" font-size="11">992 ns</text>
+<path class="bar wordpress" d="M312,830H452.76A4,4 0 0 1 456.76,834V836A4,4 0 0 1 452.76,840H312Z"><title>wpdb::process_field_formats, WordPress: median 209 ns (209 ns – 210 ns)</title></path>
+<text class="t2" x="462.76" y="839" font-size="11">209 ns</text>
 <text class="t1" x="300" y="868" text-anchor="end">wpdb::quote_identifier</text>
-<path class="bar native" d="M312,852H462.07A4,4 0 0 1 466.07,856V858A4,4 0 0 1 462.07,862H312Z"><title>wpdb::quote_identifier, native: median 486 ns (483 ns – 886 ns)</title></path>
-<text class="t2" x="472.07" y="861" font-size="11">486 ns</text>
-<path class="bar wordpress" d="M312,866H383.09A4,4 0 0 1 387.09,870V872A4,4 0 0 1 383.09,876H312Z"><title>wpdb::quote_identifier, WordPress: median 66.4 ns (65.2 ns – 68.1 ns)</title></path>
-<text class="t2" x="393.09" y="875" font-size="11">66.4 ns</text>
+<path class="bar native" d="M312,852H460.85A4,4 0 0 1 464.85,856V858A4,4 0 0 1 460.85,862H312Z"><title>wpdb::quote_identifier, native: median 248 ns (246 ns – 248 ns)</title></path>
+<text class="t2" x="470.85" y="861" font-size="11">248 ns</text>
+<path class="bar wordpress" d="M312,866H393.98A4,4 0 0 1 397.98,870V872A4,4 0 0 1 393.98,876H312Z"><title>wpdb::quote_identifier, WordPress: median 60.9 ns (60.1 ns – 61.8 ns)</title></path>
+<text class="t2" x="403.98" y="875" font-size="11">60.9 ns</text>
 <text class="t1" x="300" y="904" text-anchor="end">wpdb::remove_placeholder_escape</text>
-<path class="bar native" d="M312,888H453.5A4,4 0 0 1 457.5,892V894A4,4 0 0 1 453.5,898H312Z"><title>wpdb::remove_placeholder_escape, native: median 392 ns (375 ns – 398 ns)</title></path>
-<text class="t2" x="463.5" y="897" font-size="11">392 ns</text>
-<path class="bar wordpress" d="M312,902H428.46A4,4 0 0 1 432.46,906V908A4,4 0 0 1 428.46,912H312Z"><title>wpdb::remove_placeholder_escape, WordPress: median 208 ns (206 ns – 210 ns)</title></path>
-<text class="t2" x="438.46" y="911" font-size="11">208 ns</text>
+<path class="bar native" d="M312,888H448.82A4,4 0 0 1 452.82,892V894A4,4 0 0 1 448.82,898H312Z"><title>wpdb::remove_placeholder_escape, native: median 193 ns (192 ns – 193 ns)</title></path>
+<text class="t2" x="458.82" y="897" font-size="11">193 ns</text>
+<path class="bar wordpress" d="M312,902H451.07A4,4 0 0 1 455.07,906V908A4,4 0 0 1 451.07,912H312Z"><title>wpdb::remove_placeholder_escape, WordPress: median 202 ns (201 ns – 204 ns)</title></path>
+<text class="t2" x="461.07" y="911" font-size="11">202 ns</text>
 <text class="t1" x="300" y="940" text-anchor="end">wpdb::set_sql_mode</text>
-<path class="bar native" d="M312,924H770.23A4,4 0 0 1 774.23,928V930A4,4 0 0 1 770.23,934H312Z"><title>wpdb::set_sql_mode, native: median 1.15 ms (1 ms – 1.47 ms)</title></path>
-<text class="t2" x="780.23" y="933" font-size="11">1.15 ms</text>
-<path class="bar wordpress" d="M312,938H706.31A4,4 0 0 1 710.31,942V944A4,4 0 0 1 706.31,948H312Z"><title>wpdb::set_sql_mode, WordPress: median 230 µs (228 µs – 234 µs)</title></path>
-<text class="t2" x="716.31" y="947" font-size="11">230 µs</text>
+<path class="bar native" d="M312,924H786.58A4,4 0 0 1 790.58,928V930A4,4 0 0 1 786.58,934H312Z"><title>wpdb::set_sql_mode, native: median 233 µs (232 µs – 233 µs)</title></path>
+<text class="t2" x="796.58" y="933" font-size="11">233 µs</text>
+<path class="bar wordpress" d="M312,938H782.72A4,4 0 0 1 786.72,942V944A4,4 0 0 1 782.72,948H312Z"><title>wpdb::set_sql_mode, WordPress: median 214 µs (214 µs – 215 µs)</title></path>
+<text class="t2" x="792.72" y="947" font-size="11">214 µs</text>
 <text class="t1" x="300" y="976" text-anchor="end">wpdb::show_errors</text>
-<path class="bar native" d="M312,960H448.83A4,4 0 0 1 452.83,964V966A4,4 0 0 1 448.83,970H312Z"><title>wpdb::show_errors, native: median 348 ns (344 ns – 388 ns)</title></path>
-<text class="t2" x="458.83" y="969" font-size="11">348 ns</text>
-<path class="bar wordpress" d="M312,974H330.35A4,4 0 0 1 334.35,978V980A4,4 0 0 1 330.35,984H312Z"><title>wpdb::show_errors, WordPress: median 17.6 ns (17.3 ns – 18.2 ns)</title></path>
-<text class="t2" x="340.35" y="983" font-size="11">17.6 ns</text>
+<path class="bar native" d="M312,960H450.86A4,4 0 0 1 454.86,964V966A4,4 0 0 1 450.86,970H312Z"><title>wpdb::show_errors, native: median 201 ns (201 ns – 202 ns)</title></path>
+<text class="t2" x="460.86" y="969" font-size="11">201 ns</text>
+<path class="bar wordpress" d="M312,974H325.32A4,4 0 0 1 329.32,978V980A4,4 0 0 1 325.32,984H312Z"><title>wpdb::show_errors, WordPress: median 14.4 ns (14.3 ns – 14.5 ns)</title></path>
+<text class="t2" x="335.32" y="983" font-size="11">14.4 ns</text>
 <text class="t1" x="300" y="1012" text-anchor="end">wpdb::suppress_errors</text>
-<path class="bar native" d="M312,996H433.52A4,4 0 0 1 437.52,1000V1002A4,4 0 0 1 433.52,1006H312Z"><title>wpdb::suppress_errors, native: median 237 ns (235 ns – 245 ns)</title></path>
-<text class="t2" x="443.52" y="1005" font-size="11">237 ns</text>
-<path class="bar wordpress" d="M312,1010H325.85A4,4 0 0 1 329.85,1014V1016A4,4 0 0 1 325.85,1020H312Z"><title>wpdb::suppress_errors, WordPress: median 15.7 ns (15.5 ns – 15.8 ns)</title></path>
-<text class="t2" x="335.85" y="1019" font-size="11">15.7 ns</text>
+<path class="bar native" d="M312,996H452.14A4,4 0 0 1 456.14,1000V1002A4,4 0 0 1 452.14,1006H312Z"><title>wpdb::suppress_errors, native: median 207 ns (206 ns – 208 ns)</title></path>
+<text class="t2" x="462.14" y="1005" font-size="11">207 ns</text>
+<path class="bar wordpress" d="M312,1010H325.5A4,4 0 0 1 329.5,1014V1016A4,4 0 0 1 325.5,1020H312Z"><title>wpdb::suppress_errors, WordPress: median 14.4 ns (14.4 ns – 14.5 ns)</title></path>
+<text class="t2" x="335.5" y="1019" font-size="11">14.4 ns</text>
 <text class="t1" x="300" y="1048" text-anchor="end">wpdb::timer_start</text>
-<path class="bar native" d="M312,1032H430.85A4,4 0 0 1 434.85,1036V1038A4,4 0 0 1 430.85,1042H312Z"><title>wpdb::timer_start, native: median 221 ns (221 ns – 223 ns)</title></path>
-<text class="t2" x="440.85" y="1041" font-size="11">221 ns</text>
-<path class="bar wordpress" d="M312,1046H347.08A4,4 0 0 1 351.08,1050V1052A4,4 0 0 1 347.08,1056H312Z"><title>wpdb::timer_start, WordPress: median 26.8 ns (26.7 ns – 27.6 ns)</title></path>
-<text class="t2" x="357.08" y="1055" font-size="11">26.8 ns</text>
+<path class="bar native" d="M312,1032H451.69A4,4 0 0 1 455.69,1036V1038A4,4 0 0 1 451.69,1042H312Z"><title>wpdb::timer_start, native: median 205 ns (204 ns – 206 ns)</title></path>
+<text class="t2" x="461.69" y="1041" font-size="11">205 ns</text>
+<path class="bar wordpress" d="M312,1046H351.41A4,4 0 0 1 355.41,1050V1052A4,4 0 0 1 351.41,1056H312Z"><title>wpdb::timer_start, WordPress: median 24.9 ns (24.9 ns – 24.9 ns)</title></path>
+<text class="t2" x="361.41" y="1055" font-size="11">24.9 ns</text>
 <text class="t1" x="300" y="1084" text-anchor="end">wpdb::timer_stop</text>
-<path class="bar native" d="M312,1068H430.23A4,4 0 0 1 434.23,1072V1074A4,4 0 0 1 430.23,1078H312Z"><title>wpdb::timer_stop, native: median 218 ns (216 ns – 220 ns)</title></path>
-<text class="t2" x="440.23" y="1077" font-size="11">218 ns</text>
-<path class="bar wordpress" d="M312,1082H344.56A4,4 0 0 1 348.56,1086V1088A4,4 0 0 1 344.56,1092H312Z"><title>wpdb::timer_stop, WordPress: median 25.1 ns (25.1 ns – 25.2 ns)</title></path>
-<text class="t2" x="354.56" y="1091" font-size="11">25.1 ns</text>
+<path class="bar native" d="M312,1068H451.48A4,4 0 0 1 455.48,1072V1074A4,4 0 0 1 451.48,1078H312Z"><title>wpdb::timer_stop, native: median 204 ns (202 ns – 205 ns)</title></path>
+<text class="t2" x="461.48" y="1077" font-size="11">204 ns</text>
+<path class="bar wordpress" d="M312,1082H351.7A4,4 0 0 1 355.7,1086V1088A4,4 0 0 1 351.7,1092H312Z"><title>wpdb::timer_stop, WordPress: median 25 ns (25 ns – 25.3 ns)</title></path>
+<text class="t2" x="361.7" y="1091" font-size="11">25 ns</text>
 </svg>

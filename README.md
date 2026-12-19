@@ -1259,3 +1259,28 @@ speedyspec-server `796fa2f7` is the pin. It contains #281 (the text bench report
   - The natives win on large inputs (all five formatting symbols on a page, up to 74 times faster) and mostly lose on calls of a few bytes, where crossing into Rust costs more than the work.
   - `wp_kses_post()`'s own 5x gate in the kses harness measured 4.8x on snippets and 5.3x on a page in this run. That gate is the harness's, not the guide's.
 - **Citations:** the 42 cited ranges that moved at the new pin point at the same lines again, and the `esc_url()` range whose text changed was re-read and re-hashed.
+
+## WP_Post, WP_Post_Type and post.php's simple remainder (2026-12-18)
+
+speedyspec-server e0a003f0 (#286, pinned here) declares `WP_Post` and `WP_Post_Type` from speedyspec-wp-posts-php
+and makes 34 more of `post.php`'s functions native: the meta wrappers, `register_post_meta()`, the author SQL, the
+MIME and text readers, and the default callbacks. `class-wp-post.php` and `class-wp-post-type.php` join the query
+seam's `ported_files`; the seam lists 66 more natives and helpers and drops `SpeedySpec\WpPosts\Php\post_type_object`,
+which the server removed.
+
+- **Re-pin:** moving from 796fa2f7 shifted the lines behind 462 citations. 418 were re-anchored by finding the cited
+  block, unchanged, at its new place (hash kept); the other 44, where the code itself changed, were re-read and
+  rewritten with the pages they back.
+- **`ported_symbols`:** `post.php` isn't wholly native (its attachment, post term and comment-trash functions are
+  still WordPress's), so the seam lists its 112 native functions one by one; an example of one may then declare the
+  runtime side.
+- **Examples:** `register_post_type/rewrite-and-rest` shows a type's rewrite slug, query var and REST route, with a
+  named `register_post_type_args` callback it removes. It and the `get_post_meta`, `register_post_meta`,
+  `get_posts_by_author_sql` and `register_post_type` examples run on WordPress only: the runtime side loads no
+  WordPress PHP, and each calls functions that aren't native yet (`wp_parse_args()`, `current_time()`, the post type
+  init). The pages back their runtime claims with the server's tests instead.
+- **Benchmarks:** re-run in full at e0a003f0, with nothing else running, and re-exported: 140 benchmarked symbols in
+  six benches (22 new, in `post_registry`), 142 eligible at this pin. `wpdb::close()` is still left out, and
+  `WP_Meta_Query::get_sql()` still has no case in the server's bench. A first re-run, made while other work loaded the
+  machine, timed the native side up to 2.7 times slower on the same code and was thrown away; the published run is
+  within 25% of phase 2's own run at 7099ee3 for every symbol.

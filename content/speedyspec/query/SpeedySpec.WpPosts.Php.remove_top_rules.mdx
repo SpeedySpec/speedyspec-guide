@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Php\\remove_top_rules"
+verdict: new-in-speedyspec
+---
+
+A helper the native post functions call in PHP; not for plugins. It unsets every `$wp_rewrite->extra_rules_top` rule whose query contains `$needle` (`index.php?post_type={$name}`), for `WP_Post_Type::remove_rewrite_rules()`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L229-L242" hash="f7644fa7bc27cabf4c1e7bd8dabb22a23d08aa8adaf527a1e47bc78264c70c82"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/>
+
+Its file declares `strict_types`, so `str_contains()` throws `TypeError` on a query that is not a string (an int, or null), where WordPress's loop coerces it. WordPress itself stores only strings there. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L1" hash="20c05dc741ebbcaac4a7b5497452910ac887c5822c692a4922556449c6921156"/>

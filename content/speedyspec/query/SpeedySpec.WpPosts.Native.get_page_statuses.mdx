@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_page_statuses"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_page_statuses()](/speedyspec/query/get_page_statuses/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L196-L199" hash="d3c04f292f12c39e280363d0edaa3dc3e1a9d21e7c688baad2c92cad2b37459c"/>
+
+It sends the `GetPageStatuses` message through the handler bound under `SpeedySpec\WpPosts\GetPageStatusesHandler`. The use case builds the `draft`, `private` and `publish` table, each label through the `Translator` port, which the worker binds to PHP's `__()`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1109-L1111" hash="63fbc0666f08d3dfe509edd3ae74387418dc518e0258d3bc0d746884f66a6b45"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/text.rs#L43-L46" hash="6e1e4ec7e94dbe6b3e4b63e27e7bfa7d78ddce70ae280e1db84408a7bb35a117"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/adapters.rs#L268-L282" hash="9c047914014ddc6a88d5d54e3de2c75e74d3d2febbf86ee989a12705c58001e0"/> <Ev test="speedyspec-wp-posts::remainder::status_tables_match_stock"/>
