@@ -1,0 +1,20 @@
+---
+symbol: "function:esc_url_raw"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `esc_url_raw()` cleans a URL for storage: `esc_url()` in the `db` context, which leaves `&` and `'` as they are. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`TextApi::esc_url_raw` is `sanitize_url()`, which is `esc_url()` with the `db` context. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L382-L388" hash="422d41787b11a3755bd4f2f84cf2ccd2180ba95cc671bc8495fbdfb16445e2ee"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L747-L752" hash="ad066de53b73ce7446569ad8a08c027b37c1aab49459f9912af3c6783b528339"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L917" hash="db18747ea37f635f6f68d43788bce62c49ec9861b34d383559eba5ffa24d6e66"/>
+
+## Evidence
+
+- **No scenario of its own is recorded.** The `db` context is covered by `sanitize_url()`'s scenarios (see [sanitize_url](/speedyspec/text/sanitize_url/)) and by a test of this function. <Ev test="speedyspec-wp-text::esc_url::esc_url_raw_is_the_db_context"/>
+
+## Limits
+
+- Its own answers are not recorded against WordPress; the evidence is the shared `db` path and the one test.

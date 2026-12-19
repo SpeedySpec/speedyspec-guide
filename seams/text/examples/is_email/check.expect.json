@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "array (\n  0 => 'me@example.org',\n  1 => false,\n  2 => false,\n)",

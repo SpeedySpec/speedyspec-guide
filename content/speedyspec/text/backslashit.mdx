@@ -1,0 +1,21 @@
+---
+symbol: "function:backslashit"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `backslashit()` makes text safe to use in a date format string: two backslashes before a leading digit, and one before every ASCII letter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`backslashit` in the escape crate walks the bytes once, putting `\\` first when the text starts with a digit and `\` before each ASCII letter. <Ev source="ss:crates/speedyspec-wp-text-escape/src/slash.rs#L77-L91" hash="4011c49e80353b897b3dd489f9a3f269d264075844a3f996ad24b1266c4cd4b1"/> The native hands it the first argument as a string. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L346-L348" hash="304d1a7a06a84ebc53a079b55969f938548c9084a61c4fe3ae5983cc09db2a03"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L833" hash="249f82c3d61924cf51a8b9676eb8144dfdf18efb8688d1381feb57b3b129c22f"/>
+
+## Evidence
+
+- **5 recorded scenarios** replay through the native function: WordPress's own test strings and digit and symbol cases. <Ev area="formatting" scenario="backslashit/literal/wp_test_0"/> <Ev area="formatting" scenario="backslashit/literal/backslash_digit"/> <Ev area="formatting" scenario="backslashit/literal/backslash_symbols"/>
+- **Checked against WordPress** over the corpus. <Ev test="speedyspec-wp-text-escape::slash::backslashit_matches_wordpress"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

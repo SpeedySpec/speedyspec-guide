@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_kses_named_entities"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The callback of `wp_kses_normalize_entities()` for a named reference (`&amp;`): it keeps `&name;` when the name is in `$allowedentitynames`, and writes `&amp;name;` when it isn't. An empty capture gives the empty string. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L138-L141" hash="d42189e6d268a82ea2f6e478d9cf1d8b10cdae7a20e4ee121c39480a6447cae0"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native reads the allowed names from the kses globals, as plugins may have changed them. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L604-L616" hash="403452af3d52902ef5c70ef58fa4c14935349a35e56bcb866637fc15bf029fd8"/>
+
+## Evidence
+
+- **A recorded scenario** replays it, and a plugin writing the global is recorded. <Ev area="kses" scenario="entities"/> <Ev area="kses" scenario="globals_written_by_plugins"/>
+- **PHP check:** `nbsp` stays `&nbsp;` and `zz` becomes `&amp;zz;`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L183-L184" hash="820cb0f9013c9f23ac9074d04a4e111499c39708168f188e32dab20d627ceacf"/>
+
+## Limits
+
+- The allowed-name list is read from the globals; its source is the kses setup, not this native.

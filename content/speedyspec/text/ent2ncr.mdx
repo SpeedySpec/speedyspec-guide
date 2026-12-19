@@ -1,0 +1,17 @@
+---
+symbol: "function:ent2ncr"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `ent2ncr()` converts named HTML entities to numeric character references, unless a `pre_ent2ncr` filter returns something other than null. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`TextApi::ent2ncr` fires `pre_ent2ncr` and, when it answers null, `small::ent2ncr` replaces the named entities (the input comes back borrowed when it has no `&`). <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L464-L472" hash="fce519210ae5de1c1d6de0f99d4d5647abdebdc484bedd30eb7850e491b255d6"/> <Ev source="ss:crates/speedyspec-wp-text/src/small.rs#L151-L156" hash="9dff287a2a31ff73bd4cf9b07f900574c4aee43e9cba329565e9f6bb728e16a9"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L420-L424" hash="7493838bd593a5353763f203b3d2b1c146a0d380621f5a9b95a63e7238b61b8a"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L851" hash="1b39bc6ff59104cdf126205c562d47c03ce891296a3c75927042709f7fd23d79"/>
+
+## Evidence
+
+- **251 recorded scenarios** from WordPress's named-entity provider replay through the native function. <Ev area="formatting" scenario="ent2ncr/capture/test_converts_named_entities_to_numeric_character_references/0"/> <Ev area="formatting" scenario="ent2ncr/capture/test_converts_named_entities_to_numeric_character_references/250"/>
+- **Tests** check the Rust function against the corpus. <Ev test="speedyspec-wp-text::small::ent2ncr_matches_wordpress"/> <Ev test="speedyspec-wp-text::corpus::ent2ncr"/>

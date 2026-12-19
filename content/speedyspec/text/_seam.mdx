@@ -24,3 +24,42 @@ The seam has 171 WordPress functions: 121 in `formatting.php`, 48 in `kses.php`,
 - **PCRE limits**: on pathological input, a pattern that exhausts PHP's backtrack limit (so WordPress sees no match) still matches in the port. <Ev area="formatting" break="force_balance_tags/literal/balance_backtrack_18"/> <Ev area="formatting" break="esc_xml/literal/xml_cdata_backtrack"/>
 - **Bad filter values**: where a `no_texturize_tags` filter returns a non-array, WordPress throws and the port texturizes. <Ev area="formatting" break="wptexturize/unrecorded/no_texturize_list_not_array"/>
 - **Engine behaviour**: the natives raise no PHP 8.1 null deprecations, cast an array argument as `(string)` does instead of throwing, take arguments by position only, and run formatting callbacks added by name with no PHP frame. <Ev source="ss:compat/formatting/breaks.json#L39-L60" hash="227f8e7ddbe7789752bd2d01d678786ba5c923f0235cd80066cf2a9099c9d0b1"/>
+
+## Benchmarks
+
+58 native symbols reach nothing but native code (see `generated/bench-eligible.json`): 32 in `formatting.php` and 26 in `kses.php`. Each one is timed against WordPress 7.2-RC2's own PHP. Both run in one embedded PHP, called from PHP as WordPress calls them: the release's file is loaded a second time in a `Legacy` namespace, so both sides share the same globals, settings and hooks. Each graph shows the median time per call. Before timing, each case must give the same answer on both sides. A symbol called with whole posts or a page is shown once per input size. `antispambot()` is timed but not shown: it reaches `_mb_ord()`, which is still WordPress's PHP. The numbers are a measurement, not a gate. <Ev source="ss:crates/speedyspec-wp-text-php/tests/bench_php.rs#L1-L13" hash="a52ad50e8bdd3a7afd39e75ec20e35c99103cb35c335c6f0a4fb4c073285b6b5"/> <Ev source="ss:crates/speedyspec-wp-kses-php/tests/bench_php.rs#L1-L10" hash="f6e28f5e5059dc80f0debc479e411c56ed9ddf94542173520d4398e7087ed105"/>
+
+- **On large inputs the natives are faster.** Every formatting symbol timed on a whole page beats WordPress, from about level (`wp_html_split()`) to 74 times faster (`_split_str_by_whitespace()`). On whole posts, all but `wp_html_split()` are faster.
+- **Small calls are usually slower.** For a call on a few bytes, crossing from PHP into Rust costs more than the work. 12 of the 32 formatting symbols and 6 of the 26 kses symbols beat WordPress there. The slowest calls are the ones that return a fixed table (`wp_kses_allowed_html()`, `wp_kses_version()`) or wrap one PHP built-in (`trailingslashit()`, `wp_spaces_regexp()`).
+
+How the numbers are made and rerun is in the guide repository's `content/benchmarks/README.md`.
+
+### Formatting, short inputs
+
+![formatting.php: native against WordPress, median time per call](/benchmarks/text/formatting.svg)
+
+Raw numbers: [formatting.json](/benchmarks/text/formatting.json).
+
+### Formatting, whole posts
+
+![formatting.php on whole posts: native against WordPress, median time per call](/benchmarks/text/formatting_whole_posts.svg)
+
+Raw numbers: [formatting_whole_posts.json](/benchmarks/text/formatting_whole_posts.json).
+
+### Formatting, a page
+
+![formatting.php on a page: native against WordPress, median time per call](/benchmarks/text/formatting_page.svg)
+
+Raw numbers: [formatting_page.json](/benchmarks/text/formatting_page.json).
+
+### kses, fixed arguments and snippets
+
+![kses.php: native against WordPress, median time per call](/benchmarks/text/kses.svg)
+
+Raw numbers: [kses.json](/benchmarks/text/kses.json).
+
+### kses, a page
+
+![kses.php on a page: native against WordPress, median time per call](/benchmarks/text/kses_page.svg)
+
+Raw numbers: [kses_page.json](/benchmarks/text/kses_page.json).

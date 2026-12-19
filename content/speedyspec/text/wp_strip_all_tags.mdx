@@ -1,0 +1,21 @@
+---
+symbol: "function:wp_strip_all_tags"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_strip_all_tags()` removes `<script>` and `<style>` elements with their contents, strips the remaining tags, optionally collapses runs of whitespace to one space, and trims. Null gives `''`; an array or object gives `''` and a warning. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API handles the non-string values, then calls `wp_strip_all_tags_core`, which removes the elements with `@<(script|style)[^>]*?>.*?</\1>@si`, strips tags as PHP's `strip_tags()` does and trims. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L474-L512" hash="9b23ea674b687153441caebd1ea866751f0900cae8a68752e4530e302916680a"/> <Ev source="ss:crates/speedyspec-wp-text/src/strip.rs#L200-L245" hash="4a4a82950763fa82ee27cbad4a28579f59829763780db1ad5a336f16f49e6041"/> The native takes the value as it is, and the break flag (default false). <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L463-L468" hash="e4f9c964c9be99ce98e344a8323117eadfd38ccfda6601dc748ad089b550176e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L858" hash="1d18fa027fdec1e6f398fd536666d9b7c19de8791b96ccf64558a1b5c94e1ec5"/>
+
+## Evidence
+
+- **27 recorded scenarios** replay through the native function: WordPress's tests, script and style, `remove_breaks`, and an integer, float, boolean, null and array. <Ev area="formatting" scenario="wp_strip_all_tags/capture/test_wp_strip_all_tags/0"/> <Ev area="formatting" scenario="wp_strip_all_tags/literal/strip_script"/> <Ev area="formatting" scenario="wp_strip_all_tags/literal/strip_breaks"/> <Ev area="formatting" scenario="wp_strip_all_tags/literal/strip_array"/> <Ev area="formatting" scenario="wp_strip_all_tags/literal/strip_null"/>
+- **Checked against WordPress** over the corpus, directly and through the text API, with the warning for an array or object. <Ev test="speedyspec-wp-text::strip::wp_strip_all_tags_matches_wordpress"/> <Ev test="speedyspec-wp-text::corpus::wp_strip_all_tags"/> <Ev test="speedyspec-wp-text::api::strip_all_tags_reports_objects_and_arrays"/>
+
+## Limits
+
+- An object argument is covered by a unit test of the warning text, not by a recorded scenario.

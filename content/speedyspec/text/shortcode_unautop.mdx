@@ -1,0 +1,24 @@
+---
+symbol: "function:shortcode_unautop"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `shortcode_unautop()` removes the `<p>` and `</p>` that `wpautop()` put around a shortcode standing on its own line. It reads the registered shortcode names. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API returns the text as it is when there is no `[` or no registered shortcode, otherwise builds the pattern from the shortcode names and the `wp_spaces_regexp()` fragment, and caches it between calls. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L359-L379" hash="500918e96051d4f319565392b041be05d82eabc6e358f9b60bbeca9d96ff57cf"/> <Ev source="ss:crates/speedyspec-wp-text/src/unautop.rs#L53-L75" hash="4dfb161e8aeef1f0ba3ef91b47329f81938ef2fcbb6b08b4ca6b0aee42dff89c"/>
+
+The native, and a fast path that reads `$shortcode_tags` without running PHP and fires no filter, serve WordPress's name; a handler rebound in the container goes to the full function. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L398-L402" hash="52767357edb2b81712ec11950407d9eae0e189c9355441f60c889f2752c809c4"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L843" hash="a9692df54a21acf959b281b7478350387397770817cbaace4516bd9a071b1789"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/fast.rs#L30-L37" hash="b3d8865c37e05d3628f63799b8d92e2ab11d0fbffa1bd948aa4747869a5f7b94"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/fast.rs#L155-L160" hash="8399e2100d8e240bdfed95fed583debb7e20e623ebb059427e3c57fc9585f471"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L28" hash="d8505b70450ab00339a2235181f12d7fe9d016b1e1570b15ec8d874a23332679"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **7 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: four recorded literals (a basic shortcode, a non-breaking space, an unregistered tag, a self-closing one) and three whole posts. <Ev area="formatting" scenario="shortcode_unautop/literal/unautop_basic"/> <Ev area="formatting" scenario="shortcode_unautop/literal/unautop_unregistered"/> <Ev area="formatting" scenario="shortcode_unautop/whole_posts/0"/>
+- **Checked against WordPress** through the text API and against the free function. <Ev test="speedyspec-wp-text::corpus::shortcode_unautop"/> <Ev test="speedyspec-wp-text::autop::shortcode_unautop_matches_wordpress"/> <Ev test="speedyspec-wp-text::autop::unautop_cache_matches_the_free_function"/>
+- **A shortcode registered later is seen**, and without tags the text is returned unchanged. <Ev test="speedyspec-wp-text::api::unautop_sees_new_tags"/> <Ev test="speedyspec-wp-text::autop::unautop_without_tags_is_identity"/>
+
+## Limits
+
+- The shortcode names come from the Rust shortcode registry. A shortcode registered after the pattern was cached is checked only in the Rust text API's own test, not in a recorded scenario.

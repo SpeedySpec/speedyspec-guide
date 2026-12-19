@@ -1,0 +1,22 @@
+---
+symbol: "function:antispambot"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `antispambot()` obfuscates an email address for spam harvesters: each character becomes itself, an HTML numeric reference or, with `$hex_encoding` set, percent-encoded bytes, chosen at random; `@` always comes out as `&#64;`. The output differs from call to call, as WordPress's does. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`antispambot_core` walks the address one UTF-8 character at a time and asks for `rand( 0, 1 + $hex_encoding )` for each: 0 is `&#N;`, 1 the character, 2 its bytes as `%xx`. Invalid bytes are copied as they are. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L295-L340" hash="65aa791f621133e5dd45a7151628e7eb57c106266085b284aa9033ae22faa9df"/> The text API draws the numbers from a random source, and in the PHP area that source calls PHP's own `rand()`, so `mt_srand()` still fixes the result. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L261-L283" hash="b5cef68f3048d67430caf95f0c995130b56d5280a22e2e20a4956e0fc1189ce7"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/adapters.rs#L301-L309" hash="25eedfae270498df119459cb1bb2da026d78638db45a65650b58cc6540a4d866"/> The native takes the address and the encoding flag (default 0). <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L775-L780" hash="183183b64834340b6b3fe33704898aa554309eee452df0e4d03201978efc19bf"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L922" hash="8f04b30978825efe641e33244fd595a57a4380f1ec0da5bf7d28689349a7d93e"/>
+
+## Evidence
+
+- **7 recorded scenarios** replay through the native function. The recorder seeds `mt_srand()` and then calls `antispambot()`, so the random choices are fixed. They cover each hex setting and an invalid address. <Ev area="formatting" scenario="speedyspec_antispambot_seeded/literal/antispambot_1_0"/> <Ev area="formatting" scenario="speedyspec_antispambot_seeded/literal/antispambot_3_1"/> <Ev area="formatting" scenario="speedyspec_antispambot_seeded/literal/antispambot_invalid"/> <Ev source="ss:compat/formatting/setup.php#L1203-L1207" hash="82e4648c42dab121211196bb1d927210ec419cc5ab76d37acdcdc15fb2ac4e14"/>
+- **Checked against WordPress** over the same corpus with a Rust port of PHP's generator, and a unit test walks each of the three branches. <Ev test="speedyspec-wp-text::api_sanitize::antispambot_corpus_with_php_seeds"/> <Ev test="speedyspec-wp-text::helpers::antispambot_branches"/>
+
+## Limits
+
+- The scenarios are fixed by a seed, so they prove the choices for those seeds, not that the output is spread as WordPress's is.
+- The Rust corpus test uses a Rust port of PHP's generator; the call to PHP's own `rand()` is shown only by the replay of the recorded scenarios.

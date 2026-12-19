@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "array (\n  0 => 'it\\'s',\n  1 => \n  array (\n    0 => 'a\"b',\n  ),\n)",

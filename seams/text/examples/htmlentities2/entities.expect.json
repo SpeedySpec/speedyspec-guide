@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "'caf&eacute; &amp; &amp; &#38; &lt;b&gt;'",

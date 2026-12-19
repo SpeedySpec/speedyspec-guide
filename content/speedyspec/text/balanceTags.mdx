@@ -1,0 +1,24 @@
+---
+symbol: "function:balanceTags"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `balanceTags( $text, $force )` closes open tags and drops stray closing tags when `$force` is true or the `use_balanceTags` option is on. Otherwise it returns the text as it is. `default-filters.php` runs it on `content_save_pre`, `pre_comment_content` and `widget_text`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API reads the option, and balances through `force_balance_tags()` when forced or when the option is on. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L439-L456" hash="dc9764adaddaa1abdfa42a5f3a3a5c045c44250e471f1ff7d51878513265195b"/> See [force_balance_tags](/speedyspec/text/force_balance_tags/) for the balancer.
+
+The text PHP area declares it natively under WordPress's name, leaves it out of the `formatting.php` it loads, and runs it as a Rust callback when it is added to a hook by name. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L426-L431" hash="06b934f047128b508c8dfc321f253f364b09e51b9e3cf2d0edde4e9d77177a3f"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L852" hash="e65846f659f16fa76b7520e7e541ce726702b465f863bdbb4f1afce10c1d6990"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L32" hash="09d301683c7e6586e233232251d6d0e8eca8b8551b024042b1ac8e006714600b"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **156 recorded scenarios** from WordPress 7.2-RC2 replay through the native function, from WordPress's `balanceTags` tests: traditional, custom-element and invalid tag names, single and nestable tags, closing sequences, and extraneous closers. <Ev area="formatting" scenario="balanceTags/capture/test_detects_traditional_tag_names/0"/> <Ev area="formatting" scenario="balanceTags/capture/test_balances_nestable_tags/0"/> <Ev area="formatting" scenario="balanceTags/capture/test_selfcloses_unclosed_known_single_tags/0"/> <Ev area="formatting" scenario="balanceTags/capture/test_custom_elements/0"/>
+- **Checked against WordPress** with `$force` true, which every recorded call uses, and through the text API. <Ev test="speedyspec-wp-text::balance::forced_balance_tags_matches_wordpress"/> <Ev test="speedyspec-wp-text::corpus::balance_tags"/>
+
+## Limits
+
+- With `$force` true or the option on, the output is `force_balance_tags()`'s, so the PCRE-limit difference applies: on crafted input that exhausts PHP's `pcre.backtrack_limit`, PHP stops balancing where the port balances. <Ev area="formatting" break="force_balance_tags/literal/balance_backtrack_18"/> <Ev test="speedyspec-wp-text::balance::pcre_limits_are_a_documented_break"/>
+- Every recorded call forces. The `use_balanceTags` option read, and the unforced path that returns the text unchanged, have no scenario of their own.

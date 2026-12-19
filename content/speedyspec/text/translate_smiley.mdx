@@ -1,0 +1,19 @@
+---
+symbol: "function:translate_smiley"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `translate_smiley( $matches )` turns one matched smiley into an `<img>` for an image smiley, or into its text for an emoji, and `''` for a smiley the table lacks. `convert_smilies()` calls it for each match. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API trims the match, looks it up in the smiley table, reads the extension, and for an image builds the `src` with the `smilies_src` filter and `esc_url()` and the `alt` with `esc_attr()`. <Ev source="ss:crates/speedyspec-wp-text/src/api_smilies.rs#L22-L59" hash="79695618576e62950ed931c68b7b34d530a38c780641760de731664561030ec1"/>
+
+The text PHP area declares it natively under WordPress's name; it reads the first element of the array, whatever its key, and `""` for an empty array. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L487-L497" hash="f5735300bfa6eddd49a5bb5a2ed9144ca2b1242ca0afccb8265c53182016e36c"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L862" hash="2f76820448a85d3587328e8e829043db9d495c5b317ac83d905b1de85c0515d9"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L42" hash="0f4e9cf703efb331ae9d37e854780e0b89dceb5c63036d1d2d4d9b29d38493d7"/>
+
+## Evidence
+
+- **No recorded scenario of its own.** The `convert_smilies()` scenarios run it for every smiley. <Ev area="formatting" scenario="convert_smilies/capture/test_convert_standard_smilies/0"/> <Ev area="formatting" scenario="convert_smilies/capture/test_smilies_combinations/0"/>
+- **Checked against WordPress** through `convert_smilies()`'s corpus, and the `smilies_src` filter's arguments are tested. <Ev test="speedyspec-wp-text::smilies::convert_smilies_corpus"/> <Ev test="speedyspec-wp-text::smilies::smilies_src_filter_args"/>

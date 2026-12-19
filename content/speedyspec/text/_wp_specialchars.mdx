@@ -1,0 +1,18 @@
+---
+symbol: "function:_wp_specialchars"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `_wp_specialchars()` escapes `& < > " '` by quote style, optionally leaving existing entities alone, in the given charset or `blog_charset`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`speedyspec_wp_text_escape::wp_specialchars` does the escaping; the escape API fills in `blog_charset` when `$charset` is falsy. The native reads the four arguments and hands them to it, and returns `''` for empty text. <Ev source="ss:crates/speedyspec-wp-text-escape/src/specialchars.rs#L27-L96" hash="6a03afba1a17d69ccff0f1306d717af0dde6e8c7f7d6c106b269a39ba917b4d0"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L140-L163" hash="82cf7324b3cf57ebb747ab8901ed32b87e3748ef0cf4c69d6845bd1df1aaf2f4"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L257-L275" hash="0ae0ecfc253b3fdd4c05c85502593c36a21dab92e289e253cee5a8194403cb28"/> It is declared under WordPress's name with one required and four allowed arguments. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L816" hash="e1826ff59511988287cc3f416f3bc677cc5e20e2521686d0fe2a627707bf0bce"/>
+
+## Evidence
+
+- **41 recorded one-call scenarios** replay through the native function: the double-encoding and no-double-encoding providers, entities, quote styles, ISO-8859-1 and unknown charsets. <Ev area="formatting" scenario="_wp_specialchars/data_double_encoding/0"/> <Ev area="formatting" scenario="_wp_specialchars/data_no_double_encoding/0"/> <Ev area="formatting" scenario="_wp_specialchars/literal/quote_styles_none"/> <Ev area="formatting" scenario="_wp_specialchars/literal/iso_8859_1"/> <Ev area="formatting" scenario="_wp_specialchars/literal/charset_unknown_special"/>
+- **The Rust function is checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::specialchars::matches_wordpress"/>
+- **The East Asian multibyte charsets** (Shift_JIS, BIG5, BIG5-HKSCS, GB2312, EUC-JP) are validated as PHP's `htmlspecialchars()` validates them: an invalid sequence gives `''`. <Ev test="speedyspec-wp-text-escape::htmlspecialchars::multibyte_charsets_validate_their_sequences"/> <Ev test="speedyspec-wp-text-escape::htmlspecialchars::matches_php_htmlspecialchars"/>

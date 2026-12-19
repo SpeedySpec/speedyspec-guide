@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_title_for_query"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_title_for_query()` is `sanitize_title( $title, '', 'query' )`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API makes that call with the `query` context. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L194-L196" hash="c0a08fd31ac2ad81e07b3eacb4496513021c7a0388f2ca7d106c8cc0a0904d44"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L612-L614" hash="28388c25d2e2fbb836f281d1ede04536107f41ab6ba824076c0331748b721815"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L886" hash="2a747550ba846c1c30e071a195a8ddb477165db959f51bd64ac80bea3d3e0e76"/>
+
+## Evidence
+
+- **4 recorded scenarios** replay through the native function. <Ev area="formatting" scenario="sanitize_title_for_query/literal/title_for_query_0"/> <Ev area="formatting" scenario="sanitize_title_for_query/literal/title_for_query_3"/>
+- **Checked against WordPress** over the corpus through the text API. <Ev test="speedyspec-wp-text::api_sanitize::sanitize_title_corpora_through_text_api"/>
+
+## Limits
+
+- The recorded scenarios are literals made for the seam, not WordPress's own test cases.

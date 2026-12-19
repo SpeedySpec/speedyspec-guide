@@ -1,0 +1,21 @@
+---
+symbol: "function:sanitize_mime_type"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_mime_type()` keeps `a-z A-Z 0-9 + . - / *` characters of a MIME type and runs the `sanitize_mime_type` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The text API cleans the type and sends the result and the raw type to the filter. <Ev source="ss:crates/speedyspec-wp-text/src/api_sanitize.rs#L122-L129" hash="9011edf076cd707dd29f7fafd85c3a64c2c517e2954662e535099b0b8db47934"/> <Ev source="ss:crates/speedyspec-wp-text/src/sanitize.rs#L117-L119" hash="26c677e8aef1b6da2eac28497ffd99b9437cf4599baad723c4afe069a4342d73"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L720-L724" hash="9570768103dcd6b9a5c6100cc23fe90662a18d974bd3a0da7d871f121e61b94c"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L913" hash="b81e5a447c30a835ff67c9f5eb28f871bbe354207f83f93581c39ec9422ccd12"/>
+
+## Evidence
+
+- **22 recorded scenarios** replay through the native function: WordPress's valid and invalid types. <Ev area="formatting" scenario="sanitize_mime_type/capture/test_sanitize_valid_mime_type/0"/>
+- **Checked against WordPress** over the corpus, directly and through the text API. <Ev test="speedyspec-wp-text::sanitize::sanitize_mime_type_corpus"/> <Ev test="speedyspec-wp-text::api_sanitize::sanitizer_corpora_through_text_api"/>
+
+## Limits
+
+- Nothing beyond the engine-wide differences on the seam page is known to differ.

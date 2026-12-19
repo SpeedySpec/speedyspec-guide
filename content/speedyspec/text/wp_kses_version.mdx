@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_kses_version"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Returns kses's version, `0.2.2`. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L35-L38" hash="44de1c8a6007c4ee81fa6fb4584694e359793ddaa887eeae287ce8e6edc24fcf"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native returns the constant. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L361-L363" hash="e4e940a933b0f4d787cf45a51ae69347d189baa62b6250158d9ce6034c460d2c"/> <Ev source="ss:crates/speedyspec-wp-kses/src/functions.rs#L89-L92" hash="5b0f8540489c4fe5b04be3fae3b058e7e6c9f6dadbefd5420bbc6145b0fa2295"/>
+
+## Evidence
+
+- **A recorded scenario** replays it with the post and data functions. <Ev area="kses" scenario="post_and_data_functions"/>
+- **Test:** the version is `0.2.2`. <Ev test="speedyspec-wp-kses::functions::version_is_kses_0_2_2"/>
+- **PHP check:** it returns `0.2.2`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L198" hash="1d29633e841fab2752abba0f40e78ff07f178b932315f3baff29a3c929d42385"/>
+
+## Limits
+
+- None beyond the version being a constant.

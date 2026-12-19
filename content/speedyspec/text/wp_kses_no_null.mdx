@@ -1,0 +1,24 @@
+---
+symbol: "function:wp_kses_no_null"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Removes invalid control characters from text, and also any `\0` sequence unless `$options['slash_zero']` is set to something other than `remove`. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L108-L111" hash="e19ae37cb835e379de13fce208b7b73a5fd742d91af68c2601f7f32249a8de0e"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native reads `slash_zero` from the options as PHP would (missing or null removes) and calls the lexical rule. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L514-L524" hash="68c34c4e45d8cde22ab3039fb084d5ab6a3b6b97986a33c87b9d8e1dbe2552e5"/> The lexical rule comes from the `speedyspec_wp_kses_lexical` crate, which is not part of the pinned server checkout the guide cites, so this page cites the native that calls it, not the rule's own lines. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L22" hash="cf6d9b1b802686098c1eb89a1d9905dff6580a0cb578d7389a42df0ebea4ed7d"/>
+
+## Evidence
+
+- **A recorded scenario** replays it with the other lexical functions. <Ev area="kses" scenario="lexical_functions"/>
+- **PHP check:** `a\x01b\\0c` gives `abc`, and `slash_zero` `keep` keeps `\0`. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L180-L181" hash="8f5b41000b1d12656f97fca7abf8d4a31a23a4ccea3cca5018f071bed66d3791"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- Only the recorded shapes and the PHP check are proven here.

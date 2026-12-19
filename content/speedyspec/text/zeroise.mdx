@@ -1,0 +1,22 @@
+---
+symbol: "function:zeroise"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `zeroise()` pads a number (as a string) with leading zeros to a width, the way `sprintf( '%0' . $threshold . 's', $number )` does. A number already as long as the width is left alone. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`helpers::zeroise` works on bytes: the padding goes on the left, and a negative width left-aligns, so the zeros go on the right, as PHP's `-` flag does. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L11-L31" hash="df03851e4aaca3d8e4c450b238d5ec246ad084f8224ac7642f952529940cb794"/> The native passes the number as a string and the width as an integer (default 0), and is declared with exactly two arguments. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L785-L787" hash="025145ef59b7cd06307700a5e003b8f4a94202b8171b96a07787f1d0828f2645"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L923" hash="6323367147cc6f68c955ef148df12f37c8121708851077e2e94dc613770bfc36"/>
+
+## Evidence
+
+- **2 recorded scenarios** replay through the native function: padding and an input already longer than the width. <Ev area="formatting" scenario="zeroise/capture/test_pads_with_leading_zeroes/0"/> <Ev area="formatting" scenario="zeroise/capture/test_does_nothing_if_input_is_already_longer/0"/>
+- **Checked against WordPress** over the corpus, and a unit test fixes the negative width. <Ev test="speedyspec-wp-text::helpers::zeroise_corpus"/> <Ev test="speedyspec-wp-text::helpers::zeroise_negative_threshold_pads_right"/>
+
+## Limits
+
+- No recorded scenario has a negative width; the unit test and PHP's `sprintf()` semantics are what back it.
+- The native reads the width as an integer. A width that isn't one (a float, a numeric string, null) is not proven to match WordPress.

@@ -1,0 +1,21 @@
+---
+symbol: "function:trailingslashit"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `trailingslashit()` removes any trailing `/` and `\` and adds exactly one `/`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`helpers::trailingslashit` is `untrailingslashit()` followed by `/`. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L47-L55" hash="9967192a44818e107f06e1339b47973bc1a10c42214bb0150aecef79ff402cec"/> The native passes the value as a string. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L789-L791" hash="96334cfcac33c981043f2600825be5ee437aadacdb1834a3035c7716e71c13fa"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L924" hash="b2b28129f7c3770e3491a9a79a231b34a22ea9660a9932dd8d13566743954a62"/>
+
+## Evidence
+
+- **9 recorded scenarios** replay through the native function, among them a missing slash, an existing one and a trailing backslash. <Ev area="formatting" scenario="trailingslashit/capture/test_adds_trailing_slash/0"/> <Ev area="formatting" scenario="trailingslashit/capture/test_does_not_add_trailing_slash_if_one_exists/0"/> <Ev area="formatting" scenario="trailingslashit/capture/test_converts_trailing_backslash_to_slash_if_one_exists/0"/>
+- **Checked against WordPress** over the corpus, together with `untrailingslashit()`. <Ev test="speedyspec-wp-text::helpers::slashit_corpora"/>
+
+## Limits
+
+- `trailingslashit()` has no filter, so there is no hook to compare. The engine-wide differences on the seam page cover the null and array arguments: WordPress's `rtrim()` raises a deprecation for null and throws for an array, where the native does neither.

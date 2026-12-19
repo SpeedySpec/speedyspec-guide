@@ -1,0 +1,21 @@
+---
+symbol: "function:esc_xml"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `esc_xml()` escapes text for XML, leaving `<![CDATA[ ... ]]>` sections untouched. It fires the `esc_xml` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The escape API checks for invalid UTF-8, then `esc_xml_after_check` escapes the pieces outside CDATA sections with the XML quote style. <Ev source="ss:crates/speedyspec-wp-text-escape/src/api.rs#L227-L231" hash="abb07376e39c6e3ab76ca0de2ff8059e4ca9c79ddf96e1ce0cfe3ae6e917b3bf"/> <Ev source="ss:crates/speedyspec-wp-text-escape/src/xml.rs#L24-L47" hash="2f050ae9e84dd904c5c2550a34324d361ff77566803830c4ce63c681750de7c4"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L316-L320" hash="1403389b846c2591937109fd0bdd129f1b12b08d9a3fe85763fb44937b307005"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L828" hash="b43f5524817ffdba19be920db52f93ba09d0204b9279cfbcfdfe54caae51011b"/>
+
+## Evidence
+
+- **25 recorded scenarios** replay through the native function: WordPress's basics and CDATA providers, invalid UTF-8, and CDATA edge cases. <Ev area="formatting" scenario="esc_xml/data_esc_xml_basics/0"/> <Ev area="formatting" scenario="esc_xml/data_ignores_cdata_sections/0"/> <Ev area="formatting" scenario="esc_xml/literal/xml_cdata_start_end"/> <Ev area="formatting" scenario="esc_xml/literal/xml_cdata_close_first"/> <Ev area="formatting" scenario="esc_xml/literal/xml_cdata_backtrack_below"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::corpus::esc_xml"/> <Ev test="speedyspec-wp-text-escape::xml::matches_wordpress"/>
+
+## Limits
+
+- **PCRE backtrack limit.** On pathological input (about 1 MB, or `<![CDATA[` repeated), WordPress's CDATA pattern exhausts PHP's backtrack limit and `esc_xml()` returns `''`. The port's scan is linear and returns the escaped text. <Ev area="formatting" break="esc_xml/literal/xml_cdata_backtrack"/>

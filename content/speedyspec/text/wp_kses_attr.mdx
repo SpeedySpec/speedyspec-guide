@@ -1,0 +1,25 @@
+---
+symbol: "function:wp_kses_attr"
+verdict: works-with-differences
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Sanitizes the attributes of one tag for an element: it parses them, keeps those the element's allowlist allows (checking values against their rules), and returns the rebuilt attribute string. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L66-L69" hash="f7a687e222701dd3dc27c6ac3824cd70f28f52de396b330c4210f5ef341cf139"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The Rust function looks up the element's allowlist entry and runs each attribute through the rule check. <Ev source="ss:crates/speedyspec-wp-kses/src/scanner.rs#L489-L505" hash="21973d5ea451c1a40429c77470fbd4bfb153a3d29b99905d303401b95d5b8ff8"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L402-L410" hash="a90c6f6cc31eea1241e459591267621ab4a8434f0219480675220130e967957c"/> A non-array allowlist entry for the element, such as `'em' => 1`, keeps the tag with every attribute denied, where WordPress throws a `TypeError`. <Ev area="kses" break="attribute_rules_malformed_tag_values"/>
+
+## Evidence
+
+- **A recorded scenario** runs the malformed-entry case and the rule shapes through the native function. <Ev area="kses" scenario="attribute_rules_malformed_tag_values"/> <Ev area="kses" scenario="attribute_rules"/>
+- **The lexical set** replays `wp_kses_attr()` itself. <Ev area="kses" scenario="lexical_functions"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- The difference is listed on the [text seam](/speedyspec/text/_seam/): a malformed allowlist entry fails closed.
+- `wp_kses_attr()` is the legacy parser's attribute step; on the HTML API path (the default on 7.2) attributes are checked by WordPress's PHP.

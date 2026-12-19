@@ -1,0 +1,21 @@
+---
+symbol: "function:wp_unslash"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_unslash()` removes slashes with PHP's `stripslashes()` from a string or, recursively, from the strings of an array. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+`wp_unslash_value` maps `stripslashes()` over strings and arrays. An object is handed to WordPress's PHP `stripslashes_deep()`, which walks object properties. <Ev source="ss:crates/speedyspec-wp-text-escape/src/slash.rs#L126-L130" hash="3df5c65c8d577e97492d3c888fcd7d7089fda9ff6cd32f574eb3372d5c236ebc"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L336-L344" hash="d6c786406402f7aef7c4b18f88d558726a88074c32702bc952a885f1bbad529e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L832" hash="814f1a3b9c8a030972836a36cd0a64eb9d95f7496166305f7292ac2934f48a6e"/>
+
+## Evidence
+
+- **9 recorded scenarios** replay through the native function, including keyed arrays. <Ev area="formatting" scenario="wp_unslash/literal/wp_test_0"/> <Ev area="formatting" scenario="wp_unslash/literal/wp_test_keyed"/> <Ev area="formatting" scenario="wp_unslash/literal/unslash_array"/>
+- **Checked against WordPress** over a corpus. <Ev test="speedyspec-wp-text-escape::slash::wp_unslash_matches_wordpress"/> <Ev test="speedyspec-wp-text-escape::slash::stripslashes_trailing_backslash"/>
+
+## Limits
+
+- The object path is WordPress's PHP, not native.

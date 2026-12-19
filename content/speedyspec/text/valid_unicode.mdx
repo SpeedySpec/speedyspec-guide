@@ -1,0 +1,23 @@
+---
+symbol: "function:valid_unicode"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Tells whether a number is a code point XML allows: tab, line feed, carriage return, `0x20` to `0xD7FF`, `0xE000` to `0xFFFD` and `0x10000` to `0x10FFFF`. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L158-L161" hash="2e3bef43615465a308e05e644d2acacfcac6f0b981f37637b8336399de0a1b5d"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native passes the integer to the lexical rule; a negative number is false. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L676-L678" hash="643cfcb9fa4fd274415e9e2c273ea256c825fa97bf526178e8dc609236f0667d"/>
+
+## Evidence
+
+- **A recorded scenario** calls it. <Ev area="kses" scenario="entities"/>
+- **PHP check:** `valid_unicode(65)` is true and `valid_unicode(0xFFFE)` is false. <Ev source="ss:crates/speedyspec-wp-kses-php/tests/php.rs#L190" hash="db1215bb7b994363cab62be1a86dc6da62425058a2530acd294eede014afc329"/>
+
+## Limits
+
+- Only integers are exercised; a float or numeric string argument is read as PHP reads it by the native's `(int)` conversion, which no scenario covers.

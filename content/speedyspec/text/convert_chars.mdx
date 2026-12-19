@@ -1,0 +1,24 @@
+---
+symbol: "function:convert_chars"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `convert_chars()` turns a bare `&` that doesn't start an entity into `&#038;`. Its second argument is deprecated; a non-empty one raises the deprecated-argument notice. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+
+## The port
+
+The Rust function replaces each `&` that does not begin a character reference, and borrows the text when it has none. <Ev source="ss:crates/speedyspec-wp-text/src/small.rs#L48-L99" hash="74e5c5661b7d7d6ba3168f9b23c6ccd872193e8112cdf61eeb7ca3f06ae9eb33"/> The text API reports a non-empty deprecated argument first. <Ev source="ss:crates/speedyspec-wp-text/src/api.rs#L418-L437" hash="9cadb970cae53751923902c70684995704c238db77bc0f68a8e0914b03af5450"/>
+
+The text PHP area declares it natively under WordPress's name and gives a one-argument call a fast path that skips the full function. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L404-L414" hash="71749311e749aa79e0289963c7743f9376b7a6fb24e318d348fa1cc558f1b0cf"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L844" hash="8b871313b55d635cdd73c5e5fac5756a5d8227412d4446bc70d40dfe72d1138e"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/fast.rs#L30-L37" hash="b3d8865c37e05d3628f63799b8d92e2ab11d0fbffa1bd948aa4747869a5f7b94"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L29" hash="69d35f6b348d9f34eeac32b334103752657bbd0d0fcfaf9b47e8ba20cd0f89e4"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/swap.rs#L63-L67" hash="8155bf2123916916ace7ff8cbd361046d60b85cf3da480b86e74048b507d6f70"/>
+
+## Evidence
+
+- **5 recorded scenarios** from WordPress 7.2-RC2 replay through the native function: three whole posts and two literals, one of them with the deprecated argument. <Ev area="formatting" scenario="convert_chars/literal/chars_amp"/> <Ev area="formatting" scenario="convert_chars/literal/chars_deprecated"/> <Ev area="formatting" scenario="convert_chars/whole_posts/0"/>
+- **Checked against WordPress** through the text API and the Rust function. <Ev test="speedyspec-wp-text::corpus::convert_chars"/> <Ev test="speedyspec-wp-text::small::convert_chars_matches_wordpress"/>
+- **The fast pattern check equals the pattern** on generated input. <Ev test="speedyspec-wp-text::differential::convert_chars_matches_pattern"/>
+
+## Limits
+
+- Only five scenarios are recorded: two literals and three whole posts.

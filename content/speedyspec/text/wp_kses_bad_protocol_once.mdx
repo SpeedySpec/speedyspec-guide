@@ -1,0 +1,23 @@
+---
+symbol: "function:wp_kses_bad_protocol_once"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. One pass of the protocol check: it looks for a `scheme:` at the start of the text (a colon written as an entity counts), asks `wp_kses_bad_protocol_once2()` whether the scheme is allowed, and puts back what that returns before the rest. `$count` is the depth of recursion for `feed:` (default 1). The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L123-L126" hash="3e34e971139b6b7422d7f6a14b4647d353d29cf5fb993aee7d9edf3794796c7e"/>
+
+See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
+
+## The port
+
+The native passes the text, the allowed protocols and the count to the lexical rule. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L564-L572" hash="f1a77f6dbb13519936054187e632930fee3ed84556072edd1f985a6df0767f01"/> The lexical rule comes from the `speedyspec_wp_kses_lexical` crate, which is not part of the pinned server checkout the guide cites, so this page cites the native that calls it, not the rule's own lines. <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L22" hash="cf6d9b1b802686098c1eb89a1d9905dff6580a0cb578d7389a42df0ebea4ed7d"/>
+
+## Evidence
+
+- **A recorded scenario** covers it with the other protocol functions. <Ev area="kses" scenario="protocols"/>
+- **WordPress's own kses tests** pass. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+
+## Limits
+
+- No PHP check calls it directly; it is proven through the recorded scenario.
