@@ -40,8 +40,8 @@ speedyspec-http = "0.2.0"
 speedyspec-live-contracts = "0.1.1"
 speedyspec-native-stage = "0.2.0"
 speedyspec-operation-contracts = "0.2.0"
-speedyspec-php = "0.10.1"
-speedyspec-php-ext = "0.3.1"
+speedyspec-php = "0.11.0"
+speedyspec-php-ext = "0.3.2"
 speedyspec-php-port-macros = "0.2.0"
 speedyspec-php-serialize = "0.3.0"
 speedyspec-php-stubs = "0.1.0"
@@ -59,10 +59,11 @@ speedyspec-wp-filesystem-contracts = "0.1.0"
 speedyspec-wp-hooks = "0.2.0"
 speedyspec-wp-hooks-contracts = "0.2.0"
 speedyspec-wp-hooks-memory = "0.2.0"
-speedyspec-wp-hooks-php = "0.3.1"
+speedyspec-wp-hooks-php = "0.3.2"
 speedyspec-wp-html-split = "0.2.0"
-speedyspec-wp-html-syntax = "0.6.0"
-speedyspec-wp-i18n-contracts = "0.4.0"
+speedyspec-wp-html-contracts = "0.1.0"
+speedyspec-wp-html-syntax = "0.7.0"
+speedyspec-wp-i18n-contracts = "0.5.0"
 speedyspec-wp-kses-contracts = "0.6.0"
 speedyspec-wp-kses-lexical = "0.6.0"
 speedyspec-wp-links-contracts = "0.1.0"
@@ -76,6 +77,7 @@ speedyspec-wp-plugins-contracts = "0.2.0"
 speedyspec-wp-posts-contracts = "0.6.0"
 speedyspec-wp-privacy-contracts = "0.1.0"
 speedyspec-wp-query-contracts = "0.2.2"
+speedyspec-wp-rewrite-contracts = "0.1.0"
 speedyspec-wp-screen-contracts = "0.1.0"
 speedyspec-wp-scripts-contracts = "0.1.0"
 speedyspec-wp-settings-contracts = "0.1.0"
@@ -145,6 +147,7 @@ speedyspec-wp-options-php = { path = "server/crates/speedyspec-wp-options-php" }
 # The text, content and transport ports (ports.rs), declared by every worker.
 speedyspec-wp-utf8-php = { path = "server/crates/speedyspec-wp-utf8-php" }
 speedyspec-wp-token-map-php = { path = "server/crates/speedyspec-wp-token-map-php" }
+speedyspec-wp-html-php = { path = "server/crates/speedyspec-wp-html-php" }
 speedyspec-wp-i18n-php = { path = "server/crates/speedyspec-wp-i18n-php" }
 speedyspec-wp-kses-php = { path = "server/crates/speedyspec-wp-kses-php" }
 speedyspec-wp-text-php = { path = "server/crates/speedyspec-wp-text-php" }
