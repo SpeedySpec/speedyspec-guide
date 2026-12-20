@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Attribute_Token::__construct"
+verdict: works-as-wordpress
+---
+
+Assigns the six properties. WordPress's parameters are untyped, so any value is stored as given, as in WordPress. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L67-L89" hash="f701aae43559ed9edf867e0f1ab553de35700626c7f77d5e84865bd5f1954078"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

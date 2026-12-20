@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Doctype_Info::from_doctype_token"
+verdict: works-as-wordpress
+---
+
+Parses a DOCTYPE token natively and returns a `WP_HTML_Doctype_Info`, or `null` when the text isn't one. Like WordPress's `new self`, it builds a `WP_HTML_Doctype_Info` even when called on a subclass. <Ev source="ss:crates/speedyspec-wp-html-php/src/doctype.rs#L60-L81" hash="eff41793a0c2cbaa848463d365b36530473bbd0325652d2d5a24137413c63622"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), by a recording of every DOCTYPE in those tests and more through the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html::doctype::matches_wordpress"/> <Ev test="speedyspec-wp-html::doctype::passes_the_contracts_conformance_cases"/> <Ev test="speedyspec-wp-html-php::classes::main"/>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 172" width="960" height="172" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+<title id="t">doctype: native against WordPress</title>
+<desc id="d">Median time per call, native and stock WordPress, for each of 1 symbols. The raw numbers are in doctype.json beside this file.</desc>
+<style>
+svg{--surface:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6e6e6;--native:#257de0;--wordpress:#f47230}
+@media (prefers-color-scheme: dark){svg{--surface:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333333;--native:#338ced;--wordpress:#e76624}}
+.surface{fill:var(--surface)}.t1{fill:var(--text-primary)}.t2{fill:var(--text-secondary)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--text-secondary);stroke-width:1}
+.bar.native,.key.native{fill:var(--native)}.bar.wordpress,.key.wordpress{fill:var(--wordpress)}
+</style>
+<rect class="surface" width="960" height="172"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">doctype: native against WordPress</text>
+<text class="t2" x="16" y="46">Median time per call, linear scale. server 74a6c0a, WordPress 1ccce21, Darwin arm64, Apple M4 Max</text>
+<rect class="key native" x="16" y="62" width="12" height="12" rx="2"/><text class="t1" x="34" y="72">native</text>
+<rect class="key wordpress" x="96" y="62" width="12" height="12" rx="2"/><text class="t1" x="114" y="72">WordPress</text>
+<line class="grid" x1="312" y1="90" x2="312" y2="132"/>
+<text class="t2" x="312" y="150" text-anchor="middle">0 ns</text>
+<line class="grid" x1="449" y1="90" x2="449" y2="132"/>
+<text class="t2" x="449" y="150" text-anchor="middle">250 ns</text>
+<line class="grid" x1="586" y1="90" x2="586" y2="132"/>
+<text class="t2" x="586" y="150" text-anchor="middle">500 ns</text>
+<line class="grid" x1="723" y1="90" x2="723" y2="132"/>
+<text class="t2" x="723" y="150" text-anchor="middle">750 ns</text>
+<line class="grid" x1="860" y1="90" x2="860" y2="132"/>
+<text class="t2" x="860" y="150" text-anchor="middle">1 µs</text>
+<line class="axis" x1="312" y1="90" x2="312" y2="132"/>
+<text class="t1" x="300" y="112" text-anchor="end">WP_HTML_Doctype_Info::from_doctype_token</text>
+<path class="bar native" d="M312,96H586.99A4,4 0 0 1 590.99,100V102A4,4 0 0 1 586.99,106H312Z"><title>WP_HTML_Doctype_Info::from_doctype_token, native: median 509 ns (506 ns – 512 ns)</title></path>
+<text class="t2" x="596.99" y="105" font-size="11">509 ns</text>
+<path class="bar wordpress" d="M312,110H767.91A4,4 0 0 1 771.91,114V116A4,4 0 0 1 767.91,120H312Z"><title>WP_HTML_Doctype_Info::from_doctype_token, WordPress: median 839 ns (836 ns – 842 ns)</title></path>
+<text class="t2" x="777.91" y="119" font-size="11">839 ns</text>
+</svg>

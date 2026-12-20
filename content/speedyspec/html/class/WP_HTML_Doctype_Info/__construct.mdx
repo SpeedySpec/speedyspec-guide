@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Doctype_Info::__construct"
+verdict: works-as-wordpress
+---
+
+Private, as in WordPress, with WordPress's four parameters: it works out the compatibility mode from the name and identifiers and assigns the properties. <Ev source="ss:crates/speedyspec-wp-html-php/src/doctype.rs#L39-L58" hash="172ab7ca9bd666db5b0418ddd99353ee194388f0546ef7b24f91023f45ec3b7b"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), by a recording of every DOCTYPE in those tests and more through the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html::doctype::matches_wordpress"/> <Ev test="speedyspec-wp-html::doctype::passes_the_contracts_conformance_cases"/> <Ev test="speedyspec-wp-html-php::classes::main"/>

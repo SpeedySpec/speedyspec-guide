@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Token::__destruct"
+verdict: works-as-wordpress
+---
+
+Calls `on_destroy` with `bookmark_name` when it is callable, as WordPress does, so the HTML Processor releases a token's bookmark when the token goes away. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L125-L137" hash="9c3abf4538bf8e31174716bb582b0f74bf8c1c60f10c837b8137fd074b1b2d2b"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

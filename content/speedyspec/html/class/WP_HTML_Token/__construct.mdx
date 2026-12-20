@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Token::__construct"
+verdict: works-as-wordpress
+---
+
+Takes WordPress's typed parameters (`?string $bookmark_name`, `string $node_name`, `bool $has_self_closing_flag`, `?callable $on_destroy = null`), coerced or refused as PHP does for the userland constructor, and assigns them. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L91-L123" hash="f6b4474570f7f4015d39c83dd9c5c4f32e48784412b83ad9f0b8895cd4b7f87c"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

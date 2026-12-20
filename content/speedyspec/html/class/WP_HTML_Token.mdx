@@ -1,0 +1,12 @@
+---
+symbol: "class:WP_HTML_Token"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the HTML API port: every runtime worker declares it at module startup (`speedyspec-wp-html-php`'s `HtmlArea`), with WordPress's name, properties, defaults, constants, parameters and visibility, so reflection, `instanceof` and subclasses see WordPress's class. The release's own file loads over it: the runtime strips the declaration as the file compiles. <Ev test="speedyspec-php-runtime::html_strip::stock_html_api_files_load_over_the_native_classes"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L277-L306" hash="65dff1bac95575a481f75c4d477f7bd6251639ec4e07457c2ac6225bc89398f0"/>
+
+Its state is its public properties (`bookmark_name`, `node_name`, `has_self_closing_flag`, `namespace`, `integration_node_type` and `on_destroy`), so the HTML Processor, which is still WordPress's PHP, reads and writes them as before. The destructor calls `on_destroy` with the bookmark name, and unserializing one throws WordPress's `LogicException`. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L91-L141" hash="7869f4874b15916527bbff95ef56668cce1384e3b4783f0b78c2ae6627f80e30"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

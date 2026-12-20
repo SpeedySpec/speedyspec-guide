@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Decoder::decode_attribute"
+verdict: works-as-wordpress
+---
+
+`static::decode( 'attribute', $text )`: natively, unless the called class overrides `decode()`. In an attribute, a named reference without `;` followed by a letter, a digit or `=` stays as written. <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L194-L198" hash="db1d13a2b1e34d7ce18df7aa19c0cd0ea819c7c3fd1d808dbedd2d87a78908b2"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L127-L176" hash="cdc8042329181fa3524f81fc3f64aab707cedae42c2b2bb27e7daeb952dd6dcc"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDecoder` PHPUnit tests (copied from 7.2-RC2: every named and numeric reference, both contexts), by the crate's recorded cases, which compare reflection, coercion, errors, notices and subclasses with the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html::decoder::passes_the_contracts_conformance_cases"/>
