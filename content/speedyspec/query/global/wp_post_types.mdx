@@ -1,0 +1,6 @@
+---
+symbol: "global:wp_post_types"
+verdict: works-as-wordpress
+---
+
+The registered post types, each `WP_Post_Type` keyed by its name. It stays PHP's global, read and written live: the native `register_post_type()` makes it an array through the [types_init](/speedyspec/query/speedyspec.wpposts.php.types_init/) helper and stores the new object through [store_post_type](/speedyspec/query/speedyspec.wpposts.php.store_post_type/), the native `unregister_post_type()` unsets the entry through [forget_post_type](/speedyspec/query/speedyspec.wpposts.php.forget_post_type/), and the native readers (`get_post_type_object()`, `get_post_types()`, `post_type_exists()` and the rules' `PhpPostTypes`) read it as it is, so a plugin that changes an entry or replaces it is seen by the next read. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L140-L147" hash="56fc0fe97c4bba31f41a7cafab7820ca55dd43ab9b7875ff25262572c93c72d7"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L261-L277" hash="b735254629b9b9a111a9da6a5fb5d62db5fa1c1f77460f353486f0cbbc669f10"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/adapters.rs#L162-L181" hash="41cd1fb61ef5a25d5755c5479df0196b1fd864850080befb7ca92c09b21ebed7"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>

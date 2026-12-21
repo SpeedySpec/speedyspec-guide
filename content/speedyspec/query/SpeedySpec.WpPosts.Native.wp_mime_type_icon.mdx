@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_mime_type_icon"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_mime_type_icon()](/speedyspec/query/wp_mime_type_icon/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L84-L87" hash="ff59f636ea56f438759bcc4cfc76e70579e936659a05aa53f97f6a7a2d26c1f7"/>
+
+It sends the `WpMimeTypeIcon` message through the handler bound under `SpeedySpec\WpPosts\WpMimeTypeIconHandler`, after reading its arguments as WordPress does (`0` and `.png` when they are left out). <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1561-L1568" hash="265de05b131340ad15770044c9fcf29e4a0a0984d0e7fd92c660a70a010ddd3e"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L169-L170" hash="e129f7ae8ee3d23931d3edeb8fe927a148198086824ffcaea634dac8efd41133"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

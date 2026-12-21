@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_untrash_post_status"
+verdict: works-as-wordpress
+---
+
+Filters the status a post is restored to from the trash, with its ID and its previous status. Fired by the native [`wp_untrash_post()`](/speedyspec/query/wp_untrash_post/) after `untrash_post`, over `draft` (`inherit` for an attachment), at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. The answer is the status `wp_update_post()` sets. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L127-L146" hash="647e0e6dd4a74b5f84042d1594e2edd7d94c98e9abd51664289486092edece88"/> <Ev scenario="untrash-default-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::trash_and_untrash_when_the_slug_is_taken"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

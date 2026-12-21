@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_user()` cleans a user name: tags stripped, accents removed, `%XX` octets and entities removed, then in strict mode everything but ASCII letters, digits, space and `_.-@`; it ends with whitespace collapsed and the `sanitize_user` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> `sanitize_user()` cleans a user name: tags stripped, accents removed, `%XX` octets and entities removed, then in strict mode everything but ASCII letters, digits, space and `_.-@`; it ends with whitespace collapsed and the `sanitize_user` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 

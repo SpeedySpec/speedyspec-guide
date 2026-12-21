@@ -1,0 +1,14 @@
+---
+symbol: "filter:pre_wp_unique_post_slug"
+verdict: works-with-differences
+differences:
+  - summary: "Called directly, `wp_unique_post_slug()` casts its arguments before the filters see them: the post ID and parent through `(int)` (a negative one, or a `null` parent, as 0), the slug as a string, the status and type as UTF-8 text. WordPress passes what the caller gave. `wp_insert_post()` passes ints and strings, so its calls see no change."
+  - summary: "Inside `wp_insert_post()`, a `wp_insert_post_parent` answer that is not an int (and not `null`) reaches this hook cast with `(int)`, where WordPress passes the raw value (`'7'`, `7.5`)."
+---
+
+Filters a post's slug before it is made unique; any answer but `null` is returned instead. Fired by the native [`wp_unique_post_slug()`](/speedyspec/query/wp_unique_post_slug/) after the statuses and types that need no check return early (`draft`, `pending`, `auto-draft`, a revision, `user_request`), at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes, except as below; what a callback answers is used as RC2 uses it. `wp_insert_post()` reaches it through that function. <Ev source="ss:crates/speedyspec-wp-posts/src/slug.rs#L271-L305" hash="2af26a9bd571f03b9bada4f3310f5d3d960e9e540c4401541ceb0af7b81f0b28"/> <Ev scenario="insert-hook-order" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::filters::a_pre_slug_answer_short_circuits"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>
+
+## Differences
+
+- **Argument types.** Called directly, `wp_unique_post_slug()` casts `$post_ID` and `$post_parent` through `(int)` (a negative one, or a `null` parent, as 0), `$slug` to a string and `$post_status` and `$post_type` to UTF-8 text, invalid bytes as U+FFFD, before any filter runs. WordPress hands the filters what the caller gave. `wp_insert_post()` passes an int ID and string names, so its calls see the same values. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L417-L424" hash="64230b445ceb67441358e769fcde2a0185e94cc6807c328d02e602edd1f0bc38"/>
+- **A non-integer parent from `wp_insert_post_parent`.** Inside `wp_insert_post()`, the `wp_insert_post_parent` answer is kept as an int, or `null`; anything else is cast with `(int)`. WordPress passes the raw value on (`'7'`, not `7`). The statements are the same either way. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L584-L599" hash="d6f5df9350152663289f96409f5cfef9c96d4de9fd99fb9a2bb701ccc62e92c3"/>

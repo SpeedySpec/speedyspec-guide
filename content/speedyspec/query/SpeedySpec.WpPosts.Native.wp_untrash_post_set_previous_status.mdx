@@ -3,6 +3,6 @@ symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_untrash_post_set_previous_stat
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [wp_untrash_post_set_previous_status()](/speedyspec/query/wp_untrash_post_set_previous_status/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L169-L172" hash="63284a31ab4dc8d56a0ce9982be61c9927b99587b6d43ffd5e93c62744971ddc"/>
+Used by SpeedySpec's PHP [wp_untrash_post_set_previous_status()](/speedyspec/query/wp_untrash_post_set_previous_status/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L234-L237" hash="63284a31ab4dc8d56a0ce9982be61c9927b99587b6d43ffd5e93c62744971ddc"/>
 
 It returns its third argument, `$previous_status`, as given. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L220-L223" hash="e949f8aedb3e9300b21b180ccd405f98ec030c70002b745ae23159d1ca341150"/> <Ev scenario="untrash-previous-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

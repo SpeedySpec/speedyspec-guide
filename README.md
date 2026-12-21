@@ -1284,3 +1284,22 @@ which the server removed.
   `WP_Meta_Query::get_sql()` still has no case in the server's bench. A first re-run, made while other work loaded the
   machine, timed the native side up to 2.7 times slower on the same code and was thrown away; the published run is
   within 25% of phase 2's own run at 7099ee3 for every symbol.
+
+## Attachments, post terms, comments and post formats (2026-12-21)
+
+speedyspec-server SERVERPIN (#305, pinned here) makes the rest of `post.php` native. That is the attachment functions, the post term wrappers, the comment, trackback and admin menu functions, and all twelve of `post-formats.php`'s functions. The server builds on speedyspec-wp-posts-contracts 0.7.0 (platform 0c10d4ce). `wp-includes/post.php` and `wp-includes/post-formats.php` join the query seam's `ported_files`.
+
+- **`ported_symbols`:** with `post.php` wholly native, the seam drops its function-by-function list.
+- **Seam entries:** the seam lists 47 new natives and three new port twins:
+  - `SiteUrls`, with 11 methods;
+  - `AdminMenu`, with 1;
+  - `PostCommentStatuses`, with 3.
+
+  The reshaped `Taxonomy`, `Comments`, `Rewrite` and `Uploads` twins lose 9 methods and gain 22.
+- **Hook pages:** `PortedFileCovered` asks for a SpeedySpec page for every hook and global a ported file declares. `post.php`'s 93 hooks and `$wp_post_types` now have one each, under `query/action`, `query/filter` and `query/global`.
+- **Re-pin:**
+  - 484 citations were re-anchored by finding the cited block, unchanged, at its new place.
+  - The `HtmlArea` line in the runtime's area list changed the block behind 134 citations, and each claim still holds, so they were re-hashed.
+  - The query pages were re-read and rewritten where the code changed.
+  - Other lanes' citations whose claims changed were left to those lanes. The admin pages' named-arguments citations come in through #84, which is merged into this branch. The html and plugins claims are fixed by the html phase 1 PR, and the route and i18n ones by #81 and #82.
+- **Benchmarks:** none. None of the 47 new symbols has all of its dependencies native: each calls a port to code that isn't ported yet (uploads, taxonomy, comments, the site URLs).

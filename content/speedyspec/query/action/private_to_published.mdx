@@ -1,0 +1,6 @@
+---
+symbol: "action:private_to_published"
+verdict: works-as-wordpress
+---
+
+Deprecated since 2.3.0 for `private_to_publish`: fires when a post is published for the first time, with its ID. Fired by the native [`_transition_post_status()`](/speedyspec/query/_transition_post_status/), WordPress's default `transition_post_status` callback, when the old status is not `publish` and the new one is, after an empty GUID is replaced by the permalink, through the platform Hook API's `do_action_deprecated()` with RC2's version and replacement. It fires at the step WordPress 7.2-RC2 fires it, with the post's ID. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L133-L145" hash="7f8a11b10858a8e0cc5d2f56e3d4d71066a9aa39a38ed735c6e4e012f87451f5"/> No recorded scenario or test fires it yet.

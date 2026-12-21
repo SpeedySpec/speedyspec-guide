@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_insert_post_empty_content"
+verdict: works-as-wordpress
+---
+
+Filters whether a post counts as empty, which refuses the insert, with the array given. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) once the type, title, content and excerpt are read, with `$maybe_empty` (not an attachment, all three empty, and the type supporting `editor`, `title` and `excerpt`), at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A truthy answer returns 0, or the `empty_content` `WP_Error`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L332-L352" hash="6a765433cc6ce392256f2d00659bd4466d9da8e575a194710829e118720a410a"/> <Ev scenario="insert-hook-order" area="posts-write"/> <Ev scenario="insert-hook-order-no-after-hooks" area="posts-write"/>

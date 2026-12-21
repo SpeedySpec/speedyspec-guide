@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_get_attachment_caption"
+verdict: works-as-wordpress
+---
+
+Filters an attachment's caption, its excerpt, with its ID. Fired by the native [`wp_get_attachment_caption()`](/speedyspec/query/wp_get_attachment_caption/) for a post that is an attachment, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L248-L261" hash="de902e08872fa1261182b9e67032e2eb431db015685ae9fec81fd4085360e4fa"/> No recorded scenario or test fires it yet.

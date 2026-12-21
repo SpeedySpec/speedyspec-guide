@@ -1,0 +1,6 @@
+---
+symbol: "action:clean_attachment_cache"
+verdict: works-as-wordpress
+---
+
+Fires after an attachment's caches are cleaned, with its ID. Fired by the native [`clean_attachment_cache()`](/speedyspec/query/clean_attachment_cache/) after the `posts` and `post_meta` entries (and the term cache, when asked) are deleted, unless cache invalidation is suspended, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/thumbnail.rs#L56-L74" hash="5ae98adbc2d08d261f73def6287b11e165f7e64bf00c80a5200c2de9661cc88a"/> <Ev test="speedyspec-wp-posts-tests::write::clean_attachment_cache_fires_its_action"/>

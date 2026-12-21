@@ -1,0 +1,6 @@
+---
+symbol: "action:clean_page_cache"
+verdict: works-as-wordpress
+---
+
+Fires after a page's caches are cleaned, with its ID. Fired by the native [`clean_post_cache()`](/speedyspec/query/clean_post_cache/) right after `clean_post_cache`, for a post whose type is `page`, once the `all_page_ids` entry is deleted, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/read/cache.rs#L210-L213" hash="b7adb31760bcc821a5a2632b0408e9472aa72c6547b6eb0916f257b42199f11b"/> <Ev scenario="cache-clean-page" area="posts-read"/> <Ev test="speedyspec-wp-posts-tests::read::clean_post_cache_fires_actions_and_bumps_last_changed"/>

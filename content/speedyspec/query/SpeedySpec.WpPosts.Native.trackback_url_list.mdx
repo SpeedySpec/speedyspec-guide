@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\trackback_url_list"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [trackback_url_list()](/speedyspec/query/trackback_url_list/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L146-L149" hash="7f415ab39e5661ba2d1ce870c5bba45ca812eaa33ed828ca8173ce463a5497ef"/>
+
+It sends the `TrackbackUrlList` message through the handler bound under `SpeedySpec\WpPosts\TrackbackUrlListHandler`, after reading its arguments as WordPress does. An empty `$tb_list`, or a `$post_id` `get_post()` reads as no post, sends nothing; otherwise the message carries the post as `get_post()` takes it and the id `(int)`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L590-L606" hash="667f176333773ace72204d4ae9186221f0bb567c28241bf6e847daf101bc0a5f"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L108-L109" hash="53489ebd773e97620cf616891bbd661bb76f3e60cfc097d6ca921e03c57c81ca"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

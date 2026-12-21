@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_unique_post_slug_is_bad_flat_slug"
+verdict: works-as-wordpress
+---
+
+Filters whether a non-hierarchical post's slug is bad, which makes it take a suffix, with the slug and the post type. Fired by the native [`wp_unique_post_slug()`](/speedyspec/query/wp_unique_post_slug/) in its flat branch, through the Hook API, with RC2's arguments; it runs before the conflict check, as in WordPress, so it runs even when the slug already conflicts; only a non-empty answer marks the slug bad. <Ev source="ss:crates/speedyspec-wp-posts/src/write/ports.rs#L192-L196" hash="1cbe92d43d110989d73cd4741061e5284954806bab877c0e0aafe38818313648"/> <Ev source="ss:crates/speedyspec-wp-posts/src/slug.rs#L236-L243" hash="609d3a0145c56ccd0fb98f9b75ec1be723823c827a40269f32e1c5518bb99c67"/> <Ev test="speedyspec-wp-posts-tests::write::bad_slug_exception_stops_before_the_slug_filter"/> <Ev test="speedyspec-wp-posts-tests::write::bad_slug_filters_run_when_the_slug_already_conflicts"/>

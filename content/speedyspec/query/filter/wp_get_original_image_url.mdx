@@ -1,0 +1,12 @@
+---
+symbol: "filter:wp_get_original_image_url"
+verdict: works-with-differences
+differences:
+  - summary: "An `original_image` metadata entry that is an array reaches `path_join()` as the string `Array`, so the filter runs; WordPress's `path_join()` throws `TypeError` before it."
+---
+
+Filters the URL of an image attachment's original file, with its ID. Fired by the native [`wp_get_original_image_url()`](/speedyspec/query/wp_get_original_image_url/) for an image attachment with a URL, over that URL or, when the metadata names an `original_image`, that name in the URL's directory, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it, except as below. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L196-L219" hash="8ee2f04e5114ec0bfbc1619020cf7df4da31b431d3944c3245c262bd279cece8"/> No recorded scenario or test fires it yet.
+
+## Differences
+
+- **An array `original_image`.** The entry is read as the string `Array` and joined to the URL's directory, and the filter receives that. WordPress hands `path_join()` the array, and its `wp_is_stream()` throws `TypeError`, so the filter never runs. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L209-L215" hash="2f409d1c895f051833724a0b85cd404743c3066dab86c49af90cd41b0828d9c7"/>

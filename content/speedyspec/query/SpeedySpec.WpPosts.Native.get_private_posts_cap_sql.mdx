@@ -5,4 +5,4 @@ verdict: new-in-speedyspec
 
 Used by SpeedySpec's PHP [get_private_posts_cap_sql()](/speedyspec/query/get_private_posts_cap_sql/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L211-L214" hash="957943183a67ab272d19cbe7194a941bfc5ae45cec620ae6847b13c501b26e82"/>
 
-It sends the `GetPrivatePostsCapSql` message through the handler bound under `SpeedySpec\WpPosts\GetPrivatePostsCapSqlHandler`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1270-L1275" hash="22f4163a4fd9eb3d9dc693649c4cbbe5f5f129e050c89eb996a72bfe2e6d0691"/> <Ev test="speedyspec-wp-posts::author_sql::private_posts_cap_sql_is_the_where_less_form"/>
+It sends the `GetPrivatePostsCapSql` message through the handler bound under `SpeedySpec\WpPosts\GetPrivatePostsCapSqlHandler`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1313-L1318" hash="22f4163a4fd9eb3d9dc693649c4cbbe5f5f129e050c89eb996a72bfe2e6d0691"/> <Ev test="speedyspec-wp-posts::author_sql::private_posts_cap_sql_is_the_where_less_form"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_attachment_is"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_attachment_is()](/speedyspec/query/wp_attachment_is/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L59-L62" hash="59b80d634a16367cac506b6b9d9696dc5c747f6fd119ef328cf499de6f57e606"/>
+
+It reads `$post` as `get_post()` does, answers `false` without a message when there is no post, and otherwise sends the `WpAttachmentIs` message through the handler bound under `SpeedySpec\WpPosts\WpAttachmentIsHandler`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1488-L1508" hash="77a530012c3e4fbfb16db40cb43e855b77979fc9d3e250fde3c89ce2d3cc36ba"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L157-L158" hash="3bd9d6dab7ecfdf207f2456b3e75fcc547ff486ffb9c360cfe104967e5292789"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

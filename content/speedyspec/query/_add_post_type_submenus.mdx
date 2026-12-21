@@ -1,0 +1,12 @@
+---
+symbol: "function:_add_post_type_submenus"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `_add_post_type_submenus()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\_add_post_type_submenus`](/speedyspec/query/speedyspec.wpposts.native._add_post_type_submenus/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L151-L154" hash="2256d8e8c281df151a9755f927ee690284fcdc4f358e91ea670494ceffea0548"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L160" hash="549bdaa7230a762aae36fe1f79c11e797f82ed1490af5d199582121695df78dc"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+The `admin_menu` callback, as in WordPress. For each post type with `show_ui`, in registration order, whose `show_in_menu` is neither empty nor `true` (a parent menu's slug), it calls [add_submenu_page()](/speedyspec/admin/add_submenu_page/) through the Admin Menu port with that slug, `$labels->name`, `$labels->all_items`, `$cap->edit_posts` and `edit.php?post_type=<type>`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/comments.rs#L180-L217" hash="8a5178bc95ae2e085dcf467fd07659270e0d6a9fd688a0ebd58ee558b1130521"/>
+
+**Verified** by the area's own test, where of three types only the one whose `show_in_menu` is `tools.php` gets a submenu, and by the replacement test, which binds the Admin Menu port in PHP and sees a registered type's submenu added through it. No copied WordPress test or compat scenario calls it. <Ev test="speedyspec-wp-posts-tests::write::add_post_type_submenus_only_for_show_in_menu_strings"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

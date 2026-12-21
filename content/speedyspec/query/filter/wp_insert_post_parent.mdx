@@ -1,0 +1,12 @@
+---
+symbol: "filter:wp_insert_post_parent"
+verdict: works-with-differences
+differences:
+  - summary: "An answer that is not an int (and not `null`) is cast with `(int)` before `wp_unique_post_slug()` and `wp_insert_post_data` see it, where WordPress hands those the raw value (`'7'`, `7.5`). Every statement is the same."
+---
+
+Filters a post's parent ID before the slug is chosen, with the post's ID, the new arguments and the array given. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) after the status, dates, author and the other fields are resolved, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it, except as below. Its default callback, the native [`wp_check_post_hierarchy_for_loops()`](/speedyspec/query/wp_check_post_hierarchy_for_loops/), breaks a loop through `wp_update_post()` inside it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L584-L599" hash="d6f5df9350152663289f96409f5cfef9c96d4de9fd99fb9a2bb701ccc62e92c3"/> <Ev scenario="insert-hook-order" area="posts-write"/> <Ev scenario="insert-parent-loop-broken" area="posts-write"/> <Ev scenario="insert-parent-loop-self" area="posts-write"/> <Ev scenario="insert-parent-negative" area="posts-write"/>
+
+## Differences
+
+- **A non-integer answer.** The answer is kept as an int, or `null`; anything else is cast with `(int)`. WordPress hands the raw value on to `wp_unique_post_slug()`, its `pre_wp_unique_post_slug` and `wp_unique_post_slug_is_bad_hierarchical_slug` filters, and `wp_insert_post_data` (`'7'`, not `7`). The statements are the same either way, since `%d` prints both alike. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L595-L598" hash="1cbc8b2b305811a8203390ba3c55d9bc922cb6863e707293abbac72e8f8da3b1"/>

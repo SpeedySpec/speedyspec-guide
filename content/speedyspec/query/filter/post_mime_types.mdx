@@ -1,0 +1,6 @@
+---
+symbol: "filter:post_mime_types"
+verdict: works-as-wordpress
+---
+
+Filters the default post MIME types: each type's labels and its match pattern. Fired by the native [`get_post_mime_types()`](/speedyspec/query/get_post_mime_types/) last, once the list is built and its labels translated, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/read/text.rs#L79-L85" hash="26999694c02973de91e500797cae22fab53ca821a8ef489c174fe9a3727711a5"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

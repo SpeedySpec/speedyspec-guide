@@ -1,0 +1,6 @@
+---
+symbol: "filter:is_sticky"
+verdict: works-as-wordpress
+---
+
+Filters whether a post is sticky, with the post's ID. Fired by the native [`is_sticky()`](/speedyspec/query/is_sticky/) once the ID (`absint()`, or `get_the_ID()` for 0) is looked up in `sticky_posts`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. With no current post the ID passed is `false`, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts/src/read/pings.rs#L127-L144" hash="8df11b3238a1b4c3b172a001bf169572183b2d5fd3409b6ac1d10b2ce854149c"/> <Ev test="speedyspec-wp-posts-php::errors::main"/>

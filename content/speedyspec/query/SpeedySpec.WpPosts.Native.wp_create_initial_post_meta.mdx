@@ -3,6 +3,6 @@ symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_create_initial_post_meta"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [wp_create_initial_post_meta()](/speedyspec/query/wp_create_initial_post_meta/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L164-L167" hash="23ecc33f810b7a10222f5ccefb5cef2b270c7eb54ad93c32496db384fbd0422d"/>
+Used by SpeedySpec's PHP [wp_create_initial_post_meta()](/speedyspec/query/wp_create_initial_post_meta/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L229-L232" hash="23ecc33f810b7a10222f5ccefb5cef2b270c7eb54ad93c32496db384fbd0422d"/>
 
 It builds WordPress's arguments for the `wp_block` post type's `wp_pattern_sync_status` meta (a single string, `sanitize_text_field`, shown in REST with the `partial` and `unsynced` values) and calls `register_post_meta()` through PHP, so the declared native runs. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L184-L218" hash="1b5fc06bb81863ebfa1a72deb6e08f1d5b9993af921f7a19a188df501cf8523a"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>

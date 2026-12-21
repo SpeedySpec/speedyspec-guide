@@ -3,4 +3,4 @@ symbol: "filter:query"
 verdict: works-as-wordpress
 ---
 
-Run by the native `wpdb::query()` on each statement before it is sent, with WordPress's argument, and skipped when nothing hooks it. The private `wpdb::_do_query()` does not run it, as in WordPress. <Ev source="ss:crates/speedyspec-wp-db/src/api.rs#L294-L294" hash="d05e0f6cdd5d70be25e7790a76d46b7ca36d0791c1488d4096d2361c4e0184ba"/> <Ev test="speedyspec-wp-db-php::wordpress::wordpress_db_tests_pass"/>
+Run by the native `wpdb::query()` on each statement before it is sent, with WordPress's argument, and skipped when nothing hooks it. The private `wpdb::_do_query()` does not run it, as in WordPress. <Ev source="ss:crates/speedyspec-wp-db/src/api.rs#L294" hash="d05e0f6cdd5d70be25e7790a76d46b7ca36d0791c1488d4096d2361c4e0184ba"/> <Ev test="speedyspec-wp-db-php::wordpress::wordpress_db_tests_pass"/>

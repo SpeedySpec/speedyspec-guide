@@ -1,0 +1,6 @@
+---
+symbol: "filter:is_post_type_viewable"
+verdict: works-as-wordpress
+---
+
+Filters whether a post type is viewable, with the post type object. Fired by the native [`is_post_type_viewable()`](/speedyspec/query/is_post_type_viewable/) once a name is resolved to its object, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. Only an answer of exactly `true` makes the type viewable. The object is the live `WP_Post_Type`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L1080-L1108" hash="001974c0eec9ed33d19e15ac5134d8818fcbcd3b7bd459adc0aff232c397f616"/> <Ev test="speedyspec-wp-posts-php::post_type_class::main"/> <Ev test="speedyspec-wp-posts-tests::filters::a_truthy_answer_other_than_true_is_not_viewable"/>

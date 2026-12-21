@@ -1,0 +1,20 @@
+---
+symbol: "function:wp_get_attachment_url"
+verdict: works-with-differences
+differences:
+  - summary: "A `_wp_attached_file` value that is an array is read as the string `Array`, so the URL is the uploads `baseurl` followed by `/Array`; WordPress's `str_starts_with()` throws `TypeError`."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_attachment_url()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_attachment_url`](/speedyspec/query/speedyspec.wpposts.native.wp_get_attachment_url/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L49-L52" hash="e3750e7cc82b68e71e7b292cbd3322ff4f32c2ba8baec70d728821905e557fb8"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L143" hash="d916bf14718aefd3a5d93bb9afb3aaf9961d0d93abe9f730966eea4a326a38f5"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+The id is cast with `(int)` and read with [get_post()](/speedyspec/query/get_post/) (0 is the global post); no post, or one that is not an `attachment`, is `false`. A non-empty `_wp_attached_file`, with an uploads directory not in error, becomes the URL in WordPress's three ways: a path starting with `basedir` has every `basedir` replaced with `baseurl`; one containing `wp-content/uploads` (a pre-2.7 upload) is `baseurl`, the directory after `wp-content/uploads` (`_wp_get_attachment_relative_path()`), a slash and the file's `wp_basename()`; any other is `baseurl` and `/$file`. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L61-L92" hash="141098382aeb6d2e8e1021af1c386e71c74ef515d6654dd3dead040aeb729a8f"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/paths.rs#L49-L65" hash="0aa65a5be89bb85eef6f512b19d274bab76d8cf77713011f04038851367ded5c"/>
+
+An empty URL falls back to `get_the_guid()`. On SSL, outside the admin and not on `wp-login.php`, `set_url_scheme()` rewrites it. The URL then goes through the `wp_get_attachment_url` filter with the post's id, and an empty answer is `false`. The uploads directory, GUID, SSL, admin, `$pagenow` and scheme come through the Uploads and SiteUrls ports, WordPress's own functions unless PHP binds others. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L93-L110" hash="14a1d40d03555cbbc62be4fa1881511e5e897d2c7aba8d606773eeddf95df507"/>
+
+**Verified** by the area's tests: HTTPS on the front end, the scheme kept in the admin and on the login screen, the GUID with no file or an uploads error, a file under an older uploads root, a post and a missing id `false`, and the filter answering empty. The replacement test binds a SiteUrls object in PHP and sees its GUID and `set_url_scheme()` used. WordPress's copied HTTPS tests for this function pass on a single site and on multisite. <Ev test="speedyspec-wp-posts-tests::read::url_https_front_end_matching_host"/> <Ev test="speedyspec-wp-posts-tests::read::url_in_admin_keeps_scheme"/> <Ev test="speedyspec-wp-posts-tests::read::url_without_file_uses_guid"/> <Ev test="speedyspec-wp-posts-tests::read::url_of_a_file_elsewhere_under_uploads"/> <Ev test="speedyspec-wp-posts-tests::read::url_non_attachment_is_false"/> <Ev test="speedyspec-wp-posts-tests::read::url_filter_answering_empty_is_false"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Differences
+
+- **An array in `_wp_attached_file`.** The value is read as the string `Array`, which neither starts with `basedir` nor contains `wp-content/uploads`, so the URL is `baseurl` followed by `/Array`. WordPress passes the array to `str_starts_with()`, which throws `TypeError`. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L72-L90" hash="3d249a7de90ae1af4dfd4bc4ae8272a0c8ba3c11a1147232662042278cc2c644"/>

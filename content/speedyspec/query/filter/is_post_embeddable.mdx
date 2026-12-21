@@ -1,0 +1,6 @@
+---
+symbol: "filter:is_post_embeddable"
+verdict: works-as-wordpress
+---
+
+Filters whether a post can be embedded, with the post. Fired by the native [`is_post_embeddable()`](/speedyspec/query/is_post_embeddable/) with its post type's `embeddable` property, once `get_post()` and `get_post_type_object()` found both, through `apply_filters()`, which is the platform Hook API. It fires at the step WordPress 7.2-RC2 fires it, with RC2's arguments, and its answer is returned as RC2 returns it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L46-L61" hash="b1f1a2a139a25d563b7544e2942abb4ef36c968068f2f0a7704f0ddaa2d8b488"/> No recorded scenario or test fires it yet.

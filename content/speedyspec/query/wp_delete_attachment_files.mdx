@@ -1,0 +1,21 @@
+---
+symbol: "function:wp_delete_attachment_files"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_delete_attachment_files()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_delete_attachment_files`](/speedyspec/query/speedyspec.wpposts.native.wp_delete_attachment_files/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L99-L102" hash="9676071e03b5b273edca4925e4a2a35160b8937f36c4fdffebfea8f685ece67d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L153" hash="3e3c8991384b04ac8ad6a0fd9dfb23ca6058ee7b26afb0aa835b8f7e22ee4f75"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step, in WordPress's order, with the uploads `basedir` from the Uploads port's `wp_get_upload_dir()`. Each file goes through the port's `wp_delete_file_from_directory()`, and the answer is `false` when any of them was not deleted. <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L183-L206" hash="45331c0ae075a39f0e4055c88904b4bca44b764401e2837d9be8ceaf63e0f398"/>
+
+- A non-empty `$meta['thumb']` that no other attachment's metadata names (the port's `LIKE` query on `wp_postmeta`) is deleted from the file's directory. <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L208-L217" hash="2a95084bd93b56fdd11a2607d0a1848d1efbdb519c74f740b324acc6bc7dba60"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L933-L955" hash="6f99580713136888cd44f1f230ed32a3310eb7e373336edcd36abca4d11b76f0"/>
+- Each size in an array `$meta['sizes']` is deleted from there too. <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L219-L229" hash="6c61f8eec97ceae659a274fc672acc1ade700cc26e3e670f3065360126b8ff22"/>
+- Then `original_image`, `source_image`, `animated_video` and `animated_video_poster`, each named beside the file; the last three only when they are strings. <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L231-L256" hash="e4591cb8b5e186ffc86270b9a949b032b04c11754564130150aa5fa70b4fd653"/>
+- Each of `$backup_sizes`, when it is an array, is deleted from the directory of `$meta['file']`, and last the file itself from the `basedir`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L258-L270" hash="4055c828907662a20922700f83d9562376e39f9f30ec64bc92a93df3e6d414f5"/>
+
+- Each name is checked with PHP's `! empty()`, so a thumb, size or companion that comes out as `"0"` is skipped, as in WordPress. A backup named `"0"` is still deleted, because `path_join( '', '0' )` is `/0`. <Ev test="speedyspec-wp-posts-tests::write::delete_attachment_files_skips_zero_names"/> <Ev test="speedyspec-wp-posts-tests::write::delete_attachment_skips_a_zero_companion"/>
+
+[wp_delete_attachment()](/speedyspec/query/wp_delete_attachment/) calls it once the row is gone.
+
+**Verified** by the area's own test: a forced delete removes the size, the original image and the file, in that order and after `deleted_post`. <Ev test="speedyspec-wp-posts-tests::write::delete_attachment_files_go_after_the_row"/> A `source_image` of `"0"` is skipped, as `empty()` skips it in WordPress, and the next companion deleted. <Ev test="speedyspec-wp-posts-tests::write::delete_attachment_skips_a_zero_companion"/> The error test breaks the shared-thumbnail query and sees the delete finish, as WordPress's `get_row()` answers null. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/errors.rs#L413-L433" hash="f6f0a53a55aab9e8cbbb213a371cfb31783608c62a7b7cbe9b8643066665c8e4"/> <Ev test="speedyspec-wp-posts-php::errors::main"/> WordPress's own `source_image` and animated-GIF companion tests, copied from 7.2-RC2, pass against the port in the write runs, on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\update_attached_file"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [update_attached_file()](/speedyspec/query/update_attached_file/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L14-L17" hash="13ca532469f8db99dc737d7605f58494beec05bafca7c3c02ce7957b65be333a"/>
+
+It sends the `UpdateAttachedFile` message through the handler bound under `SpeedySpec\WpPosts\UpdateAttachedFileHandler`, after reading its arguments as WordPress does: `$attachment_id` as `get_post()` reads it, and the id and the path as given. Where `get_post()` would give null nothing is sent and the answer is `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1411-L1425" hash="0c3d6afa734047af138324a6865170bc223a5a12a2fef17bd6f74e252d861549"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L140-L141" hash="82149fcdbb6cc5fb91820fbdc42ef67e6ed617f06036b5eba0cad06955e1c571"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

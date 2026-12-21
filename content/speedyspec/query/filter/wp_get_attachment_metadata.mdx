@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_get_attachment_metadata"
+verdict: works-as-wordpress
+---
+
+Filters an attachment's metadata, with its ID. Fired by the native [`wp_get_attachment_metadata()`](/speedyspec/query/wp_get_attachment_metadata/) when the stored metadata is a non-empty array and `$unfiltered` is false, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. An answer that is not an array gives `false`, and a `sizes` entry that is not an array is emptied. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L205-L224" hash="535f3fe68d794669562d47e7198848ead0063b00649dd0716d92dee4dee74964"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

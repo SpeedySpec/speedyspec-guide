@@ -1,0 +1,6 @@
+---
+symbol: "filter:{$field_no_prefix}_edit_pre"
+verdict: works-as-wordpress
+---
+
+Filters a post field whose name contains `post_` for editing, by the name without `post_` (`title_edit_pre`, `content_edit_pre`), with the post's ID. Fired by the native [`sanitize_post_field()`](/speedyspec/query/sanitize_post_field/) in the `edit` context, right after `edit_{$field}` and before `format_to_edit()` or `esc_attr()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. The name drops every `post_` in the field, as `str_replace()` does. `sanitize_post()`, `get_post_field()` and `get_post( …, 'edit' )` reach it through that function. <Ev source="ss:crates/speedyspec-wp-posts/src/sanitize.rs#L153-L158" hash="9bf2f74c23f7621a4a6d2d3a53c70df2bb86d93565ebf8e8759daeea8e9fa484"/> <Ev scenario="field-hooks" area="posts-read"/> <Ev scenario="get-filter-hooks" area="posts-read"/> <Ev scenario="sanitize-field-edit" area="posts-read"/>

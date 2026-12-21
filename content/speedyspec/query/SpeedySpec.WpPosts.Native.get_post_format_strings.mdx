@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_post_format_strings"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_post_format_strings()](/speedyspec/query/get_post_format_strings/) to reach the native post format functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L24-L27" hash="f9ac3cb98166f7d674be232c05bac1199392f45099a115cc3f7f50f0b51bc640"/>
+
+It sends the `PostFormatStrings` message through the handler bound under `SpeedySpec\WpPosts\PostFormatStringsHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L644-L653" hash="64fa5be291f776b43e3858bad52dd3f607ccbafc0db7bf566bccf4f706fb6c4d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L112" hash="865793a1f28391d61de0b6ddb9c52c538c97a6110b8fddb8339038e1d5cdcaa2"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

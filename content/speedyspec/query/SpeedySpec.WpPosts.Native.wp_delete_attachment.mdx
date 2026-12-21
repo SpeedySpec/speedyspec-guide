@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_delete_attachment"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_delete_attachment()](/speedyspec/query/wp_delete_attachment/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L94-L97" hash="31af170465d9b446f207357029f1abcef86ea7f8cc4d2a2ba7a5e9ae98af1168"/>
+
+It sends the `WpDeleteAttachment` message through the handler bound under `SpeedySpec\WpPosts\WpDeleteAttachmentHandler`, after reading its arguments as WordPress does: `$post_id` as an integer, as the `SELECT`'s `%d` reads it, and `$force_delete` by PHP truth. The answer is the deleted post, the very `WP_Post` its hooks received, or what WordPress answers instead: `null` for no row, `false` for a row that is not an attachment or was not deleted, a `pre_delete_attachment` callback's answer, or what `wp_trash_post()` returned. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L259-L266" hash="373bf50e35cd3ef0f6cc9b0835dc12727e0074128febba8010a7f9ee560930d8"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L818-L828" hash="5175e040144694de26c08269582b62fc3e2d2f08b40f3719a1239d7c2a8708b2"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L61-L62" hash="e117d5e9d6b370c7d1c52b9dd63cc4fd1cb48d1198c84502de0c540c409e4948"/> <Ev test="speedyspec-wp-posts-php::errors::main"/>

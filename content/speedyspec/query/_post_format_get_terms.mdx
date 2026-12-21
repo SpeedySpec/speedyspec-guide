@@ -1,0 +1,12 @@
+---
+symbol: "function:_post_format_get_terms"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `_post_format_get_terms()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\_post_format_get_terms`](/speedyspec/query/speedyspec.wpposts.native._post_format_get_terms/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L59-L62" hash="7d92c1c8b5cdcb8df9cd3f4070b70b6dace41669d21a87520ffd548864823c93"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+The `get_terms` callback. When `post_format` is not among the taxonomies the terms come back as they came, without being read, since it runs on every `get_terms()`. With `fields => names`, every name becomes its format's string; otherwise each term object of the `post_format` taxonomy is renamed in place, as in [_post_format_wp_get_object_terms()](/speedyspec/query/_post_format_wp_get_object_terms/). <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L738-L756" hash="98f8787c8cd4e4688278dab0ea390f49a6d1730cd04d591d13f73bcb84bb819d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L323-L353" hash="0559cbb250f2c30eb3157d04de65ff3b8975ac181c7b74447f4dd33d6ec06bca"/>
+
+**Verified** by the area's own test: only format terms renamed, nothing when `post_format` is not asked for, and the names list. <Ev test="speedyspec-wp-posts-tests::write::post_format_get_terms_renames_only_post_format_terms"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

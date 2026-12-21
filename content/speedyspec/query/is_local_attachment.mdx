@@ -1,0 +1,18 @@
+---
+symbol: "function:is_local_attachment"
+verdict: works-with-differences
+differences:
+  - summary: "An array `$url` is read as the string `Array` and is `false`; WordPress's `str_contains()` throws `TypeError`."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `is_local_attachment()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\is_local_attachment`](/speedyspec/query/speedyspec.wpposts.native.is_local_attachment/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L79-L82" hash="c7ccdf039c29edccf2aa5b6fc597c5fe3a1f54bdfb561f8843921ef89ccc5935"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L149" hash="531a5218368f19a70b48e137af4116d8e6ec19bdeb9565036b5edfa1cdfe40d9"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+A URL that does not contain `home_url()` is `false`, and one that contains `home_url( '/?attachment_id=' )` is `true`; an empty home URL is contained in any URL, as `str_contains()` has it. Otherwise `url_to_postid()` names the post, and the answer is whether that post is an `attachment`; no id, or no post, is `false`. `home_url()` and `url_to_postid()` come through the SiteUrls port, WordPress's own functions unless PHP binds others. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L221-L239" hash="bbc2730b97a8200b8fc61601a034c014a71fd6e24c31a10c1c29c19540a19c1e"/>
+
+**Verified** by the area's test: another host is `false`, the `?attachment_id=` form is `true`, and a URL resolving to an attachment, to a post and to nothing answers `true`, `false` and `false`. The replacement test binds a SiteUrls object in PHP and sees its home URL used. No copied WordPress test calls it. <Ev test="speedyspec-wp-posts-tests::read::local_attachment_by_query_or_url"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>
+
+## Differences
+
+- **An array `$url`.** It is read as the string `Array`, which does not contain a real home URL, so the answer is `false`. WordPress passes the array to `str_contains()`, which throws `TypeError`. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L222-L228" hash="120fc8172f56cc2ed74309c5be6f984f7c0e58bf00859b7d64b077d96f4e32fa"/>

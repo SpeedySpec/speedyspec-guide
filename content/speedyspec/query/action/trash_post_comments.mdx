@@ -1,0 +1,6 @@
+---
+symbol: "action:trash_post_comments"
+verdict: works-as-wordpress
+---
+
+Fires before a post's comments are sent to the trash, with the post's ID. Fired by the native [`wp_trash_post_comments()`](/speedyspec/query/wp_trash_post_comments/) once the post is found and before its comments are read, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/comments.rs#L71-L76" hash="456aec592c836b93f670730a8c493347ff319e09f913f4679a24becdb467cb09"/> <Ev scenario="trash-with-comments" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::trash_post_comments_keeps_each_status_then_trashes"/>

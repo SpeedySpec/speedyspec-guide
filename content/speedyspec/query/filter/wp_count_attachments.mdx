@@ -1,0 +1,12 @@
+---
+symbol: "filter:wp_count_attachments"
+verdict: works-with-differences
+differences:
+  - summary: "The object a callback receives is a copy with the same class and properties, not the object WordPress would pass, so keeping it and changing it later changes nothing."
+---
+
+Filters the attachment counts by MIME type, with the MIME type. Fired by the native [`wp_count_attachments()`](/speedyspec/query/wp_count_attachments/) last, over the `pre_wp_count_attachments` answer, the cached counts or the counts it read, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it, except as below. <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L205-L246" hash="a99ad08ab75a4860556e94770917f14d2a8773bb8a29f55286f8febbe3512d16"/> <Ev scenario="count-attachments-filter" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>
+
+## Differences
+
+- **Objects in hook arguments are copies.** The post use cases carry PHP values, and `PhpValueHooks` makes each one a PHP value on the way into the hook, so a callback gets an equal object of the same class, not the one WordPress would hand it. An object a callback returns crosses back as it is (a `stdClass` as an equal copy). <Ev source="ss:crates/speedyspec-wp-posts-php/src/hooks.rs#L1-L10" hash="3cd2bd720922d6aa7bc6261ed8037c27a95cd614acbacee90aea2e58fbfc7cc7"/>

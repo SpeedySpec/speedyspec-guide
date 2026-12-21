@@ -1,0 +1,6 @@
+---
+symbol: "action:deleted_post"
+verdict: works-as-wordpress
+---
+
+Fires right after a post's row is deleted, with the post's ID and the post. Fired by the native [`wp_delete_post()`](/speedyspec/query/wp_delete_post/) after `deleted_post_{$post->post_type}`, and by the native [`wp_delete_attachment()`](/speedyspec/query/wp_delete_attachment/) before the attachment's files are removed, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. Neither fires it when the row could not be deleted. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L117-L124" hash="721665cf2b693d0ce8ef520076b532b3dbe2f8f2c0f1709994bec490982d81be"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L159-L163" hash="619171380682ded1500d27f9e55f17c5306b9682267d3e351ed52f687964f218"/> <Ev scenario="delete-force" area="posts-write"/> <Ev scenario="delete-attachments" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::delete_attachment_files_go_after_the_row"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

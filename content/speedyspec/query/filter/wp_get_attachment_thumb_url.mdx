@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_get_attachment_thumb_url"
+verdict: works-as-wordpress
+---
+
+Filters an attachment's thumbnail URL, with its ID. Fired by the native [`wp_get_attachment_thumb_url()`](/speedyspec/query/wp_get_attachment_thumb_url/) when `wp_get_attachment_image_url( $post_id, 'thumbnail' )` is not empty, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L114-L126" hash="3b7c6d0f572168c163e13d279dc1d8e9a6aa267370d42896c816a6c2bab2e072"/> No recorded scenario or test fires it yet.

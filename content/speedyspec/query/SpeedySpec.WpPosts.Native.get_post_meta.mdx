@@ -5,4 +5,4 @@ verdict: new-in-speedyspec
 
 Used by SpeedySpec's PHP [get_post_meta()](/speedyspec/query/get_post_meta/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L20-L23" hash="b7a34ff1c7d7d5d977e8d5beafb3e6c0df8eda9af87c5418fb4c650d15b29c4e"/>
 
-It calls the meta area's `get_metadata( 'post', $post_id, $key, $single )` with the id as given, revision or not; `$key` defaults to `''` and `$single` to `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1171-L1176" hash="05335ad6aa5c8646dddc70e0d2a1dc2af821e23c16370933d3f5e021f7d524fe"/> <Ev test="speedyspec-wp-posts-php::post_meta::main"/>
+It calls the meta area's `get_metadata( 'post', $post_id, $key, $single )` with the id as given, revision or not; `$key` defaults to `''` and `$single` to `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1214-L1219" hash="05335ad6aa5c8646dddc70e0d2a1dc2af821e23c16370933d3f5e021f7d524fe"/> <Ev test="speedyspec-wp-posts-php::post_meta::main"/>

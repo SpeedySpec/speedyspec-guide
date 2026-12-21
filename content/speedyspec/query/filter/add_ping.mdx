@@ -1,0 +1,6 @@
+---
+symbol: "filter:add_ping"
+verdict: works-as-wordpress
+---
+
+Filters a post's new list of pinged URLs, joined with line feeds, before it is saved. Fired by the native [`add_ping()`](/speedyspec/query/add_ping/) once the URI is appended to the post's `pinged` list, before the row is updated and `clean_post_cache()` runs, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/pings.rs#L54-L75" hash="94360b02e58354ad9dabbe931345949cb6aa9e1c492cefe3dbb8bf5cea7d2e73"/> <Ev test="speedyspec-wp-posts-tests::write::pings_are_added"/> No test hooks a callback on it yet.

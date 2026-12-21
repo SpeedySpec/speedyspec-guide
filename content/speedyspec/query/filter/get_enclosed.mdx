@@ -1,0 +1,12 @@
+---
+symbol: "filter:get_enclosed"
+verdict: works-with-differences
+differences:
+  - summary: "With no post (an ID of 0 and no current post), the filter runs with an empty list; WordPress's `get_post_custom()` answers `false` there and `get_enclosed()` returns `array()` before the filter."
+---
+
+Filters the enclosure URLs of a post, with the post ID given. Fired by the native [`get_enclosed()`](/speedyspec/query/get_enclosed/) once the first line of each `enclosure` custom field is read, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it, except as below. The ID is `absint()`-ed, and 0 means the current post, as `get_post_custom()` reads it. <Ev source="ss:crates/speedyspec-wp-posts/src/read/pings.rs#L95-L122" hash="d306ad3672bcfc9a0bed404e222a30a9bb030f487b03b3c515888ac945d148ff"/> <Ev test="speedyspec-wp-posts-php::errors::main"/> No test hooks a callback on it yet.
+
+## Differences
+
+- **No post.** When the ID is 0 and `get_the_ID()` finds no post, the native still fires `get_enclosed` with `( array(), $post_id )`. WordPress's `get_post_custom()` returns `false` in that case, and `get_enclosed()` returns its empty list before the filter, so no callback runs. The answer is the same unless a callback changes it. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/read/pings.rs#L96-L121" hash="97e17af6e5a7d59b2036996eaf5ebe293a5f29fd75df8314d8b14af03aafeaa0"/>

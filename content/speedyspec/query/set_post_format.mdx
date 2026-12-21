@@ -1,0 +1,12 @@
+---
+symbol: "function:set_post_format"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `set_post_format()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\set_post_format`](/speedyspec/query/speedyspec.wpposts.native.set_post_format/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L19-L22" hash="811cf220dfdb13a5e2cc9a9f7094444d6e2cb5c2983ca3a9d4992fc78333928b"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+No post is the `invalid_post` `WP_Error` ("Invalid post."). A non-empty format is `sanitize_key()`ed; `standard` or a slug that is not a format becomes `''`, which removes the post's format, and any other gets its `post-format-` prefix. The answer is [wp_set_post_terms()](/speedyspec/query/wp_set_post_terms/)'s for `post_format`, not appending. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L631-L642" hash="3842747f95b8e5be5edd9598542883d5f369b712195c8d00abb41609c0a62d5d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L210-L239" hash="f0502455fa10226a19f056de4264c099302999f8e59b9521a712166a426c8bcc"/>
+
+**Verified** by the area's own test, which sets a format and then `standard` and sees the term removed, and by WordPress's copied tests, which set and read formats on posts and pages. <Ev test="speedyspec-wp-posts-tests::write::set_post_format_standard_removes_the_term"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

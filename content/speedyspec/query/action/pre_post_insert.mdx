@@ -1,0 +1,6 @@
+---
+symbol: "action:pre_post_insert"
+verdict: works-as-wordpress
+---
+
+Fires right before a new post is inserted into the database, with the data to insert. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) after `wp_insert_post_data` (or `wp_insert_attachment_data`), `wp_unslash()` and the `import_id`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L733-L740" hash="cd4e20e71cff518593825adc8d86845aa576d41f9c25df9702390a23b28a9cd7"/> <Ev test="speedyspec-wp-posts-tests::write::non_array_data_follows_wordpress"/>

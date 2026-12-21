@@ -1,0 +1,6 @@
+---
+symbol: "action:untrash_post"
+verdict: works-as-wordpress
+---
+
+Fires before a post is restored from the trash, with its ID and the status it had before it was trashed. Fired by the native [`wp_untrash_post()`](/speedyspec/query/wp_untrash_post/) after `pre_untrash_post` answers `null`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L116-L125" hash="4ffb0b7d41e4b27e69e3c583ecf1cab1fc3ac9bcf46878d477c2677006c9c2d7"/> <Ev scenario="untrash-default-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

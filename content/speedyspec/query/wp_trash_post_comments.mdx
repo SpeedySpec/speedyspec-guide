@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_trash_post_comments"
+verdict: works-with-differences
+differences:
+  - summary: "On a revision the kept statuses are written to the revision's own meta; WordPress's `add_post_meta()` writes them to the parent."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_trash_post_comments()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_trash_post_comments`](/speedyspec/query/speedyspec.wpposts.native.wp_trash_post_comments/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L136-L139" hash="8597bbd6a70a80f61df418d99998cf126fbb96f8f61169c684a14e241c73744c"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L157" hash="243f1e44f6afdbbcaa262c507a6512a73dca5f4313725a960650a0467f2f3bda"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. An argument `get_post()` reads as no post is `null`. `trash_post_comments` fires with the post's id. The comments' ids and statuses are read with WordPress's `SELECT comment_ID, comment_approved` through the `PostCommentStatuses` repository; none is `null`. Otherwise the statuses, keyed by comment id as PHP keys them, are added to the post's `_wp_trash_meta_comments_status` meta, every comment of the post is set to `post-trashed` with `$wpdb->update()`, `clean_comment_cache()` runs for those ids through the Comments port, `trashed_post_comments` fires with the id and the statuses, and the answer is what `$wpdb->update()` gave: the rows changed, or `false`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/comments.rs#L67-L99" hash="aa33cc726c314fb1f80165a9e55bf4f304141ff3365995b6b877c9a1524ca05b"/> <Ev source="ss:crates/speedyspec-wp-posts-sql/src/comments.rs#L35-L75" hash="67e1b62333a606dbebb7ccb5da671567744a6f51d5f719cc1122c6cb17cd19e5"/> [wp_trash_post()](/speedyspec/query/wp_trash_post/) calls it the same way. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L89" hash="5e4db685a2e4e1d42c51b8b98015efef899c5e3c256e4cf35e22762d3878d8bb"/>
+
+**Verified** by the `compat/posts-write` replay, single site and multisite, which trashes a post with comments and compares both hooks with their arguments, `wp_postmeta` and `wp_comments` with WordPress's; by the area's own test (the kept statuses, both comments trashed, the cache cleaned, and `null` for a post without comments); and by the replacement test, which binds the repository and the Comments port in PHP and sees them used in WordPress's order. <Ev scenario="trash-with-comments" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::trash_post_comments_keeps_each_status_then_trashes"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>
+
+## Differences
+
+- **Revisions.** The statuses are added to the post's meta through the meta area directly, so on a revision they land on the revision itself. WordPress's `add_post_meta()` turns a revision's id into its parent's, so there they land on the parent. Not recorded: no scenario trashes a revision's comments. <Ev source="ss:crates/speedyspec-wp-posts/src/write/comments.rs#L86" hash="61c5d4e3e98175f585efe2cde018d72ae6e0e6358e6a8d33eddaddaab31f5104"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L309-L330" hash="b1bc8e2e7a2718b462cc21bc545907bbff8ebe6a42fd6d967b926f67b42256b5"/>

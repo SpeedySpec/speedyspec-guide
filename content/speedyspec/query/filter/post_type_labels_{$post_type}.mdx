@@ -1,0 +1,6 @@
+---
+symbol: "filter:post_type_labels_{$post_type}"
+verdict: works-as-wordpress
+---
+
+Filters a post type's labels, named for the post type (`post_type_labels_book`). Fired by the native [`get_post_type_labels()`](/speedyspec/query/get_post_type_labels/) and by the native `WP_Post_Type::set_props()` ([`SpeedySpec\WpPosts\Native\post_type_set_props`](/speedyspec/query/speedyspec.wpposts.native.post_type_set_props/)), which runs it where WordPress's `set_props()` calls `get_post_type_labels()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. The labels arrive as a `stdClass`, and the answer is merged over the default labels with `array_merge()`, as WordPress merges it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L345-L358" hash="e2d1a4645d481cad27862cd2f2d89de0b8756ba3923923b2bc46f061b31e4e00"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L1192-L1203" hash="642d05c497b72442ed351c97818e4b43d8545e76f546e01dd23547e58bb4c848"/> <Ev test="speedyspec-wp-posts-php::registry::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

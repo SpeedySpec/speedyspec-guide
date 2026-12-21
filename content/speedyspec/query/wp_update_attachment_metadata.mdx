@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_update_attachment_metadata"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_update_attachment_metadata()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_update_attachment_metadata`](/speedyspec/query/speedyspec.wpposts.native.wp_update_attachment_metadata/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L29-L32" hash="308a4ade3cb4e383fa54b3ef2f3c83b7592a16d80d188e2e1bd9f55af41c18f0"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L139" hash="77e22b39ae6eec73ef067451348c398d0fde7111834fde880845fb47985f969a"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. The id is read with `(int)` and the post loaded with `get_post()`, so 0 is the global post and an id with no post is `false`. Otherwise the data goes through the `wp_update_attachment_metadata` filter with the post's own id. Non-empty data is stored with `update_post_meta( $post->ID, '_wp_attachment_metadata', … )`; empty data deletes that meta instead. The answer is what the meta function answers: the new meta id, `true`, or `false`. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L227-L244" hash="a3c3833641fcc04b1c68763790bcb549762c08a2e6de9ceacbe9169854013f7b"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L31-L38" hash="49d725fd702cd8669dd5fac429f93cde3ffcd02e77dba20511a8e3fc111951cc"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L49-L54" hash="c3a2e5c8ebe6c7861cc70e129c003d63db3f588fee7433c3874cd90d7667b7f5"/>
+
+The meta writes go through the meta area and, as `update_post_meta()` and `delete_post_meta()` do, land on the parent when the post is a revision. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L71-L131" hash="c17e5b0fd1c772e6665cb184ad0f1b743987aca0b6bc3ca7fc3d65bc3c519c23"/>
+
+**Verified** by WordPress's own tests copied from 7.2-RC2, which pass against the port on a single site and on multisite: `Tests_Post_WpGetAttachmentMetadata` stores metadata through it before reading it back, and the `source_image` and animated-GIF companion tests record their companions with it before deleting the attachment. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/> The error test stores a thumbnail in an attachment's metadata with it before the delete it checks. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/errors.rs#L413-L433" hash="f6f0a53a55aab9e8cbbb213a371cfb31783608c62a7b7cbe9b8643066665c8e4"/> <Ev test="speedyspec-wp-posts-php::errors::main"/> The area has no Rust test of its own for this function.

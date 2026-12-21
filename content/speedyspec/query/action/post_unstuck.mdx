@@ -1,0 +1,6 @@
+---
+symbol: "action:post_unstuck"
+verdict: works-as-wordpress
+---
+
+Fires once a post is no longer sticky, with its ID. Fired by the native [`unstick_post()`](/speedyspec/query/unstick_post/) when `update_option( 'sticky_posts' )` wrote the shorter list, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/sticky.rs#L63-L66" hash="fe23918567e204248b295cddae0505c0fc0655cebd4afb3491cb1273eb3ba7c7"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_posts_follow_wordpress"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

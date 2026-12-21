@@ -1,0 +1,12 @@
+---
+symbol: "function:get_post_format_strings"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `get_post_format_strings()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_format_strings`](/speedyspec/query/speedyspec.wpposts.native.get_post_format_strings/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L24-L27" hash="f9ac3cb98166f7d674be232c05bac1199392f45099a115cc3f7f50f0b51bc640"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+It answers the ten formats in WordPress's order, `standard` to `audio`, each slug with its label translated as `_x( …, 'Post format' )` through the Translator port. There is no filter, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L24-L36" hash="3888decd19364cf9f4cadb4a92e149fbb07a4b60f49539746918555d3c1fbf17"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L104-L115" hash="d7862d5e1978592858e02cfd4cb7e120808b168b9e30cb82049cfa3ea728ef2b"/>
+
+**Verified** by the area's own test of the strings, the slugs and a single string, and by WordPress's copied tests. <Ev test="speedyspec-wp-posts-tests::write::post_format_strings_slugs_and_string"/> WordPress's own post format tests (`Tests_Post_Formats`, `get_post_format_string()`'s and `get_post_format_link()`'s), copied from 7.2-RC2, pass against the port in the write runs, on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

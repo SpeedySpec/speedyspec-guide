@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_get_post_categories"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$post_id` reaches `wp_get_object_terms()` as 0; WordPress's `(int)` keeps it negative."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_post_categories()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_post_categories`](/speedyspec/query/speedyspec.wpposts.native.wp_get_post_categories/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L96-L99" hash="0860fa6016e2e36861299f8069ae801b92bcc523cdc04a78fd2b8c13e8b50387"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L94" hash="ce7f0d0a6efa643398e21734e29c549b8222a17fec9048424cf15304a2f27f68"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+As in WordPress, `$args` goes through `wp_parse_args()` (the `wp_parse_str` filter included) with `fields` defaulting to `ids`, and the post's `category` terms come from `wp_get_object_terms()` through the Taxonomy port, its answer returned as it is. It shares its path with [wp_get_post_terms()](/speedyspec/query/wp_get_post_terms/). <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L65-L69" hash="1f79293cf48db26bc7996ca3939b60ef2019d644d276ac5b76fca17b51efc87f"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L87-L100" hash="b688cba14010049567fe1da336d54002a0f5bc1ff18749ee402ac6e8b46d7db7"/>
+
+**Verified** by the `compat/posts-write` replay, single site and multisite, which reads the categories of a new post and of an updated one and compares the answers with WordPress's, and by the area's own test of the default `fields`. <Ev scenario="insert-every-field" area="posts-write"/> <Ev scenario="update-categories-keep" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-tests::write::get_post_terms_merges_the_default_fields"/>
+
+## Differences
+
+- **Negative post ids.** The id is made a `PostId`, an unsigned id, before it reaches the Taxonomy port, so a negative `$post_id` is 0 there. WordPress's `(int)` keeps it negative, and `wp_get_object_terms()` and its filters see the negative id. <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L436-L438" hash="f7c4b5fcdc8d96605a456fdf9eb1111e7ea22b8e5ce68137b242968f3920a64b"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L97-L99" hash="1895e9cce1c012de7f3f04ebd5ed7ee6d4539a0cbede52f367dc67d4ee75f5a3"/>

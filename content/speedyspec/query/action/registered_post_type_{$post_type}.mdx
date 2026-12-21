@@ -1,0 +1,6 @@
+---
+symbol: "action:registered_post_type_{$post_type}"
+verdict: works-as-wordpress
+---
+
+Fires after a post type is registered, named for it (`registered_post_type_book`), with its name and its `WP_Post_Type` object. Fired by the native [`register_post_type()`](/speedyspec/query/register_post_type/) right after `registered_post_type`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The name in the hook is the sanitized post type name. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L296-L298" hash="1061433993d20e01fbf57d0f989279941e5c49494e30dc5137af3f8e8159e24e"/> <Ev scenario="types-register" area="posts-read"/>

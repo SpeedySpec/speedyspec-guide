@@ -1,0 +1,12 @@
+---
+symbol: "function:get_post_format_link"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `get_post_format_link()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_format_link`](/speedyspec/query/speedyspec.wpposts.native.get_post_format_link/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L39-L42" hash="cc40b5443cf13b8fcdae53cf1e9affbfa10a68bb12930d867965d522b4c55e4b"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+It reads the term `post-format-{$format}` with `get_term_by( 'slug', … )` through the Taxonomy port. No term, or a `WP_Error`, is `false`; otherwise the answer is that term's `get_term_link()`, so its filters run. <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L241-L252" hash="ab14445226acc487c87a052255d56891242001e716bff77ad72eaed167bb71fd"/>
+
+**Verified** by the area's own test and the replacement test, where bound `term_by()` and `term_link()` answer, and by WordPress's copied `get_post_format_link()` tests: a missing term, `standard`, plain and pretty permalinks, a custom format term and the `term_link` filter. <Ev test="speedyspec-wp-posts-tests::write::post_format_link_and_its_filters"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_set_post_categories"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_set_post_categories()](/speedyspec/query/wp_set_post_categories/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L126-L129" hash="d426e1c9279855767c844ca82173d4031c0e5328358a402ab58a7f010e0e8e02"/>
+
+It sends the `WpSetPostCategories` message through the handler bound under `SpeedySpec\WpPosts\WpSetPostCategoriesHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)` and `$append` as a boolean. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L507-L515" hash="0b521682636b25c51a23c35d9b510f9c69dc330f217455b34eb79d7f7d052464"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L99-L100" hash="7fea7ccf295a7d94b37bf72372de601eb22c0964353f0936783b9d69258bda7e"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
