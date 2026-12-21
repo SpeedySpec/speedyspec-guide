@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 352" width="960" height="352" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+<title id="t">decoder: native against WordPress</title>
+<desc id="d">Median time per call, native and stock WordPress, for each of 6 symbols. The raw numbers are in decoder.json beside this file.</desc>
+<style>
+svg{--surface:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e6e6e6;--native:#257de0;--wordpress:#f47230}
+@media (prefers-color-scheme: dark){svg{--surface:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333333;--native:#338ced;--wordpress:#e76624}}
+.surface{fill:var(--surface)}.t1{fill:var(--text-primary)}.t2{fill:var(--text-secondary)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--text-secondary);stroke-width:1}
+.bar.native,.key.native{fill:var(--native)}.bar.wordpress,.key.wordpress{fill:var(--wordpress)}
+</style>
+<rect class="surface" width="960" height="352"/>
+<text class="t1" x="16" y="26" font-size="16" font-weight="600">decoder: native against WordPress</text>
+<text class="t2" x="16" y="46">Median time per call, log scale. server 74a6c0a, WordPress 1ccce21, Darwin arm64, Apple M4 Max</text>
+<rect class="key native" x="16" y="62" width="12" height="12" rx="2"/><text class="t1" x="34" y="72">native</text>
+<rect class="key wordpress" x="96" y="62" width="12" height="12" rx="2"/><text class="t1" x="114" y="72">WordPress</text>
+<line class="grid" x1="312" y1="90" x2="312" y2="312"/>
+<text class="t2" x="312" y="330" text-anchor="middle">10 ns</text>
+<line class="grid" x1="449" y1="90" x2="449" y2="312"/>
+<text class="t2" x="449" y="330" text-anchor="middle">100 ns</text>
+<line class="grid" x1="586" y1="90" x2="586" y2="312"/>
+<text class="t2" x="586" y="330" text-anchor="middle">1 µs</text>
+<line class="grid" x1="723" y1="90" x2="723" y2="312"/>
+<text class="t2" x="723" y="330" text-anchor="middle">10 µs</text>
+<line class="grid" x1="860" y1="90" x2="860" y2="312"/>
+<text class="t2" x="860" y="330" text-anchor="middle">100 µs</text>
+<line class="axis" x1="312" y1="90" x2="312" y2="312"/>
+<text class="t1" x="300" y="112" text-anchor="end">WP_HTML_Decoder::attribute_starts_with</text>
+<path class="bar native" d="M312,96H470.87A4,4 0 0 1 474.87,100V102A4,4 0 0 1 470.87,106H312Z"><title>WP_HTML_Decoder::attribute_starts_with, native: median 154 ns (154 ns – 155 ns)</title></path>
+<text class="t2" x="480.87" y="105" font-size="11">154 ns</text>
+<path class="bar wordpress" d="M312,110H628.22A4,4 0 0 1 632.22,114V116A4,4 0 0 1 628.22,120H312Z"><title>WP_HTML_Decoder::attribute_starts_with, WordPress: median 2.17 µs (2.17 µs – 2.18 µs)</title></path>
+<text class="t2" x="638.22" y="119" font-size="11">2.17 µs</text>
+<text class="t1" x="300" y="148" text-anchor="end">WP_HTML_Decoder::code_point_to_utf8_bytes</text>
+<path class="bar native" d="M312,132H376.6A4,4 0 0 1 380.6,136V138A4,4 0 0 1 376.6,142H312Z"><title>WP_HTML_Decoder::code_point_to_utf8_bytes, native: median 31.7 ns (31.6 ns – 31.8 ns)</title></path>
+<text class="t2" x="386.6" y="141" font-size="11">31.7 ns</text>
+<path class="bar wordpress" d="M312,146H358.93A4,4 0 0 1 362.93,150V152A4,4 0 0 1 358.93,156H312Z"><title>WP_HTML_Decoder::code_point_to_utf8_bytes, WordPress: median 23.5 ns (23.5 ns – 23.6 ns)</title></path>
+<text class="t2" x="368.93" y="155" font-size="11">23.5 ns</text>
+<text class="t1" x="300" y="184" text-anchor="end">WP_HTML_Decoder::decode</text>
+<path class="bar native" d="M312,168H596.37A4,4 0 0 1 600.37,172V174A4,4 0 0 1 596.37,178H312Z"><title>WP_HTML_Decoder::decode, native: median 1.27 µs (1.27 µs – 1.28 µs)</title></path>
+<text class="t2" x="606.37" y="177" font-size="11">1.27 µs</text>
+<path class="bar wordpress" d="M312,182H727.03A4,4 0 0 1 731.03,186V188A4,4 0 0 1 727.03,192H312Z"><title>WP_HTML_Decoder::decode, WordPress: median 11.4 µs (11.4 µs – 11.5 µs)</title></path>
+<text class="t2" x="737.03" y="191" font-size="11">11.4 µs</text>
+<text class="t1" x="300" y="220" text-anchor="end">WP_HTML_Decoder::decode_attribute</text>
+<path class="bar native" d="M312,204H548.37A4,4 0 0 1 552.37,208V210A4,4 0 0 1 548.37,214H312Z"><title>WP_HTML_Decoder::decode_attribute, native: median 568 ns (567 ns – 570 ns)</title></path>
+<text class="t2" x="558.37" y="213" font-size="11">568 ns</text>
+<path class="bar wordpress" d="M312,218H709.77A4,4 0 0 1 713.77,222V224A4,4 0 0 1 709.77,228H312Z"><title>WP_HTML_Decoder::decode_attribute, WordPress: median 8.56 µs (8.54 µs – 8.58 µs)</title></path>
+<text class="t2" x="719.77" y="227" font-size="11">8.56 µs</text>
+<text class="t1" x="300" y="256" text-anchor="end">WP_HTML_Decoder::decode_text_node</text>
+<path class="bar native" d="M312,240H596.46A4,4 0 0 1 600.46,244V246A4,4 0 0 1 596.46,250H312Z"><title>WP_HTML_Decoder::decode_text_node, native: median 1.28 µs (1.27 µs – 1.28 µs)</title></path>
+<text class="t2" x="606.46" y="249" font-size="11">1.28 µs</text>
+<path class="bar wordpress" d="M312,254H726.81A4,4 0 0 1 730.81,258V260A4,4 0 0 1 726.81,264H312Z"><title>WP_HTML_Decoder::decode_text_node, WordPress: median 11.4 µs (11.4 µs – 11.4 µs)</title></path>
+<text class="t2" x="736.81" y="263" font-size="11">11.4 µs</text>
+<text class="t1" x="300" y="292" text-anchor="end">WP_HTML_Decoder::read_character_reference</text>
+<path class="bar native" d="M312,276H440.69A4,4 0 0 1 444.69,280V282A4,4 0 0 1 440.69,286H312Z"><title>WP_HTML_Decoder::read_character_reference, native: median 93 ns (92.6 ns – 94.3 ns)</title></path>
+<text class="t2" x="450.69" y="285" font-size="11">93 ns</text>
+<path class="bar wordpress" d="M312,290H513.59A4,4 0 0 1 517.59,294V296A4,4 0 0 1 513.59,300H312Z"><title>WP_HTML_Decoder::read_character_reference, WordPress: median 317 ns (316 ns – 318 ns)</title></path>
+<text class="t2" x="523.59" y="299" font-size="11">317 ns</text>
+</svg>

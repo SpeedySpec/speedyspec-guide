@@ -17,9 +17,17 @@ There is no compat area for the HTML API. The evidence is:
 
 ## Benchmarks
 
-Each native method whose dependencies are all native (see `generated/bench-eligible.json`) is timed against WordPress 7.2-RC2's own class, in two processes: one boots the native classes, the other loads the release's html-api files. Before timing, each case must give the same answer on both sides. The graph shows the median time per call. The numbers are a measurement, not a gate. How they're made and rerun is in the guide repository's `content/benchmarks/README.md`. <Ev source="ss:crates/speedyspec-wp-html-php/benches/seam_symbols.rs#L1-L18" hash="68ebc40e6393e6bbf019914cf864e667121a7fcacf6856ca274f43af8374b0f5"/>
+Each native method whose dependencies are all native (see `generated/bench-eligible.json`) is timed against WordPress 7.2-RC2's own class, in two processes: one boots the native classes, the other loads the release's html-api files. Before timing, each case must give the same answer on both sides. The graphs show the median time per call. The numbers are a measurement, not a gate. How they're made and rerun is in the guide repository's `content/benchmarks/README.md`. <Ev source="ss:crates/speedyspec-wp-html-php/benches/seam_symbols.rs#L1-L18" hash="68ebc40e6393e6bbf019914cf864e667121a7fcacf6856ca274f43af8374b0f5"/>
 
-`WP_HTML_Doctype_Info::from_doctype_token()` is the one shown. `WP_HTML_Decoder`'s six methods are timed but not shown: through `code_point_to_utf8_bytes()` they reach `mb_chr()`, whose `compat.php` polyfill calls `_mb_chr()`, which is still WordPress's PHP. The value classes' constructors aren't timed: they only assign properties.
+The value classes' constructors aren't timed: they only assign properties. `WP_HTML_Decoder`'s methods reach `mb_chr()`, which the runtime's PHP provides, so WordPress's `_mb_chr()` fallback never runs.
+
+### `WP_HTML_Decoder`
+
+![`WP_HTML_Decoder`: native against WordPress, median time per call](/benchmarks/html/decoder.svg)
+
+Raw numbers: [decoder.json](/benchmarks/html/decoder.json).
+
+### `WP_HTML_Doctype_Info`
 
 ![`WP_HTML_Doctype_Info`: native against WordPress, median time per call](/benchmarks/html/doctype.svg)
 
