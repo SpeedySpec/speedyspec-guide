@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Textdomain_Registry::invalidate_mo_files_cache"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: the declared `WP_Textdomain_Registry` keeps WordPress's signature and calls `SpeedySpec\WpI18n\Native\registry_invalidate`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/wordpress-l10n.php#L61-L63" hash="5e26a7f913c853f930d2cc2488912aa52f43e1c5b635648cf09827728a81311c"/> <Ev test="speedyspec-wp-i18n-php::php::registry_is_wordpress_class_over_natives"/>
+
+After a translation update it forgets the cached listings of the plugins', themes' or core language directory, by the updated translations' types. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/registry.rs#L214-L261" hash="f007f1ad5653d03d2266c4918a56f39ad71589268916079b28f364c187678461"/> <Ev test="speedyspec-wp-i18n-php::php::registry_invalidates_translation_caches"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="registry_methods" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

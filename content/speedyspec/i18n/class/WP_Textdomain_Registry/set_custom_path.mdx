@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Textdomain_Registry::set_custom_path"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: the declared `WP_Textdomain_Registry` keeps WordPress's signature and calls `SpeedySpec\WpI18n\Native\registry_set_custom_path`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/wordpress-l10n.php#L53-L55" hash="38388c30e3aaee0aae50225c64c93242a739d50caeab7ad2c214a8ced9b59412"/> <Ev test="speedyspec-wp-i18n-php::php::registry_is_wordpress_class_over_natives"/>
+
+Forgets the domain's failed lookups so they are tried again, then registers the path without its trailing slashes. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/registry.rs#L114-L125" hash="f64457e5b2bfcdceca1ef1996d06997cd4e4263deabb8dcd0b6e6d25c5d64b0d"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="registry_methods" area="i18n-loading"/> <Ev scenario="plugin_and_muplugin_paths" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

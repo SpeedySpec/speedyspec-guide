@@ -1284,3 +1284,30 @@ which the server removed.
   `WP_Meta_Query::get_sql()` still has no case in the server's bench. A first re-run, made while other work loaded the
   machine, timed the native side up to 2.7 times slower on the same code and was thrown away; the published run is
   within 25% of phase 2's own run at 7099ee3 for every symbol.
+
+## Text domain loading and WP_Textdomain_Registry, native (2026-12-19)
+
+speedyspec-server 8f56cc5d (#293, pinned here) makes `l10n.php`'s fifteen text domain loading functions natives under
+WordPress's names, from `load_textdomain()` through `wp_get_l10n_php_file_data()`. It also declares
+`WP_Textdomain_Registry` with every method over a native. Each native declares WordPress 7.2-RC2's parameters, so named
+arguments work. The guide pins speedyspec-platform at e2cf51e7 (the #99 release): speedyspec-wp-i18n-contracts 0.5.0
+with the loading ports, and speedyspec-php 0.11.0, whose natives may declare their parameters.
+
+- **The i18n seam stays unported,** but its `ported_symbols` list the fifteen functions and `WP_Textdomain_Registry`.
+  Each has a SpeedySpec page, as do the class's nine methods, citing the `compat/i18n-loading` replay (30 scenarios
+  recorded from stock 7.2-RC2) and WordPress's own l10n tests. The seam page, the architecture page (the five loading
+  ports and their keys, the Rust rules, the PHP adapters) and the seam's runtime symbols (the nine `registry_*` natives
+  in, `SpeedySpec\WpI18n\registry_get` out) follow the server. 32 of the seam's functions are still WordPress's PHP.
+- **Examples:** `load_textdomain/php-file`, `get_available_languages/folder` and
+  `WP_Textdomain_Registry::get/custom-path` run on both sides. They do what `wp-settings.php` does, when it hasn't
+  run: create the registry, start the object cache, and define `WP_LANG_DIR`. Each removes the files it writes.
+- **Admin pages:** speedyspec-php 0.11.0 moved the native function builder. The 19 admin functions' pages and the
+  seam page cite it again, and now say that a named argument to an admin native throws an `Error`, because those
+  natives declare no parameter names.
+- **html and plugins pages:** at the new platform pin, `speedyspec-wp-html-syntax` 0.7.0 adds
+  `attribute_starts_with()`, but the server still uses 0.6.0, so the html seam page says the runtime doesn't have it
+  yet. The plugins seam page describes the 0.2 contracts the server uses: `PluginCatalog`, `PluginState` and the
+  driven ports.
+- **Benchmarks:** none yet. `bench-eligible` lists eight of the loading functions and eight registry methods. The
+  server has no bench for them yet, so they wait for one.
+- **Re-pin:** every other citation kept its text at the new pins.
