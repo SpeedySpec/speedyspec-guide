@@ -1237,7 +1237,8 @@ commits, machine, and each symbol's median and interval on both sides) and the g
 (`<bench>.svg`, `bun run bench:graph`). The site serves them at `/benchmarks/<seam>/<file>`, and the seam page links
 them. The `bench-eligible` stage writes `generated/bench-eligible.json`: a symbol is eligible when it is `runtime` and
 so is everything it reaches through calls (literal callbacks included), hooks it fires, and listeners
-default-filters.php adds. `BenchmarkEligible` fails for a benchmarked symbol that isn't. A benchmark is a
+default-filters.php adds. An engine-provided polyfill is a native leaf: its WordPress body never runs, so what it
+calls doesn't block (2026-12-21). `BenchmarkEligible` fails for a benchmarked symbol that isn't. A benchmark is a
 measurement, never a gate. The query seam has 118 benchmarked symbols in six benches; at this pin 120 are eligible. `wpdb::close()` is
 left out because it closes the connection the bench runs on, and `WP_Meta_Query::get_sql()` gets its case with the
 next re-run. `wpdb::_do_query()` is not eligible, because it reaches `wp_debug_backtrace_summary()`.
