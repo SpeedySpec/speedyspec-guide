@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_html_class()` keeps `A-Za-z0-9_-` in a class name. When nothing is left and the fallback is truthy, it sanitizes the fallback instead. The `sanitize_html_class` filter runs. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `sanitize_html_class()` drops `%XX` octets from a class name, then keeps `A-Za-z0-9_-`. When nothing is left and the fallback is truthy, it sanitizes the fallback instead. The `sanitize_html_class` filter runs. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 
