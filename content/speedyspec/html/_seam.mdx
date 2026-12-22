@@ -1,11 +1,11 @@
 ---
 ---
 
-Partly ported in Rust. Only the syntax pieces kses needs have a Rust port, in `speedyspec-wp-html-syntax`, which the native kses in every runtime worker uses; no PHP area declares them, so the HTML API classes are not native. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/>
+Partly ported in Rust. Only the syntax pieces kses needs have a Rust port, in `speedyspec-wp-html-syntax`, which the native kses in every runtime worker uses; no PHP area declares them, so the HTML API classes are not native. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/>
 
 ## What the port covers
 
-The seam has 13 classes and 183 methods. The port covers five of `WP_HTML_Decoder`'s six static methods (`decode`, `decode_attribute`, `decode_text_node`, `read_character_reference` and `code_point_to_utf8_bytes`, as `code_point_to_utf8`), and the way `WP_HTML_Tag_Processor` reads a start tag's attributes, as kses's `wp_kses_hair()` uses it. <Ev source="ss:crates/speedyspec-wp-html-syntax/src/lib.rs#L5-L14" hash="ec3877330e3cd9435c09dc22da08e3161a9a16619536ef624055dc03c5b7c679"/> `WP_HTML_Decoder::attribute_starts_with()`, the Tag Processor, the HTML Processor and their supporting classes are not ported.
+The seam has 13 classes and 183 methods. The port covers five of `WP_HTML_Decoder`'s six static methods (`decode`, `decode_attribute`, `decode_text_node`, `read_character_reference` and `code_point_to_utf8_bytes`, as `code_point_to_utf8`), and the way `WP_HTML_Tag_Processor` reads a start tag's attributes, as kses's `wp_kses_hair()` uses it. <Ev source="ss:crates/speedyspec-wp-html-syntax/src/lib.rs#L7-L12" hash="279d0464e8048c70dca23ff2dd05c3b12814a08346b92a5c1c78294b28680ac6"/> The Tag Processor, the HTML Processor and their supporting classes are not ported in the runtime at this pin, nor is `WP_HTML_Decoder::attribute_starts_with()`: speedyspec-platform's `speedyspec-wp-html-syntax` 0.7.0 adds it, but the server still uses 0.6.0. <Ev source="ss:crates/speedyspec-wp-html-syntax/src/lib.rs#L7-L12" hash="279d0464e8048c70dca23ff2dd05c3b12814a08346b92a5c1c78294b28680ac6"/>
 
 ## The evidence
 

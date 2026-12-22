@@ -1,0 +1,16 @@
+---
+symbol: "function:flush_rewrite_rules"
+verdict: works-with-differences
+differences:
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, a named argument throws an Error, and Reflection shows (mixed ...$args)."
+---
+
+## Behaviour
+
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="60cb2461807d6294776629ef7943e0e562e485b68af0b9613d7ca48b9ec19ceb"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+
+Calls `$wp_rewrite->flush_rules( $hard )` when it is callable, and does nothing otherwise, as WordPress does; see [`flush_rewrite_rules_hard`](/speedyspec/route/filter/flush_rewrite_rules_hard/) for what a hard flush does here. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L163-L174" hash="e80ff7a4f769003cd243e2fbe9f6497ca5ab12d9a921693bd8a49c533b8f983d"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L735-L743" hash="16a3e24ba777b647bafc0078203ba1bf8ea6f941b398027e338c235bc92b891a"/> <Ev area="rewrite" scenario="structure_postname"/> <Ev test="speedyspec-wp-rewrite::storage::flush_before_wp_loaded_runs_on_wp_loaded_once_with_hard_kept"/>
+
+## Differences
+
+- **Signature.** The native is declared `flush_rewrite_rules(mixed ...$args)`, not with WordPress's parameter names, so a missing argument reads as null where WordPress raises `ArgumentCountError`, a named argument (`flush_rewrite_rules( hard: … )`) throws an `Error` where WordPress accepts it, and Reflection shows the variadic parameter. Positional calls behave as WordPress's. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L51-L54" hash="050bea2b00dc4b4ff0232e8ed6030c7d1fc9951c09e3f75f6e004c3b335f9dd1"/>

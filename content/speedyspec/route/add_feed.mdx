@@ -1,0 +1,16 @@
+---
+symbol: "function:add_feed"
+verdict: works-with-differences
+differences:
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, a named argument throws an Error, and Reflection shows (mixed ...$args)."
+---
+
+## Behaviour
+
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="60cb2461807d6294776629ef7943e0e562e485b68af0b9613d7ca48b9ec19ceb"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+
+Adds the feed to `$wp_rewrite->feeds` unless it's already there (a strict check), removes a `do_feed_{$feedname}` callback named like the hook, adds `$callback` at priority 10 with two arguments, and returns the hook name, as WordPress does. A callback added earlier for the same feed stays hooked, as in WordPress. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L133-L161" hash="5e28964e995208eef38526b1ceae532fe30a64d6ea9afcd333a487fc3c99c7de"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L571-L578" hash="c957e7d5e5a68cb7e1e033388debe0ac727c87ad74fa7124d269080469854343"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L707-L734" hash="858e395678d63c00cbb122035bd44dfc1efa93ed927525d3c277cb92a1392859"/> <Ev area="rewrite" scenario="add_feed"/>
+
+## Differences
+
+- **Signature.** The native is declared `add_feed(mixed ...$args)`, not with WordPress's parameter names, so a missing argument reads as null where WordPress raises `ArgumentCountError`, a named argument (`add_feed( feedname: … )`) throws an `Error` where WordPress accepts it, and Reflection shows the variadic parameter. Positional calls behave as WordPress's. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L51-L54" hash="050bea2b00dc4b4ff0232e8ed6030c7d1fc9951c09e3f75f6e004c3b335f9dd1"/>

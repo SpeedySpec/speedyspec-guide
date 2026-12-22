@@ -1,0 +1,12 @@
+---
+symbol: "class:WP_MatchesMapRegex"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since route phase 1: every runtime worker declares `WP_MatchesMapRegex` from `speedyspec-wp-rewrite-php`'s `rewrite.php`, with WordPress's public `$output` and `$_pattern` and its private `$_subject` and `$_matches`; the runtime leaves WordPress's `class-wp-matchesmapregex.php` declaration out as it compiles. The constructor stays three lines of PHP; `apply()`, `callback()` and the private `_map()` call natives. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/rewrite.php#L643-L705" hash="e0ab3b70cdd93f30c40bf579694bef9e40db8086d1c48834a116579aa1133e84"/>
+
+`_map()` substitutes each `$matches[N]` reference with the URL-encoded capture, as WordPress's `preg_replace_callback()` over `callback()` does. It honours a changed `$_pattern`, calls a subclass's `callback()` override for each reference, reads the live `$_matches`, and rethrows a callback's exception unchanged. Captures are bytes, so `urlencode()`'s output is the same for any input. <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L492-L564" hash="cb2ec7f24685f2c7c7bc03226fabb1a7b2c3f3df2d262fa591cdf2696de7da27"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L914-L919" hash="31605d5beafda348e2cc1b650e53dbb7d2d1b56f505be46a09d76ac415fde3cf"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L968-L991" hash="2d87d97f9e14cb52dcc70b96ec09687d6ff6aa115812677da220925106f2a373"/>
+
+**Verified against WordPress 7.2-RC2** through request matching, which maps every matched rule's query with it: the recorded rewrite scenarios and WordPress's own rewrite tests. <Ev area="rewrite" scenario="structure_postname"/> <Ev test="speedyspec-wp-rewrite-php::compat::main"/> <Ev test="speedyspec-wp-rewrite-php::wordpress::wordpress_rewrite_tests_pass"/>

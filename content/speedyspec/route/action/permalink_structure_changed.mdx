@@ -1,0 +1,6 @@
+---
+symbol: "action:permalink_structure_changed"
+verdict: works-as-wordpress
+---
+
+Fired by the native `WP_Rewrite::set_permalink_structure()` with the old and new structures, after the option is saved and the object re-initialised, and only when the structure changes, as WordPress 7.2-RC2 fires it. <Ev source="ss:crates/speedyspec-wp-rewrite/src/structures.rs#L182-L199" hash="6e18ba11910e7726bbd87672036807ee5b3e05565932f0376348d2644098b802"/> <Ev area="rewrite" scenario="filters_and_actions"/>

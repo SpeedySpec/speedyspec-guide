@@ -1,0 +1,16 @@
+---
+symbol: "function:add_rewrite_tag"
+verdict: works-with-differences
+differences:
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, a named argument throws an Error, and Reflection shows (mixed ...$args)."
+---
+
+## Behaviour
+
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="60cb2461807d6294776629ef7943e0e562e485b68af0b9613d7ca48b9ec19ceb"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+
+A tag shorter than three characters or not wrapped in `%` is ignored. With no query, the tag's name becomes a public query var through `$wp->add_query_var()` (dispatched by PHP, so a missing `$wp` is WordPress's `Error` and an override's exception comes out unchanged) and the query is `name=`; then `$wp_rewrite->add_rewrite_tag()` runs, as in WordPress. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L73-L92" hash="43ab1577df4b514b59fdb3020658a7eede1ca5cd7fa8bb53427dca1aa5e7af7c"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L620-L662" hash="408fe1e911c4e2b674ae7524fe592f2d882bbb22fc3c93a9e37e5a4a738eee6b"/> <Ev area="rewrite" scenario="tags_and_permastructs"/> <Ev test="speedyspec-wp-rewrite-php::wordpress::wordpress_rewrite_tests_pass"/>
+
+## Differences
+
+- **Signature.** The native is declared `add_rewrite_tag(mixed ...$args)`, not with WordPress's parameter names, so a missing argument reads as null where WordPress raises `ArgumentCountError`, a named argument (`add_rewrite_tag( tag: … )`) throws an `Error` where WordPress accepts it, and Reflection shows the variadic parameter. Positional calls behave as WordPress's. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L51-L54" hash="050bea2b00dc4b4ff0232e8ed6030c7d1fc9951c09e3f75f6e004c3b335f9dd1"/>

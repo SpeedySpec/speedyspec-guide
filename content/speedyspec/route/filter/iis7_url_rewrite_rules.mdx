@@ -1,0 +1,6 @@
+---
+symbol: "filter:iis7_url_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+Filters the IIS `web.config` rules the native `WP_Rewrite::iis7_url_rewrite_rules()` builds, as WordPress 7.2-RC2 does. With plain permalinks the method returns an empty string without firing it, as WordPress does. SpeedySpec never writes `web.config` itself. <Ev source="ss:crates/speedyspec-wp-rewrite/src/server_rules.rs#L117-L141" hash="1516a38116b9e3440d691374a67201f50487d0b3cce652ce4866058f7a65f4ba"/> <Ev area="rewrite" scenario="subdirectory_install"/> <Ev area="rewrite" scenario="filters_and_actions"/>

@@ -1,0 +1,10 @@
+---
+symbol: "function:wp_get_l10n_php_file_data"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: every runtime worker declares `wp_get_l10n_php_file_data()` under WordPress's name, with WordPress 7.2-RC2's parameter names and defaults, so a named argument lands where it does in WordPress; the prepared release's `l10n.php` no longer declares it. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L126-L130" hash="59d3fd1c0b1cff5a8fa00749aef7743314bb3d82469057d83b83fddf101f6936"/> <Ev source="ss:crates/speedyspec-wp-i18n-php/src/release.rs#L11-L37" hash="41e8c9fe1ba8e41c94630b1be4b1f6409883006aced6080733e864d2a8d2f43f"/> <Ev test="speedyspec-wp-i18n-php::php::loading_functions_are_native"/> <Ev test="speedyspec-wp-i18n-php::php::loading_natives_declare_wordpress_signatures"/>
+
+PHP itself `include`s the file in a function scope of its own, so the file sees no variables of the caller, as in WordPress; the headers are read from what it returns, cast to an array. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L1000-L1022" hash="9d85ec5dfcdd6cf94debae2c54cb3a20d2a66b78e0602df1c2f0d34fab2ad8c6"/> <Ev test="speedyspec-wp-i18n-php::php::l10n_php_file_data_includes_in_its_own_scope"/> <Ev test="speedyspec-wp-i18n-php::php::available_languages_and_l10n_php_data_match_wordpress"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="file_data" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

@@ -1237,7 +1237,8 @@ commits, machine, and each symbol's median and interval on both sides) and the g
 (`<bench>.svg`, `bun run bench:graph`). The site serves them at `/benchmarks/<seam>/<file>`, and the seam page links
 them. The `bench-eligible` stage writes `generated/bench-eligible.json`: a symbol is eligible when it is `runtime` and
 so is everything it reaches through calls (literal callbacks included), hooks it fires, and listeners
-default-filters.php adds. `BenchmarkEligible` fails for a benchmarked symbol that isn't. A benchmark is a
+default-filters.php adds. An engine-provided polyfill is a native leaf: its WordPress body never runs, so what it
+calls doesn't block (2026-12-21). `BenchmarkEligible` fails for a benchmarked symbol that isn't. A benchmark is a
 measurement, never a gate. The query seam has 118 benchmarked symbols in six benches; at this pin 120 are eligible. `wpdb::close()` is
 left out because it closes the connection the bench runs on, and `WP_Meta_Query::get_sql()` gets its case with the
 next re-run. `wpdb::_do_query()` is not eligible, because it reaches `wp_debug_backtrace_summary()`.
@@ -1285,9 +1286,65 @@ which the server removed.
   machine, timed the native side up to 2.7 times slower on the same code and was thrown away; the published run is
   within 25% of phase 2's own run at 7099ee3 for every symbol.
 
+## Text domain loading and WP_Textdomain_Registry, native (2026-12-19)
+
+speedyspec-server 8f56cc5d (#293, pinned here) makes `l10n.php`'s fifteen text domain loading functions natives under
+WordPress's names, from `load_textdomain()` through `wp_get_l10n_php_file_data()`. It also declares
+`WP_Textdomain_Registry` with every method over a native. Each native declares WordPress 7.2-RC2's parameters, so named
+arguments work. The guide pins speedyspec-platform at e2cf51e7 (the #99 release): speedyspec-wp-i18n-contracts 0.5.0
+with the loading ports, and speedyspec-php 0.11.0, whose natives may declare their parameters.
+
+- **The i18n seam stays unported,** but its `ported_symbols` list the fifteen functions and `WP_Textdomain_Registry`.
+  Each has a SpeedySpec page, as do the class's nine methods, citing the `compat/i18n-loading` replay (30 scenarios
+  recorded from stock 7.2-RC2) and WordPress's own l10n tests. The seam page, the architecture page (the five loading
+  ports and their keys, the Rust rules, the PHP adapters) and the seam's runtime symbols (the nine `registry_*` natives
+  in, `SpeedySpec\WpI18n\registry_get` out) follow the server. 32 of the seam's functions are still WordPress's PHP.
+- **Examples:** `load_textdomain/php-file`, `get_available_languages/folder` and
+  `WP_Textdomain_Registry::get/custom-path` run on both sides. They do what `wp-settings.php` does, when it hasn't
+  run: create the registry, start the object cache, and define `WP_LANG_DIR`. Each removes the files it writes.
+- **Admin pages:** speedyspec-php 0.11.0 moved the native function builder. The 19 admin functions' pages and the
+  seam page cite it again, and now say that a named argument to an admin native throws an `Error`, because those
+  natives declare no parameter names.
+- **html and plugins pages:** at the new platform pin, `speedyspec-wp-html-syntax` 0.7.0 adds
+  `attribute_starts_with()`, but the server still uses 0.6.0, so the html seam page says the runtime doesn't have it
+  yet. The plugins seam page describes the 0.2 contracts the server uses: `PluginCatalog`, `PluginState` and the
+  driven ports.
+- **Benchmarks:** none yet. `bench-eligible` lists eight of the loading functions and eight registry methods. The
+  server has no bench for them yet, so they wait for one.
+- **Re-pin:** every other citation kept its text at the new pins.
+
+## Rewrite core, native (route phase 1, 2026-12-19)
+
+speedyspec-server `8d502a3f` (#295, pinned here) makes the rest of the rewrite core native, and speedyspec-platform
+`3a3cff7e` (#98) adds `speedyspec-wp-rewrite-contracts` 0.1.0, which holds the route seam's ports and values; the guide
+pins the platform at `e2cf51e7`, which contains it. WordPress stays at 7.2-RC2 (`1ccce213`).
+
+- **Seam:** `class-wp-matchesmapregex.php`, `class-wp-rewrite.php` and `rewrite.php` are wholly native, so they are the
+  route seam's `ported_files`. Phase 1 made the last PHP bodies native (`WP_Rewrite`'s `using_*_permalinks()`,
+  `preg_index()`, `page_uri_index()` and `refresh_rewrite_rules()`, and `WP_MatchesMapRegex`'s `callback()` and
+  `_map()`) and added `url_to_postid()` and `wp_resolve_numeric_slug_conflicts()`. The seam stays unported:
+  `canonical.php` and speculative loading are still WordPress's PHP. `speedyspec_rewrite_match_php()`, which the
+  server removed, leaves the seam's runtime symbols.
+- **Pages:** a SpeedySpec page for each of the three files' symbols but methods: the 12 functions, the two classes,
+  the 16 `EP_*` constants, and the 14 filters and 2 actions `class-wp-rewrite.php` and `rewrite.php` fire. The seam
+  and architecture pages say what is native, that request matching through `speedyspec_rewrite_match()` only runs in
+  the test harnesses (WordPress's `WP::parse_request()` belongs to the Query seam and still matches in PHP), and how the
+  contracts crate splits from the implementation.
+- **Differences:** the twelve functions are declared `(mixed ...$args)` (route's natives declare no parameter names),
+  so a named argument throws; `WP_Rewrite` has four `@internal` methods; a hard flush writes no `.htaccess` or
+  `web.config`.
+- **Re-pin:** the 18 citations whose lines moved were re-anchored by finding the cited block, unchanged, at its new
+  place; the route citations whose code changed were re-read and rewritten with their pages.
+- **Examples:** 11 route examples now run on the runtime side too, and `WP_Rewrite::using_index_permalinks()`
+  has a new one, run on both. The runner's runtime side creates `$wp_rewrite` as a worker's `wp-settings.php` does
+  (only when the rewrite area declares `WP_Rewrite` and `get_option()` is declared). The examples that switch the
+  permalink structure through the seam's setup (`guide_permalinks()`), read `home_url()`, or reach `$wp` (the Query
+  seam's `WP`) stay WordPress-only.
+- **Benchmarks:** none yet. The server's seam benches have no rewrite cases.
+
 ## Attachments, post terms, comments and post formats (2026-12-21)
 
-speedyspec-server SERVERPIN (#305, pinned here) makes the rest of `post.php` native. That is the attachment functions, the post term wrappers, the comment, trackback and admin menu functions, and all twelve of `post-formats.php`'s functions. The server builds on speedyspec-wp-posts-contracts 0.7.0 (platform 0c10d4ce). `wp-includes/post.php` and `wp-includes/post-formats.php` join the query seam's `ported_files`.
+speedyspec-server baa1e797 (#305, pinned here) makes the rest of `post.php` native. That is the attachment functions, the post term wrappers, the comment, trackback and admin menu functions, and all twelve of `post-formats.php`'s functions. The server builds on speedyspec-wp-posts-contracts 0.7.0 (platform 0c10d4ce). `wp-includes/post.php` and `wp-includes/post-formats.php` join the query seam's `ported_files`.
 
 - **`ported_symbols`:** with `post.php` wholly native, the seam drops its function-by-function list.
 - **Seam entries:** the seam lists 47 new natives and three new port twins:
@@ -1296,10 +1353,11 @@ speedyspec-server SERVERPIN (#305, pinned here) makes the rest of `post.php` nat
   - `PostCommentStatuses`, with 3.
 
   The reshaped `Taxonomy`, `Comments`, `Rewrite` and `Uploads` twins lose 9 methods and gain 22.
-- **Hook pages:** `PortedFileCovered` asks for a SpeedySpec page for every hook and global a ported file declares. `post.php`'s 93 hooks and `$wp_post_types` now have one each, under `query/action`, `query/filter` and `query/global`.
+- **Hook pages:** `PortedFileCovered` asks for a SpeedySpec page for every hook and global a ported file declares. `post.php`'s 102 hooks and `$wp_post_types` now have one each, under `query/action`, `query/filter` and `query/global`. Nine of those hooks (`edit_post`, `edit_post_{$post->post_type}`, `save_post`, `save_post_{$post->post_type}`, `wp_insert_post`, `pre_trash_post`, `wp_trash_post`, `trashed_post` and `icon_dir`) first counted as `post.php`'s when main's newer WordPress inventory came in.
 - **Re-pin:**
   - 484 citations were re-anchored by finding the cited block, unchanged, at its new place.
   - The `HtmlArea` line in the runtime's area list changed the block behind 134 citations, and each claim still holds, so they were re-hashed.
   - The query pages were re-read and rewritten where the code changed.
-  - Other lanes' citations whose claims changed were left to those lanes. The admin pages' named-arguments citations come in through #84, which is merged into this branch. The html and plugins claims are fixed by the html phase 1 PR, and the route and i18n ones by #81 and #82.
+  - At #305's merge commit, 17 i18n citations moved unchanged and were re-anchored. Four cite code that #304 and #306 changed, and each claim was re-read and still holds, so they were re-hashed. Two say the natives are declared under WordPress's names, which #306 changed, so they are left to the i18n lane.
+  - Other lanes' citations whose claims changed were left to those lanes. The admin pages' named-arguments citations come in through #84, which is merged into this branch. The route and i18n claims came in from main (#81, #82); the html and plugins claims are fixed by the html phase 1 PR.
 - **Benchmarks:** none. None of the 47 new symbols has all of its dependencies native: each calls a port to code that isn't ported yet (uploads, taxonomy, comments, the site URLs).

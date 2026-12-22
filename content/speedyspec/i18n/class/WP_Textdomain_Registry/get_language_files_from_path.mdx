@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Textdomain_Registry::get_language_files_from_path"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: the declared `WP_Textdomain_Registry` keeps WordPress's signature and calls `SpeedySpec\WpI18n\Native\registry_language_files`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/wordpress-l10n.php#L57-L59" hash="4bd47eefef88eb4a1311cf15df3cd2ff99033188e263ab5a8f3eb30353958957"/> <Ev test="speedyspec-wp-i18n-php::php::registry_is_wordpress_class_over_natives"/>
+
+The `pre_get_language_files_from_path` filter's answer, else the cached listing when it is a list of strings, else the directory's `*.mo` then `*.l10n.php` files, cached for an hour in the `translation_files` group, as WordPress does. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/registry.rs#L169-L212" hash="87bf77c154b9ab39a8d61d0f0832e0e5266fd0698cce944e62855b0d4cee9869"/> <Ev test="speedyspec-wp-i18n-php::php::registry_lists_language_files"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="available_languages" area="i18n-loading"/> <Ev scenario="registry_methods" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

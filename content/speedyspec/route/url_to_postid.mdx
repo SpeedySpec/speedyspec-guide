@@ -1,0 +1,18 @@
+---
+symbol: "function:url_to_postid"
+verdict: works-with-differences
+differences:
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, a named argument throws an Error, and Reflection shows (mixed ...$args)."
+---
+
+## Behaviour
+
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="60cb2461807d6294776629ef7943e0e562e485b68af0b9613d7ca48b9ec19ceb"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+
+Runs WordPress 7.2-RC2's steps in Rust (`UrlToPostId` on the query bus, so the handler is replaceable): the `url_to_postid` filter, the host check, the `p=`, `page_id=` and `attachment_id=` parameters, a static front page, then the rules, matched as `WP::parse_request()` matches them (in Rust, or through PHP's PCRE for a rule only PCRE can run), the query vars it keeps, and a `WP_Query` for the post. It reads `$wp_rewrite` through PHP's dispatch only where WordPress reads it, so a subclass's `wp_rewrite_rules()` override runs and a filter's write to the object is seen. <Ev source="ss:crates/speedyspec-wp-rewrite/src/url_to_postid.rs#L117-L125" hash="ecff7c5a1ef8102e272ccc2736026fc917be014845d9b6c78b6a8262ba3ff31f"/> <Ev test="speedyspec-wp-rewrite::url_to_postid::url_to_postid_cases_match_wordpress"/> <Ev test="speedyspec-wp-rewrite::url_to_postid::foreign_host_is_zero"/> <Ev test="speedyspec-wp-rewrite::url_to_postid::plain_permalink_p_param"/> <Ev test="speedyspec-wp-rewrite::url_to_postid::steps_before_the_rules_need_no_rewrite_object"/> <Ev test="speedyspec-wp-rewrite::url_to_postid::a_collaborator_error_propagates"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L1140-L1159" hash="0e1a311963a5136118ab14a5705bd3b42531586142a635c15869f2b5d28e031f"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L1191-L1234" hash="fc349814e307288aa6e0ca4db834f0407fee14030fa503ea32fd1c2792dbb2e2"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L1264-L1291" hash="fa3fbe1616c9500e24b279dc731871e7432899593c1f55142cc9a0163a3ec147"/>
+
+The 64 cases are recorded from WordPress 7.2-RC2 with its post lookups answered by stand-ins (no database), over plain, `/%postname%/`, date and numeric structures, pages, attachments, custom post types and foreign hosts. What `WP_Query` itself returns is checked by the query seam's tests.
+
+## Differences
+
+- **Signature.** The native is declared `url_to_postid(mixed ...$args)`, not with WordPress's parameter names, so a missing argument reads as null where WordPress raises `ArgumentCountError`, a named argument (`url_to_postid( url: … )`) throws an `Error` where WordPress accepts it, and Reflection shows the variadic parameter. Positional calls behave as WordPress's. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L51-L54" hash="050bea2b00dc4b4ff0232e8ed6030c7d1fc9951c09e3f75f6e004c3b335f9dd1"/>

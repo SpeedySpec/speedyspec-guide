@@ -6,9 +6,12 @@
  * `array_map()` and the like), and through each hook it fires (`fires`), the listeners WordPress registers on that
  * hook by default (`runs` edges from `wp-includes/default-filters.php`). The static call graph doesn't see the
  * runtime's ports, so a bench still checks that no port it reaches is a PHP adapter.
+ *
+ * A polyfill the runtime's own PHP provides (`engineProvided()` in `conversion.ts`) is native and ends the walk: the
+ * engine's function answers, so WordPress's body behind `function_exists()`, and what it calls, never runs.
  */
 import type { Inventory } from '@speedyspec-guide/domain';
-import type { ConversionState } from './conversion.ts';
+import { type ConversionState, ENGINE_PROVIDED_POLYFILLS, POLYFILL_FILE } from './conversion.ts';
 
 export interface SeamBenchEligibility {
   /** Native functions and methods whose dependencies are all native, sorted. */
@@ -40,9 +43,12 @@ export function benchEligible(inventory: Inventory, states: Record<string, Conve
     else callees.set(e.from, [e.to]);
   }
   const native = (id: string) => states[id] === 'runtime';
+  const allowed = new Set(ENGINE_PROVIDED_POLYFILLS);
+  const engine = new Set(inventory.symbols.filter((s) => allowed.has(s.id) && POLYFILL_FILE.test(s.file) && native(s.id)).map((s) => s.id));
   // The non-native symbols reachable from a native one, walking native symbols only (a PHP one is a leaf: it
   // blocks, and what it calls doesn't matter).
   const blockers = (start: string): string[] => {
+    if (engine.has(start)) return [];
     const seen = new Set<string>([start]);
     const found = new Set<string>();
     const stack = [start];
@@ -51,6 +57,7 @@ export function benchEligible(inventory: Inventory, states: Record<string, Conve
         if (seen.has(next)) continue;
         seen.add(next);
         // A hook is neither native nor PHP: walk on to its default listeners.
+        if (engine.has(next)) continue;
         if (hooks.has(next) || native(next)) stack.push(next);
         else found.add(next);
       }

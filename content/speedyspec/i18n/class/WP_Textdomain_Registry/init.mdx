@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Textdomain_Registry::init"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: the declared `WP_Textdomain_Registry` keeps WordPress's signature and calls `SpeedySpec\WpI18n\Native\registry_init`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/wordpress-l10n.php#L37-L39" hash="8c87f594f219552d1b82a69519c27db4a13641d09f2ff7dffe0f4acc9c616dad"/> <Ev test="speedyspec-wp-i18n-php::php::registry_is_wordpress_class_over_natives"/>
+
+Hooks `invalidate_mo_files_cache()` to `upgrader_process_complete` (priority 10, two arguments), as WordPress does. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/registry.rs#L55-L68" hash="748304f7a4b8127f9302deb2b1ff7409a0387ef4d9d4518d154b0fc07b68ae7c"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="registry_methods" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

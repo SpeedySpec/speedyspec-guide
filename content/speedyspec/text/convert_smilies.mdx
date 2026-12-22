@@ -5,7 +5,7 @@ verdict: works-with-differences
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> `convert_smilies( $text )` replaces text smileys such as `:)` with `<img>` tags or emoji, outside tags, when the `use_smilies` option is on. It builds its search pattern from the smiley table. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> `convert_smilies( $text )` replaces text smileys such as `:)` with `<img>` tags or emoji, outside tags and outside `code`, `pre`, `style`, `script` and `textarea` elements, when the `use_smilies` option is on. It builds its search pattern from the smiley table. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 
