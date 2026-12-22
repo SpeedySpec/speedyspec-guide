@@ -1,0 +1,16 @@
+---
+symbol: "function:_wp_filter_taxonomy_base"
+verdict: works-with-differences
+differences:
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, a named argument throws an Error, and Reflection shows (mixed ...$args)."
+---
+
+## Behaviour
+
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="9ea49986504b7e07026aad6d1839ef1157ef45b0ec2d019490ac46c255d18d8b"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+
+Returns an empty base unchanged; otherwise strips a leading `/index.php/` and then the slashes at both ends, as WordPress does. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L201-L210" hash="9bf374c15370279bf4b6815dfb999d982e007ed9b8a9e0b7d8923b924d9f9b23"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L744-L749" hash="408e4085fbb69f71475bc490fb9e44d7d8e4fca2f0c1dc95bb0decf26adaaefe"/>
+
+## Differences
+
+- **Signature.** The native is declared `_wp_filter_taxonomy_base(mixed ...$args)`, not with WordPress's parameter names, so a missing argument reads as null where WordPress raises `ArgumentCountError`, a named argument (`_wp_filter_taxonomy_base( base: … )`) throws an `Error` where WordPress accepts it, and Reflection shows the variadic parameter. Positional calls behave as WordPress's. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L51-L54" hash="050bea2b00dc4b4ff0232e8ed6030c7d1fc9951c09e3f75f6e004c3b335f9dd1"/>

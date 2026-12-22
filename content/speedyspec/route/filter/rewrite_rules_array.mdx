@@ -1,0 +1,6 @@
+---
+symbol: "filter:rewrite_rules_array"
+verdict: works-as-wordpress
+---
+
+The last step of the native `WP_Rewrite::rewrite_rules()`: every rule, after the `generate_rewrite_rules` action, as WordPress 7.2-RC2 fires it. What a callback answers is the rule set the port keeps and stores in the `rewrite_rules` option. <Ev source="ss:crates/speedyspec-wp-rewrite/src/generate.rs#L336-L341" hash="8ca2aca0ddfe5198c648a4cfef1c8539d4dcb0b8bb9ad99707bb549593502fbd"/> <Ev area="rewrite" scenario="filters_and_actions"/>

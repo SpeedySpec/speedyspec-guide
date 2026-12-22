@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "update rewrite_rules: ''\n",
  "return": "'stopped before the database'",

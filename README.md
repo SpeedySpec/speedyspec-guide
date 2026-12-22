@@ -1311,3 +1311,32 @@ with the loading ports, and speedyspec-php 0.11.0, whose natives may declare the
 - **Benchmarks:** none yet. `bench-eligible` lists eight of the loading functions and eight registry methods. The
   server has no bench for them yet, so they wait for one.
 - **Re-pin:** every other citation kept its text at the new pins.
+
+## Rewrite core, native (route phase 1, 2026-12-19)
+
+speedyspec-server `8d502a3f` (#295, pinned here) makes the rest of the rewrite core native, and speedyspec-platform
+`3a3cff7e` (#98) adds `speedyspec-wp-rewrite-contracts` 0.1.0, which holds the route seam's ports and values; the guide
+pins the platform at `e2cf51e7`, which contains it. WordPress stays at 7.2-RC2 (`1ccce213`).
+
+- **Seam:** `class-wp-matchesmapregex.php`, `class-wp-rewrite.php` and `rewrite.php` are wholly native, so they are the
+  route seam's `ported_files`. Phase 1 made the last PHP bodies native (`WP_Rewrite`'s `using_*_permalinks()`,
+  `preg_index()`, `page_uri_index()` and `refresh_rewrite_rules()`, and `WP_MatchesMapRegex`'s `callback()` and
+  `_map()`) and added `url_to_postid()` and `wp_resolve_numeric_slug_conflicts()`. The seam stays unported:
+  `canonical.php` and speculative loading are still WordPress's PHP. `speedyspec_rewrite_match_php()`, which the
+  server removed, leaves the seam's runtime symbols.
+- **Pages:** a SpeedySpec page for each of the three files' symbols but methods: the 12 functions, the two classes,
+  the 16 `EP_*` constants, and the 14 filters and 2 actions `class-wp-rewrite.php` and `rewrite.php` fire. The seam
+  and architecture pages say what is native, that request matching through `speedyspec_rewrite_match()` only runs in
+  the test harnesses (WordPress's `WP::parse_request()` belongs to the Query seam and still matches in PHP), and how the
+  contracts crate splits from the implementation.
+- **Differences:** the twelve functions are declared `(mixed ...$args)` (route's natives declare no parameter names),
+  so a named argument throws; `WP_Rewrite` has four `@internal` methods; a hard flush writes no `.htaccess` or
+  `web.config`.
+- **Re-pin:** the 18 citations whose lines moved were re-anchored by finding the cited block, unchanged, at its new
+  place; the route citations whose code changed were re-read and rewritten with their pages.
+- **Examples:** 11 route examples now run on the runtime side too, and `WP_Rewrite::using_index_permalinks()`
+  has a new one, run on both. The runner's runtime side creates `$wp_rewrite` as a worker's `wp-settings.php` does
+  (only when the rewrite area declares `WP_Rewrite` and `get_option()` is declared). The examples that switch the
+  permalink structure through the seam's setup (`guide_permalinks()`), read `home_url()`, or reach `$wp` (the Query
+  seam's `WP`) stay WordPress-only.
+- **Benchmarks:** none yet. The server's seam benches have no rewrite cases.
