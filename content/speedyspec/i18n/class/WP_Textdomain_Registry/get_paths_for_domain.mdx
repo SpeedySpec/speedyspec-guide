@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Textdomain_Registry::get_paths_for_domain"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: the declared `WP_Textdomain_Registry` keeps WordPress's signature and calls `SpeedySpec\WpI18n\Native\registry_paths_for_domain`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/wordpress-l10n.php#L65-L67" hash="02eb537fd35c4e9bdb1b53bda149970c4254562e898e351a0b6115f1f41dd9cf"/> <Ev test="speedyspec-wp-i18n-php::php::registry_is_wordpress_class_over_natives"/>
+
+The private helper: `WP_LANG_DIR`'s `plugins` and `themes` folders, then the domain's custom path. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/registry.rs#L127-L132" hash="2787b789e6eb211d5c937a749dd7019d439bf98ee3cbe8829e2f4ae58369152d"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="jit_from_lang_dir_plugins" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

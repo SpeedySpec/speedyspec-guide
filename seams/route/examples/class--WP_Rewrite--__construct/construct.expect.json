@@ -1,6 +1,7 @@
 {
  "sides": [
-  "wordpress"
+  "wordpress",
+  "runtime"
  ],
  "output": "",
  "return": "array (\n  0 => '',\n  1 => 'index.php',\n  2 => false,\n)",

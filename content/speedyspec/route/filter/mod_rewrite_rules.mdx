@@ -1,0 +1,6 @@
+---
+symbol: "filter:mod_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+Filters the Apache `.htaccess` rules the native `WP_Rewrite::mod_rewrite_rules()` builds, as WordPress 7.2-RC2 does, before the deprecated `rewrite_rules` filter. SpeedySpec never writes `.htaccess` itself; the rules are returned for a plugin or tool that does. <Ev source="ss:crates/speedyspec-wp-rewrite/src/server_rules.rs#L102-L106" hash="cbe627c8a714f2957f30366ad4d08ca2fd34d897fdb3a2daf844fe83bdb36ab2"/> <Ev area="rewrite" scenario="subdirectory_install"/> <Ev area="rewrite" scenario="extra_rules"/> <Ev area="rewrite" scenario="filters_and_actions"/>

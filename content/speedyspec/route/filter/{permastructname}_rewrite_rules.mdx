@@ -1,0 +1,6 @@
+---
+symbol: "filter:{$permastructname}_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+Fired by the native `WP_Rewrite::rewrite_rules()` once for each extra permastruct (each taxonomy's, each post type's, and any `add_permastruct()` added), with that permastruct's rules, in the order they were added, as WordPress 7.2-RC2 fires it; the answer is merged into the top rules. <Ev source="ss:crates/speedyspec-wp-rewrite/src/generate.rs#L278-L280" hash="12389f7d0d2fb7df905d8e9bfa7f4d82b41c988d8a0d987652ea5ed5a2f84d52"/> <Ev source="ss:crates/speedyspec-wp-rewrite/src/generate.rs#L293-L296" hash="321aa1099d74f2db1cf0fc5ac950ebf48bf12171701323064b0da3248b29532e"/> <Ev area="rewrite" scenario="tags_and_permastructs"/> <Ev area="rewrite" scenario="filters_and_actions"/>

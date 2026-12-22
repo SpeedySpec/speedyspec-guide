@@ -74,7 +74,7 @@ The six pages' examples run on WordPress's side with the seam's plugins and opti
 
 ## The plugins contracts
 
-`speedyspec-wp-plugins-contracts`, in speedyspec-platform, holds the `Plugins` port over WordPress's plugin API (`get_plugins()`, `validate_plugin()`, `activate_plugin()`, `delete_plugins()` and the rest), which speedyspec-server implements (below), beside the catalog and state ports and the driven ports an implementation calls out through. <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/lib.rs#L1-L15" hash="c61544a24f1ab36c19bd9156f0da577a1640b557be577349ae6936e166740a69"/>
+`speedyspec-wp-plugins-contracts`, in speedyspec-platform, holds `Plugins`, the port over WordPress's plugin API (`get_plugins()`, `validate_plugin()`, `activate_plugin()`, `delete_plugins()` and the rest), with two more driving ports beside it, `PluginCatalog` (must-use plugins and drop-ins) and `PluginState` (requirements and paused plugins), and six driven ports the implementations call out through, each with its own key. speedyspec-server implements them (below). <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/lib.rs#L5-L15" hash="bf5c93365dc5f2e5b37551ee868d0c021223af86b7ff051bfd103527b9247823"/>
 
 - **`Plugins`**: each method names the WordPress function it stands for and the hooks an implementation must fire inside it, so a Rust implementation keeps plugins' callbacks running. <Ev source="ss:crates/speedyspec-wp-plugins-contracts/src/plugin.rs#L104-L179" hash="c18a5b2b78f6768b8f66b12765dceeaeb3dcc979e5292b88a39aa17e11cae862"/>
   - `all()` and `in_folder()`: `get_plugins()`, firing `extra_plugin_headers`, but not `all_plugins`, which belongs to the list and which the routes fire themselves.

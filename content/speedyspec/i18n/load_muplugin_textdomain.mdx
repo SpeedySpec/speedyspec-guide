@@ -1,0 +1,10 @@
+---
+symbol: "function:load_muplugin_textdomain"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: every runtime worker declares `load_muplugin_textdomain()` under WordPress's name, with WordPress 7.2-RC2's parameter names and defaults, so a named argument lands where it does in WordPress; the prepared release's `l10n.php` no longer declares it. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L72-L76" hash="d4737d16ec476c1b968c1b44f96e684eec10734c03edc441028d08f145d11378"/> <Ev source="ss:crates/speedyspec-wp-i18n-php/src/release.rs#L11-L37" hash="41e8c9fe1ba8e41c94630b1be4b1f6409883006aced6080733e864d2a8d2f43f"/> <Ev test="speedyspec-wp-i18n-php::php::loading_functions_are_native"/> <Ev test="speedyspec-wp-i18n-php::php::loading_natives_declare_wordpress_signatures"/>
+
+A non-string domain is `false`; otherwise the path is `WPMU_PLUGIN_DIR` joined with `$mu_plugin_rel_path` (its leading slashes trimmed), registered as the domain's custom path as WordPress does. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L614-L627" hash="7279189c2dac4196923d5eb7bfc785afb521a21dd4ac30d363beae78a209e705"/> <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L559-L572" hash="c486ae770b7456980b24d1e7ed94bfa3c9e20c63fe56824508a94dc34d5f8587"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="plugin_and_muplugin_paths" area="i18n-loading"/> <Ev scenario="get_translations_resets_after_registration" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>
