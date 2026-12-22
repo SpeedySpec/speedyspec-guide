@@ -1,0 +1,6 @@
+---
+symbol: "filter:page_rewrite_rules"
+verdict: works-as-wordpress
+---
+
+Fired by the native `WP_Rewrite::rewrite_rules()` at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the rules generated for pages; an answer that isn't an array becomes no rules, as `array_merge()` would refuse it, and the answer is what the next step merges. <Ev source="ss:crates/speedyspec-wp-rewrite/src/generate.rs#L275-L276" hash="b7420e4eb4fec280823c050332bcb60b5ad00c4d7f8caaca87cf2f7c0d648aa7"/> <Ev area="rewrite" scenario="filters_and_actions"/>

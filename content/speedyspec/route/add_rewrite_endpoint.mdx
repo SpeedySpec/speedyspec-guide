@@ -1,0 +1,16 @@
+---
+symbol: "function:add_rewrite_endpoint"
+verdict: works-with-differences
+differences:
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, a named argument throws an Error, and Reflection shows (mixed ...$args)."
+---
+
+## Behaviour
+
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="9ea49986504b7e07026aad6d1839ef1157ef45b0ec2d019490ac46c255d18d8b"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+
+Calls `$wp_rewrite->add_endpoint( $name, $places, $query_var )` through PHP's dispatch, with `true` when `$query_var` is left out, as WordPress does; the endpoint's query var is registered through `$wp`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L176-L187" hash="98994ee81cdbb31a90a11eb34010c339920ba161f3830764726313d1a7711a74"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L579-L588" hash="943c78d9635ef44aae12151b8a1e8231afe555afb622c800ecce5d3ae7a4a4df"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L664-L689" hash="ee46c2d8e858c3c55322d4d33b4c3595b9172586d8a0dacde8760f9aca151110"/> <Ev area="rewrite" scenario="endpoint_all"/> <Ev area="rewrite" scenario="endpoint_query_vars"/> <Ev test="speedyspec-wp-rewrite-php::wordpress::wordpress_rewrite_tests_pass"/>
+
+## Differences
+
+- **Signature.** The native is declared `add_rewrite_endpoint(mixed ...$args)`, not with WordPress's parameter names, so a missing argument reads as null where WordPress raises `ArgumentCountError`, a named argument (`add_rewrite_endpoint( name: … )`) throws an `Error` where WordPress accepts it, and Reflection shows the variadic parameter. Positional calls behave as WordPress's. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L51-L54" hash="050bea2b00dc4b4ff0232e8ed6030c7d1fc9951c09e3f75f6e004c3b335f9dd1"/>

@@ -414,7 +414,8 @@ fn runtime_areas(legacy: &Rc<RequestHooks>) -> Result<RuntimeAreas, String> {
 
 /// Prepares a fresh request for one example: its time limit, and on the WordPress side, WordPress's files, as the
 /// compat recorder loads them, then the seam's setup file (the runtime side loads nothing: its port is native; it
-/// only makes the users area's `muplugins_loaded` call, `wp_cookie_constants()`, which defines the cookie constants).
+/// only makes the users area's `muplugins_loaded` call, `wp_cookie_constants()`, which defines the cookie constants,
+/// and creates `$wp_rewrite` as wp-settings.php does).
 pub fn prepare(
     php: &Php,
     side: Side,
@@ -450,6 +451,13 @@ pub fn prepare(
     // database), and then unguarded, so an area that stops declaring `wp_cookie_constants()` fails loudly.
     if side == Side::Runtime && users_area {
         code.push_str(" wp_cookie_constants();");
+    }
+    // A worker's wp-settings.php creates `$wp_rewrite` once the options are loaded; the runtime side runs none, so
+    // make the same call when the rewrite area declares `WP_Rewrite` and an options area answers `get_option()`.
+    if side == Side::Runtime {
+        code.push_str(
+            " if (class_exists('WP_Rewrite', false) && function_exists('get_option')) { $GLOBALS['wp_rewrite'] = new WP_Rewrite(); }",
+        );
     }
     php.eval("speedyspec://guide/setup", &code)
         .map(|_| ())

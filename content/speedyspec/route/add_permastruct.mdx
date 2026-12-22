@@ -1,0 +1,16 @@
+---
+symbol: "function:add_permastruct"
+verdict: works-with-differences
+differences:
+  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, a named argument throws an Error, and Reflection shows (mixed ...$args)."
+---
+
+## Behaviour
+
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="9ea49986504b7e07026aad6d1839ef1157ef45b0ec2d019490ac46c255d18d8b"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+
+Builds `$args` as WordPress does (a value that isn't an array is `with_front`; a fourth argument is the legacy `ep_mask`) and calls `$wp_rewrite->add_permastruct()` through PHP's dispatch. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L99-L126" hash="6d4a347c4c095a09ab144713f8a1f4971c23835c7b3a66546d5e9aaa69d86bbd"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L690-L698" hash="5de49dbe968e80eee4948bea1ef9fca548fde0f26fdbbd579d1deaeba7b22a6b"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L949-L966" hash="0f27257f2781b1066762f82fc7b7033798383c9e155a9fbd4b6b450473522242"/> <Ev area="rewrite" scenario="tags_and_permastructs"/> <Ev test="speedyspec-wp-rewrite-php::wordpress::wordpress_rewrite_tests_pass"/>
+
+## Differences
+
+- **Signature.** The native is declared `add_permastruct(mixed ...$args)`, not with WordPress's parameter names, so a missing argument reads as null where WordPress raises `ArgumentCountError`, a named argument (`add_permastruct( name: … )`) throws an `Error` where WordPress accepts it, and Reflection shows the variadic parameter. Positional calls behave as WordPress's. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L51-L54" hash="050bea2b00dc4b4ff0232e8ed6030c7d1fc9951c09e3f75f6e004c3b335f9dd1"/>
