@@ -134,6 +134,18 @@ describe('definitions and hook homes', () => {
     });
   });
 
+  test('a site that says the hook is documented elsewhere loses to the documented one', () => {
+    expect(sym('filter:the_content')).toMatchObject({ file: 'wp-includes/post-template.php', line: 4 });
+  });
+
+  test('the documented site wins even from wp-admin over a root file', () => {
+    expect(sym('action:fixture_updater_checked')).toMatchObject({ file: 'wp-admin/includes/updater.php', line: 12 });
+  });
+
+  test('when every site defers, wp-includes wins over wp-admin', () => {
+    expect(sym('filter:https_local_ssl_verify')).toMatchObject({ file: 'wp-includes/cron.php', line: 5, call: { fn: 'apply_filters', args: ["'https_local_ssl_verify'", 'false', '$cron_url'] } });
+  });
+
   test('a hook that is only registered has no call', () => {
     expect(sym('filter:b')).toBeDefined();
     expect(sym('filter:b')?.call).toBeUndefined();

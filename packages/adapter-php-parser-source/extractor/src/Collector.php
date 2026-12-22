@@ -306,7 +306,7 @@ final class Collector extends NodeVisitorAbstract {
 			'fn'   => $fn,
 			'args' => array_map( fn( Node $a ) => $this->printer->node( $a ), $args ),
 		);
-		$this->addHook( $id, $kind, $hook, $at, $this->isCore() ? 2 : 1, $call );
+		$this->addHook( $id, $kind, $hook, $at, $this->fireRank( $at ), $call );
 		$this->edge( $id, 'fires', $at );
 	}
 
@@ -328,7 +328,7 @@ final class Collector extends NodeVisitorAbstract {
 	 * A hook at one of its sites; the inventory keeps the best-ranked site as its home.
 	 *
 	 * @param array{name: string, dynamic: bool}           $hook
-	 * @param int                                          $rank 2 a fire in core, 1 a fire elsewhere, 0 a registration.
+	 * @param int                                          $rank See fireRank(); 0 a registration.
 	 * @param array{fn: string, args: list<string>}|null $call The firing call; registrations have none.
 	 */
 	private function addHook( string $id, string $kind, array $hook, Node $at, int $rank, ?array $call = null ): void {
@@ -346,6 +346,38 @@ final class Collector extends NodeVisitorAbstract {
 			$symbol['call'] = $call;
 		}
 		$this->inventory->addHook( $symbol, $rank );
+	}
+
+	/**
+	 * How good a fire site is as a hook's home. In core, WordPress documents a hook once and marks its other sites
+	 * "This filter is documented in …", so the documented site comes first; then `wp-includes/` and the root (the
+	 * library) before `wp-admin/` (a caller of it). A fire outside core ranks below all of them.
+	 *
+	 * @return int 2 to 5 in core, 1 elsewhere. Registrations rank 0.
+	 */
+	private function fireRank( Node $at ): int {
+		if ( ! $this->isCore() ) {
+			return 1;
+		}
+		return 2 + ( $this->defers( $at ) ? 0 : 2 ) + ( str_starts_with( $this->file, 'wp-admin/' ) ? 0 : 1 );
+	}
+
+	/**
+	 * Whether a comment on the fire's statement says the hook is documented elsewhere. The comment sits on the
+	 * statement or, inside an array or a call, on the nearest enclosing node that starts its line.
+	 */
+	private function defers( Node $at ): bool {
+		for ( $node = $at; null !== $node; $node = $node->getAttribute( 'parent' ) ) {
+			foreach ( $node->getComments() as $comment ) {
+				if ( preg_match( '/This (?:filter|action) is documented in/i', $comment->getText() ) ) {
+					return true;
+				}
+			}
+			if ( $node instanceof Node\Stmt ) {
+				return false;
+			}
+		}
+		return false;
 	}
 
 	/** WordPress core: `wp-includes/`, `wp-admin/`, or a file at the root such as `wp-settings.php`. */
