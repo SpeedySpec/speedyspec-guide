@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `capital_P_dangit()` corrects `Wordpress` to `WordPress`. In a `the_title` or `wp_title` filter it corrects every occurrence; elsewhere only one that follows a space, `&#8216;`, the translated opening double quote, `>` or `(`, so URLs and code are left alone. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> `capital_P_dangit()` corrects `Wordpress` to `WordPress`. In a `the_title` or `wp_title` filter it corrects every occurrence; elsewhere only one that follows a space, `&#8216;`, the translated opening double quote, `>` or `(`, so URLs and code are left alone. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 
@@ -20,4 +20,4 @@ The text PHP area declares it natively under WordPress's name, leaves it out of 
 
 ## Limits
 
-- One of WordPress's own tests for it, `test_esc_attr_quotes`, is not run: it writes `$wp_current_filter` to pretend `the_title` is running, and with the native Hook API the filter stack is in Rust, so the write doesn't change `current_filter()`. Its other assertions are in the recorded corpus, and the title case is checked through a real filter. <Ev source="ss:compat/formatting/breaks.json#L29-L38" hash="8e058982391f7ca1c32173fccff96749a355b9c41b560a52b98ffa9b93480ead"/>
+- One of WordPress's own tests for it, `test_esc_attr_quotes`, is not run: it writes `$wp_current_filter` to pretend `the_title` is running, and with the native Hook API the filter stack is in Rust, so the write doesn't change `current_filter()`. Its other assertions are in the recorded corpus, and the title case is checked through a real filter. <Ev source="ss:compat/formatting/breaks.json#L30-L33" hash="6cc945a4ab6ab533a996f4aa99dce4c2d78404cc2d202e19e051c923aec4176a"/>

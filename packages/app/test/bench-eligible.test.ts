@@ -56,6 +56,21 @@ describe('benchEligible', () => {
     expect(benchEligible(inventory(all, edges), states, seamOf(all)).seams.query!.blocked).toEqual({ 'function:a': ['function:listener'] });
   });
 
+  test("a polyfill the engine provides is native and its WordPress body doesn't count", () => {
+    const all = ['function:a', 'function:mb_chr', 'function:_mb_chr'];
+    const polyfill = (id: string): GuideSymbol => ({ ...sym(id), file: 'wp-includes/compat.php' });
+    const inv: Inventory = { ...inventory(all, [calls('function:a', 'function:mb_chr'), calls('function:mb_chr', 'function:_mb_chr')]), symbols: all.map(polyfill) };
+    const states: Record<string, ConversionState> = { 'function:a': 'runtime', 'function:mb_chr': 'runtime' };
+    expect(benchEligible(inv, states, seamOf(all)).seams.query!.eligible).toEqual(['function:a', 'function:mb_chr']);
+  });
+
+  test('a polyfill the engine does not provide is still walked', () => {
+    const all = ['function:a', 'function:clamp', 'function:p'];
+    const inv: Inventory = { ...inventory(all, [calls('function:a', 'function:clamp'), calls('function:clamp', 'function:p')]), symbols: all.map((id) => ({ ...sym(id), file: 'wp-includes/compat.php' })) };
+    const states: Record<string, ConversionState> = { 'function:a': 'runtime', 'function:clamp': 'runtime' };
+    expect(benchEligible(inv, states, seamOf(all)).seams.query!.blocked['function:a']).toEqual(['function:p']);
+  });
+
   test('classes are not benchmarked and PHP symbols are neither eligible nor blocked', () => {
     const all = ['class:K', 'method:K::m', 'function:p'];
     const states: Record<string, ConversionState> = { 'class:K': 'runtime', 'method:K::m': 'runtime' };

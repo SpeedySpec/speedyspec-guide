@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Lets `span` keep its `class` attribute when the kses context is `pre_comment_content`, for note mention chips: it adds `span => class => true` to the allowlist it is given, and returns the allowlist unchanged for any other context. A non-array allowlist is treated as empty. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L25-L28" hash="8700508a9590ccdc186bd7358fa9e433218ea1f6a3734c545909fade6bf7a730"/>
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> The port follows WordPress 7.2-RC2. Lets `span` keep its `class` attribute when the kses context is `pre_comment_content`, for note mention chips: it adds `span => class => true` to the allowlist it is given, and returns the allowlist unchanged for any other context. A non-array allowlist is treated as empty. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L25-L28" hash="8700508a9590ccdc186bd7358fa9e433218ea1f6a3734c545909fade6bf7a730"/>
 
 See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
 

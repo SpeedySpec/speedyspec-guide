@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2.
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> The port follows WordPress 7.2-RC2.
 
 ## Two paths: one native, one WordPress's PHP
 
@@ -20,7 +20,7 @@ The port makes the same switch, on every call, nested passes included. <Ev sourc
 
 - **Both paths are recorded from stock 7.2-RC2.** The 26 legacy scenarios replay through the native functions with the same results and hook invocations. 20 `html_api_*` scenarios each add `__return_false` to the filter first, and replay too, so the dispatch and the PHP sanitizer's answers match stock 7.2 step by step. <Ev area="kses" scenario="kses_every_context"/> <Ev area="kses" scenario="html_api_kses_every_context"/> <Ev area="kses" scenario="html_api_directives"/> <Ev area="kses" scenario="html_api_pre_kses_less_than"/>
 - **The switch itself:** the filter fires once by default, a false answer hands the caller's arguments to the sanitizer, and `pre_kses` sees `legacy`. <Ev test="speedyspec-wp-kses::parser_switch::legacy_parser_runs_by_default_and_fires_the_filter"/> <Ev test="speedyspec-wp-kses::parser_switch::a_false_filter_hands_the_call_to_the_html_api"/> <Ev test="speedyspec-wp-kses::parser_switch::kses_hook_alone_leaves_the_mode"/>
-- **WordPress's own kses tests** (395) pass against the native functions. They assert the legacy parser's output, so they prove the native path, not the HTML API path. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
+- **WordPress's own kses tests** (at least 395) pass against the native functions. They assert the legacy parser's output, so they prove the native path, not the HTML API path. <Ev test="speedyspec-wp-kses-php::wordpress::wordpress_kses_tests_pass"/>
 
 ## Limits
 

@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_trim_words()` strips the tags from the text and keeps the first `$num_words` words (default 55), adding `$more` (default `&hellip;`) when it cut. When the site's word count type is `characters_excluding_spaces` or `characters_including_spaces` and the charset is UTF-8, it counts characters instead. The result goes through the `wp_trim_words` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> `wp_trim_words()` strips the tags from the text and keeps the first `$num_words` words (default 55), adding `$more` (default `&hellip;`) when it cut. When the site's word count type is `characters_excluding_spaces` or `characters_including_spaces` and the charset is UTF-8, it counts characters instead. The result goes through the `wp_trim_words` filter. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 

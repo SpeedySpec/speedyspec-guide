@@ -1,0 +1,6 @@
+---
+symbol: "filter:rewrite_rules"
+verdict: works-as-wordpress
+---
+
+Deprecated since WordPress 1.5.0 for `mod_rewrite_rules`. The native `WP_Rewrite::mod_rewrite_rules()` fires it after `mod_rewrite_rules` through `apply_filters_deprecated()`, so a callback gets WordPress's deprecation notice, and its answer is the method's result. <Ev source="ss:crates/speedyspec-wp-rewrite/src/server_rules.rs#L107-L114" hash="9ef298d8f31b6dfbf7d87a9ab96de985f2819f1b8913d3935f10796bc105f17c"/> <Ev area="rewrite" scenario="filters_and_actions"/>

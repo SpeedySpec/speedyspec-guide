@@ -110,6 +110,19 @@ fn native_hooks_on_the_runtime() {
     assert_eq!(r["return"], "'a!'", "{r}");
 }
 
+/// A worker's wp-settings.php creates `$wp_rewrite`; the runtime side does the same whenever an options area answers
+/// `get_option()`, which `WP_Rewrite`'s constructor reads.
+#[test]
+fn runtime_side_creates_wp_rewrite_as_wp_settings_does() {
+    let r = one("runtime", "wp-rewrite-global.php", &[]);
+    let value = r["return"].as_str().unwrap_or_default();
+    if value.contains("0 => true") {
+        assert!(value.contains("'WP_Rewrite'"), "{r}");
+    } else {
+        assert!(value.contains("1 => NULL"), "{r}");
+    }
+}
+
 #[test]
 fn requests_are_fresh() {
     let r = run(

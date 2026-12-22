@@ -3,6 +3,7 @@
  * worked out here so `SymbolCard.astro` only renders.
  */
 import type { GuideData } from './data.ts';
+import { indexOf } from './index-of.ts';
 import type { SpeedySpecVerdict } from './verdict.ts';
 import { pageOf, type Section, type SymbolView } from './views.ts';
 import { type Tone, wordpressSourceText } from './wording.ts';
@@ -95,12 +96,19 @@ function wordpressPanel(view: SymbolView, section: Section, d: GuideData): Panel
 
 /**
  * Whether SpeedySpec runs the symbol natively. Reflection lists functions and classes but never hooks, so a hook is
- * native when the code that fires it is: its seam is ported, or its home file is one of the seam's ported files.
+ * native when code that fires it is: its seam is ported, or any file that fires it (its home among them) is one of
+ * the seam's ported files. Which file is the home does not decide it.
  */
 function native(view: SymbolView, d: GuideData): boolean {
   if (view.kind !== 'filter' && view.kind !== 'action') return view.provenance.speedyspec.native;
   const seam = d.seams.find((s) => s.id === view.seam.id);
-  return seam !== undefined && (seam.ported || (view.file !== undefined && (seam.portedFiles ?? []).includes(view.file)));
+  if (seam === undefined) return false;
+  if (seam.ported) return true;
+  const ported = new Set(seam.portedFiles ?? []);
+  if (view.file !== undefined && ported.has(view.file)) return true;
+  return indexOf(d)
+    .edgesTo(view.id)
+    .some(({ kind, at }) => kind === 'fires' && at?.kind === 'source' && at.base === 'wp' && ported.has(at.file));
 }
 
 function speedyspecPanel(view: SymbolView, section: Section, d: GuideData): Panel {

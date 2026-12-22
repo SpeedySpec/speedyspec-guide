@@ -1,0 +1,6 @@
+---
+symbol: "constant:EP_MONTH"
+verdict: works-as-wordpress
+---
+
+Defined by the runtime's rewrite area at the start of every request, with WordPress's value, `16`, and only when nothing defined it first, as `rewrite.php` defines it. The Rust side has the same bit as `EndpointMask`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/rewrite.php#L18-L42" hash="75ebad7cc153dff1abda92c3f338a420a54f8977c927b28de180a6223fc3637c"/> <Ev test="speedyspec-routing::wordpress::endpoint_mask_values_match_wordpress"/> <Ev area="rewrite" scenario="endpoint_month"/>

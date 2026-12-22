@@ -5,8 +5,8 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the rewrite port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L169-L179" hash="6fa38327f291e804a4ba3daba749acbadfba16ad190c03dea7c7ca76343036a2"/>
+Native: every runtime worker declares the rewrite port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L171-L181" hash="6fa38327f291e804a4ba3daba749acbadfba16ad190c03dea7c7ca76343036a2"/>
 
 ## The Rust rule
 
-`RewriteService::post_permalinks_share_random_base`: true only when permalinks are on and the structure is the post name at the root (`/%postname%/`, with or without the trailing slash), so a post can sit at the random base. The pattern is PCRE's, where `$` also matches before a final newline. <Ev source="ss:crates/speedyspec-wp-rewrite/src/structures.rs#L271-L283" hash="231aaa474b59c5b8faab2632003777c249b9649bd486367835a3b00b9eb88113"/> <Ev test="speedyspec-wp-rewrite::structures::post_permalinks_share_the_random_base_only_at_the_root"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L146-L154" hash="0541ffaeca59e339cd24b9370690fada3fd6207d4bfb63432db353cc3441888a"/>
+`RewriteService::post_permalinks_share_random_base`: true only when permalinks are on and the structure is the post name at the root (`/%postname%/`, with or without the trailing slash), so a post can sit at the random base. The pattern is PCRE's, where `$` also matches before a final newline. <Ev source="ss:crates/speedyspec-wp-rewrite/src/structures.rs#L248-L260" hash="231aaa474b59c5b8faab2632003777c249b9649bd486367835a3b00b9eb88113"/> <Ev test="speedyspec-wp-rewrite::structures::post_permalinks_share_the_random_base_only_at_the_root"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L441-L449" hash="0541ffaeca59e339cd24b9370690fada3fd6207d4bfb63432db353cc3441888a"/>

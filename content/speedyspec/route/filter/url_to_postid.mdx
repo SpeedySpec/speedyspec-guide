@@ -1,0 +1,6 @@
+---
+symbol: "filter:url_to_postid"
+verdict: works-as-wordpress
+---
+
+The first step of the native `url_to_postid()`: the URL, filtered before anything else reads it, as WordPress 7.2-RC2 does; the rest of the function works on what the callback answers. <Ev source="ss:crates/speedyspec-wp-rewrite/src/url_to_postid.rs#L126-L132" hash="cad73ce741e1dc4e6dea7b67ae3259f93eefb90775f845fd69e15c31162b89b0"/> <Ev test="speedyspec-wp-rewrite::url_to_postid::url_to_postid_filter_runs_first"/> <Ev test="speedyspec-wp-rewrite::url_to_postid::url_to_postid_cases_match_wordpress"/>

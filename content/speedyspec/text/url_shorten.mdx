@@ -5,11 +5,11 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `url_shorten()` removes `https://`, `http://` and `www.` from a URL and its trailing slashes; when the result is longer than `$length` (default 35) bytes it keeps the first `$length - 3` and adds `&hellip;`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> `url_shorten()` removes `https://`, `http://` and `www.` from a URL, then its trailing slashes and backslashes; when the result is longer than `$length` (default 35) bytes it keeps the first `$length - 3` and adds `&hellip;`. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 
-`helpers::url_shorten` strips the three prefixes, then the trailing slashes, and cuts with PHP's `substr()` rules. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L144-L160" hash="4016153f19a8410e8a30a540d542fef8776efe2d3522e7ea182cdd9ccd74706f"/> The native passes the URL and the length (default 35). <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L771-L773" hash="79d97ef0dd564828bb5b2887b2f6c3b5d3aa1b65e13b060a993e117ecd09c0c5"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L921" hash="ee8b0d9edb1963b28250ff3116e3cffd3a702a42ccf1f934eb996dfaf45bf11c"/>
+`helpers::url_shorten` strips the three prefixes, then the trailing slashes and backslashes, and cuts with PHP's `substr()` rules. <Ev source="ss:crates/speedyspec-wp-text/src/helpers.rs#L144-L160" hash="4016153f19a8410e8a30a540d542fef8776efe2d3522e7ea182cdd9ccd74706f"/> The native passes the URL and the length (default 35). <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L771-L773" hash="79d97ef0dd564828bb5b2887b2f6c3b5d3aa1b65e13b060a993e117ecd09c0c5"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L921" hash="ee8b0d9edb1963b28250ff3116e3cffd3a702a42ccf1f934eb996dfaf45bf11c"/>
 
 ## Evidence
 
