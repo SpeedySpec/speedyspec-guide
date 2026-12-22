@@ -1,0 +1,10 @@
+---
+symbol: "method:WP_Textdomain_Registry::set"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: the declared `WP_Textdomain_Registry` keeps WordPress's signature and calls `SpeedySpec\WpI18n\Native\registry_set`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/wordpress-l10n.php#L49-L51" hash="72059418c7ae4215bc1405a4fa3c0bb5e1be7c581ba6197393cb3bb29e94af9c"/> <Ev test="speedyspec-wp-i18n-php::php::registry_is_wordpress_class_over_natives"/>
+
+Records the directory for the locale, ending in one slash, and makes it the domain's current one; a PHP-falsy path records a failed lookup. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/registry.rs#L104-L112" hash="63c55db45c06dbee9cf03494056ca988dc9f9524351bdfb8fddd0e4b4345c32b"/> <Ev test="speedyspec-wp-i18n-php::php::registry_port_sets_through_the_object"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="load_prefers_php_file" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

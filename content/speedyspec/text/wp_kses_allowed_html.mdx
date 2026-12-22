@@ -11,7 +11,7 @@ See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a wh
 
 ## The port
 
-The native keeps the PHP array a filter returned, with its value callbacks, rather than rebuilding it. <Ev source="ss:crates/speedyspec-wp-kses/src/api.rs#L421-L441" hash="bf9e6603b1811aea2768600923977cd029e132cdb5ee5acc3fe4365a589f291e"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L329-L343" hash="b791dde2b536eae7d663d52c0b760bddebab1f3eed0fc55feedc223044ec9976"/> The `post` list adds the form tags only when a filter adds `input`.
+The native keeps the PHP array a filter returned, with its value callbacks, rather than rebuilding it. <Ev source="ss:crates/speedyspec-wp-kses/src/api.rs#L421-L441" hash="bf9e6603b1811aea2768600923977cd029e132cdb5ee5acc3fe4365a589f291e"/> <Ev source="ss:crates/speedyspec-wp-kses-php/src/native.rs#L329-L343" hash="b791dde2b536eae7d663d52c0b760bddebab1f3eed0fc55feedc223044ec9976"/> When a filter adds `input` or `select` to the `post` list but not `form`, the default post tags get `form` added and go through the filter a second time.
 
 ## Evidence
 

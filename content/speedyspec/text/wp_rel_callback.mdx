@@ -9,7 +9,7 @@ Native: every runtime worker declares the text port. <Ev source="ss:crates/speed
 
 ## The port
 
-The text API parses the tag's attributes with kses's attribute parser, asks the link context whether the `href` is internal, merges the values without repeats, and writes each attribute back with `esc_attr()`. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L330-L383" hash="39f7b2639a8d5bead452d3cedb6f33d36851dd06998bb4df4b2eec3d0e976bc0"/>
+The text API parses the tag's attributes with kses's attribute parser, asks the link context whether the `href` is internal, and merges the values without repeats. When the tag already has a `rel`, it rebuilds the other attributes, each value through `esc_attr()` and a valueless attribute by name; otherwise they stay as written. The `rel` value always goes through `esc_attr()`. <Ev source="ss:crates/speedyspec-wp-text/src/api_links.rs#L330-L383" hash="39f7b2639a8d5bead452d3cedb6f33d36851dd06998bb4df4b2eec3d0e976bc0"/>
 
 The text PHP area declares it natively under WordPress's name; it reads the first array element as the match. <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L511-L516" hash="423ea2c64eb4804f9f17664226386320c69e0474a817f035024f43096469277d"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/native.rs#L870" hash="ca23f4f463f9c52475e63eedfb6d7dbb887b3b0f84f88dd3a77c5bdf460ab1f8"/> <Ev source="ss:crates/speedyspec-wp-text-php/src/release.rs#L45" hash="49e8593d7b5598c9d32c6729900e76bb01b1a3d400302607a8d3e125e35b8cb0"/>
 
