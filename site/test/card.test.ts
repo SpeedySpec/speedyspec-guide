@@ -96,6 +96,14 @@ describe('the SpeedySpec panel', () => {
     const c = cardView(symbolView('filter:pre_option_{$option}', 'wordpress', d), 'wordpress', { ...d, seams });
     expect(c.panels[1]).toMatchObject({ main: 'Unreleased', small: 'Native (Rust)' });
   });
+  test('a hook fired from a ported file is native even when its home file is not', () => {
+    const seams = d.seams.map((s) => (s.id === 'options' ? { ...s, portedFiles: ['wp-includes/class-wp-option-cache.php'] } : s));
+    const fire = { from: 'method:WP_Option_Cache::get', to: 'filter:pre_option_{$option}', kind: 'fires', at: { kind: 'source', base: 'wp', file: 'wp-includes/class-wp-option-cache.php', from: 40, to: 40 } };
+    const r = { ...d, seams, graph: { ...d.graph, edges: [...d.graph.edges, fire] } } as GuideData;
+    const c = cardView(symbolView('filter:pre_option_{$option}', 'wordpress', r), 'wordpress', r);
+    expect(c.definition?.where).toContain('wp-includes/option.php');
+    expect(c.panels[1]).toMatchObject({ main: 'Unreleased', small: 'Native (Rust)' });
+  });
   test('a hook of an unported seam runs WordPress’s PHP', () => {
     expect(card('filter:pre_option_{$option}').panels[1]).toMatchObject({ main: "Runs WordPress's PHP", greyed: true });
   });
