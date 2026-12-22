@@ -1,0 +1,10 @@
+---
+symbol: "function:wp_get_pomo_file_data"
+verdict: works-as-wordpress
+---
+
+Native since phase 1 of the i18n port: every runtime worker declares `wp_get_pomo_file_data()` under WordPress's name, with WordPress 7.2-RC2's parameter names and defaults, so a named argument lands where it does in WordPress; the prepared release's `l10n.php` no longer declares it. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L121-L125" hash="d1665950936daaf6a5381e4c8ca5b66fd10f5fc447ae3abe2b1d2e22cf45c3c1"/> <Ev source="ss:crates/speedyspec-wp-i18n-php/src/release.rs#L11-L37" hash="41e8c9fe1ba8e41c94630b1be4b1f6409883006aced6080733e864d2a8d2f43f"/> <Ev test="speedyspec-wp-i18n-php::php::loading_functions_are_native"/> <Ev test="speedyspec-wp-i18n-php::php::loading_natives_declare_wordpress_signatures"/>
+
+It reads the four headers WordPress reads (`POT-Creation-Date`, `PO-Revision-Date`, `Project-Id-Version` and `X-Generator`) with WordPress's `get_file_data()`, then cleans each value as WordPress does: a closing `"` dropped, and with it the literal `\n` before it. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L965-L978" hash="0829a706b71a7136d44c972bdaf18ca0b31da85f5f29a0fe49f18a8f6f6fb0a9"/> <Ev source="ss:crates/speedyspec-wp-i18n/src/loading.rs#L141-L148" hash="ecd0c3d5d9e814026cf9ddda34ae2470d89527868ab51dbd35221fd882798eac"/>
+
+**Verified against WordPress 7.2-RC2** by the `compat/i18n-loading` replay, which compares every return value, every hook with its arguments, `$l10n`, `$l10n_unloaded`, the registry's arrays, the notices and PHP's warnings, and by WordPress's own l10n tests (`Tests_L10n`, `Tests_L10n_LoadTextdomain`, `Tests_L10n_LoadTextdomainJustInTime`, `Tests_L10n_wpTextdomainRegistry` and the rest), which pass against the natives. <Ev scenario="file_data" area="i18n-loading"/> <Ev test="speedyspec-wp-i18n-php::compat_loading::main"/> <Ev test="speedyspec-wp-i18n-php::wordpress::wordpress_i18n_tests_pass"/>

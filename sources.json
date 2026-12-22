@@ -12,6 +12,6 @@
   },
   "platform": {
     "repo": "https://github.com/SpeedySpec/speedyspec-platform.git",
-    "commit": "3a3cff7ee08cb4c89bd2dd53530ca4032d806921"
+    "commit": "e2cf51e74454e49a53f44dc5375ba8e79aedfeac"
   }
 }
