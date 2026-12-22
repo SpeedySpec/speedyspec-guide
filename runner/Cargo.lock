@@ -3359,7 +3359,7 @@ dependencies = [
  "speedyspec-php-serialize",
  "speedyspec-rest-contracts",
  "speedyspec-wp-hooks-contracts",
- "speedyspec-wp-html-syntax",
+ "speedyspec-wp-html-syntax 0.7.0",
  "speedyspec-wp-i18n-contracts",
  "speedyspec-wp-media-contracts",
  "speedyspec-wp-meta-contracts",
@@ -4555,6 +4555,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "speedyspec-wp-html-syntax"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "76c1bf6059d4112250b70cc2a193b664f11382dcfeae124e4691c97d3868403f"
+dependencies = [
+ "memchr",
+ "speedyspec-wp-token-map",
+]
+
+[[package]]
 name = "speedyspec-wp-i18n"
 version = "0.5.0"
 dependencies = [
@@ -4600,6 +4610,7 @@ dependencies = [
 name = "speedyspec-wp-i18n-php"
 version = "0.9.0"
 dependencies = [
+ "criterion",
  "foldhash",
  "serde_json",
  "sha2 0.11.1",
@@ -4617,6 +4628,7 @@ dependencies = [
  "speedyspec-wp-i18n-contracts",
  "speedyspec-wp-i18n-files",
  "speedyspec-wp-i18n-memory",
+ "speedyspec-wp-object-cache-php",
  "speedyspec-wp-utf8-php",
  "ureq",
 ]
@@ -4637,7 +4649,7 @@ dependencies = [
  "speedyspec-wp-hooks",
  "speedyspec-wp-hooks-contracts",
  "speedyspec-wp-hooks-memory",
- "speedyspec-wp-html-syntax",
+ "speedyspec-wp-html-syntax 0.7.0",
  "speedyspec-wp-kses-contracts",
  "speedyspec-wp-kses-lexical",
  "speedyspec-wp-kses-security",
@@ -4662,7 +4674,7 @@ checksum = "c0a44a8fc6f2a2ce24966102a11c0156d0f63e746e1c3a088be59ab9dbac2b4d"
 dependencies = [
  "indexmap",
  "memchr",
- "speedyspec-wp-html-syntax",
+ "speedyspec-wp-html-syntax 0.6.0",
  "speedyspec-wp-kses-contracts",
 ]
 
@@ -4702,7 +4714,7 @@ dependencies = [
  "markup5ever_rcdom",
  "memchr",
  "quick-xml",
- "speedyspec-wp-html-syntax",
+ "speedyspec-wp-html-syntax 0.7.0",
  "speedyspec-wp-kses-contracts",
 ]
 
@@ -4717,7 +4729,7 @@ dependencies = [
  "proptest",
  "serde_json",
  "sha2 0.11.1",
- "speedyspec-wp-html-syntax",
+ "speedyspec-wp-html-syntax 0.7.0",
  "speedyspec-wp-kses-contracts",
  "speedyspec-wp-kses-lexical",
  "tar",
@@ -6213,7 +6225,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
