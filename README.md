@@ -1358,6 +1358,6 @@ speedyspec-server baa1e797 (#305, pinned here) makes the rest of `post.php` nati
   - 484 citations were re-anchored by finding the cited block, unchanged, at its new place.
   - The `HtmlArea` line in the runtime's area list changed the block behind 134 citations, and each claim still holds, so they were re-hashed.
   - The query pages were re-read and rewritten where the code changed.
-  - At #305's merge commit, 17 i18n citations moved unchanged and were re-anchored. Four cite code that #304 and #306 changed, and each claim was re-read and still holds, so they were re-hashed. Two say the natives are declared under WordPress's names, which #306 changed, so they are left to the i18n lane.
+  - At #305's merge commit, 17 i18n citations moved unchanged and were re-anchored. Four cite code that #304 and #306 changed, and each claim was re-read and still holds, so they were re-hashed. Two say `get_translations_for_domain()` and `is_textdomain_loaded()` are declared under WordPress's names; since #306 that is `loading_fast.rs`, so they cite its declarations, with their sentences unchanged.
   - Other lanes' citations whose claims changed were left to those lanes. The admin pages' named-arguments citations come in through #84, which is merged into this branch. The route and i18n claims came in from main (#81, #82); the html and plugins claims are fixed by the html phase 1 PR.
 - **Benchmarks:** none. None of the 47 new symbols has all of its dependencies native: each calls a port to code that isn't ported yet (uploads, taxonomy, comments, the site URLs).

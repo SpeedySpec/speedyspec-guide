@@ -3,7 +3,7 @@ symbol: "function:is_textdomain_loaded"
 verdict: works-as-wordpress
 ---
 
-Native since phase 1 of the i18n port: every runtime worker declares `is_textdomain_loaded()` under WordPress's name, with WordPress 7.2-RC2's parameter names and defaults, so a named argument lands where it does in WordPress; the prepared release's `l10n.php` no longer declares it. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L97-L101" hash="85e2c77e6ad6db1ba4c130acc6cdf058f40fbe503b63af9ece1a429b734a915d"/> <Ev source="ss:crates/speedyspec-wp-i18n-php/src/release.rs#L11-L37" hash="41e8c9fe1ba8e41c94630b1be4b1f6409883006aced6080733e864d2a8d2f43f"/> <Ev test="speedyspec-wp-i18n-php::php::loading_functions_are_native"/> <Ev test="speedyspec-wp-i18n-php::php::loading_natives_declare_wordpress_signatures"/>
+Native since phase 1 of the i18n port: every runtime worker declares `is_textdomain_loaded()` under WordPress's name, with WordPress 7.2-RC2's parameter names and defaults, so a named argument lands where it does in WordPress; the prepared release's `l10n.php` no longer declares it. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading_fast.rs#L141-L143" hash="ace8909c3d3a7a0a093c823718b28cd7d739d7648e22f84d2cab1e21b687be6b"/> <Ev source="ss:crates/speedyspec-wp-i18n-php/src/release.rs#L11-L37" hash="41e8c9fe1ba8e41c94630b1be4b1f6409883006aced6080733e864d2a8d2f43f"/> <Ev test="speedyspec-wp-i18n-php::php::loading_functions_are_native"/> <Ev test="speedyspec-wp-i18n-php::php::loading_natives_declare_wordpress_signatures"/>
 
 `true` when `$l10n` holds an entry for the domain that is not a `NOOP_Translations`. <Ev source="ss:crates/speedyspec-wp-i18n-php/src/loading.rs#L779-L787" hash="007e140bb869e9a0c24dc09a967dca735cff7936485adb73e056e5b09544beba"/>
 
