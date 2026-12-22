@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_iso_descrambler()` decodes an RFC 2047 `Q`-encoded header word (`=?charset?Q?...?=`): `_` becomes a space and each `=XX` the byte it names. Only the decoded text comes back: the `=?charset?Q?` and `?=` wrapper and any text around the word are dropped. Text with no such word comes back as it was. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> `wp_iso_descrambler()` decodes an RFC 2047 `Q`-encoded header word (`=?charset?Q?...?=`): `_` becomes a space and each `=XX` the byte it names. Only the decoded text comes back: the `=?charset?Q?` and `?=` wrapper and any text around the word are dropped. Text with no such word comes back as it was. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 

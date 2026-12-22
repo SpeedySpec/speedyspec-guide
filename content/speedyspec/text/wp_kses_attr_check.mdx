@@ -5,7 +5,7 @@ verdict: works-with-differences
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Checks one attribute against its element's allowlist. It returns true and leaves the name, value and whole as they should be written (the value may be rewritten), or returns false after blanking the three by-reference arguments. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L71-L81" hash="c37c180f42fb1bbd4f654d88bd016c4c896b6a2b94cf0b9d313596ce69f85c27"/>
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> The port follows WordPress 7.2-RC2. Checks one attribute against its element's allowlist. It returns true and leaves the name, value and whole as they should be written (the value may be rewritten), or returns false after blanking the three by-reference arguments. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L71-L81" hash="c37c180f42fb1bbd4f654d88bd016c4c896b6a2b94cf0b9d313596ce69f85c27"/>
 
 See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
 

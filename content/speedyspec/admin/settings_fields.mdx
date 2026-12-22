@@ -3,7 +3,6 @@ symbol: "function:settings_fields"
 verdict: works-with-differences
 differences:
   - summary: "Declared in every request of every app, the front end included; WordPress declares it only once wp-admin/includes/plugin.php is loaded."
-  - summary: "Native, with one variadic parameter in Reflection; too few arguments still raise WordPress's ArgumentCountError."
 ---
 
 ## Behaviour
@@ -17,6 +16,5 @@ Native since phase 3 of the admin API: WordPress's `settings_fields()` from `wp-
 ## Differences
 
 - **Declared everywhere.** The settings area declares it in every request of every app, so `function_exists( 'settings_fields' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded. <Ev test="speedyspec-wp-settings-php::php::case_functions_declared"/>
-- **One variadic parameter.** A native function takes `mixed ...$args`, so Reflection shows no named parameters; the PHPStorm stub, `stubs/speedyspec-wp-settings.php`, gives editors WordPress's. Too few arguments still raise `ArgumentCountError` with WordPress's message. <Ev test="speedyspec-wp-settings-php::php::case_too_few_arguments"/> <Ev test="speedyspec-wp-settings-php::stubs::stubs_up_to_date"/>
 
 WordPress's own behaviour is on [settings_fields()](/wordpress/admin/settings_fields/); the settings API is on [the Settings API seam](/speedyspec/settings/).

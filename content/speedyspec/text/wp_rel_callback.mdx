@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> `wp_rel_callback( $matches, $rel )` rebuilds one `<a ...>` tag with `$rel` merged into its `rel` attribute. For a link to the site itself it drops `nofollow` from the value. It is `wp_rel_nofollow()` and `wp_rel_ugc()`'s per-link step. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
+Native: every runtime worker declares the text port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> `wp_rel_callback( $matches, $rel )` rebuilds one `<a ...>` tag with `$rel` merged into its `rel` attribute. For a link to the site itself it drops `nofollow` from the value. It is `wp_rel_nofollow()` and `wp_rel_ugc()`'s per-link step. See the [text seam](/speedyspec/text/_seam/) for the engine-wide differences.
 
 ## The port
 

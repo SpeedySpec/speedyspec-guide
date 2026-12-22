@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. Converts and fixes HTML entities: `AT&T` becomes `AT&amp;T`, `&#00058;` becomes `&#058;`, `&#XYZZY;` becomes `&amp;#XYZZY;`. With context `xml`, HTML entities are converted to their characters. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L133-L136" hash="77500e8e1fb941663c91b2c9bcd19612a6ba75c03ecb2e296dca09301023b7dd"/>
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/> The port follows WordPress 7.2-RC2. Converts and fixes HTML entities: `AT&T` becomes `AT&amp;T`, `&#00058;` becomes `&#058;`, `&#XYZZY;` becomes `&amp;#XYZZY;`. With context `xml`, HTML entities are converted to their characters. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L133-L136" hash="77500e8e1fb941663c91b2c9bcd19612a6ba75c03ecb2e296dca09301023b7dd"/>
 
 See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
 

@@ -3,7 +3,7 @@ symbol: "function:get_admin_page_parent"
 verdict: works-with-differences
 differences:
   - summary: "Declared in every request of every app, the front end included; WordPress declares it only once wp-admin/includes/plugin.php is loaded."
-  - summary: "Native, with one variadic parameter: a missing argument reads as null instead of raising ArgumentCountError, and Reflection shows (mixed ...$args)."
+  - summary: "Native: it declares WordPress's parameters, so named arguments work, but a missing argument reads as null instead of raising ArgumentCountError."
 ---
 
 ## Behaviour
@@ -19,6 +19,6 @@ As WordPress's: a `$parent_page` other than empty, `'0'` or `admin.php` is mappe
 ## Differences
 
 - **Declared everywhere.** The admin area declares it in every request of every app, so `function_exists( 'get_admin_page_parent' )` is true on the front end too, where WordPress declares it only once `wp-admin/includes/plugin.php` is loaded (in the admin, or by a plugin that requires the file). <Ev source="ss:crates/speedyspec-php-runtime/src/worker.rs#L533-L534" hash="7fe52572077c961f0b9116152d3a29fc16bce00a5d4eea275c5fb347dfbaa1e9"/> <Ev test="speedyspec-php-runtime::admin_api::admin_functions_exist_in_every_app"/>
-- **One variadic parameter.** A native function takes `mixed ...$args`: a missing argument reads as `null` instead of raising `ArgumentCountError`, Reflection shows no named parameters, and a named argument throws an `Error`. The PHPStorm stub, `stubs/speedyspec-admin.php`, gives editors WordPress's parameters. <Ev source="ss:crates/speedyspec-php/src/native.rs#L142-L145" hash="2d84f2127b1963f88eb48e4bef91de2caaac811f3dc88ead8674e7a6fa7bb82d"/> <Ev source="ss:crates/speedyspec-php/src/native.rs#L400-L411" hash="7d4f1cae27f7de837ecea5d4221436a99894d9f642fefa1c9df7cb22d74e13c1"/> <Ev test="speedyspec-admin-php::stubs::stubs_up_to_date"/>
+- **A missing argument reads as `null`.** It declares WordPress's parameters, so Reflection shows them and named arguments reach it as they reach WordPress's function, and a named argument WordPress does not declare throws `Error`. Too few arguments raise no `ArgumentCountError`, though: a missing one reads as `null`. <Ev source="ss:crates/speedyspec-admin-php/src/signatures.rs#L204-L214" hash="469e013c716779431eec72d90bb8147742d0ed3767fa63f7e1bd66dcefa6ce64"/> <Ev test="speedyspec-php-runtime::native_signatures::natives_declare_wordpress_parameters"/>
 
 WordPress's own behaviour is on [get_admin_page_parent()](/wordpress/admin/get_admin_page_parent/); how the area is built is on [the architecture page](/speedyspec/architecture/admin/).
