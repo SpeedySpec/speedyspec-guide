@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_original_image_url"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_original_image_url()](/speedyspec/query/wp_get_original_image_url/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L74-L77" hash="cb7c67927e56385e60cb45bf4896f7b9e52d610446a19a175c0dec59248f17d0"/>
+
+It reads `$attachment_id` as `get_post()` does, answers `false` without a message when there is no post, and otherwise sends the `WpGetOriginalImageUrl` message through the handler bound under `SpeedySpec\WpPosts\WpGetOriginalImageUrlHandler`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1536-L1549" hash="c7117a9aceee9e9c4325a496ce5a46e75a2fecb0f2ee91303fc6a1ea0af9d19c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L161-L162" hash="b041aac66c7bf5f9b6dda99a82de23135c5d6c2cdb0ae828c63ef372bdb3ba1a"/>

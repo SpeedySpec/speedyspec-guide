@@ -3,6 +3,6 @@ symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_check_for_changed_dates"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [wp_check_for_changed_dates()](/speedyspec/query/wp_check_for_changed_dates/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L159-L162" hash="01bd8f5d64ad8e16712c6669460430d541beab66738576c76264436a3d617084"/>
+Used by SpeedySpec's PHP [wp_check_for_changed_dates()](/speedyspec/query/wp_check_for_changed_dates/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L224-L227" hash="01bd8f5d64ad8e16712c6669460430d541beab66738576c76264436a3d617084"/>
 
 It turns each `post_date` into a day with PHP's own `gmdate( 'Y-m-d', strtotime( … ) )`, then runs the `old_value_changes` rule for `_wp_old_date`; it asks `is_post_type_hierarchical()` and `get_post_meta()` only when the rule needs them, then makes each change with `add_post_meta()` or `delete_post_meta()`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L166-L182" hash="7243dd759d4edcf3fbbe987a641b5f270d45f690b598043183e24130be45bd0b"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L111-L150" hash="562b4c09abd5d3eec94fa849c5c3f897a3096acf06940340a0f25597ebb08ef8"/> <Ev scenario="update-post-updated-arguments" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

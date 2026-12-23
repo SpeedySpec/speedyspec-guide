@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_get_attachment_metadata"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_attachment_metadata()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_attachment_metadata`](/speedyspec/query/speedyspec.wpposts.native.wp_get_attachment_metadata/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L24-L27" hash="688d845d3210765abf7825e30c6acaefadf6bc1b11b212e3625be539cd901712"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L138" hash="f292dcf8736819c7c07c1c3ac0699492507785e30c92e9048508fcc6bd5f5f1b"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+The id is cast with `(int)`; 0 takes the global post's id, and no global post is `false`. The `_wp_attachment_metadata` meta is read as `get_post_meta( $id, …, true )` reads it, and anything but a non-empty array is `false`. With `$unfiltered` that array is the answer. Otherwise it goes through the `wp_get_attachment_metadata` filter with the id; an answer that is not an array is `false`, and a `sizes` entry that is not an array becomes an empty array, as 7.2 normalizes it. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L190-L225" hash="bd4863568da4847b9fbd18d3920f8e7e85f28e513823bf595b01414d0e42af33"/>
+
+**Verified** by the area's tests (a stored string is `false` filtered or not; a `sizes` string is emptied after the filter but kept when unfiltered) and by WordPress's copied `wp_get_attachment_metadata()` tests, which cover no meta, a non-array meta, the filter answering a non-array, a `sizes` value the filter introduces and `$unfiltered`, on a single site and on multisite. <Ev test="speedyspec-wp-posts-tests::read::metadata_non_array_is_false_unless_unfiltered"/> <Ev test="speedyspec-wp-posts-tests::read::metadata_sizes_not_an_array_is_emptied_after_the_filter"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

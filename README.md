@@ -1341,3 +1341,23 @@ pins the platform at `e2cf51e7`, which contains it. WordPress stays at 7.2-RC2 (
   permalink structure through the seam's setup (`guide_permalinks()`), read `home_url()`, or reach `$wp` (the Query
   seam's `WP`) stay WordPress-only.
 - **Benchmarks:** none yet. The server's seam benches have no rewrite cases.
+
+## Attachments, post terms, comments and post formats (2026-12-21)
+
+speedyspec-server baa1e797 (#305, pinned here) makes the rest of `post.php` native. That is the attachment functions, the post term wrappers, the comment, trackback and admin menu functions, and all twelve of `post-formats.php`'s functions. The server builds on speedyspec-wp-posts-contracts 0.7.0 (platform 0c10d4ce). `wp-includes/post.php` and `wp-includes/post-formats.php` join the query seam's `ported_files`.
+
+- **`ported_symbols`:** with `post.php` wholly native, the seam drops its function-by-function list.
+- **Seam entries:** the seam lists 47 new natives and three new port twins:
+  - `SiteUrls`, with 11 methods;
+  - `AdminMenu`, with 1;
+  - `PostCommentStatuses`, with 3.
+
+  The reshaped `Taxonomy`, `Comments`, `Rewrite` and `Uploads` twins lose 9 methods and gain 22.
+- **Hook pages:** `PortedFileCovered` asks for a SpeedySpec page for every hook and global a ported file declares. `post.php`'s 102 hooks and `$wp_post_types` now have one each, under `query/action`, `query/filter` and `query/global`. Nine of those hooks (`edit_post`, `edit_post_{$post->post_type}`, `save_post`, `save_post_{$post->post_type}`, `wp_insert_post`, `pre_trash_post`, `wp_trash_post`, `trashed_post` and `icon_dir`) first counted as `post.php`'s when main's newer WordPress inventory came in.
+- **Re-pin:**
+  - 484 citations were re-anchored by finding the cited block, unchanged, at its new place.
+  - The `HtmlArea` line in the runtime's area list changed the block behind 134 citations, and each claim still holds, so they were re-hashed.
+  - The query pages were re-read and rewritten where the code changed.
+  - At #305's merge commit, 17 i18n citations moved unchanged and were re-anchored. Four cite code that #304 and #306 changed, and each claim was re-read and still holds, so they were re-hashed. Two say `get_translations_for_domain()` and `is_textdomain_loaded()` are declared under WordPress's names; since #306 that is `loading_fast.rs`, so they cite its declarations, with their sentences unchanged.
+  - Other lanes' citations whose claims changed were left to those lanes. The admin pages' named-arguments citations come in through #84, which is merged into this branch. The route and i18n claims came in from main (#81, #82); the html and plugins claims are fixed by the html phase 1 PR.
+- **Benchmarks:** none. None of the 47 new symbols has all of its dependencies native: each calls a port to code that isn't ported yet (uploads, taxonomy, comments, the site URLs).

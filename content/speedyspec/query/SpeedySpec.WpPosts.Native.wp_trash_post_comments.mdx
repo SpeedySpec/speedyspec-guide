@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_trash_post_comments"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_trash_post_comments()](/speedyspec/query/wp_trash_post_comments/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L136-L139" hash="8597bbd6a70a80f61df418d99998cf126fbb96f8f61169c684a14e241c73744c"/>
+
+It sends the `WpTrashPostComments` message through the handler bound under `SpeedySpec\WpPosts\WpTrashPostCommentsHandler`, after reading its arguments as WordPress does. An argument `get_post()` reads as no post answers `null` without sending anything. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L570-L576" hash="7b3f7be09434dabf9d9af03a5dea07dbe749b0f3a7c1cb698a80598c7a8df4b6"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L106" hash="f23cfa586e20628aa9bfdf8d93388e708ece61252092dc92d8e9f833dcfc9418"/> <Ev scenario="trash-with-comments" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

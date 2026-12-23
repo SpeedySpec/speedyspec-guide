@@ -1,0 +1,12 @@
+---
+symbol: "filter:get_attached_file"
+verdict: works-with-differences
+differences:
+  - summary: "A `_wp_attached_file` value that is an array reaches the filter as the uploads `basedir` joined to `Array`; WordPress's `str_starts_with()` throws `TypeError` before the filter."
+---
+
+Filters an attachment's file path, with its ID. Fired by the native [`get_attached_file()`](/speedyspec/query/get_attached_file/) after a relative `_wp_attached_file` is joined to the uploads `basedir`, unless `$unfiltered` is true, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it, except as below. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L136-L155" hash="a9770a956420c81da25f1be90e3c3ccaf270acb67630cce9ca1b1f317f447c72"/> No recorded scenario or test fires it yet.
+
+## Differences
+
+- **An array `_wp_attached_file`.** The meta value is read as the string `Array`, which is a relative path, so the filter receives the `basedir` followed by `/Array`. WordPress passes the array to `str_starts_with()`, which throws `TypeError`, so the filter never runs. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L141-L150" hash="5bf4c8c586c57623c8fd91adc744c7b2b2bf7c1a61bdf6b5082d426589f885b0"/>

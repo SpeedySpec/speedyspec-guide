@@ -3,6 +3,6 @@ symbol: "function:SpeedySpec\\WpPosts\\Native\\use_block_editor_for_post_type"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [use_block_editor_for_post_type()](/speedyspec/query/use_block_editor_for_post_type/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L149-L152" hash="084b1999fdf09a13ef584290a3b150e69f0b16a2dca663e12d79eb89e20c3d10"/>
+Used by SpeedySpec's PHP [use_block_editor_for_post_type()](/speedyspec/query/use_block_editor_for_post_type/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L214-L217" hash="084b1999fdf09a13ef584290a3b150e69f0b16a2dca663e12d79eb89e20c3d10"/>
 
 It makes WordPress's calls by name: `false` unless `post_type_exists()` and `post_type_supports( $post_type, 'editor' )`; `false` when `get_post_type_object()` gives a type whose `show_in_rest` is false; else the `use_block_editor_for_post_type` filter over `true`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L86-L109" hash="f81af2cb50d88d4ac929fc56b94a946cfbcf7ada156d3774a75725361022793c"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

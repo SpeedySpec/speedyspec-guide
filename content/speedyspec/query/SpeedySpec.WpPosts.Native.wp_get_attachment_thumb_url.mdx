@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_attachment_thumb_url"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_attachment_thumb_url()](/speedyspec/query/wp_get_attachment_thumb_url/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L54-L57" hash="d579b22bb989064444ff3cd5ad54f5197b4d4afc8d1d8d54eb9bd78001f078ed"/>
+
+It sends the `WpGetAttachmentThumbUrl` message through the handler bound under `SpeedySpec\WpPosts\WpGetAttachmentThumbUrlHandler`, after reading its argument as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1480-L1486" hash="ca7877c55eeff776d014ea9e6083962c144d68079c582b4271ae1a8c2b47edc0"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L155-L156" hash="f5bdc426c0d015af1048c521a7e972618a7aebf613a0ef621618331ae20da5e2"/>

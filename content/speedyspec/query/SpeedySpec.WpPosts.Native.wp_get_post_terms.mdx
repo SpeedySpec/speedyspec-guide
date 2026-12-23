@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_post_terms"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_post_terms()](/speedyspec/query/wp_get_post_terms/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L106-L109" hash="bcaafd3627cde16a47f1e16038f8f77eb517b644d693aad4d61e895c67a8b713"/>
+
+It sends the `WpGetPostTerms` message through the handler bound under `SpeedySpec\WpPosts\WpGetPostTermsHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)`; `$taxonomy` goes as given, a name or a list of names. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L467-L475" hash="b018ffa6b41164cd0493f360dcd05865bc7402e42d238844c9f14e5d397a4992"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L92-L93" hash="c2b2a8702ac3c3e3ae103da7dfce7d3c428e8b6d6adaa11f0a54f22eb863b7df"/> <Ev scenario="insert-every-field" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

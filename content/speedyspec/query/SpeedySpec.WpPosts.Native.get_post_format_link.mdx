@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_post_format_link"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_post_format_link()](/speedyspec/query/get_post_format_link/) to reach the native post format functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L39-L42" hash="cc40b5443cf13b8fcdae53cf1e9affbfa10a68bb12930d867965d522b4c55e4b"/>
+
+It sends the `GetPostFormatLink` message through the handler bound under `SpeedySpec\WpPosts\GetPostFormatLinkHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L669-L675" hash="d2ae4b4ede7964e00bc593f9097fe75eef0bbb77d2f5d3212501d8abf7f318aa"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L120" hash="70a0d8e617cf7bf89dc88da6f624c4c89988f016ac23bbbd76b221ba53b693be"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

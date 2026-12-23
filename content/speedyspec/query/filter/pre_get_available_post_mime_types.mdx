@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_get_available_post_mime_types"
+verdict: works-as-wordpress
+---
+
+Filters the attachment MIME types before they are queried; an array answer replaces the query. Fired by the native [`get_available_post_mime_types()`](/speedyspec/query/get_available_post_mime_types/) first, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. The falsy values of either list are dropped and the rest renumbered. <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L352-L370" hash="0fc6e51f617ed48c3f1895b8fc2ecaf4ddfe3b4a233694da9675d2cf06858fd0"/> <Ev scenario="mime-available" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

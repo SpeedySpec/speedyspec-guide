@@ -5,7 +5,7 @@ verdict: works-as-wordpress
 
 ## Behaviour
 
-Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L71" hash="48fd7cf9b3beb5ea0c833711408b0dd05c08c95101a6e1322bfc8f196caec05a"/> The port follows WordPress 7.2-RC2. The callback of `wp_kses_normalize_entities()` for a named reference (`&amp;`): it keeps `&name;` when the name is in `$allowedentitynames`, and writes `&amp;name;` when it isn't. An empty capture gives the empty string. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L138-L141" hash="d42189e6d268a82ea2f6e478d9cf1d8b10cdae7a20e4ee121c39480a6447cae0"/>
+Native: every runtime worker declares the kses port. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> The port follows WordPress 7.2-RC2. The callback of `wp_kses_normalize_entities()` for a named reference (`&amp;`): it keeps `&name;` when the name is in `$allowedentitynames`, and writes `&amp;name;` when it isn't. An empty capture gives the empty string. The PHP side is a generated declaration under WordPress's own name that forwards to the native. <Ev source="ss:crates/speedyspec-wp-kses-php/src/kses.php#L138-L141" hash="d42189e6d268a82ea2f6e478d9cf1d8b10cdae7a20e4ee121c39480a6447cae0"/>
 
 See the [text seam](/speedyspec/text/_seam/) for what the kses port does as a whole.
 

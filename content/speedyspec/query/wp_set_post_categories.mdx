@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_set_post_categories"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$post_id` reaches `wp_set_object_terms()` as 0; WordPress's `(int)` keeps it negative."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_set_post_categories()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_set_post_categories`](/speedyspec/query/speedyspec.wpposts.native.wp_set_post_categories/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L126-L129" hash="d426e1c9279855767c844ca82173d4031c0e5328358a402ab58a7f010e0e8e02"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L100" hash="e06934fd2ed8ad14daa3dc18c570e73343f5a680a0e5de6a6bb09ad5e32b9c4d"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. The post's type and status are read, and the categories cast as `(array)` casts them. With none, the `default_category_post_types` filter's list, with `post` added, decides: a listed type that has categories and is not an `auto-draft` gets the `default_category` option, and `$append` is turned off; any other post gets an empty list. A single `''` answers `true` and sets nothing. The list then goes to [wp_set_post_terms()](/speedyspec/query/wp_set_post_terms/) on `category`, which `intval()`s it. [wp_insert_post()](/speedyspec/query/wp_insert_post/) calls it for `post_category` when the type has categories. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L158-L204" hash="0250712fc1aadec502b3973bbfe4838888882ab0bc993d4c58e7d3da2e088787"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L834-L836" hash="9cc158d95599677c57190959bfa4f8a6a68031696c8353158839a436fd5dc3bf"/>
+
+**Verified** by the area's own tests (the default category with `$append` turned off, a single `''`, a page with no categories), by WordPress's own tests that set categories with it (`Tests_Post_Objects::test_get_post_category_property`, `Tests_Post_wpPublishPost::test_wp_publish_post_respects_current_categories`), copied from 7.2-RC2, which pass against the port on a single site and on multisite, and by the `compat/posts-write` replay, whose inserts and updates give posts their categories through it. <Ev test="speedyspec-wp-posts-tests::write::set_post_categories_empty_uses_default"/> <Ev test="speedyspec-wp-posts-tests::write::set_post_categories_type_without_category_is_true_and_silent"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/> <Ev scenario="insert-every-field" area="posts-write"/> <Ev scenario="update-categories-keep" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
+
+## Differences
+
+- **Negative post ids.** The zero check reads the id as given, but the id is then made a `PostId`, an unsigned id, so a negative `$post_id` reaches `wp_set_object_terms()` as 0. WordPress's `(int)` keeps it negative and hands the negative id to `wp_set_object_terms()`, whose hooks receive it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L112-L114" hash="68ec9959e25e0f149830a6167407b6bff32e823b04510e96db54ae24ad71a50a"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L138-L140" hash="df0e745d33704aff97f27ece69ca08c61b1830a9b44124b8ccb55ae9a2590d69"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L436-L438" hash="f7c4b5fcdc8d96605a456fdf9eb1111e7ea22b8e5ce68137b242968f3920a64b"/>

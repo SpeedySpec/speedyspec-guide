@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_trash_post"
+verdict: works-as-wordpress
+---
+
+Filters whether a post should be trashed, with the post and the status it has before trashing. Fired by the native [`wp_trash_post()`](/speedyspec/query/wp_trash_post/) once the post is found and is not already in the trash, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; any answer but `null` is returned at once and the post is not trashed, as in RC2. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L59-L64" hash="625af7e9653f04fe541640adf07c88e4e4634092a59ee8793c26bc989cf8c755"/> <Ev scenario="trash-with-comments" area="posts-write"/>

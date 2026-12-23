@@ -7,7 +7,7 @@ differences:
 
 ## Behaviour
 
-Native since phase 2 of the query seam's completion. Every database worker declares `get_extended()` from `speedyspec-wp-posts-php`'s `posts.php` with WordPress's signature, one line over [`SpeedySpec\WpPosts\Native\get_extended`](/speedyspec/query/speedyspec.wpposts.native.get_extended/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L186-L189" hash="bfe19a178e509e7a5ae5c425b3d425cd55e43e00745276e941edeec3ca9632b3"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L97" hash="4c6486cc9252616a2505712a7e181594c1724f5cb9ed3acf6a29efe65e5c97fb"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+Native since phase 2 of the query seam's completion. Every database worker declares `get_extended()` from `speedyspec-wp-posts-php`'s `posts.php` with WordPress's signature, one line over [`SpeedySpec\WpPosts\Native\get_extended`](/speedyspec/query/speedyspec.wpposts.native.get_extended/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L186-L189" hash="bfe19a178e509e7a5ae5c425b3d425cd55e43e00745276e941edeec3ca9632b3"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L103" hash="4c6486cc9252616a2505712a7e181594c1724f5cb9ed3acf6a29efe65e5c97fb"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
 
 It splits the content at its first `<!--more-->` marker and returns `main`, `extended` and `more_text`, each trimmed as WordPress trims them. <Ev source="ss:crates/speedyspec-wp-posts/src/read/text.rs#L27-L36" hash="eeab9ab343e938e511a9f8a83de32ffc8b6fd504ed29c170b778ddec823361dc"/>
 

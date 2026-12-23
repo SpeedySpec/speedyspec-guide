@@ -1,0 +1,6 @@
+---
+symbol: "action:trashed_post_comments"
+verdict: works-as-wordpress
+---
+
+Fires after a post's comments are sent to the trash, with the post's ID and each comment's earlier status. Fired by the native [`wp_trash_post_comments()`](/speedyspec/query/wp_trash_post_comments/) after the statuses are kept in `_wp_trash_meta_comments_status`, the comments are set to `post-trashed` and their cache is cleaned, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. A post with no comments returns before it, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts/src/write/comments.rs#L77-L95" hash="36e34cd1b2e3be949d203c68f49c6c89eb7260c0e7aef65dfefc3cfddcd493af"/> <Ev scenario="trash-with-comments" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::trash_post_comments_keeps_each_status_then_trashes"/>

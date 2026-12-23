@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_post_format_get_terms"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_post_format_get_terms()](/speedyspec/query/_post_format_get_terms/) to reach the native post format functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L59-L62" hash="7d92c1c8b5cdcb8df9cd3f4070b70b6dace41669d21a87520ffd548864823c93"/>
+
+It sends the `PostFormatGetTerms` message through the handler bound under `SpeedySpec\WpPosts\PostFormatGetTermsHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L738-L756" hash="98f8787c8cd4e4688278dab0ea390f49a6d1730cd04d591d13f73bcb84bb819d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L125-L126" hash="decea242cfd44e0323b386b5d645fe0411efe89e85bcb10c3d906e81f66a1441"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

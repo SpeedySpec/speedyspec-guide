@@ -1,0 +1,20 @@
+---
+symbol: "function:get_attached_file"
+verdict: works-with-differences
+differences:
+  - summary: "A `_wp_attached_file` value that is an array is read as the string `Array` and joined to the uploads `basedir`; WordPress's `str_starts_with()` throws `TypeError`."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `get_attached_file()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_attached_file`](/speedyspec/query/speedyspec.wpposts.native.get_attached_file/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L9-L12" hash="83c610d058482b42a14cfecbbadd385b5d415b941afc2b7d5e1bc9bbdf8490c9"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L135" hash="406e58f95b5148767e8d6da9efe6e44fe3bc35e4d77276526fa6b719fe8947f2"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+It reads `_wp_attached_file` as `get_post_meta( $attachment_id, '_wp_attached_file', true )` does: an id that is not numeric, or is 0, gives `false`; any other is `absint()`ed; a missing meta is `''`. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L21-L29" hash="9eb3ea97c74306ebf262c054e8e7402efcc86784c3e536a900b3cd30add4976f"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L56-L69" hash="ae75bd88a2fa7e6e031d6d5d219d10ee32d86c221a962b61a0183e262e78339e"/>
+
+A non-empty file that neither starts with `/` nor matches WordPress's drive-letter pattern `|^.:\\|` is relative: it is joined to the uploads `basedir` with a `/`, unless the uploads answer's `error` is anything but `false`, in which case it stays relative. The uploads directory comes from the Uploads port, WordPress's own `wp_get_upload_dir()` unless PHP binds another. With `$unfiltered` the path is the answer; otherwise it goes through the `get_attached_file` filter with `$attachment_id` as it was passed. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L133-L155" hash="478df0d88a6c574d02eabeb9dac37cd4fccde080a63c066713dffa11721129f7"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/files.rs#L4-L17" hash="ffd9b689a34d2c2709e4a7945f9ad0c7b2732cb7a096e40b89b83edb7693f53d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L957-L970" hash="56851cac940b507ff2a67fefd1876562c9eb41e48deba093403520f7e7a979e7"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L1141-L1144" hash="f5bf16ec322b35bb32517526bac043e3d6122edc2752af8e665aaf92ed846bc3"/>
+
+**Verified** by the area's tests: a missing meta is `''`, an absolute path is kept, a relative one is joined to `basedir`, an uploads error leaves it relative, and an id that is not numeric is `false`. The replacement test binds an Uploads object in PHP and sees its `basedir` joined. WordPress's copied `wp_delete_attachment()` tests read files through it on a single site and on multisite. <Ev test="speedyspec-wp-posts-tests::read::attached_file_missing_meta_is_an_empty_string"/> <Ev test="speedyspec-wp-posts-tests::read::attached_file_absolute_kept"/> <Ev test="speedyspec-wp-posts-tests::read::attached_file_joins_basedir_without_error"/> <Ev test="speedyspec-wp-posts-tests::read::attached_file_upload_dir_error_keeps_relative"/> <Ev test="speedyspec-wp-posts-tests::read::attached_file_non_numeric_id_is_false"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Differences
+
+- **An array in `_wp_attached_file`.** The value is read as the string `Array`, which is relative, so the answer is `basedir` followed by `/Array`. WordPress passes the array to `str_starts_with()`, which throws `TypeError`. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L141-L149" hash="a0c04d2200045b61047e9c7c39b642e0547a6ad966536f41104ade7deddd8913"/>

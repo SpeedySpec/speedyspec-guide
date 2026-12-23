@@ -1,0 +1,6 @@
+---
+symbol: "filter:edit_post_{$field}"
+verdict: works-as-wordpress
+---
+
+Filters a post field whose name does not contain `post_` for editing (`edit_post_comment_status`, `edit_post_ID`), with the post's ID. Fired by the native [`sanitize_post_field()`](/speedyspec/query/sanitize_post_field/) in the `edit` context, before `esc_attr()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. An `ID`, `post_parent` or `menu_order` value is cast with `(int)` before and after it, as WordPress casts it. <Ev source="ss:crates/speedyspec-wp-posts/src/sanitize.rs#L159-L161" hash="fb4dbdff0d67839a0e169955f4ede879f55690201fd9d2d28ebaa5c5d40d4b0f"/> <Ev scenario="field-hooks" area="posts-read"/> <Ev scenario="sanitize-field-edit" area="posts-read"/>

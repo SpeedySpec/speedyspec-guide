@@ -1,0 +1,6 @@
+---
+symbol: "action:untrash_post_comments"
+verdict: works-as-wordpress
+---
+
+Fires before a post's comments are restored from the trash, with the post's ID. Fired by the native [`wp_untrash_post_comments()`](/speedyspec/query/wp_untrash_post_comments/) when the post has kept comment statuses, before they are restored, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/comments.rs#L110-L114" hash="19de77638361f522261ae4c878fb8a7dcc3bd8cf6f310e00310ef499077822f3"/> <Ev scenario="untrash-default-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::untrash_post_comments_restores_each_status"/>

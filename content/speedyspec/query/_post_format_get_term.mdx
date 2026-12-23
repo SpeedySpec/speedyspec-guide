@@ -1,0 +1,12 @@
+---
+symbol: "function:_post_format_get_term"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `_post_format_get_term()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\_post_format_get_term`](/speedyspec/query/speedyspec.wpposts.native._post_format_get_term/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L54-L57" hash="77fc3e87c01a2e00f9e8c11cbc4f72fdd07e264cdc56b24d68ebfa1a148ec1df"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+The `get_post_format` callback (on `get_term()`). A term object with a `slug` gets the name [get_post_format_string()](/speedyspec/query/get_post_format_string/) gives its short slug, set on the caller's own object; anything else comes back untouched. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L728-L736" hash="7fea3d42e64ad48e16a8c3e18d6b70bf59ed84613ba28ed81de8c3eeec6f97b6"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L316-L321" hash="626b78115f0115532c098e03e520cbff810f7ceb98fd34431abfd6b87a6b5d43"/>
+
+**Verified** by the area's own test of the term callbacks. <Ev test="speedyspec-wp-posts-tests::write::post_format_get_terms_renames_only_post_format_terms"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

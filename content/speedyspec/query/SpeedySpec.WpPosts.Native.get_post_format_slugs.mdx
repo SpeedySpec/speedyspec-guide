@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_post_format_slugs"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_post_format_slugs()](/speedyspec/query/get_post_format_slugs/) to reach the native post format functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L29-L32" hash="453208f5383298723c332e8b17047cc9172fd7373976bc79df60d2ac57ec875d"/>
+
+It sends the `PostFormatSlugs` message through the handler bound under `SpeedySpec\WpPosts\PostFormatSlugsHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L655-L658" hash="68bcd95785f0956341756fa1216ee0ffe5e9ccc894c2c2b60f184c535b25bc28"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L113" hash="8e88e31b1b43d805dd7a1b68ec4bf68a4de85bae9b773681baadaab7b3d06934"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

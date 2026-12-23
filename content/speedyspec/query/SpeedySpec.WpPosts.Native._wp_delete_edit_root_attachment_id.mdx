@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_wp_delete_edit_root_attachment_id"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_wp_delete_edit_root_attachment_id()](/speedyspec/query/_wp_delete_edit_root_attachment_id/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L44-L47" hash="bb324bb31d16225d44bf8be7e4d2898731fe36be0e731b6a9521e3931578ee15"/>
+
+It sends the `WpDeleteEditRootAttachmentId` message through the handler bound under `SpeedySpec\WpPosts\WpDeleteEditRootAttachmentIdHandler`, with the id as given; the handler reads it with `(int)` as WordPress does. It answers `null`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1464-L1470" hash="397b129a41a035758b3da00f4ccc150d549bae396ac5bcb3ee5a9f80a9623c32"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L151-L152" hash="8e3e3c8e1bb4d7c347014cec2c551df8c01d0b49e841b27db19051796a9bf331"/>

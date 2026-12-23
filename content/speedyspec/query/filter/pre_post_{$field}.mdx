@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_post_{$field}"
+verdict: works-as-wordpress
+---
+
+Filters a post field whose name does not contain `post_` before it is saved (`pre_post_comment_status`, `pre_post_guid`). Fired by the native [`sanitize_post_field()`](/speedyspec/query/sanitize_post_field/) in the `db` context, before `{$field}_pre`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. `wp_insert_post()` reaches it through `sanitize_post( $postarr, 'db' )`. <Ev source="ss:crates/speedyspec-wp-posts/src/sanitize.rs#L173-L174" hash="6a437bf45a421594ec06c21dc52374b8b54456193074b1a174b9e28955d8ac29"/> <Ev scenario="field-hooks" area="posts-read"/> <Ev scenario="sanitize-field-db" area="posts-read"/>

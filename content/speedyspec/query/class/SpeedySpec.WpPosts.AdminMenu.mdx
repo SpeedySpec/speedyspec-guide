@@ -1,0 +1,14 @@
+---
+symbol: "class:SpeedySpec\\WpPosts\\AdminMenu"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the `AdminMenu` port: `add_submenu_page()` with its first five arguments, which [_add_post_type_submenus()](/speedyspec/query/_add_post_type_submenus/) calls for each post type shown in another type's menu. <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L1-L9" hash="18a1837ade362cdee3ee70f5a992a88b70b3c0addf7414dd5ff20676510e88ef"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L153-L164" hash="70ec8ac9a1353e656318675411d183bffe71280b56b8445eaa7ba3e7046f5c39"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpPosts\AdminMenu` in the container. The default binding is `PhpAdminMenu`, which calls `add_submenu_page()` (outside the admin it is not declared, and there is no menu), until the seam behind it is ported. The use cases resolve the port on every call (`Resolved`, a Proxy), so a binding made for the request applies. A binding that fails, or an object that doesn't implement the interface, is an `Error` from the post function, and nothing falls back to the default. An exception the object throws stops the use case and reaches the caller as the same object; what WordPress wrote before it stays written. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L77-L114" hash="7c49351cfee2f55a7a8acc00d7d2cfa4b4b46556e9a9d48b452e7c9bf6f6d319"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L801-L826" hash="7df24e5a486aad6eb94f838b05487df687e2969efa877b522d736108a03522cd"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/lib.rs#L259-L278" hash="f204722612557411916ee07b282d9a022be1f2500d16307e3ba609a85511f891"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>
+
+The replacement test binds an AdminMenu object and sees the submenus added through it.

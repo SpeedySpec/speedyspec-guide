@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_delete_attachment_files"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_delete_attachment_files()](/speedyspec/query/wp_delete_attachment_files/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L99-L102" hash="9676071e03b5b273edca4925e4a2a35160b8937f36c4fdffebfea8f685ece67d"/>
+
+It sends the `WpDeleteAttachmentFiles` message through the handler bound under `SpeedySpec\WpPosts\WpDeleteAttachmentFilesHandler`, after reading its arguments as WordPress does: `$post_id` as an integer, as the shared-thumbnail query's `%d` reads it, and `$meta`, `$backup_sizes` and `$file` as given. The answer is `true`, or `false` when a file was not deleted. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L268-L277" hash="52d5a6434749c7fdd072fe5518577e112e7d42392e2c4bd9927a7c502d0c740f"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L798-L803" hash="d8b6775848a3c25ed51b79827b5abeb269db3388fb49a91aa8da61d663c72b85"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L63-L64" hash="ce5ad654645ddf63f0105a2a0307f99eb63bbc2518fbe9f216f3bda42891e4d2"/>

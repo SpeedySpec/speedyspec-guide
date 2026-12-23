@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_set_post_tags"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$post_id` reaches `wp_set_object_terms()` as 0; WordPress's `(int)` keeps it negative."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_set_post_tags()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_set_post_tags`](/speedyspec/query/speedyspec.wpposts.native.wp_set_post_tags/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L116-L119" hash="3b0558ad93f61f28a02136afd3c08ec22ecde6b001385bf03c9a0cf8080407f0"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L98" hash="191d26451b6429c945daf93c993454f7152ce5614f3f4577cf79fcfc20dc1926"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+As in WordPress, it is [wp_set_post_terms()](/speedyspec/query/wp_set_post_terms/) on `post_tag` with `$append`: a string of tags is split at commas, and the list goes to `wp_set_object_terms()` through the Taxonomy port. [wp_insert_post()](/speedyspec/query/wp_insert_post/) calls it for `tags_input`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L143-L151" hash="783f5d036cb2572b1a54a149196404f65279a87bba5733bb3f46919e0af1e650"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L837-L842" hash="3742fa982ea75aa06529b7a275603294baaa0728fbf741582791f8a068a723bd"/>
+
+**Verified** by the area's own test, where `' a, b ,'` becomes `a` and ` b` as `explode()` leaves them, and by WordPress's own tests that tag posts with it (`Tests_Post_Objects::test_get_tags_input_property`, `Tests_Post_wpPublishPost::test_wp_publish_post_adds_default_category_when_tagged`), copied from 7.2-RC2, which pass against the port on a single site and on multisite. `tags_input` reaches it in the `compat/posts-write` replay. <Ev test="speedyspec-wp-posts-tests::write::set_post_terms_hierarchical_splits_and_absints"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/> <Ev scenario="insert-every-field" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
+
+## Differences
+
+- **Negative post ids.** The zero check reads the id as given, but the id is then made a `PostId`, an unsigned id, so a negative `$post_id` reaches `wp_set_object_terms()` as 0. WordPress's `(int)` keeps it negative and hands the negative id to `wp_set_object_terms()`, whose hooks receive it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L112-L114" hash="68ec9959e25e0f149830a6167407b6bff32e823b04510e96db54ae24ad71a50a"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L138-L140" hash="df0e745d33704aff97f27ece69ca08c61b1830a9b44124b8ccb55ae9a2590d69"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L436-L438" hash="f7c4b5fcdc8d96605a456fdf9eb1111e7ea22b8e5ce68137b242968f3920a64b"/>

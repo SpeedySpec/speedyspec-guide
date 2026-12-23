@@ -1,0 +1,6 @@
+---
+symbol: "filter:update_post_term_count_statuses"
+verdict: works-as-wordpress
+---
+
+Filters the post statuses that count toward a taxonomy's term counts, with the taxonomy object. Fired by the native [`_update_term_count_on_transition_post_status()`](/speedyspec/query/_update_term_count_on_transition_post_status/), WordPress's default `transition_post_status` callback, once for each taxonomy of the post's type when the status changes, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L206-L239" hash="5f55441d45ca823d0fd813634138c11b38821d5cd813133fbbd5c0ed64dde561"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "filter:_wp_relative_upload_path"
+verdict: works-with-differences
+differences:
+  - summary: "An array `$path` reaches the filter unchanged; WordPress's `str_starts_with()` throws `TypeError` before the filter."
+---
+
+Filters an upload path made relative to the uploads directory, with the original path. Fired by the native [`_wp_relative_upload_path()`](/speedyspec/query/_wp_relative_upload_path/) after the uploads `basedir` is removed from the front of the path, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it, except as below. The native [`update_attached_file()`](/speedyspec/query/update_attached_file/) reaches it through that function. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L159-L168" hash="6deea35ef55ace382909bead0e47f7b68e1f281551d6b763cd34543c6f735939"/> No recorded scenario or test fires it yet.
+
+## Differences
+
+- **An array `$path`.** The path is read as the string `Array`, which does not start with a real `basedir`, so the filter receives the array unchanged. WordPress passes the array to `str_starts_with()`, which throws `TypeError`, so the filter never runs. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L159-L168" hash="6deea35ef55ace382909bead0e47f7b68e1f281551d6b763cd34543c6f735939"/>

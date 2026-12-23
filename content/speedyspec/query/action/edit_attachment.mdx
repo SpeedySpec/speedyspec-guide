@@ -1,0 +1,6 @@
+---
+symbol: "action:edit_attachment"
+verdict: works-as-wordpress
+---
+
+Fires once an existing attachment has been updated, with its ID. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) for an attachment update, in place of the status transition and before `attachment_updated`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L1017-L1018" hash="792507f5744dc7d67f0c5be7d4520a600590622d4ceff6c3af8629bf798b5014"/> No recorded scenario or test fires it yet.

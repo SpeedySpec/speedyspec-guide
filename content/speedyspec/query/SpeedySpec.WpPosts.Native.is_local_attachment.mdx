@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\is_local_attachment"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [is_local_attachment()](/speedyspec/query/is_local_attachment/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L79-L82" hash="c7ccdf039c29edccf2aa5b6fc597c5fe3a1f54bdfb561f8843921ef89ccc5935"/>
+
+It sends the `IsLocalAttachment` message through the handler bound under `SpeedySpec\WpPosts\IsLocalAttachmentHandler`, after reading its argument as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1551-L1559" hash="5e95e95e884da48fdc31a867a3e6d87c125838b4c0608adf0d88dc4692402c4b"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L168" hash="8daf6e00b476729c0f8953580925db35ddb4bfa5d15d860855a043cb6b5d4bfd"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

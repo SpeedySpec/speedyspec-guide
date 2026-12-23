@@ -1,0 +1,12 @@
+---
+symbol: "function:delete_post_thumbnail"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `delete_post_thumbnail()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\delete_post_thumbnail`](/speedyspec/query/speedyspec.wpposts.native.delete_post_thumbnail/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L114-L117" hash="efbbe801a606d5ba897ea7fe527878377333f4f8d956c6bd44121cbcf059fad1"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L156" hash="9ce167e2afb608b204ba59f3db81f218ff8babbeeab0405b17060a3c6f01aec6"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. `$post` is read as `get_post()` reads it, and no post is `false`. Otherwise `delete_post_meta( $post->ID, '_thumbnail_id' )` runs through the meta area, on the parent when the post is a revision, and its answer is returned: `true` when a row was deleted, `false` when there was none. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/thumbnail.rs#L42-L52" hash="4192cf308f683fd9fa34a0ea0f48662be52604e03002e38ee5cab3ae20f28186"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L109-L131" hash="4aa0be1e8fade343a42f9a1bcf6bf41da23b263feeda66fa12266cd5763d0fbb"/> `wp_insert_post()` calls it for a `_thumbnail_id` of -1, as WordPress's does. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L941-L950" hash="ac3f7fe1a2b54614484bdbc968dba0cc79afc36916af242910ba604161a71e57"/>
+
+**Verified** by the area's own tests: the meta is removed and `true` answered, a second call is `false`, and no post is `false`; through `wp_insert_post()`, a `_thumbnail_id` of `"-1"` on a revision removes its parent's thumbnail. <Ev test="speedyspec-wp-posts-tests::write::delete_post_thumbnail_removes_the_meta"/> <Ev test="speedyspec-wp-posts-tests::write::insert_post_thumbnail_id_is_cast"/> No compat scenario or copied WordPress test calls it directly.

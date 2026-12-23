@@ -1,0 +1,12 @@
+---
+symbol: "action:wp_after_insert_post"
+verdict: works-with-differences
+differences:
+  - summary: "The `wp_after_insert_post` action receives `$update` as a bool; WordPress passes the value it was given."
+---
+
+Fires once a post, its terms and its meta are saved, with the post's ID, the post, whether it was an update, and the post before the update. Fired by the native [`wp_after_insert_post()`](/speedyspec/query/wp_after_insert_post/), which the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) calls after `wp_insert_post` unless `$fire_after_hooks` is false, and the native [`wp_publish_post()`](/speedyspec/query/wp_publish_post/) calls last, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes, except as below. A post object whose `filter` is not `raw` is read again with `get_post()`, as WordPress's does. <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L225-L262" hash="b07c4ebe8b9fd5797b931ba0c73886da6f88698eb2d5c7c181eaa7ec20d7b8fc"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/publish.rs#L106" hash="203c03764738dffc1a55e7ef8764496ad3065c472ccfda19e652ae2f27330317"/> <Ev scenario="insert-hook-order" area="posts-write"/> <Ev scenario="update-post-updated-arguments" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>
+
+## Differences
+
+- **`$update` as a bool.** The native reads `$update` for truth, so the action receives `true` or `false`. WordPress passes on whatever the caller of `wp_after_insert_post()` gave, so a callback can see `1` or `'yes'` there. `wp_insert_post()` and `wp_publish_post()` pass a bool, so they see no change. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L384-L398" hash="db18a6460ef67dc9346545a91308e4efc7c4d54385696fa27b7e6b6e3c8391d3"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L253-L261" hash="c3806a6b3c06869a2fb5cdeda0ad2240638365faf8bcca4fc94b0bc0d898705d"/>

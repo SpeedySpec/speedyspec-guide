@@ -5,4 +5,4 @@ verdict: new-in-speedyspec
 
 Used by SpeedySpec's PHP [delete_post_meta_by_key()](/speedyspec/query/delete_post_meta_by_key/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-meta.php#L30-L33" hash="62b41a03130bb6890a81dacf15c35dcb8697578c4b3f53b6d55e9f246c75dab2"/>
 
-It calls the meta area's `delete_metadata( 'post', 0, $post_meta_key, '', true )`, which deletes the key from every post. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1178-L1183" hash="e0451becd319f4759ce726de57d04f190879dad8a223532b908ba8bb042ea31c"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+It calls the meta area's `delete_metadata( 'post', 0, $post_meta_key, '', true )`, which deletes the key from every post. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1221-L1226" hash="e0451becd319f4759ce726de57d04f190879dad8a223532b908ba8bb042ea31c"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

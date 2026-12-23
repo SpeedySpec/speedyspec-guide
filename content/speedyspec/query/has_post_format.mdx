@@ -1,0 +1,12 @@
+---
+symbol: "function:has_post_format"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `has_post_format()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\has_post_format`](/speedyspec/query/speedyspec.wpposts.native.has_post_format/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L14-L17" hash="c008cb9aa4d6cc4c16819f618995c0f927802bde8dcd7b5693a503f8b7c830b8"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+Each format in `$format` (an array, or one value as `(array)` casts it) is `sanitize_key()`ed, with the `sanitize_key` filter, and prefixed `post-format-`; an empty `$format` asks for any format. The list goes to `has_term()` for `post_format` through the Taxonomy port, with `$post` as given, and its answer comes back. <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L156-L165" hash="602d2fa9aa1ed6dfcde38856a880531170078072150a9b611b451c7b33d44ec0"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L194-L208" hash="947b26bb0f53c6b39ccd65dd3a6e8fe16e3f5d3407b38f32564d20047d486951"/>
+
+**Verified** by the area's own test (an empty array meaning any, a list, a single format, no post) and by the replacement test, where a Taxonomy object bound in PHP answers `has_term()`. <Ev test="speedyspec-wp-posts-tests::write::has_post_format_empty_array_means_any"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/> WordPress's own post format tests (`Tests_Post_Formats`, `get_post_format_string()`'s and `get_post_format_link()`'s), copied from 7.2-RC2, pass against the port in the write runs, on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

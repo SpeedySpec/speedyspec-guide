@@ -1,0 +1,6 @@
+---
+symbol: "filter:add_trashed_suffix_to_trashed_posts"
+verdict: works-as-wordpress
+---
+
+Filters whether a trashed post holding the slug a post wants gives it up, with the slug and the post's ID. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) for a post that is not being trashed and has a slug, after a restored post takes back its desired slug and before `wp_unique_post_slug()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A truthy answer runs the native [`wp_add_trashed_suffix_to_post_name_for_trashed_posts()`](/speedyspec/query/wp_add_trashed_suffix_to_post_name_for_trashed_posts/). <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L614-L624" hash="ba726666f1cb3ad96823f7d57e2826174ca88d27f9fc84f3cba2626da928806b"/> No recorded scenario or test fires it yet.

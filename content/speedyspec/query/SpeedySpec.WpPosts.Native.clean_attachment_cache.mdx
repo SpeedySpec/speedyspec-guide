@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\clean_attachment_cache"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [clean_attachment_cache()](/speedyspec/query/clean_attachment_cache/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L104-L107" hash="f07b671cd9c881e100f6162088754deb93fa854e6e78c942e68166d91445809b"/>
+
+It sends the `CleanAttachmentCache` message through the handler bound under `SpeedySpec\WpPosts\CleanAttachmentCacheHandler`, after reading its arguments as WordPress does: the id as given, which the handler reads with `(int)`, and `$clean_terms` by PHP truth. It answers `null`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1401-L1409" hash="cf7a3c37e23cbbe8e3a012fa37bbf17f9952d6cdebe7437ae9e12da1b9fc3c2b"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L166-L167" hash="869937b43a1d8cc61f61f418b1493374737ed18c9e23a7361738a75a6cc3f20f"/>

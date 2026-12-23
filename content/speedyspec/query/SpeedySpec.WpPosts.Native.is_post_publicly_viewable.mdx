@@ -3,6 +3,6 @@ symbol: "function:SpeedySpec\\WpPosts\\Native\\is_post_publicly_viewable"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [is_post_publicly_viewable()](/speedyspec/query/is_post_publicly_viewable/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L134-L137" hash="5538488dae057b9d3207fadbc30e3cd859dc07441ad5c5fe9e1104f9db6742d6"/>
+Used by SpeedySpec's PHP [is_post_publicly_viewable()](/speedyspec/query/is_post_publicly_viewable/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L199-L202" hash="5538488dae057b9d3207fadbc30e3cd859dc07441ad5c5fe9e1104f9db6742d6"/>
 
 It makes WordPress's calls by name, in WordPress's order: `get_post()`, then `false` for no post, else `get_post_type()` and `get_post_status()`, then `is_post_type_viewable()` and, only when that is true, `is_post_status_viewable()`. A plugin that replaces one of them sees the calls stock makes. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L32-L44" hash="02a631e56eaee18151eba56bd12fdb9231d5b7dbc53cabcfb37370dbf13b49f7"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L6-L7" hash="b7eda41f45d7f4f4bb2914066283e73f1fd64df53928ef7f98edc5f90444cb0c"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

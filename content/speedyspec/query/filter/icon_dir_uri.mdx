@@ -1,0 +1,6 @@
+---
+symbol: "filter:icon_dir_uri"
+verdict: works-as-wordpress
+---
+
+Filters the URI of the default media icon directory. Fired by the native [`wp_mime_type_icon()`](/speedyspec/query/wp_mime_type_icon/) right after `icon_dir`, when the `icon_files` cache entry is not an array, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L259-L266" hash="49e6c21fe3249000b7641351450e75405e40720dc1cff15b5aa5bebb4ed70d58"/> No recorded scenario or test fires it yet.

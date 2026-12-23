@@ -7,7 +7,7 @@ differences:
 
 ## Behaviour
 
-Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="9ea49986504b7e07026aad6d1839ef1157ef45b0ec2d019490ac46c255d18d8b"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
+Native: every runtime worker declares it, among `rewrite.php`'s twelve functions, and the runtime leaves WordPress's own declaration out as it compiles `rewrite.php`. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L257-L278" hash="60cb2461807d6294776629ef7943e0e562e485b68af0b9613d7ca48b9ec19ceb"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L610-L619" hash="2f2b78538b3355a5fb95f374fa649d1b85e8dd6c211bafea08a2902e1992dab5"/>
 
 Calls `$wp_rewrite->add_rule( $regex, $query, $after )` through PHP's own method dispatch, with `'bottom'` when `$after` is left out, as WordPress does; a `WP_Rewrite` subclass's override runs, and the rule lands on the live object. <Ev source="ss:crates/speedyspec-wp-rewrite-php/src/functions.rs#L56-L71" hash="c3194b3bef90e7c60c92951a23ba9c4b010927cd905be3f63d9751f083df594d"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L419-L427" hash="d4f6a1c3ac4151e8c3a065f0c9eb9f43c0075a30df58de03253c9b45ba14e58a"/> <Ev source="ss:crates/speedyspec-wp-rewrite-php/tests/php.rs#L750-L764" hash="83a65e26ecd402aaf649c3f43e962f4b11b46e2d7feeb38f2e89afa33953c626"/> <Ev area="rewrite" scenario="extra_rules"/> <Ev test="speedyspec-wp-rewrite-php::wordpress::wordpress_rewrite_tests_pass"/>
 

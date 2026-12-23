@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_insert_attachment"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_insert_attachment()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_insert_attachment`](/speedyspec/query/speedyspec.wpposts.native.wp_insert_attachment/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L89-L92" hash="26ee5b585724a3c756f8a5929c346d23881ed6ab96e3b95fe21fcdbe6360c488"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L151" hash="9054b77e0d8c1f1211e385e833f41318cf44d141eef1c5feb31aa9379fd01196"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. `wp_parse_args()` lays `$args` over the defaults `file` (the `$file` argument) and a `post_parent` of 0; a query string goes through `wp_parse_str()` with its `wp_parse_str` filter. A non-empty `$parent_post_id` replaces `post_parent`, `post_type` is set to `attachment` whatever `$args` said, and the result goes to [wp_insert_post()](/speedyspec/query/wp_insert_post/) with `$wp_error` and `$fire_after_hooks`. Its answer is returned as it is: the new id, 0 or a `WP_Error`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L38-L58" hash="944b84c3554decafece938627afdb016e42da63a6fe7c01686fde2ddf8e34e35"/>
+
+`wp_insert_post()` does the attachment's own steps, as WordPress's does: a non-empty `file` is stored through [update_attached_file()](/speedyspec/query/update_attached_file/) and a non-empty `context` as `_wp_attachment_context`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L810-L823" hash="f189417cb943d287a1523e2eb3d6288d98868aa02ec6e35a13c6582b08823290"/>
+
+**Verified** by the area's own test: arguments with another `post_type` become an attachment under the given parent, with its file stored as `_wp_attached_file`. <Ev test="speedyspec-wp-posts-tests::write::insert_attachment_is_an_attachment_under_its_parent"/> WordPress's own `Tests_Post_Attachments` and `Tests_Attachment_Slashes` tests, copied from 7.2-RC2, insert attachments with it and pass against the port on a single site and on multisite, but for three image tests the runs leave out because the embedded PHP's GD build makes no intermediate sizes. <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L137-L139" hash="30ad85fdbdc2e2cb52058cbda0937fcd969cc1a8885a14619402fed45d6ae5c9"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/> The error test inserts an attachment with it before the delete it checks. <Ev test="speedyspec-wp-posts-php::errors::main"/>

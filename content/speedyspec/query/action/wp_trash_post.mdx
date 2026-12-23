@@ -1,0 +1,6 @@
+---
+symbol: "action:wp_trash_post"
+verdict: works-as-wordpress
+---
+
+Fires before a post is sent to the trash, with the ID as it was passed and the status the post had. Fired by the native [`wp_trash_post()`](/speedyspec/query/wp_trash_post/) after `pre_trash_post` answers `null`, before the trash meta is added and the status changed, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L55-L58" hash="ba7b25a21d5aba2d2d611d01e307949412f21ba83980e0f54aa09f66047ae133"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L65-L67" hash="0e5244679386e3cc190037b3af9ef877d73d6621c86f61d21eaed8ae904dd331"/> <Ev scenario="trash-with-comments" area="posts-write"/> <Ev scenario="delete-not-forced" area="posts-write"/>

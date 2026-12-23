@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_update_attachment_metadata"
+verdict: works-as-wordpress
+---
+
+Filters an attachment's metadata before it is saved, with its ID. Fired by the native [`wp_update_attachment_metadata()`](/speedyspec/query/wp_update_attachment_metadata/) once the post is found, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. An empty answer deletes the metadata. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L229-L244" hash="b0b6192206f82a0f5d26a5c2ab7adbc5ff48d72702ed8c3907ace7311f4b6eda"/> No recorded scenario or test fires it yet.

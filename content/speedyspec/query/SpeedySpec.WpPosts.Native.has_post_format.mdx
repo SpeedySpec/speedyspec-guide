@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\has_post_format"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [has_post_format()](/speedyspec/query/has_post_format/) to reach the native post format functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L14-L17" hash="c008cb9aa4d6cc4c16819f618995c0f927802bde8dcd7b5693a503f8b7c830b8"/>
+
+It sends the `HasPostFormat` message through the handler bound under `SpeedySpec\WpPosts\HasPostFormatHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L622-L629" hash="e15275508b0ed403d4263ef3012a49790db02a7f0d4fdeed41b6e7299c342bb3"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L116-L117" hash="6ddabe880447d47b759c97f8b6a2a65c41667ba8adff15613a7eeeecd35e2a12"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

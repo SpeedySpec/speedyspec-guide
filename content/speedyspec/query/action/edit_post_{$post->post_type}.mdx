@@ -1,0 +1,6 @@
+---
+symbol: "action:edit_post_{$post->post_type}"
+verdict: works-as-wordpress
+---
+
+Fires once an existing post has been updated, for one post type, with the post's ID and the post. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) (and so [`wp_update_post()`](/speedyspec/query/wp_update_post/)) for an update, before `edit_post`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The native [`wp_publish_post()`](/speedyspec/query/wp_publish_post/) fires it too, reading the post's ID and type again from the post object just before, as WordPress reads `$post->ID` and `$post->post_type` at each call. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L1037-L1041" hash="0da1dbebd3a383face39c5a5539df56177ff5563b4c4420dfbc86858e793435c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/publish.rs#L85-L88" hash="59f9a49aaca94791ec1f502fe5af00d486129bc6700a62960f393d575745c27f"/> No recorded scenario fires it for a post type yet; <Ev scenario="update-partial" area="posts-write"/> records the `edit_post` call that follows it.

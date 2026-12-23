@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_attachment_url"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_attachment_url()](/speedyspec/query/wp_get_attachment_url/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L49-L52" hash="e3750e7cc82b68e71e7b292cbd3322ff4f32c2ba8baec70d728821905e557fb8"/>
+
+It sends the `WpGetAttachmentUrl` message through the handler bound under `SpeedySpec\WpPosts\WpGetAttachmentUrlHandler`, after reading its argument as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1472-L1478" hash="ebd5002d913706c7dfd52f118167585003c3ad426961e8502ec88b9d9c655b93"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L153-L154" hash="ad7626dca1f102483ac844b5964c726677a0ae73bce329872601aea82fa4eb9f"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

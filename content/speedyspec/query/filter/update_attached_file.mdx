@@ -1,0 +1,6 @@
+---
+symbol: "filter:update_attached_file"
+verdict: works-as-wordpress
+---
+
+Filters an attachment's file path before it is saved, with its ID. Fired by the native [`update_attached_file()`](/speedyspec/query/update_attached_file/) once the post is found, before the path is made relative with `_wp_relative_upload_path()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L172-L188" hash="0f072accf1997682df35536bbf7b204ee0ed2365336590dfec60441501967769"/> No recorded scenario or test fires it yet.

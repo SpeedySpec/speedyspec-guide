@@ -1,0 +1,14 @@
+---
+symbol: "function:wp_queue_posts_for_term_meta_lazyload"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_queue_posts_for_term_meta_lazyload()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_queue_posts_for_term_meta_lazyload`](/speedyspec/query/speedyspec.wpposts.native.wp_queue_posts_for_term_meta_lazyload/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L131-L134" hash="0fcef504406a3330452c12e8e0d53601af77db2cbb07fff0eb98a34f01220b26"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L102" hash="2d3e1adaf5e5ca5b12ae179af22e1badccdd18a90ece0a6a2cf5888a849762fb"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. Only `WP_Post` objects count. Each post type's taxonomies are read once with `get_object_taxonomies()`, and each post's id is listed under each of them. For each taxonomy the ids' cached term lists in `{$taxonomy}_relationships` are read with `wp_cache_get_multiple()`; from each non-empty list a numeric entry gives its `(int)`, an object its `term_id`. The ids, made unique, go to `wp_lazyload_term_meta()` through the Taxonomy port. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L242-L310" hash="cffc3217b1d4c58fdfe8fa3e28e4b08b23dfd49ccc8f7705b2fea26bc56a4bd7"/>
+
+Only each post's `ID` and `post_type`, the two properties WordPress reads, are copied out of PHP, so a page of posts is not copied whole. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L529-L568" hash="23e23bf6aabb72680686bc8ec64479794ee5d95730db73dc90f352a73ce839d4"/>
+
+**Verified** by the area's own test (a numeric string and an int for the same term queued once, a non-post skipped) and by WordPress's own `Test_Lazy_Load_Term_Meta`, copied from 7.2-RC2, which passes against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-tests::write::lazyload_queues_the_cached_term_ids"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

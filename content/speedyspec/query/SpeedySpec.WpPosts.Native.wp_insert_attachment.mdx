@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_insert_attachment"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_insert_attachment()](/speedyspec/query/wp_insert_attachment/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L89-L92" hash="26ee5b585724a3c756f8a5929c346d23881ed6ab96e3b95fe21fcdbe6360c488"/>
+
+It sends the `WpInsertAttachment` message through the handler bound under `SpeedySpec\WpPosts\WpInsertAttachmentHandler`, after reading its arguments as WordPress does: `$args`, `$file` and `$parent_post_id` as given, `$wp_error` by PHP truth, and `$fire_after_hooks` by PHP truth, `true` when it is missing. The facade passes every argument, its defaults included. The answer is the new id, or what `wp_insert_post()` answers instead: 0, or a `WP_Error` when `$wp_error` is set. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L246-L257" hash="5cf4099309b92216e889df43a40711a31216da67978423792b1945c4739b8119"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L58-L60" hash="587b6ac32dc23287ebac94956eab2ba93d4bf11647d012572e7ac0e2985da8ba"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

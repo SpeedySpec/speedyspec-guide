@@ -1,0 +1,6 @@
+---
+symbol: "action:unregistered_post_type"
+verdict: works-as-wordpress
+---
+
+Fires after a post type is unregistered, with its name. Fired by the native [`unregister_post_type()`](/speedyspec/query/unregister_post_type/) once the type's supports, rewrite rules, meta boxes, hooks and taxonomies are removed, its `$wp_post_types` entry is unset and the meta capability map is rebuilt, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L741-L762" hash="83c890759bbb5fac8122919bb646cff0a40ec6a4d5375fa4358a13a4bf940ce3"/> <Ev scenario="types-unregister" area="posts-read"/>

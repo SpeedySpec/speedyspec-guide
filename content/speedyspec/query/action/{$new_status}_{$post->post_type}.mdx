@@ -1,0 +1,6 @@
+---
+symbol: "action:{$new_status}_{$post->post_type}"
+verdict: works-as-wordpress
+---
+
+Fires when a post moves to a status, named for the new status and the post type (`publish_post`, `draft_page`), with the post's ID, the post and the old status. Fired by the native [`wp_transition_post_status()`](/speedyspec/query/wp_transition_post_status/) after `{$old_status}_to_{$new_status}`, when the new status and the post type are registered, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. It reads `$post->ID` and `$post->post_type` again at this point, as PHP reads the object then, and the post it passes is the caller's own object. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L80-L89" hash="f3647effe4dec6842f15468dd93ead6d009bca44bd5da1b4e67f5dc91be4b4bb"/> <Ev scenario="transition-from-new" area="posts-write"/> <Ev scenario="transition-page-from-draft" area="posts-write"/> <Ev scenario="transition-memo-from-draft" area="posts-write"/> <Ev scenario="insert-hook-order" area="posts-write"/>

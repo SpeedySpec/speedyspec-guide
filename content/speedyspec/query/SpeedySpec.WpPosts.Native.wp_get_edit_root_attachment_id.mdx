@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_edit_root_attachment_id"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_edit_root_attachment_id()](/speedyspec/query/wp_get_edit_root_attachment_id/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L39-L42" hash="8b432a738a3d93569bf66e1203c5ec4b8ad15f54c0db536cbc06c40462194738"/>
+
+It sends the `WpGetEditRootAttachmentId` message through the handler bound under `SpeedySpec\WpPosts\WpGetEditRootAttachmentIdHandler`, after reading its argument as WordPress does, and answers the root as an integer. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1457-L1462" hash="52c55c52f85bb552bd30791e63d53d165efa4ca17754d79f84c583df5eac5c2c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L149-L150" hash="eab7d01e62bc2f2ff5a5295017758abade38c07124489347a35e394b4a3bd78b"/>

@@ -1,0 +1,14 @@
+---
+symbol: "function:set_post_thumbnail"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `set_post_thumbnail()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\set_post_thumbnail`](/speedyspec/query/speedyspec.wpposts.native.set_post_thumbnail/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L109-L112" hash="e0392934ad244f2f74249be84cad7afd382f9d32882aa6be17ac70d7efd1b50d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L155" hash="126459bc0613e483f8231690d734dba826f2f1380284039a086dfa640053f403"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. `$post` is read as `get_post()` reads it, an id or a `WP_Post`, and `$thumbnail_id` with `absint()`. With no post, a thumbnail id of 0 or no post of that id, the answer is `false`. Otherwise the Uploads port asks `wp_get_attachment_image( $thumbnail_id, 'thumbnail' )`: when it answers something, `update_post_meta( $post->ID, '_thumbnail_id', $thumbnail_id )` stores the id; when it answers nothing, `delete_post_meta( $post->ID, '_thumbnail_id' )` removes it. The answer is the meta function's. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/thumbnail.rs#L14-L40" hash="56a7ce0772b96577749d0669d6ac4b3855e8a332fedce55e3d6e2ed804bb19bf"/>
+
+The meta writes go through the meta area and, as `update_post_meta()` does, land on the parent when the post is a revision. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L71-L131" hash="c17e5b0fd1c772e6665cb184ad0f1b743987aca0b6bc3ca7fc3d65bc3c519c23"/> `wp_insert_post()` calls it for a `_thumbnail_id` other than -1, as WordPress's does. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L941-L950" hash="ac3f7fe1a2b54614484bdbc968dba0cc79afc36916af242910ba604161a71e57"/>
+
+**Verified** by the area's own tests: an image stores the id, an attachment with no image removes the meta, and a thumbnail id of 0, a missing thumbnail and a missing post are `false`; through `wp_insert_post()`, a revision's thumbnail is stored on its parent. <Ev test="speedyspec-wp-posts-tests::write::set_post_thumbnail_requires_an_image"/> <Ev test="speedyspec-wp-posts-tests::write::insert_post_thumbnail_id_is_cast"/> WordPress's own `Tests_Post_Thumbnail_Template` tests, copied from 7.2-RC2, set thumbnails with it and pass against the port in the write runs, on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,6 @@
+---
+symbol: "action:delete_post_{$post->post_type}"
+verdict: works-as-wordpress
+---
+
+Fires right before a post's row is deleted, named for its post type (`delete_post_post`), with the post's ID and the post. Fired by the native [`wp_delete_post()`](/speedyspec/query/wp_delete_post/) just before `delete_post`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The post type in the name is read from the post object at this point, as PHP reads `$post->post_type` then. `wp_delete_attachment()` does not fire it, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L113-L114" hash="670ed19506bc08622a454473160a8655805a4ae24daba111281152ae845f2f69"/> <Ev scenario="delete-force" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

@@ -1,0 +1,6 @@
+---
+symbol: "filter:get_to_ping"
+verdict: works-as-wordpress
+---
+
+Filters the URLs still to be pinged for a post. Fired by the native [`get_to_ping()`](/speedyspec/query/get_to_ping/) over `sanitize_trackback_urls( $post->to_ping )` split on whitespace, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/read/pings.rs#L83-L90" hash="139c3cd9c2f2154a4e7fa6573b831368d220cbdc3e1fe818b5bd8cdbc58de710"/> <Ev test="speedyspec-wp-posts-php::errors::main"/> No test hooks a callback on it yet.

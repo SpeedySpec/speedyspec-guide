@@ -1,0 +1,6 @@
+---
+symbol: "filter:{$field_no_prefix}_save_pre"
+verdict: works-as-wordpress
+---
+
+Filters a post field whose name contains `post_` before it is saved, by the name without `post_` (`title_save_pre`, `content_save_pre`). Fired by the native [`sanitize_post_field()`](/speedyspec/query/sanitize_post_field/) in the `db` context, right after `pre_{$field}`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. The name drops every `post_` in the field. `wp_insert_post()` reaches it through `sanitize_post( $postarr, 'db' )`. <Ev source="ss:crates/speedyspec-wp-posts/src/sanitize.rs#L169-L172" hash="eb15be88fa7474368713f3db5096e5ac8de172ff60fc7fed48270f7707db1298"/> <Ev scenario="field-hooks" area="posts-read"/> <Ev scenario="sanitize-field-db" area="posts-read"/>

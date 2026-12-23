@@ -1,0 +1,6 @@
+---
+symbol: "filter:use_block_editor_for_post"
+verdict: works-as-wordpress
+---
+
+Filters whether a post can be edited in the block editor, with the post. Fired by the native [`use_block_editor_for_post()`](/speedyspec/query/use_block_editor_for_post/) with `use_block_editor_for_post_type()`'s answer, unless the meta box loader returned `false` first, through `apply_filters()`, which is the platform Hook API. It fires at the step WordPress 7.2-RC2 fires it, with RC2's arguments, and its answer is returned as RC2 returns it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L63-L84" hash="6e13c23a4e255abd4764ed6a569b88a840b98f183e5d999951ce0895b55e0389"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

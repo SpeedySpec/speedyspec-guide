@@ -1,0 +1,6 @@
+---
+symbol: "filter:get_lastpostdate"
+verdict: works-as-wordpress
+---
+
+Filters the date the latest post was published, with the time zone and the post type. Fired by the native [`get_lastpostdate()`](/speedyspec/query/get_lastpostdate/) over `_get_last_post_time( $timezone, 'date', $post_type )`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. The native [`get_lastpostmodified()`](/speedyspec/query/get_lastpostmodified/) calls it too, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L313-L321" hash="e7990ec57b51b38aa511ea587803a357bfeefb6170631ec988454e30eb5f6631"/> <Ev scenario="last-filters" area="posts-read"/>

@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_untrash_post"
+verdict: works-as-wordpress
+---
+
+Filters whether a post is restored from the trash; any answer but `null` is returned instead. Fired by the native [`wp_untrash_post()`](/speedyspec/query/wp_untrash_post/) for a post in the trash, with the post and its previous status, before `untrash_post`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L116-L123" hash="a794f1ede2b1ec8771e6d32a7d454836ebde9f9837e568c177a17848c7dd8457"/> <Ev scenario="untrash-default-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::pre_filters_short_circuit"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

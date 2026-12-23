@@ -1,0 +1,6 @@
+---
+symbol: "action:{$old_status}_to_{$new_status}"
+verdict: works-as-wordpress
+---
+
+Fires when a post moves from one status to another (`draft_to_publish`, `new_to_draft`), with the post. Fired by the native [`wp_transition_post_status()`](/speedyspec/query/wp_transition_post_status/) after `transition_post_status`, when the new status is registered and the old one is too (or is `new`), at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The post it passes is the caller's own object. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L77-L79" hash="212874e594c4950eb92782a9374401b9ac7824c497d4c934ca0db488e67979a8"/> <Ev scenario="transition-from-new" area="posts-write"/> <Ev scenario="transition-from-draft" area="posts-write"/> <Ev scenario="transition-from-publish" area="posts-write"/> <Ev scenario="transition-from-trash" area="posts-write"/> <Ev scenario="insert-hook-order" area="posts-write"/>

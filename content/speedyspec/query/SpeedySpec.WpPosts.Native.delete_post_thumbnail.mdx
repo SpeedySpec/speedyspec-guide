@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\delete_post_thumbnail"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [delete_post_thumbnail()](/speedyspec/query/delete_post_thumbnail/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L114-L117" hash="efbbe801a606d5ba897ea7fe527878377333f4f8d956c6bd44121cbcf059fad1"/>
+
+It sends the `DeletePostThumbnail` message through the handler bound under `SpeedySpec\WpPosts\DeletePostThumbnailHandler`, after reading `$post` as `get_post()` reads it, a `WP_Post` handed over as itself. Where `get_post()` would give null nothing is sent and the answer is `false`; otherwise it is the handler's `true` or `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1390-L1399" hash="e2b2ddf67b4f183a7159e29b31a259adffb7e76885b4279fe42388bbae16e195"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L391-L405" hash="a187e90d1c6dc902515a84fbb40d24cc728b8a98e7c286520bff65016b4e3ea8"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L165" hash="eb7819d3449c52e29361040b9fa8c79594a60ec78444177cb507fdd7e559f93f"/>

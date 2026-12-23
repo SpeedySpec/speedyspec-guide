@@ -1,0 +1,6 @@
+---
+symbol: "action:post_stuck"
+verdict: works-as-wordpress
+---
+
+Fires once a post has been made sticky, with its ID. Fired by the native [`stick_post()`](/speedyspec/query/stick_post/) when `update_option( 'sticky_posts' )` wrote the new list, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/sticky.rs#L46-L49" hash="876ae29fe44b82ea84f495284c1cf72aed57220bdd33909ed1af040b488009e3"/> <Ev test="speedyspec-wp-posts-tests::write::sticky_posts_follow_wordpress"/> <Ev test="speedyspec-wp-posts-php::errors::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

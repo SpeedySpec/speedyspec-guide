@@ -1,0 +1,6 @@
+---
+symbol: "filter:get_pages_query_args"
+verdict: works-as-wordpress
+---
+
+Filters the `WP_Query` arguments `get_pages()` builds, with the parsed arguments. Fired by the native [`get_pages()`](/speedyspec/query/get_pages/) once the include, author, parent and order arguments are set and before the query runs, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-query/src/family/pages.rs#L97-L106" hash="aa837fbdf367ad2c89acfb7e0f29a59770a435f8b9fcd8f1ec5dcaa28ad7d93e"/> <Ev test="speedyspec-wp-query::functions::get_pages_query_args"/>

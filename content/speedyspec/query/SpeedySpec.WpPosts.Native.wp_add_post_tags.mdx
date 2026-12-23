@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_add_post_tags"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_add_post_tags()](/speedyspec/query/wp_add_post_tags/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L111-L114" hash="d518d00e8fac158540a9320a991fd3a3ee8d403a7d2cd9adb6a8d6787fc69d79"/>
+
+It sends the `WpAddPostTags` message through the handler bound under `SpeedySpec\WpPosts\WpAddPostTagsHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L498-L505" hash="744647ec57a2ce124ccbf3ead7872796f1f83991757e41c9367a86fcea85b6eb"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L98" hash="9f3b49825fbfd9f1c66f9c5fcb2cb2881279d9606402428659e77c3b9ecd9b47"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>

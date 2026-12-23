@@ -1,0 +1,6 @@
+---
+symbol: "filter:get_pung"
+verdict: works-as-wordpress
+---
+
+Filters the URLs already pinged for a post. Fired by the native [`get_pung()`](/speedyspec/query/get_pung/) over `preg_split( '/\s/', trim( $post->pinged ) )`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/read/pings.rs#L72-L78" hash="c353d2c0efe9d411533a0145d58fd2ffd8fc11a3cc2f880ea13c35222046011f"/> <Ev test="speedyspec-wp-posts-php::errors::main"/> No test hooks a callback on it yet.

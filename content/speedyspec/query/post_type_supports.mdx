@@ -9,13 +9,13 @@ Native: `post.php`'s `post_type_supports()` is a line of PHP over `SpeedySpec\Wp
 
 It reads the live `$_wp_post_type_features`. <Ev scenario="types-supports" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::registry::main"/>
 
-The registries have no handler in the container: they are PHP's globals (`$wp_post_types`, `$wp_post_statuses`, `$_wp_post_type_features`), read and written live, so a handler would only wrap the global and there is nothing to rebind. Change a registration with WordPress's own hooks. <Ev source="ss:crates/speedyspec-wp-posts-php/src/lib.rs#L29-L36" hash="cee2b8bc56cdb2f3c4038d6df9b3cd87ec0268ee2f97be22e1d5ff45d3187848"/>
+The registries have no handler in the container: they are PHP's globals (`$wp_post_types`, `$wp_post_statuses`, `$_wp_post_type_features`), read and written live, so a handler would only wrap the global and there is nothing to rebind. Change a registration with WordPress's own hooks. <Ev source="ss:crates/speedyspec-wp-posts-php/src/lib.rs#L27-L34" hash="b5752e634750f6b1f055aa035e6e39b60cbb8cb40f9587c9b34c532caa24fdfc"/>
 
 WordPress's own `Tests_Post_Types` tests, copied from 7.2-RC2, call it and pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
 
 ## The Rust rule
 
-`PostTypeSupports::supports` is `isset()` on `$_wp_post_type_features[ $post_type ][ $feature ]`; a stored feature is never null. The registry answers it from memory; phase 4's adapter reads the global live. <Ev source="ss:crates/speedyspec-wp-posts-contracts/src/ports.rs#L435-L441" hash="bf048c1607f275c0844bce9a454134462a637e6774e1c8b37ae053bb70a16141"/> <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L404-L410" hash="28ef2c3dd1409e3c7b9d4f7f882e71bb3564d35e09a56d0510b092c41c5c1649"/>
+`PostTypeSupports::supports` is `isset()` on `$_wp_post_type_features[ $post_type ][ $feature ]`; a stored feature is never null. The registry answers it from memory; phase 4's adapter reads the global live. <Ev source="ss:crates/speedyspec-wp-posts-contracts/src/ports.rs#L457-L463" hash="bf048c1607f275c0844bce9a454134462a637e6774e1c8b37ae053bb70a16141"/> <Ev source="ss:crates/speedyspec-wp-posts/src/registry.rs#L404-L410" hash="28ef2c3dd1409e3c7b9d4f7f882e71bb3564d35e09a56d0510b092c41c5c1649"/>
 
 Its 3 recorded calls replay as in WordPress 7.2-RC2, and `add_supports()` asks it for the `editor`-implies-`autosave` rule. <Ev test="speedyspec-wp-posts::recorded::post_type_scenarios_match_wordpress"/> <Ev test="speedyspec-wp-posts::registry::editor_implies_autosave_unless_present"/>
 

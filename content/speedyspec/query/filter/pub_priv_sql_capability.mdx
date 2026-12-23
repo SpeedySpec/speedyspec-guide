@@ -1,0 +1,6 @@
+---
+symbol: "filter:pub_priv_sql_capability"
+verdict: works-as-wordpress
+---
+
+Deprecated since 3.2.0: filters the capability that lets the author SQL include private posts. Fired by the native [`get_posts_by_author_sql()`](/speedyspec/query/get_posts_by_author_sql/) (and so [`get_private_posts_cap_sql()`](/speedyspec/query/get_private_posts_cap_sql/)) once per post type, through `apply_filters_deprecated()` in the [author_capability](/speedyspec/query/speedyspec.wpposts.php.author_capability/) helper, which runs in PHP on the platform Hook API. It fires at the step WordPress 7.2-RC2 fires it, with RC2's arguments; a non-empty answer counts as the capability, as in RC2. <Ev source="ss:crates/speedyspec-wp-posts-php/src/posts.php#L278-L284" hash="a4dac061cafb92a884cadadf353583d4a884129336acf746b1e7d7027652547e"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/ports.rs#L691-L695" hash="4b4c06af8bb713d93a77872e7f0972e3d759f5e87fa75d5b292a0850b0a9ffe4"/> <Ev source="ss:crates/speedyspec-wp-posts/src/author_sql.rs#L39-L45" hash="1272e833e34cad73dcd43a2b525a56ee8ad9263772a2aeda916f5db915f9af7b"/> No recorded scenario or test fires it yet.

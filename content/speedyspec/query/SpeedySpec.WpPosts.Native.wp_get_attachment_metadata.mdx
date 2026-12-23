@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_attachment_metadata"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_attachment_metadata()](/speedyspec/query/wp_get_attachment_metadata/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L24-L27" hash="688d845d3210765abf7825e30c6acaefadf6bc1b11b212e3625be539cd901712"/>
+
+It sends the `WpGetAttachmentMetadata` message through the handler bound under `SpeedySpec\WpPosts\WpGetAttachmentMetadataHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1434-L1440" hash="43332920978333ba9c84745b0fbff7404638b0b3ae66d11dec9b7f9203c11dea"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L143-L144" hash="cc3c2efc56f3f69de4fc1f21ef1276763777571bb08f6e3896c562bcb581afd7"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

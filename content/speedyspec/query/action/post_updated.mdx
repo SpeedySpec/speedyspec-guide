@@ -1,0 +1,6 @@
+---
+symbol: "action:post_updated"
+verdict: works-as-wordpress
+---
+
+Fires once an existing post has been updated, with its ID, the post after the update and the post before it. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) (and so [`wp_update_post()`](/speedyspec/query/wp_update_post/)) for an update, after `edit_post` and before `save_post_{$post->post_type}`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The post after the update is read again with `get_post()`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L1037-L1045" hash="e72474ed791cc1f159edbd02fc6d29055d9427276d6b9dbb93cfd3faa71ab41f"/> <Ev scenario="update-post-updated-arguments" area="posts-write"/> <Ev scenario="update-partial" area="posts-write"/> <Ev scenario="insert-parent-loop-broken" area="posts-write"/>

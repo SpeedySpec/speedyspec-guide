@@ -1,0 +1,6 @@
+---
+symbol: "action:after_delete_post"
+verdict: works-as-wordpress
+---
+
+Fires after a post is deleted, at the end of the call, with the post's ID and the post. Fired by the native [`wp_delete_post()`](/speedyspec/query/wp_delete_post/) after the caches are cleaned and `publish_future_post` is unscheduled, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L137-L142" hash="6f5d9fafdab8a59a41c259e51c539bf61a052def6aee650ac3dd96739d3d407a"/> <Ev scenario="delete-force" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::hook_error_stops_the_delete"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

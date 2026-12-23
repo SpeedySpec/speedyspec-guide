@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_get_attachment_caption"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_attachment_caption()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_attachment_caption`](/speedyspec/query/speedyspec.wpposts.native.wp_get_attachment_caption/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L34-L37" hash="8446b8de352d1e896a13321b5936f531ae3a11702ce7a98bd0b817331e0e0767"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L140" hash="f8bc574316c61cd272245cae8824f48c4581dadf4c29d083ffcb8db051edbc20"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+The id is cast with `(int)` and read with [get_post()](/speedyspec/query/get_post/): 0 is the global post, and no post (a negative id included) is `false`. A post that is not an `attachment` is `false`. Otherwise its `post_excerpt` goes through the `wp_get_attachment_caption` filter with the post's id. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L31-L38" hash="49d725fd702cd8669dd5fac429f93cde3ffcd02e77dba20511a8e3fc111951cc"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L246-L261" hash="c3bee7771df37e32496e21ee087dc7dca843d4019ffa10fcb9ae050f3137da0f"/>
+
+**Verified** by the area's test: an attachment's excerpt is its caption, and a post and a missing id are `false`. No copied WordPress test calls it. <Ev test="speedyspec-wp-posts-tests::read::caption_only_for_attachments"/>
