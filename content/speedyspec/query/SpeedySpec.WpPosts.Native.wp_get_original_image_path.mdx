@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_original_image_path"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_original_image_path()](/speedyspec/query/wp_get_original_image_path/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L69-L72" hash="a53bd8d4bf947649129f236a963e9033d9b4ac41f5e31c9f1fb108be2ad58602"/>
+
+It reads `$attachment_id` as `get_post()` does, answers `false` without a message when there is no post, and otherwise sends the `WpGetOriginalImagePath` message through the handler bound under `SpeedySpec\WpPosts\WpGetOriginalImagePathHandler`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1518-L1534" hash="43ffe0af4fbc0c8e788b13fe4721b399b372f73d7052b77e36c030d1e217a293"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L159-L160" hash="ac0b99b1c6fdd201aaf7420f5111ed361f3054da2ce8442808acc86642be7d2b"/>

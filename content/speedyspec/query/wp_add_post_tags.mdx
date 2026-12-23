@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_add_post_tags"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$post_id` reaches `wp_set_object_terms()` as 0; WordPress's `(int)` keeps it negative."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_add_post_tags()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_add_post_tags`](/speedyspec/query/speedyspec.wpposts.native.wp_add_post_tags/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L111-L114" hash="d518d00e8fac158540a9320a991fd3a3ee8d403a7d2cd9adb6a8d6787fc69d79"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L97" hash="df53c5574b9a896d8f2784b554b6d0e10eeae1129e730dfdcbc487001876e697"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+As in WordPress, it is [wp_set_post_tags()](/speedyspec/query/wp_set_post_tags/) with `$append` `true`, so the tags are added to the post's own and none is removed; the work is [wp_set_post_terms()](/speedyspec/query/wp_set_post_terms/)'s. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L153-L156" hash="af011eb0fdc02fb3c0268a615f8d6e2e5c2c7ee6968e2fc381f7601f42bac133"/>
+
+**Verified** by the area's own test: `false` as the tags sets an empty list with `$append` `true`, so nothing is removed. No copied WordPress test or compat scenario calls it. <Ev test="speedyspec-wp-posts-tests::write::set_post_terms_hierarchical_splits_and_absints"/>
+
+## Differences
+
+- **Negative post ids.** The zero check reads the id as given, but the id is then made a `PostId`, an unsigned id, so a negative `$post_id` reaches `wp_set_object_terms()` as 0. WordPress's `(int)` keeps it negative and hands the negative id to `wp_set_object_terms()`, whose hooks receive it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L112-L114" hash="68ec9959e25e0f149830a6167407b6bff32e823b04510e96db54ae24ad71a50a"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L138-L140" hash="df0e745d33704aff97f27ece69ca08c61b1830a9b44124b8ccb55ae9a2590d69"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L436-L438" hash="f7c4b5fcdc8d96605a456fdf9eb1111e7ea22b8e5ce68137b242968f3920a64b"/>

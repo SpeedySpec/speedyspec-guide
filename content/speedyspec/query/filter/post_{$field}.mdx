@@ -1,0 +1,6 @@
+---
+symbol: "filter:post_{$field}"
+verdict: works-as-wordpress
+---
+
+Filters a post field whose name does not contain `post_` for display (`post_comment_status`, `post_guid`), with the post's ID and the context. Fired by the native [`sanitize_post_field()`](/speedyspec/query/sanitize_post_field/) in any context other than `raw`, `edit` and `db` (`display`, `attribute`, `js` or another word), before `esc_attr()` or `esc_js()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/sanitize.rs#L177-L191" hash="9e9733cf920fad947f8590fa1985dfaaccbb729c0aa7909aaf066a6cec3f3ad7"/> <Ev scenario="field-hooks" area="posts-read"/> <Ev scenario="sanitize-field-display" area="posts-read"/> <Ev scenario="sanitize-field-attribute" area="posts-read"/> <Ev scenario="sanitize-field-js" area="posts-read"/>

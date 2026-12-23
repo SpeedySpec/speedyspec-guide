@@ -1,0 +1,6 @@
+---
+symbol: "action:untrashed_post"
+verdict: works-as-wordpress
+---
+
+Fires after a post is restored from the trash, with its ID and the status it had before it was trashed. Fired by the native [`wp_untrash_post()`](/speedyspec/query/wp_untrash_post/) after `wp_update_post()` set the new status and the comments are restored, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. It does not fire when the update answers 0. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L139-L153" hash="544fc168160b4092cb6a05a44b1b52c46e5bcc558c8b03f19ed61b901b7b3d89"/> <Ev scenario="untrash-default-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

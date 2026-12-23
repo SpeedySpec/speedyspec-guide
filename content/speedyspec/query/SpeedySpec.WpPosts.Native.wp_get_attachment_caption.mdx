@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_attachment_caption"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_attachment_caption()](/speedyspec/query/wp_get_attachment_caption/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L34-L37" hash="8446b8de352d1e896a13321b5936f531ae3a11702ce7a98bd0b817331e0e0767"/>
+
+It sends the `WpGetAttachmentCaption` message through the handler bound under `SpeedySpec\WpPosts\WpGetAttachmentCaptionHandler`, after reading its argument as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1450-L1455" hash="463e79af2740da38d2a936c247796ddd5f9a7e39c1bebe1c115019d52f3fbe55"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L147-L148" hash="0619cbcd77da1a443d83733ec6b6d1de46f3021dd34dd86feef7a1cc71c3f8d5"/>

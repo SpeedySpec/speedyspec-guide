@@ -1,0 +1,14 @@
+---
+symbol: "function:_wp_delete_edit_root_attachment_id"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `_wp_delete_edit_root_attachment_id()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\_wp_delete_edit_root_attachment_id`](/speedyspec/query/speedyspec.wpposts.native._wp_delete_edit_root_attachment_id/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L44-L47" hash="bb324bb31d16225d44bf8be7e4d2898731fe36be0e731b6a9521e3931578ee15"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L142" hash="a9c18ac5fbe987a7e1682aab7c3d304499e8910a6ac29c5659cdbf137acb278a"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. The id is read with `(int)`, and an id below 1 does nothing. Otherwise every `_wp_attachment_edit_root_id` row whose value is the id is deleted, on any post, through the meta area's `delete_metadata( 'post', 0, '_wp_attachment_edit_root_id', $post_id, true )`. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L272-L290" hash="7e23d10c40acb2b5d12b8adb4f78191d59f6bb1b3da8942ce4e0536aea4ed40f"/>
+
+WordPress's `default-filters.php`, which the release keeps, hooks it on `delete_attachment`, so it runs when an attachment is deleted.
+
+**Verified** by the area's own test: an edited copy names its root through the meta, and once the root's rows are deleted `wp_get_edit_root_attachment_id()` answers 0 for the copy. <Ev test="speedyspec-wp-posts-tests::read::edit_root_follows_meta_and_is_deleted_everywhere"/> No compat scenario or copied WordPress test calls it directly.

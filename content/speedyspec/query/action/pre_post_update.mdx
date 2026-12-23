@@ -1,0 +1,6 @@
+---
+symbol: "action:pre_post_update"
+verdict: works-as-wordpress
+---
+
+Fires right before an existing post is updated in the database, with its ID and the data to write. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) (and so [`wp_update_post()`](/speedyspec/query/wp_update_post/)) after `wp_insert_post_data` (or `wp_insert_attachment_data`) and `wp_unslash()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. It fires before the update even when the filtered data is not an array, as WordPress's does. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L713-L715" hash="07f83973dbd02698b3c450fb72d5e46a139acdc14504a1e363f4b1251f8dfde0"/> <Ev scenario="insert-parent-loop-broken" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::loop_is_broken_through_wp_update_post"/>

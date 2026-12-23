@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_wp_count_posts"
+verdict: works-as-wordpress
+---
+
+Filters a post type's counts by status before they are read; a `stdClass` answer is used instead. Fired by the native [`wp_count_posts()`](/speedyspec/query/wp_count_posts/) for a registered post type, before the cache is read, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A `stdClass` answer gets every registered status it lacks set to 0 and goes through `wp_count_posts`. <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L127-L138" hash="3a5205c93af31b6c4b3128fd0f70a49205125298691042da22c167a1d9f38262"/> <Ev scenario="count-pre-filter" area="posts-read"/> <Ev test="speedyspec-wp-posts-tests::read::count_posts_filter_runs_last"/>

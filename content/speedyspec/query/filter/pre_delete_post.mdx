@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_delete_post"
+verdict: works-as-wordpress
+---
+
+Filters whether a post deletion goes ahead; any answer but `null` is returned instead. Fired by the native [`wp_delete_post()`](/speedyspec/query/wp_delete_post/) once the post is found, is not sent to the trash and is not an attachment, before `before_delete_post`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L68-L74" hash="7048b18a4f5dca898b610a285246b9c35c25e85e45775dc51d17a68db66c0db1"/> <Ev test="speedyspec-wp-posts-tests::write::pre_filters_short_circuit"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

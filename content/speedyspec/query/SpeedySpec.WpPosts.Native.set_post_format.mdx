@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\set_post_format"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [set_post_format()](/speedyspec/query/set_post_format/) to reach the native post format functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L19-L22" hash="811cf220dfdb13a5e2cc9a9f7094444d6e2cb5c2983ca3a9d4992fc78333928b"/>
+
+It sends the `SetPostFormat` message through the handler bound under `SpeedySpec\WpPosts\SetPostFormatHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L631-L642" hash="3842747f95b8e5be5edd9598542883d5f369b712195c8d00abb41609c0a62d5d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L118-L119" hash="185185bb2bb3f6eab3c752eda21d05fb3f8c05777591cc612c18badbded2efc2"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

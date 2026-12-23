@@ -1,0 +1,6 @@
+---
+symbol: "action:wp_insert_post"
+verdict: works-as-wordpress
+---
+
+Fires once a post has been saved, with its ID, the post and whether it was an update. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) (and so [`wp_update_post()`](/speedyspec/query/wp_update_post/)) after `save_post` and before `wp_after_insert_post`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The native [`wp_publish_post()`](/speedyspec/query/wp_publish_post/) fires it too, reading the post's ID and type again from the post object just before, as WordPress reads `$post->ID` and `$post->post_type` at each call. The update flag is always `true` there. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L1046-L1049" hash="d46d1455e25e2daa236254a730d1e69051d800009ff7bdc5140e14289b675618"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/publish.rs#L104-L105" hash="504f10a03f3d099314415ba80104a5ce71b5dd0d1c52b806f56782d2b5af5937"/> <Ev scenario="insert-hook-order" area="posts-write"/> <Ev scenario="insert-hook-order-no-after-hooks" area="posts-write"/>

@@ -1,0 +1,6 @@
+---
+symbol: "action:registered_post_type"
+verdict: works-as-wordpress
+---
+
+Fires after a post type is registered, with its name and its `WP_Post_Type` object. Fired by the native [`register_post_type()`](/speedyspec/query/register_post_type/) once the object is stored in `$wp_post_types` and its hooks and taxonomies are set up, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The object is the live `WP_Post_Type`, the one `get_post_type_object()` returns. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L286-L295" hash="52fc07859a2c2fa207322bdf7a36bf7e1b36bc80417610e7ba5b7cbae6b7492b"/> <Ev scenario="types-register" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

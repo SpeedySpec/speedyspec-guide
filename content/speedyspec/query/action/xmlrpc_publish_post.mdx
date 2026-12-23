@@ -1,0 +1,6 @@
+---
+symbol: "action:xmlrpc_publish_post"
+verdict: works-as-wordpress
+---
+
+Fires when a post is published during an XML-RPC request, with its ID. Fired by the native [`_publish_post_hook()`](/speedyspec/query/_publish_post_hook/), WordPress's default `publish_post` callback, when `XMLRPC_REQUEST` is defined, before the `WP_IMPORTING` check, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L192-L195" hash="6c60c70b29f9fd8703b50f45e9ed00dc42f721150b377c624d036393fe432ced"/> No recorded scenario or test fires it yet.

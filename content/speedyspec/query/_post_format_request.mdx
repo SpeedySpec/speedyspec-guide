@@ -1,0 +1,18 @@
+---
+symbol: "function:_post_format_request"
+verdict: works-with-differences
+differences:
+  - summary: "An array or object `post_format` query var is left as it is, where WordPress's `isset( $slugs[ … ] )` throws `TypeError`."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `_post_format_request()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\_post_format_request`](/speedyspec/query/speedyspec.wpposts.native._post_format_request/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L44-L47" hash="afa718d65743f95c4bd6d0a531da647f551e5e291ddff2bab762efe6db82387d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+The `request` callback. Query vars with no `post_format` come back unchanged. A `post_format` that is a format's slug gets its `post-format-` prefix. Then, outside the admin, `post_type` becomes the `post_format` taxonomy's object types, read through the Taxonomy port (`null` when the taxonomy is not registered, as WordPress reads a property of `false`). <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L254-L286" hash="7c3aaf4cf1350e4ada6ec728ec52cad2adaa345ae3e043b05c0e25207745677f"/>
+
+**Verified** by the area's own test (a short slug prefixed, the post types set, query vars without a format unchanged) and by the replacement test with a bound Taxonomy object. <Ev test="speedyspec-wp-posts-tests::write::post_format_link_and_its_filters"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>
+
+## Differences
+
+- **An array or object `post_format`.** It is left as it is. WordPress looks it up with `isset( $slugs[ $qvs['post_format'] ] )`, which throws `TypeError`. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L266-L276" hash="6f932efe557ee12708140f966a03704cf7c9d2a9f9c96d13ef467010d83976ad"/>

@@ -1,0 +1,12 @@
+---
+symbol: "filter:wp_get_attachment_url"
+verdict: works-with-differences
+differences:
+  - summary: "A `_wp_attached_file` value that is an array reaches the filter as the uploads `baseurl` followed by `/Array`; WordPress's `str_starts_with()` throws `TypeError` before the filter."
+---
+
+Filters an attachment's URL, with its ID. Fired by the native [`wp_get_attachment_url()`](/speedyspec/query/wp_get_attachment_url/) once the URL is built from `_wp_attached_file` (or the GUID) and set to HTTPS where WordPress sets it, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it, except as below. An empty answer gives `false`. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L93-L109" hash="85df95af167604d01a7af33970d8591866ed511cd27b23d83685c773931b868b"/> <Ev test="speedyspec-wp-posts-tests::read::url_filter_answering_empty_is_false"/>
+
+## Differences
+
+- **An array `_wp_attached_file`.** The meta value is read as the string `Array`, so the URL the filter receives is the uploads `baseurl` followed by `/Array`. WordPress passes the array to `str_starts_with()`, which throws `TypeError`, so the filter never runs. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L71-L90" hash="27e2323ce8beb621f97b92c7cbcb95820ed108348c93cbf5526dfe59a81a2aff"/>

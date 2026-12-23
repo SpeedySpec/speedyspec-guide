@@ -1,0 +1,14 @@
+---
+symbol: "filter:wp_insert_attachment_data"
+verdict: works-with-differences
+differences:
+  - summary: "Inside `wp_insert_post()`, a `wp_insert_post_parent` answer that is not an int (and not `null`) reaches this hook cast with `(int)`, where WordPress passes the raw value (`'7'`, `7.5`)."
+  - summary: "When an update's callback answers something other than an array, the `db_update_error` returned carries an empty string as its data, where WordPress passes the `$wpdb->last_error` an earlier statement of the request left."
+---
+
+Filters an attachment's sanitized data before it is written, with the sanitized and unsanitized arrays given and whether it is an update. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) in place of `wp_insert_post_data` when the post type is `attachment`, after emoji are encoded for a `utf8` column and before `wp_unslash()`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes, except as below; what a callback answers is used as RC2 uses it. [`wp_insert_attachment()`](/speedyspec/query/wp_insert_attachment/) reaches it through that function. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L687-L698" hash="568fd95fcbeb6c68b78bdbd1a1087dd4f66f3ebd18846a4b5fe23683a42356ef"/> No recorded scenario or test fires it yet.
+
+## Differences
+
+- **A non-integer parent from `wp_insert_post_parent`.** Inside `wp_insert_post()`, the `wp_insert_post_parent` answer is kept as an int, or `null`; anything else is cast with `(int)`. WordPress passes the raw value on (`'7'`, not `7`). The statements are the same either way. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L584-L599" hash="d6f5df9350152663289f96409f5cfef9c96d4de9fd99fb9a2bb701ccc62e92c3"/>
+- **A non-array answer on update.** `pre_post_update` still fires and the update is refused with `db_update_error`, as in WordPress, but the error's data is an empty string: the repository port cannot read the `$wpdb->last_error` an earlier statement left. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L713-L732" hash="497be166f706829e74cf94bd7fe784aa64d7327e5ad1dcbbed6f96611217c64f"/>

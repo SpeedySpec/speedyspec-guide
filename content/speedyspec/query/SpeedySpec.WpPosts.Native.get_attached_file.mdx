@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\get_attached_file"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [get_attached_file()](/speedyspec/query/get_attached_file/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L9-L12" hash="83c610d058482b42a14cfecbbadd385b5d415b941afc2b7d5e1bc9bbdf8490c9"/>
+
+It sends the `GetAttachedFile` message through the handler bound under `SpeedySpec\WpPosts\GetAttachedFileHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1364-L1371" hash="b1904f111a2a3fd60aa2b7473dc5e9f014ba682c4a25c5b8b4b8fde94d703ca0"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L138-L139" hash="58ba7674449de13c623bfca98b1f5993bb82768bc5bcf2ad2689b7e14e86c3bd"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

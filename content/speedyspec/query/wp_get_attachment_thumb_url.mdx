@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_get_attachment_thumb_url"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_attachment_thumb_url()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_attachment_thumb_url`](/speedyspec/query/speedyspec.wpposts.native.wp_get_attachment_thumb_url/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L54-L57" hash="d579b22bb989064444ff3cd5ad54f5197b4d4afc8d1d8d54eb9bd78001f078ed"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L144" hash="92c4c6c491c52a7496fd628d7d811af4d99cc0f448139f277c09fefe0f8a482c"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+The id is cast with `(int)` and handed with `thumbnail` to `wp_get_attachment_image_url()` through the Uploads port (media.php's own function unless PHP binds another; `false` when it is not loaded). An empty answer is `false`; any other goes through the `wp_get_attachment_thumb_url` filter with the id. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L112-L126" hash="fb562e38cecfceafb187600655c868638a288ff4a8a0411662c5e8aaf7d39ab2"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L1012-L1025" hash="4d3f91f834c17297843bd974e0e599c1b92c3d47c7d1ed14478c347033291ce1"/>
+
+**Verified** by the area's test: an attachment's answer is the thumbnail URL its port gives, and a post with none is `false`. WordPress's copied tests that call it (`test_insert_image_thumb_only`, `test_insert_image_medium_sizes`) are left out of the runs, because the embedded PHP's GD build does not make the intermediate sizes they need. <Ev test="speedyspec-wp-posts-tests::read::thumb_url_reads_the_thumbnail_size"/> <Ev source="ss:crates/speedyspec-wp-posts-php/tests/wordpress.rs#L137-L145" hash="d572749291eb0a75f0de86badf510a1a1bad078ac72959fa75b1446888ab12e1"/>

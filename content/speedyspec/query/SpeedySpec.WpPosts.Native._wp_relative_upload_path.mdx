@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_wp_relative_upload_path"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_wp_relative_upload_path()](/speedyspec/query/_wp_relative_upload_path/) to reach the native post attachment functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L19-L22" hash="0d914d1ed7ebe5564e6e2f61a3a0281273ba083a4fd2bcdf216be0353a210d72"/>
+
+It sends the `WpRelativeUploadPath` message through the handler bound under `SpeedySpec\WpPosts\WpRelativeUploadPathHandler`, after reading its argument as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1427-L1432" hash="802ec207525174818cff2771c5a18aa35f4590a4d5ca43f3eecdd14d2595f5b1"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L142" hash="f2169d7947421cc20b0b4b3d2e7bea82bc25b4a9c3a9fc5dc59d11d8b519c866"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_set_post_terms"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_set_post_terms()](/speedyspec/query/wp_set_post_terms/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L121-L124" hash="4d9e1df1cd2af844fb256b598d4adc8091cc65b17ad7c605997d354c803efc8e"/>
+
+It sends the `WpSetPostTerms` message through the handler bound under `SpeedySpec\WpPosts\WpSetPostTermsHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)`, `$taxonomy` as a string and `$append` as a boolean. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L477-L486" hash="1d42279b82cb04f5912ac72558eb5e4be0d4254e0ff4ce6f3fc8c28605c28d21"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L94-L95" hash="43e40e2e28d2ff8deea83be65fbe9a2d69869ecdff66d9686dc9c3a5247772b5"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>

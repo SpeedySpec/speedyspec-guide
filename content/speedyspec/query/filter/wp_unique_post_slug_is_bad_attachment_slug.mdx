@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_unique_post_slug_is_bad_attachment_slug"
+verdict: works-as-wordpress
+---
+
+Filters whether an attachment's slug is bad, which makes it take a suffix, with the slug. Fired by the native [`wp_unique_post_slug()`](/speedyspec/query/wp_unique_post_slug/) in its attachment branch, through the Hook API, with RC2's arguments; it runs before the conflict check, as in WordPress, so it runs even when the slug already conflicts; only a non-empty answer marks the slug bad. <Ev source="ss:crates/speedyspec-wp-posts/src/write/ports.rs#L167-L172" hash="b4100797b23b477b51e30d009733ff9923cf297aae9962c229d3d9795f98b85d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/slug.rs#L215-L221" hash="eae46b66de4a8a4d619b4ca9be6158d7c209e4ebc967a8b38cba7524bd9c9cba"/> <Ev test="speedyspec-wp-posts-tests::write::bad_slug_filters_run_when_the_slug_already_conflicts"/>

@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_attachment_is"
+verdict: works-with-differences
+differences:
+  - summary: "For an attachment whose MIME type is `import`, a `$type` of `true` answers `false`; WordPress's loose `switch` matches `true` to `case 'image'` and checks the image extensions."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_attachment_is()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_attachment_is`](/speedyspec/query/speedyspec.wpposts.native.wp_attachment_is/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L59-L62" hash="59b80d634a16367cac506b6b9d9696dc5c747f6fd119ef328cf499de6f57e606"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L145" hash="7524cff4832329710772db82bc08a63b303e95745764cf3a4505ec449fbb9003"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+`$post` is read as [get_post()](/speedyspec/query/get_post/) reads it (an id, a `WP_Post`, or the global post), and no post is `false`. Its file comes from [get_attached_file()](/speedyspec/query/get_attached_file/), filtered, and no file is `false`. A MIME type starting with `$type/` is `true`. Otherwise the extension `wp_check_filetype()` gives (through the Uploads port) decides: none is `false`; for any MIME type but `import` the answer is whether `$type` is that extension; for `import`, `image` checks WordPress's image list (`jpg`, `jpeg`, `jpe`, `gif`, `png`, `webp`, `avif`, `heic`), `audio` and `video` check `wp_get_audio_extensions()` and `wp_get_video_extensions()`, and any other type is compared with the extension. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1488-L1508" hash="77a530012c3e4fbfb16db40cb43e855b77979fc9d3e250fde3c89ce2d3cc36ba"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L19-L22" hash="9e3c7f45f0b291bf8d7eaa159ee2f133cd708c26ac94ab2430cca6bf0b28ed2f"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L128-L169" hash="edaabcc12d877187d6c2cc72cccef1a94e46ae80eff191cea69485f4465a37ac"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L987-L1010" hash="cc8ff68da4154b2f8a4040767f1f81e6f6c8622c60af2ce3f65278434689846c"/>
+
+**Verified** by the area's test (the MIME prefix first, the extension for other types, the `import` lists, no file, no post) and by WordPress's copied `test_wp_attachment_is` and `test_wp_attachment_is_default`, which check a JPEG and a PSD upload against `image`, `psd`, `audio` and `video` on a single site and on multisite. <Ev test="speedyspec-wp-posts-tests::read::attachment_is_image_by_extension_then_mime"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Differences
+
+- **`true` as the type of an `import` attachment.** The image, audio and video lists are checked only when `$type` is a string, so `true` falls to the comparison with the extension and is `false`. WordPress's `switch ( $type )` compares loosely, `true == 'image'` holds, and the answer is whether the extension is an image extension. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L155-L168" hash="b633d3f8be55f7472435fe515e6ea871f3cdf5871b0993ee6b0e29268aef5f20"/>

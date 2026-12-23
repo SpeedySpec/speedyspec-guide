@@ -3,6 +3,6 @@ symbol: "function:SpeedySpec\\WpPosts\\Native\\is_post_embeddable"
 verdict: new-in-speedyspec
 ---
 
-Used by SpeedySpec's PHP [is_post_embeddable()](/speedyspec/query/is_post_embeddable/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L139-L142" hash="9fc1d1a448715e33b9c20a470597c10544b5e8a6db19ed6d5000e1cc9c782807"/>
+Used by SpeedySpec's PHP [is_post_embeddable()](/speedyspec/query/is_post_embeddable/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L204-L207" hash="9fc1d1a448715e33b9c20a470597c10544b5e8a6db19ed6d5000e1cc9c782807"/>
 
 It makes WordPress's calls by name: `get_post()`, then `get_post_type_object()` for the post's `post_type`, then the `is_post_embeddable` filter over the type's `embeddable` with the post. No post or no type answers `false` before the filter. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L46-L61" hash="b1f1a2a139a25d563b7544e2942abb4ef36c968068f2f0a7704f0ddaa2d8b488"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>

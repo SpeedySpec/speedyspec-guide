@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\set_post_thumbnail"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [set_post_thumbnail()](/speedyspec/query/set_post_thumbnail/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L109-L112" hash="e0392934ad244f2f74249be84cad7afd382f9d32882aa6be17ac70d7efd1b50d"/>
+
+It sends the `SetPostThumbnail` message through the handler bound under `SpeedySpec\WpPosts\SetPostThumbnailHandler`, after reading its arguments as WordPress does: `$post` as `get_post()` reads it, a `WP_Post` handed over as itself, and the thumbnail id as given, which the handler reads with `absint()`. Where `get_post()` would give null nothing is sent and the answer is `false`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1375-L1388" hash="4dfc1f24f6b8d4bc2f46de048251fff277806e5289c91d5132570a4e0e251e1a"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L391-L405" hash="a187e90d1c6dc902515a84fbb40d24cc728b8a98e7c286520bff65016b4e3ea8"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L163-L164" hash="e368aaf0c949f4b5b10edcf9b6d5ab69813d4cca298afcf27dd901fd1b9b4fed"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

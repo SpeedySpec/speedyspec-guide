@@ -1,0 +1,14 @@
+---
+symbol: "class:SpeedySpec\\WpPosts\\SiteUrls"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the `SiteUrls` port, the site and request code the attachment and post format functions call: `is_ssl()`, `is_admin()`, `is_multisite()`, `pagenow()` (the `$pagenow` global, or `null`), `set_url_scheme()`, `home_url()`, `includes_url()`, `url_to_postid()`, `the_guid()` (`get_the_guid()`), `add_query_arg()` and `remove_query_arg()`. Each answers as the WordPress function it names does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L1-L9" hash="18a1837ade362cdee3ee70f5a992a88b70b3c0addf7414dd5ff20676510e88ef"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L136-L151" hash="c925f3555abd443e86821084fb8ae4990f5f1a5a43f43e8d6dec162feeee747d"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpPosts\SiteUrls` in the container. The default binding is `PhpSiteUrls`, which calls those WordPress functions; in a bare worker, where they are not declared, it answers no SSL, not the admin, no URL and post 0, until the seam behind it is ported. The use cases resolve the port on every call (`Resolved`, a Proxy), so a binding made for the request applies. A binding that fails, or an object that doesn't implement the interface, is an `Error` from the post function, and nothing falls back to the default. An exception the object throws stops the use case and reaches the caller as the same object; what WordPress wrote before it stays written. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L77-L114" hash="7c49351cfee2f55a7a8acc00d7d2cfa4b4b46556e9a9d48b452e7c9bf6f6d319"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L1036-L1123" hash="6b0e66195689c681bd16a4afc07390141c0a8a78b77f07cb0b3f13d75fbf86b3"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/lib.rs#L259-L278" hash="f204722612557411916ee07b282d9a022be1f2500d16307e3ba609a85511f891"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>
+
+The replacement test binds a SiteUrls object: with no file, [wp_get_attachment_url()](/speedyspec/query/wp_get_attachment_url/) is its GUID, rewritten by its `set_url_scheme()` on SSL, and [is_local_attachment()](/speedyspec/query/is_local_attachment/) is true for its home URL.

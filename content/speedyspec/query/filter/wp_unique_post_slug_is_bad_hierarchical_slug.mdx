@@ -1,0 +1,12 @@
+---
+symbol: "filter:wp_unique_post_slug_is_bad_hierarchical_slug"
+verdict: works-with-differences
+differences:
+  - summary: "Inside `wp_insert_post()`, a `wp_insert_post_parent` answer that is not an int (and not `null`) reaches this hook cast with `(int)`, where WordPress passes the raw value (`'7'`, `7.5`)."
+---
+
+Filters whether a hierarchical post's slug is bad, which makes it take a suffix, with the slug, the post type and the parent. Fired by the native [`wp_unique_post_slug()`](/speedyspec/query/wp_unique_post_slug/) in its hierarchical branch (not for `nav_menu_item`), through the Hook API, with RC2's arguments; it runs before the conflict check, as in WordPress, so it runs even when the slug already conflicts; only a non-empty answer marks the slug bad. The differences are below. <Ev source="ss:crates/speedyspec-wp-posts/src/write/ports.rs#L174-L190" hash="3da8bf8f1904497f4d2365659805af287f299cdb8cc0756d777895d2c84891bb"/> <Ev source="ss:crates/speedyspec-wp-posts/src/slug.rs#L222-L235" hash="612edbe8d18d13d8095109b59d242d3e68757af7b92802d4a822e18d8f6cfe3b"/> <Ev test="speedyspec-wp-posts-tests::write::bad_slug_filters_run_when_the_slug_already_conflicts"/>
+
+## Differences
+
+- **A non-integer parent from `wp_insert_post_parent`.** Inside `wp_insert_post()`, the `wp_insert_post_parent` answer is kept as an int, or `null`; anything else is cast with `(int)`. WordPress passes the raw value on (`'7'`, not `7`). The statements are the same either way. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L584-L599" hash="d6f5df9350152663289f96409f5cfef9c96d4de9fd99fb9a2bb701ccc62e92c3"/>

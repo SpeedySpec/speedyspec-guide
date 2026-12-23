@@ -1,0 +1,6 @@
+---
+symbol: "filter:pre_wp_count_attachments"
+verdict: works-as-wordpress
+---
+
+Filters the attachment counts before they are read; a `stdClass` answer is used instead. Fired by the native [`wp_count_attachments()`](/speedyspec/query/wp_count_attachments/) first, with the MIME type, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. A `stdClass` answer is copied, gets `trash` set to 0 when it lacks it, and goes through `wp_count_attachments`. <Ev source="ss:crates/speedyspec-wp-posts/src/read/counts.rs#L205-L211" hash="f5b238794027aa18bbee443961d1a96991d9ae96da4491128c5c88126e1e6838"/> <Ev scenario="count-attachments-filter" area="posts-read"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

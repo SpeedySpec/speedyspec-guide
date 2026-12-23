@@ -1,0 +1,6 @@
+---
+symbol: "filter:get_pages"
+verdict: works-as-wordpress
+---
+
+Filters the pages `get_pages()` found, with the parsed arguments. Fired by the native [`get_pages()`](/speedyspec/query/get_pages/) after the query runs and the children and `exclude_tree` are applied, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. <Ev source="ss:crates/speedyspec-wp-query/src/family/pages.rs#L106-L114" hash="87920595e15a3795d3269c452dcfdb0dfaedf481a470e92c9f3d1e3da2c7acb4"/> <Ev test="speedyspec-wp-query-php::loop_this::main"/>

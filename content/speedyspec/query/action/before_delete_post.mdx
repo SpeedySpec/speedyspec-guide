@@ -1,0 +1,6 @@
+---
+symbol: "action:before_delete_post"
+verdict: works-as-wordpress
+---
+
+Fires before a post is deleted, before its meta, terms, children, revisions, attachments and comments are touched, with the post's ID and the post. Fired by the native [`wp_delete_post()`](/speedyspec/query/wp_delete_post/) right after `pre_delete_post` answers `null`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L68-L76" hash="195d8450a7ac48d4699e34c6cebf25c786462bfd8f7dd8da1c5f01309a61be26"/> <Ev scenario="delete-force" area="posts-write"/> <Ev scenario="delete-not-forced" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::errors::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

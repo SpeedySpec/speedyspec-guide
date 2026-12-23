@@ -1,0 +1,6 @@
+---
+symbol: "filter:default_category_post_types"
+verdict: works-as-wordpress
+---
+
+Filters the post types, besides `post`, that get the default category when a post is saved with none. Fired by the native [`wp_set_post_categories()`](/speedyspec/query/wp_set_post_categories/) when the categories given are empty, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. `post` is appended to the answer with `array_merge()`, as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L173-L183" hash="2384b0c1205692564fc1126b6da8c39ac9b2a401972e633f890adc0e3c8e948c"/> No recorded scenario or test fires it yet.

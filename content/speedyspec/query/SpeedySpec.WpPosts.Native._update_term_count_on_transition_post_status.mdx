@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_update_term_count_on_transition_post_status"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_update_term_count_on_transition_post_status()](/speedyspec/query/_update_term_count_on_transition_post_status/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L91-L94" hash="ffbb8abd3e2d3227b9d6f57e1a503d0338aa58550e8e354c8b43b66a16e0c4fa"/>
+
+It sends the `UpdateTermCountOnTransitionPostStatus` message through the handler bound under `SpeedySpec\WpPosts\UpdateTermCountOnTransitionPostStatusHandler`, after reading its arguments as WordPress does. `$post` goes as the object the transition hooks share, so the handler reads its `ID` and `post_type` as they are when it runs. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L517-L527" hash="03c777c256ce4b7302b5ab729a5635f673731e80d863adddce7b06b489e821c0"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L101-L102" hash="2e4e163f801a2e6b873d64cb322a3df89c85ceb57b61943157a2cd69bb88c21b"/> <Ev scenario="transition-from-draft" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

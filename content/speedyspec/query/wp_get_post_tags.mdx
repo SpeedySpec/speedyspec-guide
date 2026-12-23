@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_get_post_tags"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$post_id` reaches `wp_get_object_terms()` as 0; WordPress's `(int)` keeps it negative."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_post_tags()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_post_tags`](/speedyspec/query/speedyspec.wpposts.native.wp_get_post_tags/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L101-L104" hash="6a3e74e866ab7b486a99a8228909c4940d984b4824b336afa6bd0ce0d05a7800"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L95" hash="ee791945551770c90f46dc553eab4699d54ca3528428a430c8c3c756feaf03bc"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+As in WordPress, it is [wp_get_post_terms()](/speedyspec/query/wp_get_post_terms/) on `post_tag`: `$args` through `wp_parse_args()` with `fields` defaulting to `all`, then `wp_get_object_terms()` through the Taxonomy port. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L71-L85" hash="c9fd0d01d00b37869a34f3d42114dc92c8e838112c4771f0dfc70703767bf443"/>
+
+**Verified** by WordPress's own `Tests_Post_wpInsertPost::test_update_post_should_only_modify_post_tags_if_different_tags_input_was_provided`, which reads the tags back with it; the post-writing tests, copied from 7.2-RC2, pass against the port on a single site and on multisite. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>
+
+## Differences
+
+- **Negative post ids.** The id is made a `PostId`, an unsigned id, before it reaches the Taxonomy port, so a negative `$post_id` is 0 there. WordPress's `(int)` keeps it negative, and `wp_get_object_terms()` and its filters see the negative id. <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L436-L438" hash="f7c4b5fcdc8d96605a456fdf9eb1111e7ea22b8e5ce68137b242968f3920a64b"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L97-L99" hash="1895e9cce1c012de7f3f04ebd5ed7ee6d4539a0cbede52f367dc67d4ee75f5a3"/>

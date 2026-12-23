@@ -1,0 +1,18 @@
+---
+symbol: "function:clean_attachment_cache"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$id` with `$clean_terms` hands `clean_object_term_cache()` an empty list, so its term relationships stay cached and the `clean_object_term_cache` action receives `[]`; WordPress hands it the id."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `clean_attachment_cache()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\clean_attachment_cache`](/speedyspec/query/speedyspec.wpposts.native.clean_attachment_cache/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L104-L107" hash="f07b671cd9c881e100f6162088754deb93fa854e6e78c942e68166d91445809b"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L154" hash="61ec540afbd837bb56dae369fa12bd75383bdb318bad1f134b1d77946f3ad867"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. While cache invalidation is suspended (`wp_suspend_cache_invalidation()`) it does nothing. Otherwise the id is read with `(int)`, its `posts` and `post_meta` cache entries are deleted, its term cache is cleaned through the Taxonomy port's `clean_object_term_cache( …, 'attachment' )` when `$clean_terms` is truthy, and `clean_attachment_cache` fires with the id. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/thumbnail.rs#L54-L74" hash="45e43ee960287e884a2d21a7f348b577edb43fd3790cecd197a0f789d3b93237"/>
+
+**Verified** by the area's own test, which sees the action fire with the id. <Ev test="speedyspec-wp-posts-tests::write::clean_attachment_cache_fires_its_action"/> No compat scenario or copied WordPress test calls it directly.
+
+## Differences
+
+- **A negative id cleans no term cache.** The port hands the Taxonomy port a list of post ids, and a negative id is no post id, so the list is empty: no `{$taxonomy}_relationships` entry is deleted and `clean_object_term_cache` fires with `[]`. WordPress's `clean_object_term_cache()` wraps the id in an array and deletes its entries. The `posts` and `post_meta` entries and the `clean_attachment_cache` action are the same. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/thumbnail.rs#L67-L72" hash="662c93604c6ad0ab10358286815c8df87d58e5fe5658b04d26dbc34ab8f630b1"/>

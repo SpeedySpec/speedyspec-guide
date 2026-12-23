@@ -1,0 +1,18 @@
+---
+symbol: "function:wp_get_original_image_url"
+verdict: works-with-differences
+differences:
+  - summary: "An `original_image` metadata entry that is an array reaches `path_join()` as the string `Array`; WordPress hands `path_join()` the array, and its `wp_is_stream()` throws `TypeError`."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_original_image_url()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_original_image_url`](/speedyspec/query/speedyspec.wpposts.native.wp_get_original_image_url/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L74-L77" hash="cb7c67927e56385e60cb45bf4896f7b9e52d610446a19a175c0dec59248f17d0"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L148" hash="6ae17932c2e6181d5c20019682bde6ec8c225922a4e53c181cd6c02320af7945"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+It follows WordPress's steps. An attachment that is not an image, by [wp_attachment_is_image()](/speedyspec/query/wp_attachment_is_image/) with `$attachment_id` read as `get_post()` reads it, is `false`, and so is an empty [wp_get_attachment_url()](/speedyspec/query/wp_get_attachment_url/). With no `original_image` entry in the filtered [wp_get_attachment_metadata()](/speedyspec/query/wp_get_attachment_metadata/), or an empty one, the answer is that URL; otherwise it is `path_join()` of the URL's `dirname()` and that entry, through the Uploads port. The answer goes through the `wp_get_original_image_url` filter with `$attachment_id`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1536-L1549" hash="c7117a9aceee9e9c4325a496ce5a46e75a2fecb0f2ee91303fc6a1ea0af9d19c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L195-L219" hash="2fdf2719b4539141c08c3b395896c92c9c9e2a7d625f34003798452fd95bad88"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/paths.rs#L5-L24" hash="4e0fd3953eb9771df610f27add39e0501897e754f88fb1ecec4049a0cc40bc2e"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L972-L985" hash="4c69f2c127e6938a6b407e128b4a96e837e486f668e720cc9eee7d889f4f9172"/>
+
+**Verified** by the area's tests: a scaled copy's original URL sits beside its URL, and a PDF is `false`. No copied WordPress test calls it. <Ev test="speedyspec-wp-posts-tests::read::original_image_beside_the_scaled_copy"/> <Ev test="speedyspec-wp-posts-tests::read::original_image_is_the_file_without_meta_and_false_for_non_images"/>
+
+## Differences
+
+- **An array in `original_image`.** The entry is read as the string `Array` and joined to the URL's directory. WordPress passes the array to `path_join()`, whose `path_is_absolute()` calls `wp_is_stream()`, and its `strpos()` throws `TypeError`. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L50-L58" hash="6e3bbaf7698c3a6f767cc626fc73fd79300579627e64909a528e718528c99d74"/>

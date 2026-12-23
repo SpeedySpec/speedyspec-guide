@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_post_format_request"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_post_format_request()](/speedyspec/query/_post_format_request/) to reach the native post format functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L44-L47" hash="afa718d65743f95c4bd6d0a531da647f551e5e291ddff2bab762efe6db82387d"/>
+
+It sends the `PostFormatRequest` message through the handler bound under `SpeedySpec\WpPosts\PostFormatRequestHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L677-L683" hash="7fa0f356702b11142e2e71d392f5dbef5f3cbec3ddc26fb7251dd1cb7228b767"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L121" hash="4f59d61feb22d48961b49617c5de9c7ffbad7d75f1f2fcb876c1656cd65749c5"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

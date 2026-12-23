@@ -13,4 +13,4 @@ The Rust rule `rewrite_removals` says what to take away: when `query_var !== fal
 
 ## Differences
 
-- **Strict `str_contains()`.** The helper's file declares `strict_types`, so a non-string query in `$wp_rewrite->extra_rules_top` (an int, or null) throws `TypeError`; WordPress coerces it and goes on. WordPress itself only stores strings there. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L1" hash="20c05dc741ebbcaac4a7b5497452910ac887c5822c692a4922556449c6921156"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L229-L242" hash="f7644fa7bc27cabf4c1e7bd8dabb22a23d08aa8adaf527a1e47bc78264c70c82"/>
+- **Strict `str_contains()`.** The helper's file declares `strict_types`, so a non-string query in `$wp_rewrite->extra_rules_top` (an int, or null) throws `TypeError`; WordPress coerces it and goes on. WordPress itself only stores strings there. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L1" hash="20c05dc741ebbcaac4a7b5497452910ac887c5822c692a4922556449c6921156"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-types.php#L246-L259" hash="f7644fa7bc27cabf4c1e7bd8dabb22a23d08aa8adaf527a1e47bc78264c70c82"/>

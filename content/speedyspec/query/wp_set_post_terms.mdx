@@ -1,0 +1,20 @@
+---
+symbol: "function:wp_set_post_terms"
+verdict: works-with-differences
+differences:
+  - summary: "A negative `$post_id` reaches `wp_set_object_terms()` as 0; WordPress's `(int)` keeps it negative."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_set_post_terms()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_set_post_terms`](/speedyspec/query/speedyspec.wpposts.native.wp_set_post_terms/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L121-L124" hash="4d9e1df1cd2af844fb256b598d4adc8091cc65b17ad7c605997d354c803efc8e"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L99" hash="ff8fe82f2b7a9e0efb2fc55eebf278f9ee3cae25a35d5c8c941430e5e7c48c28"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. Post 0 is `false`. An empty `$terms` is no terms. A string is split at commas, after the translated tag delimiter (`_x( ',', 'tag delimiter' )`) is turned into a comma and `trim()` has taken spaces, control characters and commas off its ends; an array goes as it is. For a hierarchical taxonomy each term is `intval()`ed and the list made unique, keys kept, as `array_unique()` does. The list then goes to `wp_set_object_terms()` through the Taxonomy port with `$append`, and its answer is returned. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L102-L141" hash="04e1a9d5083bd74d6c7c072dd05764ec6b89849a36523b371dd9b8af5c60e5bb"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L17-L62" hash="01b805b22ecb39fed3675a234aba725dee86aacb4aa3fd832c7cfd2230a847ad"/>
+
+[wp_insert_post()](/speedyspec/query/wp_insert_post/) calls it for `tax_input` and the default terms, [wp_publish_post()](/speedyspec/query/wp_publish_post/) for the default terms, and [set_post_format()](/speedyspec/query/set_post_format/) for the format. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L908-L910" hash="0016e5a4830febf55095b0dfaf8acbc862055dfb9c912dba3a4d6341ccea125c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/publish.rs#L58" hash="a57601dd22872b7b6c927d3ac42cde1d9c42ccd17896b22ef81d9456535fb691"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L233-L238" hash="2dc64c1fe1b5ff2d356055d1180a1f46bd388f38eaf2e37b7c750353b77f8a38"/>
+
+**Verified** by the area's own tests: a hierarchical taxonomy's string split and `intval()`ed, a flat taxonomy's names split as `explode()` splits them, and post 0 answering `false` with nothing set. `tax_input` reaches it in the `compat/posts-write` replay, single site and multisite. No copied WordPress test calls it by name. <Ev test="speedyspec-wp-posts-tests::write::set_post_terms_hierarchical_splits_and_absints"/> <Ev test="speedyspec-wp-posts-tests::write::set_post_terms_zero_post_is_false"/> <Ev test="speedyspec-wp-posts-tests::write::unknown_taxonomy_is_doing_it_wrong"/> <Ev scenario="insert-tax-input" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>
+
+## Differences
+
+- **Negative post ids.** The zero check reads the id as given, but the id is then made a `PostId`, an unsigned id, so a negative `$post_id` reaches `wp_set_object_terms()` as 0. WordPress's `(int)` keeps it negative and hands the negative id to `wp_set_object_terms()`, whose hooks receive it. <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L112-L114" hash="68ec9959e25e0f149830a6167407b6bff32e823b04510e96db54ae24ad71a50a"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/terms.rs#L138-L140" hash="df0e745d33704aff97f27ece69ca08c61b1830a9b44124b8ccb55ae9a2590d69"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/api.rs#L436-L438" hash="f7c4b5fcdc8d96605a456fdf9eb1111e7ea22b8e5ce68137b242968f3920a64b"/>

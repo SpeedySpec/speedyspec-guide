@@ -1,0 +1,12 @@
+---
+symbol: "function:_post_format_link"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `_post_format_link()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\_post_format_link`](/speedyspec/query/speedyspec.wpposts.native._post_format_link/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L49-L52" hash="c30ace4d2673a611bd273fda0a07130010b6e05d66dd028352554c102b0787c7"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+The `term_link` callback. Another taxonomy's link comes back as it is. For a format term, when the Rewrite port reports a `post_format` extra permastruct, `/post-format-…` in the link becomes the short slug, as `str_replace()` does; otherwise the `post_format` query argument is removed and added back with the short slug, through `remove_query_arg()` and `add_query_arg()`. <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L288-L314" hash="bae17f22c3e3e301bd5f50a5e3a5f4a13b065e5ce4c710f5778d3dfe251bc72b"/>
+
+**Verified** by the area's own test (plain permalinks, another taxonomy) and the replacement test, which binds a Rewrite object reporting the permastruct and sees the pretty link and the plain one. <Ev test="speedyspec-wp-posts-tests::write::post_format_link_and_its_filters"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

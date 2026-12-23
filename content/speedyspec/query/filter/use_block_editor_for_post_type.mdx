@@ -1,0 +1,6 @@
+---
+symbol: "filter:use_block_editor_for_post_type"
+verdict: works-as-wordpress
+---
+
+Filters whether a post type can be edited in the block editor, with the post type's name. Fired by the native [`use_block_editor_for_post_type()`](/speedyspec/query/use_block_editor_for_post_type/) for a registered type that supports `editor` and is shown in REST, through `apply_filters()`, which is the platform Hook API. It fires at the step WordPress 7.2-RC2 fires it, with RC2's arguments, and its answer is returned as RC2 returns it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/callbacks.rs#L86-L110" hash="4ee29cae71175e101812a34aeb8d000819be544f1d52b598c8844c8cd15dd7f9"/> No recorded scenario or test fires it yet.

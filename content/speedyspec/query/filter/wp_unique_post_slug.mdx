@@ -1,0 +1,16 @@
+---
+symbol: "filter:wp_unique_post_slug"
+verdict: works-with-differences
+differences:
+  - summary: "Called directly, `wp_unique_post_slug()` casts its arguments before the filters see them: the post ID and parent through `(int)` (a negative one, or a `null` parent, as 0), the slug as a string, the status and type as UTF-8 text. WordPress passes what the caller gave. `wp_insert_post()` passes ints and strings, so its calls see no change."
+  - summary: "Inside `wp_insert_post()`, a `wp_insert_post_parent` answer that is not an int (and not `null`) reaches this hook cast with `(int)`, where WordPress passes the raw value (`'7'`, `7.5`)."
+  - summary: "For a hierarchical type, a pagination base with PCRE metacharacters or `@` is matched literally, so the slug this filter receives can differ from WordPress's, where the base acts as a pattern."
+---
+
+Filters a post's unique slug, with the post's ID, status, type and parent and the slug asked for. Fired by the native [`wp_unique_post_slug()`](/speedyspec/query/wp_unique_post_slug/) once a free slug is found, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes, except as below; what a callback answers is used as RC2 uses it. It does not run for the statuses and types that need no check, when `pre_wp_unique_post_slug` answered, or for a hierarchical `nav_menu_item`, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts/src/slug.rs#L307-L324" hash="fb6ad4cc92c2732c8b1ce9c9be4f8e185768ac3b040e5a567812fe765506a055"/> <Ev scenario="insert-hook-order" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::filters::slug_filters_run_in_order_with_their_arguments"/>
+
+## Differences
+
+- **Argument types.** Called directly, `wp_unique_post_slug()` casts `$post_ID` and `$post_parent` through `(int)` (a negative one, or a `null` parent, as 0), `$slug` to a string and `$post_status` and `$post_type` to UTF-8 text, invalid bytes as U+FFFD, before any filter runs. WordPress hands the filters what the caller gave. `wp_insert_post()` passes an int ID and string names, so its calls see the same values. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L417-L424" hash="64230b445ceb67441358e769fcde2a0185e94cc6807c328d02e602edd1f0bc38"/>
+- **A non-integer parent from `wp_insert_post_parent`.** Inside `wp_insert_post()`, the `wp_insert_post_parent` answer is kept as an int, or `null`; anything else is cast with `(int)`. WordPress passes the raw value on (`'7'`, not `7`). The statements are the same either way. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L584-L599" hash="d6f5df9350152663289f96409f5cfef9c96d4de9fd99fb9a2bb701ccc62e92c3"/>
+- **Unusual pagination bases.** A pagination base with PCRE metacharacters or `@` is matched literally. WordPress puts it into its pattern unescaped, so there it acts as a pattern, or, with `@`, makes `preg_match()` warn and fail; the slug handed to this filter can then differ. The default `page` is the same. <Ev source="ss:crates/speedyspec-wp-posts/src/slug.rs#L151-L159" hash="ec5b1c9c7f990ad544f5cb121e042846a308ffce69276f341c7d2596832e4366"/>

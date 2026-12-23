@@ -1,0 +1,12 @@
+---
+symbol: "function:get_post_format_slugs"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion, with the rest of `post-formats.php`. The posts area declares `get_post_format_slugs()` from `speedyspec-wp-posts-php`'s `post-formats.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\get_post_format_slugs`](/speedyspec/query/speedyspec.wpposts.native.get_post_format_slugs/); the prepared release's `post-formats.php` is a stub that declares nothing. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-formats.php#L29-L32" hash="453208f5383298723c332e8b17047cc9172fd7373976bc79df60d2ac57ec875d"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L193-L215" hash="8933668b18e5a41bf69a9b9d9717239c3d725f86d08ee74a700dda1a1cffb375"/> <Ev test="speedyspec-wp-posts-php::release::post_formats_file_is_stubbed_and_declared"/>
+
+It answers each format's slug keyed by itself, `array_combine()` of the slugs as WordPress builds it, in [get_post_format_strings()](/speedyspec/query/get_post_format_strings/)'s order. It builds them from `get_post_format_strings()`, as WordPress does, so the ten labels are translated on each call and a `gettext_with_context` callback sees each one. [set_post_format()](/speedyspec/query/set_post_format/) (for any format but `standard`) and [_post_format_request()](/speedyspec/query/_post_format_request/) (when `post_format` is set) call it where WordPress does. <Ev test="speedyspec-wp-posts-tests::write::post_format_slug_lookups_translate_the_labels_as_wordpress_does"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/formats.rs#L117-L126" hash="9c5315c7d34399019101bfb8162898186093a434a8306173e765d8c90f18368b"/>
+
+**Verified** by the area's own test, which checks the ten slugs and their order, and by WordPress's copied `test_get_post_format_slugs`. <Ev test="speedyspec-wp-posts-tests::write::post_format_strings_slugs_and_string"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

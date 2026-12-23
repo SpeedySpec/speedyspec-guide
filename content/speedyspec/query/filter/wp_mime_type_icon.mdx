@@ -1,0 +1,6 @@
+---
+symbol: "filter:wp_mime_type_icon"
+verdict: works-as-wordpress
+---
+
+Filters the icon URL for a MIME type, with the MIME type and the attachment ID. Fired by the native [`wp_mime_type_icon()`](/speedyspec/query/wp_mime_type_icon/) last, over the cached icon or the one matched from the icon files, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. For an attachment ID the MIME type passed is the attachment's, or 0 when there is no such post, as in WordPress. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L433-L435" hash="bfa66db5d7da1d4e2f94a9710e02cd5cc8f0b56b7d6646642d03c61f7052ea56"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

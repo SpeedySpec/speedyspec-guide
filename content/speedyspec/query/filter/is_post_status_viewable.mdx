@@ -1,0 +1,6 @@
+---
+symbol: "filter:is_post_status_viewable"
+verdict: works-as-wordpress
+---
+
+Filters whether a post status is viewable, with the status object. Fired by the native [`is_post_status_viewable()`](/speedyspec/query/is_post_status_viewable/) for a registered status object that is neither `internal` nor `protected`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes; what a callback answers is used as RC2 uses it. Only an answer of exactly `true` makes the status viewable. The object is the live one `$wp_post_statuses` holds. <Ev source="ss:crates/speedyspec-wp-posts-php/src/registry.rs#L1110-L1132" hash="1a840ab6b8effe3a929e267f7e1e994545751cd52c4b7b80678403927543c5fb"/> <Ev test="speedyspec-wp-posts-tests::filters::status_viewable_filter_runs_only_for_public_statuses"/> The test drives the same rule and filter order in Rust; no PHP test hooks the native function yet.

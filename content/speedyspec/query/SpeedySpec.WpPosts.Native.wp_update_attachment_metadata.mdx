@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_update_attachment_metadata"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_update_attachment_metadata()](/speedyspec/query/wp_update_attachment_metadata/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L29-L32" hash="308a4ade3cb4e383fa54b3ef2f3c83b7592a16d80d188e2e1bd9f55af41c18f0"/>
+
+It sends the `WpUpdateAttachmentMetadata` message through the handler bound under `SpeedySpec\WpPosts\WpUpdateAttachmentMetadataHandler`, with the id and the data as given; the handler reads the id with `(int)` as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1442-L1448" hash="b3f2c015e96dab9a7bee2258b964677621b6e5470aa7dba9e1c6f373f90e35f6"/> <Ev source="ss:crates/speedyspec-wp-posts/src/read/messages.rs#L145-L146" hash="b72b4b8890c298a68ba0ce5ac440067043edfea90954b1d74d7bca08a743d60a"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_queue_posts_for_term_meta_lazyload"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_queue_posts_for_term_meta_lazyload()](/speedyspec/query/wp_queue_posts_for_term_meta_lazyload/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L131-L134" hash="0fcef504406a3330452c12e8e0d53601af77db2cbb07fff0eb98a34f01220b26"/>
+
+It sends the `WpQueuePostsForTermMetaLazyload` message through the handler bound under `SpeedySpec\WpPosts\WpQueuePostsForTermMetaLazyloadHandler`, after reading its arguments as WordPress does. Of an array it copies only the `ID` and `post_type` of each `WP_Post`, through `array_column()`, so a page of posts is not copied whole. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L529-L568" hash="23e23bf6aabb72680686bc8ec64479794ee5d95730db73dc90f352a73ce839d4"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L103-L104" hash="425a955c83e73644dd8126d178e34a14736fb0428fe583c6076f3569f178cc64"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_attachment_is_image"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_attachment_is_image()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_attachment_is_image`](/speedyspec/query/speedyspec.wpposts.native.wp_attachment_is_image/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L64-L67" hash="e8bdf2070abdf0c560f9627befd01639e6634f0ee4d7f478886dbfb4c0e23e0e"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L146" hash="de284b5ba8fd61615e068a35d8cac62a5362a9ec5b177d2097e85219edfebb2d"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+It is [wp_attachment_is()](/speedyspec/query/wp_attachment_is/) with the type `image`, `$post` read as `get_post()` reads it: a MIME type under `image/`, else an `image` extension (`jpg`, `jpeg`, `jpe`, `gif`, `png`, `webp`, `avif`, `heic`) for an `import` attachment. Because the type is always the string `image`, `wp_attachment_is()`'s difference for a `true` type does not reach it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/read.rs#L1510-L1516" hash="6251ccd1550707c8184a4b6fa3afef00cc6bdbf6554aa2a9107eab155191e520"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/media.rs#L128-L169" hash="edaabcc12d877187d6c2cc72cccef1a94e46ae80eff191cea69485f4465a37ac"/>
+
+**Verified** by WordPress's copied `test_wp_attachment_is` (a JPEG upload is an image) and `test_wp_attachment_is_default` (a PSD upload is not), on a single site and on multisite, and by the area's test of `wp_attachment_is()` with `image`. <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/> <Ev test="speedyspec-wp-posts-tests::read::attachment_is_image_by_extension_then_mime"/>

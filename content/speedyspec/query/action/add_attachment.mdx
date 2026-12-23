@@ -1,0 +1,6 @@
+---
+symbol: "action:add_attachment"
+verdict: works-as-wordpress
+---
+
+Fires once an attachment has been added, with its ID. Fired by the native [`wp_insert_post()`](/speedyspec/query/wp_insert_post/) (which [`wp_insert_attachment()`](/speedyspec/query/wp_insert_attachment/) calls) for a new attachment, in place of the status transition, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/insert.rs#L1016-L1025" hash="9f369f44e1efc9f6643bc847e5a2a9d0121956b771a5132415270bd929ad50b4"/> No recorded scenario or test fires it yet.

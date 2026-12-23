@@ -1,0 +1,6 @@
+---
+symbol: "action:trashed_post"
+verdict: works-as-wordpress
+---
+
+Fires after a post is sent to the trash, with the ID as it was passed and the status the post had. Fired by the native [`wp_trash_post()`](/speedyspec/query/wp_trash_post/) after `wp_update_post()` set the `trash` status and the post's comments are trashed, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. It does not fire when the update answers 0. <Ev source="ss:crates/speedyspec-wp-posts/src/write/trash.rs#L85-L93" hash="1df665295e7cf687fb2659287896ce6f16b5e5f217bc2f2d1d383df4af293e67"/> <Ev scenario="trash-with-comments" area="posts-write"/>

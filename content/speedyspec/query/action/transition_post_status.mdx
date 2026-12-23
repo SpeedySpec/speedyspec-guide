@@ -1,0 +1,6 @@
+---
+symbol: "action:transition_post_status"
+verdict: works-as-wordpress
+---
+
+Fires when a post's status is set, whether or not it changes, with the new status, the old status and the post. Fired by the native [`wp_transition_post_status()`](/speedyspec/query/wp_transition_post_status/) first, before `{$old_status}_to_{$new_status}` and `{$new_status}_{$post->post_type}`, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The post it passes is the caller's own object. WordPress's default callbacks on it, [`_transition_post_status()`](/speedyspec/query/_transition_post_status/) and [`_update_term_count_on_transition_post_status()`](/speedyspec/query/_update_term_count_on_transition_post_status/), are native too. <Ev source="ss:crates/speedyspec-wp-posts/src/write/transition.rs#L58-L71" hash="81facb8cd26d13cdf5b09330fb18cabc0ec42313212da90072e6558d8cfee520"/> <Ev scenario="insert-hook-order" area="posts-write"/> <Ev scenario="publish-draft" area="posts-write"/> <Ev scenario="transition-from-auto-draft" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::default_callbacks_are_removable_by_name"/> <Ev test="speedyspec-wp-posts-php::errors::main"/>

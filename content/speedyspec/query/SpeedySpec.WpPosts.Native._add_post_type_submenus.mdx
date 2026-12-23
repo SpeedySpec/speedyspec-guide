@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\_add_post_type_submenus"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [_add_post_type_submenus()](/speedyspec/query/_add_post_type_submenus/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L151-L154" hash="2256d8e8c281df151a9755f927ee690284fcdc4f358e91ea670494ceffea0548"/>
+
+It sends the `AddPostTypeSubmenus` message through the handler bound under `SpeedySpec\WpPosts\AddPostTypeSubmenusHandler`, after reading its arguments as WordPress does. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L608-L612" hash="ee7ea6c017f50793d6664bf8b9bb6134f53caf8dcfa265904b1f4538d6cf183c"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L110" hash="fd4c24e65fd2041ecfac567821a23e5caabb86bcc70cd0741b68f77173db84c9"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

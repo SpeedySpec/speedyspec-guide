@@ -1,0 +1,18 @@
+---
+symbol: "function:_wp_relative_upload_path"
+verdict: works-with-differences
+differences:
+  - summary: "An array `$path` is read as the string `Array`, so it reaches the filter unchanged; WordPress's `str_starts_with()` throws `TypeError`."
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `_wp_relative_upload_path()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\_wp_relative_upload_path`](/speedyspec/query/speedyspec.wpposts.native._wp_relative_upload_path/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L19-L22" hash="0d914d1ed7ebe5564e6e2f61a3a0281273ba083a4fd2bcdf216be0353a210d72"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L137" hash="33cb83b70f0b4400201467e9fa81a1532d052f7da10e77966283a2a43d63a064"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+It asks the Uploads port for the uploads directory (WordPress's own `wp_get_upload_dir()` unless PHP binds another). When `$path` starts with its `basedir`, every occurrence of `basedir` is removed, as `str_replace()` removes them, and leading slashes are trimmed; an empty `basedir` removes nothing and only trims. Otherwise `$path` is kept as it was. The result goes through the `_wp_relative_upload_path` filter with the original path. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L157-L168" hash="6ceaae74a8744e4ffed78e7428cd0fd91d56758dd8248ad81f7adc16cd09e744"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/files.rs#L19-L42" hash="92a929e152be103080e754200be8f5cc596a79fd94daeca39d0f2204419875fc"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write_ports.rs#L957-L970" hash="56851cac940b507ff2a67fefd1876562c9eb41e48deba093403520f7e7a979e7"/>
+
+**Verified** through [update_attached_file()](/speedyspec/query/update_attached_file/), which stores its path through this function: the area's test stores `/u/2026/a.jpg` as `2026/a.jpg`, and the replacement test does the same under a `basedir` bound in PHP. The crate's unit test covers the prefix, doubled slashes, a later occurrence and an empty `basedir`. No copied WordPress test calls it directly. <Ev test="speedyspec-wp-posts-tests::read::update_attached_file_stores_the_relative_path"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/files.rs#L77-L86" hash="b5371181264ac93776133e77a99d7de3a8186627eb8e3d3b2533b0773d3b6e1e"/>
+
+## Differences
+
+- **An array `$path`.** It is read as the string `Array`, which does not start with a real `basedir`, so the filter receives the array unchanged. WordPress passes the array to `str_starts_with()`, which throws `TypeError`. Not recorded. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L159-L166" hash="240dadbae001751bc51602cba4443df1b3466b68fd046a83b5b0123c5ec2d8ad"/>

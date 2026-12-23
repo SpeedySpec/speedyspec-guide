@@ -1,0 +1,12 @@
+---
+symbol: "function:wp_get_edit_root_attachment_id"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `wp_get_edit_root_attachment_id()` from `speedyspec-wp-posts-php`'s `post-attachments.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\wp_get_edit_root_attachment_id`](/speedyspec/query/speedyspec.wpposts.native.wp_get_edit_root_attachment_id/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-attachments.php#L39-L42" hash="8b432a738a3d93569bf66e1203c5ec4b8ad15f54c0db536cbc06c40462194738"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L141" hash="5b2dd9955286331252581ee5fa4590ff92996418778304858e07b320e3405194"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/>
+
+It reads `_wp_attachment_edit_root_id` as `get_post_meta( $attachment_id, …, true )` does and casts it with `(int)`. A root below 1, or one equal to `(int) $attachment_id` (an attachment recorded as its own root, a broken record rather than a chain), is 0; any other root is the answer. <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/api.rs#L263-L270" hash="e7248fe4676ff273f54265e09c37d9540e4236e2ac4c17aa7cebfd1dceabea7d"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/files.rs#L44-L52" hash="581bc04b8d7ba989ab450aca2039e8152cff171403b0421b731df374421c9ac5"/>
+
+**Verified** by the area's test: an attachment's recorded root is its answer, a post with none is 0, and after [_wp_delete_edit_root_attachment_id()](/speedyspec/query/_wp_delete_edit_root_attachment_id/) removes the root's rows the attachment's answer is 0. The crate's unit test covers a negative root and a self-reference. No copied WordPress test calls it. <Ev test="speedyspec-wp-posts-tests::read::edit_root_follows_meta_and_is_deleted_everywhere"/> <Ev source="ss:crates/speedyspec-wp-posts/src/attachment/files.rs#L88-L94" hash="fd68f185320a5b749b28b693e7824be8dfa5ccf503a50ed5233387a27330a2ee"/>

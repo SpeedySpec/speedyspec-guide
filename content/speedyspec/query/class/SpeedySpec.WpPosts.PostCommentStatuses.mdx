@@ -1,0 +1,14 @@
+---
+symbol: "class:SpeedySpec\\WpPosts\\PostCommentStatuses"
+verdict: new-in-speedyspec
+---
+
+## Behaviour
+
+The PHP twin of the post comment statuses repository: `statuses()` (a post's comments, each `array( comment_ID, comment_approved )`), `trash()` (the post's comments set to `post-trashed`, answering the rows changed or `false`) and `restore()` (a status written back to a list of comments). [wp_trash_post_comments()](/speedyspec/query/wp_trash_post_comments/) and [wp_untrash_post_comments()](/speedyspec/query/wp_untrash_post_comments/) read and write the comment rows through it, WordPress's own statements on `$wpdb->comments`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L1-L9" hash="18a1837ade362cdee3ee70f5a992a88b70b3c0addf7414dd5ff20676510e88ef"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/port_twins.rs#L166-L173" hash="979dc5a4f365e735d67e841d7dc66fb2da3a724121dd71a38090dc4d84016fd1"/>
+
+## Override
+
+Bind an object implementing it at `SpeedySpec\WpPosts\PostCommentStatuses` in the container. The default binding is `SqlPostCommentStatuses`, a Repository in `speedyspec-wp-posts-sql` that runs WordPress's statements through `wpdb`. The use cases resolve it on every call (`Resolved`, a Proxy), so a binding made for the request applies; a binding that fails is an `Error`, and nothing falls back. <Ev source="ss:crates/speedyspec-wp-posts-sql/src/comments.rs#L1-L12" hash="5ce0de94a6fcfcabe43f2bb8ae8d476a125b17436854ece907b4371a2e75380a"/> <Ev source="ss:crates/speedyspec-wp-posts-sql/src/comments.rs#L34-L98" hash="ddf18e71cfe88df16f59d2a948dcd9696714e0bbba3482d3652f649df4807983"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/lib.rs#L229-L233" hash="42421432e377e9d6ddda32f410c071ae024fba593423e07c851067ffb7d6cb4a"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>
+
+The replacement test binds a PostCommentStatuses object: `wp_trash_post_comments()` keeps the statuses it read and trashes through it, and `wp_untrash_post_comments()` restores through it.

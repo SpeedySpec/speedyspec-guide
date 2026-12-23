@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_post_categories"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_post_categories()](/speedyspec/query/wp_get_post_categories/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L96-L99" hash="0860fa6016e2e36861299f8069ae801b92bcc523cdc04a78fd2b8c13e8b50387"/>
+
+It sends the `WpGetPostCategories` message through the handler bound under `SpeedySpec\WpPosts\WpGetPostCategoriesHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L449-L456" hash="2f805014116e070e12e19bd6b07690100aff9c4fc4a91249800d952caf683b18"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L89-L90" hash="8d30458993c5d83a52649244840cd96e803297d63d0fd2a0f88ac81f61dedf7d"/> <Ev scenario="update-categories-keep" area="posts-write"/> <Ev scenario="insert-every-field" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::compat_write::main"/>

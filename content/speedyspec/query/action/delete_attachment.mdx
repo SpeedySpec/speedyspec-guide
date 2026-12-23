@@ -1,0 +1,6 @@
+---
+symbol: "action:delete_attachment"
+verdict: works-as-wordpress
+---
+
+Fires before an attachment is deleted, before its terms, meta and comments are touched, with its ID and the post. Fired by the native [`wp_delete_attachment()`](/speedyspec/query/wp_delete_attachment/) after `pre_delete_attachment` answers `null` and the metadata and file are read, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. <Ev source="ss:crates/speedyspec-wp-posts/src/write/attachment.rs#L130-L131" hash="de9a483e8a000279197fa670843831aa2785cc613c74528594658f9a96e601fc"/> <Ev scenario="delete-attachments" area="posts-write"/> <Ev test="speedyspec-wp-posts-tests::write::delete_attachment_non_attachment_is_false_and_silent"/>

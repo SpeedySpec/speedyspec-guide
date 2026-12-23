@@ -1,0 +1,6 @@
+---
+symbol: "action:deleted_post_{$post->post_type}"
+verdict: works-as-wordpress
+---
+
+Fires right after a post's row is deleted, named for its post type (`deleted_post_post`), with the post's ID and the post. Fired by the native [`wp_delete_post()`](/speedyspec/query/wp_delete_post/) just before `deleted_post`, once the row is gone, at the step WordPress 7.2-RC2 fires it, through the platform Hook API, with the arguments RC2 passes. The post type in the name is read from the post object at this point. <Ev source="ss:crates/speedyspec-wp-posts/src/write/delete.rs#L122-L123" hash="0ae7994c581ca200d3885537d63664b9d749b02d337e78d572c6806216559b0b"/> <Ev scenario="delete-force" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::wordpress::main"/>

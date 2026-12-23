@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_get_post_tags"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_get_post_tags()](/speedyspec/query/wp_get_post_tags/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L101-L104" hash="6a3e74e866ab7b486a99a8228909c4940d984b4824b336afa6bd0ce0d05a7800"/>
+
+It sends the `WpGetPostTags` message through the handler bound under `SpeedySpec\WpPosts\WpGetPostTagsHandler`, after reading its arguments as WordPress does. `$post_id` is read with `(int)`. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L458-L465" hash="40c63dc3d0d6bc128aada62ec2c253e416b002cd6fbdd3c7d349e6f769dad0f7"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L91" hash="cf131fb3d0c5a0bfeb6ebc5541f0f8ec34108a378aa231eceb58aa4d9ecc8432"/> <Ev test="speedyspec-wp-posts-php::wordpress::wordpress_posts_runs_pass"/>

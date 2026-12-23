@@ -1,0 +1,12 @@
+---
+symbol: "function:trackback_url_list"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 3 of the query seam's completion. The posts area declares `trackback_url_list()` from `speedyspec-wp-posts-php`'s `post-writes.php` with WordPress 7.2-RC2's signature, one line over [`SpeedySpec\WpPosts\Native\trackback_url_list`](/speedyspec/query/speedyspec.wpposts.native.trackback_url_list/); the prepared release's `post.php` no longer holds it. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L146-L149" hash="7f415ab39e5661ba2d1ce870c5bba45ca812eaa33ed828ca8173ce463a5497ef"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/release.rs#L159" hash="3fc06bc7d48b406678ad91c120c2a3bce84be24fd65839caa723c6acc5e56d72"/> <Ev test="speedyspec-wp-posts-php::release::strips_exactly_the_ported_functions"/> <Ev test="speedyspec-wp-posts-php::release::facades_declare_every_ported_function"/>
+
+It follows WordPress step by step. An empty `$tb_list`, or a `$post_id` `get_post()` reads as no post, does nothing. Otherwise the excerpt is the post's excerpt, or its content when the excerpt is empty, with `strip_tags()` (through the Formatting port), cut to 252 bytes with `&hellip;` added when it is longer than 255. Each URL of the comma-separated list, trimmed, is pinged with `trackback()` through the Comments port, with the unslashed title, the excerpt and the post id. It answers nothing. <Ev source="ss:crates/speedyspec-wp-posts/src/write/comments.rs#L143-L178" hash="af345b54201b062623df581e321a0af6c230d4d27512b81b9df9c62f902cf7be"/> <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L590-L606" hash="667f176333773ace72204d4ae9186221f0bb567c28241bf6e847daf101bc0a5f"/>
+
+**Verified** by the area's own tests (each URL trimmed, the content as the excerpt when there is none, an empty list or a missing post doing nothing, and the cut at 252 bytes) and by the replacement test, which binds the Comments port in PHP and sees one `trackback()` per URL. No copied WordPress test or compat scenario calls it. <Ev test="speedyspec-wp-posts-tests::write::trackback_url_list_trims_each_url_and_forms_the_excerpt"/> <Ev test="speedyspec-wp-posts-tests::write::trackback_excerpt_is_cut_at_252_bytes"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>

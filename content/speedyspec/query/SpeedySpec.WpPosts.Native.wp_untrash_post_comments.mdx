@@ -1,0 +1,8 @@
+---
+symbol: "function:SpeedySpec\\WpPosts\\Native\\wp_untrash_post_comments"
+verdict: new-in-speedyspec
+---
+
+Used by SpeedySpec's PHP [wp_untrash_post_comments()](/speedyspec/query/wp_untrash_post_comments/) to reach the native post functions; not for plugins. Call the WordPress function instead. <Ev source="ss:crates/speedyspec-wp-posts-php/src/post-writes.php#L141-L144" hash="2921528b83d6e9aca91c35def6533227dec23c17639b4b1cc0dfddccdb7922ac"/>
+
+It sends the `WpUntrashPostComments` message through the handler bound under `SpeedySpec\WpPosts\WpUntrashPostCommentsHandler`, after reading its arguments as WordPress does. An argument `get_post()` reads as no post answers `null` without sending anything. <Ev source="ss:crates/speedyspec-wp-posts-php/src/write.rs#L578-L588" hash="97ba3442f8c719d3a40032e56c989b3c77ce286f4251e8bcef31314b8d388dba"/> <Ev source="ss:crates/speedyspec-wp-posts/src/write/messages.rs#L107" hash="3c45a5eb1757dcace8989dd65549db917c55aa26af4f01ea3f0436fc187fa630"/> <Ev scenario="untrash-default-status" area="posts-write"/> <Ev test="speedyspec-wp-posts-php::replacement::main"/>
