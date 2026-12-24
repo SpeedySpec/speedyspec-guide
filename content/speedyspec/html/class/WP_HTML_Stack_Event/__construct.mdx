@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Stack_Event::__construct"
+verdict: works-as-wordpress
+---
+
+Takes a `WP_HTML_Token` (anything else is PHP's `TypeError`, a subclass is accepted) and two strings, and assigns them. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L143-L169" hash="6519acfa0035646796ce52d75b6158c1af2f0a12ebb16873baec655d1a4ad748"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "class:WP_HTML_Unsupported_Exception"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the HTML API port: every runtime worker declares it at module startup (`speedyspec-wp-html-php`'s `HtmlArea`), with WordPress's name, properties, defaults, constants, parameters and visibility, so reflection, `instanceof` and subclasses see WordPress's class. The release's own file loads over it: the runtime strips the declaration as the file compiles. <Ev test="speedyspec-php-runtime::html_strip::stock_html_api_files_load_over_the_native_classes"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L331-L352" hash="3d7ff830f69e7ef9158f65ca165c5aae9c5a8a03334158891de24a83a971590d"/>
+
+It extends `Exception`, as in WordPress, with WordPress's public `token_name`, `token_at`, `token`, `stack_of_open_elements` and `active_formatting_elements`, so the HTML Processor, which is still WordPress's PHP, throws it and callers catch it as before. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L171-L208" hash="37fc8d56951debf6c68f48e4f849d0728cd48522633c72f18d92811c50f76a13"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

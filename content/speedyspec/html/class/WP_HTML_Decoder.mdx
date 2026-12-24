@@ -1,0 +1,18 @@
+---
+symbol: "class:WP_HTML_Decoder"
+verdict: works-with-differences
+differences:
+  - summary: "read_character_reference() with a negative offset returns null, where WordPress reads from the end of the text."
+---
+
+## Behaviour
+
+Native since phase 1 of the HTML API port: every runtime worker declares it at module startup (`speedyspec-wp-html-php`'s `HtmlArea`), with WordPress's name, properties, defaults, constants, parameters and visibility, so reflection, `instanceof` and subclasses see WordPress's class. The release's own file loads over it: the runtime strips the declaration as the file compiles. <Ev test="speedyspec-php-runtime::html_strip::stock_html_api_files_load_over_the_native_classes"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L279-L325" hash="1be90d16b30541636668f1f6ef53b4e5fe6f64c7656bb4a1275be8b0b81fe606"/>
+
+Each static method runs `speedyspec-wp-html`'s `Decoder`, which decodes with `speedyspec-wp-html-syntax`, the decoder kses uses too. WordPress's parameters are untyped and its bodies hand them to `strlen()` and the like, so a non-string argument is coerced, deprecated or refused as those functions do it. `decode_text_node()` and `decode_attribute()` call `static::decode()`: a subclass that overrides `decode()` in PHP is called. <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L1-L5" hash="5594912a1ab941cdd681d9e5999e09de932fc0e271751da544ce3fde72e1124c"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L178-L186" hash="233310c8f0a430a87ef804c272ad20fff3566a9fc415e795f26635b86b0a1404"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDecoder` PHPUnit tests (copied from 7.2-RC2: every named and numeric reference, both contexts), by the crate's recorded cases, which compare reflection, coercion, errors, notices and subclasses with the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html::decoder::passes_the_contracts_conformance_cases"/>
+
+## Differences
+
+- **Negative offsets.** `read_character_reference()` with a negative `$at` returns `null`; WordPress reads from the end of the text, as PHP's string offsets do. See [read_character_reference](/speedyspec/html/class/WP_HTML_Decoder/read_character_reference/).

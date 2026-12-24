@@ -147,6 +147,7 @@ speedyspec-wp-options-php = { path = "server/crates/speedyspec-wp-options-php" }
 # The text, content and transport ports (ports.rs), declared by every worker.
 speedyspec-wp-utf8-php = { path = "server/crates/speedyspec-wp-utf8-php" }
 speedyspec-wp-token-map-php = { path = "server/crates/speedyspec-wp-token-map-php" }
+speedyspec-wp-html-php = { path = "server/crates/speedyspec-wp-html-php" }
 speedyspec-wp-i18n-php = { path = "server/crates/speedyspec-wp-i18n-php" }
 speedyspec-wp-kses-php = { path = "server/crates/speedyspec-wp-kses-php" }
 speedyspec-wp-text-php = { path = "server/crates/speedyspec-wp-text-php" }

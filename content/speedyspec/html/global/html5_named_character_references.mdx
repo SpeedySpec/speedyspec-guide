@@ -1,0 +1,14 @@
+---
+symbol: "global:html5_named_character_references"
+verdict: works-with-differences
+differences:
+  - summary: "The native decoder reads the HTML5 table compiled into Rust, so assigning another WP_Token_Map to the global doesn't change what it decodes."
+---
+
+## Behaviour
+
+Still WordPress's: the release's `html5-named-character-references.php` sets it to a `WP_Token_Map` as before, and `WP_Token_Map` itself is native. The native `WP_HTML_Decoder` doesn't read the global: it looks names up in the same table compiled into Rust (`speedyspec-wp-token-map`, through `speedyspec-wp-html-syntax`). <Ev test="speedyspec-wp-html::decoder::passes_the_contracts_conformance_cases"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>
+
+## Differences
+
+- **Replacing the global.** A plugin that assigns another `WP_Token_Map` to `$html5_named_character_references` changes what WordPress's decoder decodes; the native decoder keeps decoding the HTML5 table.

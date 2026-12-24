@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Unsupported_Exception::__construct"
+verdict: works-as-wordpress
+---
+
+Passes the message to `Exception` and assigns the token details and the two stacks. The parameters are WordPress's (`string`, `string`, `int`, `string`, `array`, `array`), checked and coerced as for the userland constructor. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L171-L208" hash="37fc8d56951debf6c68f48e4f849d0728cd48522633c72f18d92811c50f76a13"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

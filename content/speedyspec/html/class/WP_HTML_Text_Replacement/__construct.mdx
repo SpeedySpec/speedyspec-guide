@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Text_Replacement::__construct"
+verdict: works-as-wordpress
+---
+
+Assigns `start`, `length` and `text` from WordPress's typed parameters (`int`, `int`, `string`), coerced or refused as PHP does for the userland constructor. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L49-L65" hash="79a2a7f2ba5b9745c95c976571b46c19d09ee2bdfc4a98d0e56b5f0cea7b0bf8"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

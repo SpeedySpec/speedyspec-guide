@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Token::__wakeup"
+verdict: works-as-wordpress
+---
+
+Throws `LogicException` with WordPress's message, "WP_HTML_Token should never be unserialized". <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L139-L141" hash="51be5f7f75b4aecac978888f8fcf32c1ce338a0e6b68213234bdb680dbfed079"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

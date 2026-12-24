@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Span::__construct"
+verdict: works-as-wordpress
+---
+
+Assigns `start` and `length`. The arguments are `int`, checked and coerced as for WordPress's userland constructor: a numeric string becomes an int (an error under strict types), anything else is a `TypeError` with PHP's own message. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L39-L47" hash="ddf6b2b3043864c784a64e20a44c2ef5304b27c5086c4ad92a69af2556218f51"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

@@ -1,0 +1,12 @@
+---
+symbol: "class:WP_HTML_Doctype_Info"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the HTML API port: every runtime worker declares it at module startup (`speedyspec-wp-html-php`'s `HtmlArea`), with WordPress's name, properties, defaults, constants, parameters and visibility, so reflection, `instanceof` and subclasses see WordPress's class. The release's own file loads over it: the runtime strips the declaration as the file compiles. <Ev test="speedyspec-php-runtime::html_strip::stock_html_api_files_load_over_the_native_classes"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/doctype.rs#L84-L105" hash="342049d04659e05b89fc6d745316eff26ccb36d99aa208ad2ca3690bd0f647f3"/>
+
+`from_doctype_token()` parses the token with `speedyspec-wp-html`'s DOCTYPE parser, ported line for line, and fills WordPress's public `name`, `public_identifier`, `system_identifier` and `indicated_compatibility_mode`. <Ev source="ss:crates/speedyspec-wp-html-php/src/doctype.rs#L60-L81" hash="eff41793a0c2cbaa848463d365b36530473bbd0325652d2d5a24137413c63622"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), by a recording of every DOCTYPE in those tests and more through the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html::doctype::matches_wordpress"/> <Ev test="speedyspec-wp-html::doctype::passes_the_contracts_conformance_cases"/> <Ev test="speedyspec-wp-html-php::classes::main"/>

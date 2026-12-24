@@ -1,18 +1,39 @@
 ---
 ---
 
-Partly ported in Rust. Only the syntax pieces kses needs have a Rust port, in `speedyspec-wp-html-syntax`, which the native kses in every runtime worker uses; no PHP area declares them, so the HTML API classes are not native. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L57-L73" hash="6b12ce44e74b5560d77842d92724da4e26899c613b8682c7bef183be5b836735"/>
+Partly ported in Rust. Since phase 1 of the HTML API port, every runtime worker declares eight of the seam's thirteen classes natively: `WP_HTML_Decoder`, `WP_HTML_Doctype_Info` and the six value classes (`WP_HTML_Span`, `WP_HTML_Text_Replacement`, `WP_HTML_Attribute_Token`, `WP_HTML_Token`, `WP_HTML_Stack_Event` and `WP_HTML_Unsupported_Exception`), 16 methods in all. <Ev source="ss:crates/speedyspec-php-runtime/src/ports.rs#L58-L73" hash="7d5c24b281eda259275d266a2cc5547961aec8f0b221c5896d2e8aa9fd24294c"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/lib.rs#L1-L9" hash="b6583f67457c170756aa15de886ff55a0d39c6b5c6da6156126556ec92048c34"/> The Tag Processor, the HTML Processor and their stacks and state (`WP_HTML_Tag_Processor`, `WP_HTML_Processor`, `WP_HTML_Open_Elements`, `WP_HTML_Active_Formatting_Elements` and `WP_HTML_Processor_State`) are still WordPress's PHP, built on the native classes; they are the next phases.
 
-## What the port covers
+## How the release loads
 
-The seam has 13 classes and 183 methods. The port covers five of `WP_HTML_Decoder`'s six static methods (`decode`, `decode_attribute`, `decode_text_node`, `read_character_reference` and `code_point_to_utf8_bytes`, as `code_point_to_utf8`), and the way `WP_HTML_Tag_Processor` reads a start tag's attributes, as kses's `wp_kses_hair()` uses it. <Ev source="ss:crates/speedyspec-wp-html-syntax/src/lib.rs#L7-L12" hash="279d0464e8048c70dca23ff2dd05c3b12814a08346b92a5c1c78294b28680ac6"/> The Tag Processor, the HTML Processor and their supporting classes are not ported in the runtime at this pin, nor is `WP_HTML_Decoder::attribute_starts_with()`: speedyspec-platform's `speedyspec-wp-html-syntax` 0.7.0 adds it, but the server still uses 0.6.0. <Ev source="ss:crates/speedyspec-wp-html-syntax/src/lib.rs#L7-L12" hash="279d0464e8048c70dca23ff2dd05c3b12814a08346b92a5c1c78294b28680ac6"/>
+The release's own html-api files stay as WordPress ships them. When one compiles, the runtime strips the declarations of the classes it already declares, so the file loads and the class stays the runtime's. <Ev test="speedyspec-php-runtime::html_strip::stock_html_api_files_load_over_the_native_classes"/> <Ev test="speedyspec-php-runtime::ports::every_worker_declares_the_ports"/>
 
 ## The evidence
 
-There is no compat area for the HTML API. The evidence is the crate's tests, which run the pinned release's own classes (WordPress 7.2-RC2) in PHP and compare:
+There is no compat area for the HTML API. The evidence is:
 
-- `decode()` in the attribute and data contexts, over subjects that include numeric references out of range, surrogates, C1 controls and named references with and without `;`. <Ev test="speedyspec-wp-kses-testkit::html_syntax_decoder::decode_matches_php"/>
-- every entry of the HTML5 named character reference table, and that the longest name wins. <Ev test="speedyspec-wp-kses-testkit::html_syntax_decoder::table_matches_php"/> <Ev test="speedyspec-wp-kses-testkit::html_syntax_decoder::named_references_take_the_longest"/>
-- the attributes `WP_HTML_Tag_Processor` reports for a start tag, names and decoded values. <Ev test="speedyspec-wp-kses-testkit::html_syntax_attributes::matches_php"/>
+- WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests, copied from 7.2-RC2 and run against the native classes: 454 tests, with no recorded breaks. <Ev test="speedyspec-wp-html-php::wordpress::main"/>
+- recorded cases that compare the eight classes' reflection (properties, defaults, types, visibility, parameters, constants) and 67 calls (coercion, errors and notices, subclasses, the decoder, DOCTYPEs) with the pinned release's own classes. <Ev test="speedyspec-wp-html-php::classes::main"/>
+- the contracts' conformance cases, from WordPress's tests, and a recording of DOCTYPEs through the pinned release. <Ev test="speedyspec-wp-html::decoder::passes_the_contracts_conformance_cases"/> <Ev test="speedyspec-wp-html::doctype::passes_the_contracts_conformance_cases"/> <Ev test="speedyspec-wp-html::doctype::matches_wordpress"/>
 
-kses's own tests also run over these pieces (see the Formatting and kses seam). WordPress's HTML API PHPUnit tests are not run against the port.
+## Benchmarks
+
+Each native method whose dependencies are all native (see `generated/bench-eligible.json`) is timed against WordPress 7.2-RC2's own class, in two processes: one boots the native classes, the other loads the release's html-api files. Before timing, each case must give the same answer on both sides. The graphs show the median time per call. The numbers are a measurement, not a gate. How they're made and rerun is in the guide repository's `content/benchmarks/README.md`. <Ev source="ss:crates/speedyspec-wp-html-php/benches/seam_symbols.rs#L1-L18" hash="68ebc40e6393e6bbf019914cf864e667121a7fcacf6856ca274f43af8374b0f5"/>
+
+The value classes' constructors aren't timed: they only assign properties. `WP_HTML_Decoder`'s methods reach `mb_chr()`, which the runtime's PHP provides, so WordPress's `_mb_chr()` fallback never runs.
+
+### `WP_HTML_Decoder`
+
+![`WP_HTML_Decoder`: native against WordPress, median time per call](/benchmarks/html/decoder.svg)
+
+Raw numbers: [decoder.json](/benchmarks/html/decoder.json).
+
+### `WP_HTML_Doctype_Info`
+
+![`WP_HTML_Doctype_Info`: native against WordPress, median time per call](/benchmarks/html/doctype.svg)
+
+Raw numbers: [doctype.json](/benchmarks/html/doctype.json).
+
+## Differences
+
+- `WP_HTML_Decoder::read_character_reference()` with a negative offset returns `null`, where WordPress reads from the end of the text.
+- The native decoder reads the HTML5 table compiled into Rust, so a plugin that assigns another `WP_Token_Map` to `$html5_named_character_references` doesn't change what it decodes.

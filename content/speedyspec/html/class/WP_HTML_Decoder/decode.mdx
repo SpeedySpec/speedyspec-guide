@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Decoder::decode"
+verdict: works-as-wordpress
+---
+
+Decodes every character reference in `$text` for the context (`'attribute'` or anything else for text), natively. A non-string `$text` is coerced as `strlen()` would. <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L200-L203" hash="c6150c138935267b6bd2560d1941e22704bfc2a44e0f62aff0f746581dcd9b93"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDecoder` PHPUnit tests (copied from 7.2-RC2: every named and numeric reference, both contexts), by the crate's recorded cases, which compare reflection, coercion, errors, notices and subclasses with the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html::decoder::passes_the_contracts_conformance_cases"/>

@@ -1,0 +1,22 @@
+{
+  "bench": "doctype",
+  "server": "74a6c0ae60c36e7f62464a06fb7e9808a9a9719b",
+  "wordpress": "1ccce2133e92fad7cea0837fb5da432ea6ba980f",
+  "machine": "Darwin arm64, Apple M4 Max",
+  "unit": "ns",
+  "symbols": [
+    {
+      "id": "method:WP_HTML_Doctype_Info::from_doctype_token",
+      "native": {
+        "median": 509.108,
+        "low": 506.118,
+        "high": 512.161
+      },
+      "wordpress": {
+        "median": 839.246,
+        "low": 836.34,
+        "high": 841.863
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+---
+symbol: "method:WP_HTML_Decoder::decode_text_node"
+verdict: works-as-wordpress
+---
+
+`static::decode( 'data', $text )`: natively, unless the called class overrides `decode()`, which is then called in PHP with WordPress's arguments, so its return value is checked as WordPress's `string` return type checks it. <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L188-L192" hash="1fe02498e27e5b6bd4dc924bbeca43e5f592a2de44013818667dacb129c3714a"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L127-L176" hash="cdc8042329181fa3524f81fc3f64aab707cedae42c2b2bb27e7daeb952dd6dcc"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDecoder` PHPUnit tests (copied from 7.2-RC2: every named and numeric reference, both contexts), by the crate's recorded cases, which compare reflection, coercion, errors, notices and subclasses with the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html::decoder::passes_the_contracts_conformance_cases"/>

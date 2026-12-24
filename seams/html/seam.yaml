@@ -1,7 +1,7 @@
 name: "HTML API"
 job: "Tokenizes, walks and modifies HTML through the tag processor and the HTML processor."
 ported: false
-crates: [speedyspec-wp-html-syntax]
+crates: [speedyspec-wp-html, speedyspec-wp-html-contracts, speedyspec-wp-html-php, speedyspec-wp-html-syntax]
 files:
   - 'wp-includes/html-api/class-wp-html-active-formatting-elements.php'
   - 'wp-includes/html-api/class-wp-html-attribute-token.php'
@@ -13,6 +13,18 @@ files:
   - 'wp-includes/html-api/class-wp-html-span.php'
   - 'wp-includes/html-api/class-wp-html-stack-event.php'
   - 'wp-includes/html-api/class-wp-html-tag-processor.php'
+  - 'wp-includes/html-api/class-wp-html-text-replacement.php'
+  - 'wp-includes/html-api/class-wp-html-token.php'
+  - 'wp-includes/html-api/class-wp-html-unsupported-exception.php'
+# Wholly native (phase 1 of the HTML API port): the decoder, the DOCTYPE parser and the value classes are declared by
+# speedyspec-wp-html-php over speedyspec-wp-html. The Tag Processor, the HTML Processor and their stacks are still
+# WordPress's PHP, so the seam is not ported.
+ported_files:
+  - 'wp-includes/html-api/class-wp-html-attribute-token.php'
+  - 'wp-includes/html-api/class-wp-html-decoder.php'
+  - 'wp-includes/html-api/class-wp-html-doctype-info.php'
+  - 'wp-includes/html-api/class-wp-html-span.php'
+  - 'wp-includes/html-api/class-wp-html-stack-event.php'
   - 'wp-includes/html-api/class-wp-html-text-replacement.php'
   - 'wp-includes/html-api/class-wp-html-token.php'
   - 'wp-includes/html-api/class-wp-html-unsupported-exception.php'

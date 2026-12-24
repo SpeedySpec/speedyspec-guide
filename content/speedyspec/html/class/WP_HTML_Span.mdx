@@ -1,0 +1,12 @@
+---
+symbol: "class:WP_HTML_Span"
+verdict: works-as-wordpress
+---
+
+## Behaviour
+
+Native since phase 1 of the HTML API port: every runtime worker declares it at module startup (`speedyspec-wp-html-php`'s `HtmlArea`), with WordPress's name, properties, defaults, constants, parameters and visibility, so reflection, `instanceof` and subclasses see WordPress's class. The release's own file loads over it: the runtime strips the declaration as the file compiles. <Ev test="speedyspec-php-runtime::html_strip::stock_html_api_files_load_over_the_native_classes"/> <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L228-L237" hash="ed56e656d1cc65f9a07a45e0c176aafa8016520e261ce0f04e8f39d02fdf377a"/>
+
+A plain value: its state is its public `start` and `length`, which callers read and write directly, so nothing is kept in Rust. The constructor takes WordPress's `int` parameters, coerced or refused as PHP does for the userland class. <Ev source="ss:crates/speedyspec-wp-html-php/src/values.rs#L39-L47" hash="ddf6b2b3043864c784a64e20a44c2ef5304b27c5086c4ad92a69af2556218f51"/>
+
+**Verified against WordPress 7.2-RC2** by the crate's recorded cases, which compare the class's reflection (properties, defaults, types, visibility, parameters) and its calls, errors and notices with the pinned release's own class, and by WordPress's own `wpHtmlDecoder` and `wpHtmlDoctypeInfo` PHPUnit tests (copied from 7.2-RC2), which load it. <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html-php::wordpress::main"/>

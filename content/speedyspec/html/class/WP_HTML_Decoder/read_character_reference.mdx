@@ -1,0 +1,14 @@
+---
+symbol: "method:WP_HTML_Decoder::read_character_reference"
+verdict: works-with-differences
+differences:
+  - summary: "A negative $at returns null; WordPress reads from the end of the text, as PHP string offsets do."
+---
+
+Reads the character reference at `$at`, returns what it decodes to, and writes the bytes it used to `$match_byte_length`, or returns `null` when there is none, natively. <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L205-L242" hash="254fbc869a1993044a9d95481c40efae3c9b6237d38f0dfe243ad888d3fd6860"/>
+
+**Verified against WordPress 7.2-RC2** by WordPress's own `wpHtmlDecoder` PHPUnit tests (copied from 7.2-RC2: every named and numeric reference, both contexts), by the crate's recorded cases, which compare reflection, coercion, errors, notices and subclasses with the pinned release's class, and by the contracts' conformance cases. <Ev test="speedyspec-wp-html-php::wordpress::main"/> <Ev test="speedyspec-wp-html-php::classes::main"/> <Ev test="speedyspec-wp-html::decoder::passes_the_contracts_conformance_cases"/>
+
+## Differences
+
+- **Negative offsets.** A negative `$at` returns `null` and leaves `$match_byte_length` alone. WordPress reads from the end of the text, as PHP's string offsets do: at `-7` in `x &amp; y` it returns `&` with a length of 5. <Ev source="ss:crates/speedyspec-wp-html-php/src/decoder.rs#L228-L231" hash="dbc48ca82e1f3a2c02234af2f3133378028a87f71a12403f2a3965c577720576"/>
