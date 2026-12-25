@@ -1,0 +1,20 @@
+# How AWS Amplify builds the guide on each push to main. This file overrides the build settings stored in the app.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - curl -fsSL https://bun.sh/install | bash -s "bun-v1.3.11"
+        - export PATH="$HOME/.bun/bin:$PATH"
+        - bun install --frozen-lockfile
+    build:
+      commands:
+        - export PATH="$HOME/.bun/bin:$PATH"
+        - cd site && bun run build
+  artifacts:
+    baseDirectory: site/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

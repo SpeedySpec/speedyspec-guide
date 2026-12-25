@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { type GuideData, readGuideData } from '../src/model/data.ts';
 import { indexOf } from '../src/model/index-of.ts';
-import { limiter, MERMAID_CONCURRENCY } from '../src/model/render-mermaid.ts';
 import { dependencies } from '../src/model/sections.ts';
 import { speedyspecVerdict } from '../src/model/verdict.ts';
 import { railView, seamView } from '../src/model/views.ts';
@@ -56,26 +55,6 @@ describe('dependencies', () => {
   });
 });
 
-describe('diagrams', () => {
-  test('no_more_than_four_diagrams_render_at_once', async () => {
-    expect(MERMAID_CONCURRENCY).toBe(4);
-    const limit = limiter(MERMAID_CONCURRENCY);
-    let running = 0;
-    let most = 0;
-    await Promise.all(
-      Array.from({ length: 10 }, () =>
-        limit(async () => {
-          running++;
-          most = Math.max(most, running);
-          await Bun.sleep(5);
-          running--;
-        }),
-      ),
-    );
-    expect(most).toBe(4);
-  });
-});
-
 describe('paths', () => {
   test('two_ids_differing_only_in_case_get_distinct_paths', async () => {
     const { wordpressPaths } = await import('../src/model/sections.ts');
@@ -87,32 +66,6 @@ describe('paths', () => {
     const slugs = wordpressPaths(c).filter((p) => p.id.startsWith('constant:')).map((p) => p.slug).sort();
     expect(slugs).toEqual(['constant/OBJECT', 'constant/object~2']);
   });
-});
-
-describe('a diagram too slow to draw', () => {
-  test('a_render_past_the_time_limit_gives_no_diagram', async () => {
-    const { renderWith } = await import('../src/model/render-mermaid.ts');
-    expect(await renderWith(['bun', '-e', 'await Bun.sleep(5000)'], 'flowchart LR', 200)).toBeNull();
-  });
-  test('a_render_that_fails_still_fails_the_build', async () => {
-    const { renderWith } = await import('../src/model/render-mermaid.ts');
-    await expect(renderWith(['sh', '-c', 'echo bad diagram >&2; exit 3'], 'flowchart LR', 5000)).rejects.toThrow(/rendering a diagram failed \(exit 3\)/);
-  });
-});
-
-describe('diagrams rendered at once', () => {
-  test('two_large_diagrams_rendered_together_both_draw', async () => {
-    const { renderWith } = await import('../src/model/render-mermaid.ts');
-    const cli = join(import.meta.dir, '..', 'src', 'model', 'mermaid-cli.ts');
-    // Each pair of SVGs is many pipe buffers long, so a child that can't wait out a full pipe never finishes.
-    const big = (k: string) => ['flowchart LR', ...Array.from({ length: 300 }, (_, i) => `  ${k}${i}["${k} node ${i} with a label"] --> ${k}${i + 1}`)].join('\n');
-    const drawn = await Promise.all(['a', 'b'].map((k) => renderWith(['bun', cli, k], big(k), 20_000)));
-    for (const svg of drawn) {
-      expect(svg).not.toBeNull();
-      expect(svg!.light).toContain('<svg');
-      expect(svg!.dark).toContain('<svg');
-    }
-  }, 60_000);
 });
 
 describe('long dependency lists', () => {

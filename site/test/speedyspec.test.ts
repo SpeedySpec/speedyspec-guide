@@ -78,6 +78,6 @@ describe('the SpeedySpec API section', () => {
   test('the architecture page draws the crates even before its text is written', async () => {
     const p = await html(dist, '/speedyspec/architecture/hooks/');
     expect(p.text('.not-written')).toEqual(['Not written yet.']);
-    expect(p.count('figure.diagram picture')).toBe(1);
+    expect(p.count('figure.diagram[data-code]')).toBe(1);
   });
 });

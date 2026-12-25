@@ -156,7 +156,6 @@ First run (2026-11-20): `hooks/add_filter/change-a-value` passes on both sides; 
 - `/coverage/`: how much of each seam is written, and what is in no seam yet.
 
 ```bash
-bunx playwright install chromium   # once: Mermaid diagrams are rendered at build time
 bun run site:dev
 bun run site:build                 # astro build, then Pagefind for search
 ```
@@ -203,10 +202,10 @@ its file; a hook or global used by several seams goes to the first in WordPress'
 - **Unported seams** have generated pages only. Their written coverage is 0, which is allowed.
 
 Build at full size: 12,227 pages in about 5 minutes (peak memory 1.1 GB, 453 MB of HTML, 2.85 million internal links).
-- **Page size:** the only pages over 400 KB are WordPress seam pages with an inline diagram.
 - **Diagrams:**
-  - A diagram over 150 nodes or 300 links, or one Mermaid can't lay out in 30 seconds, is shown as "too large to
-    draw".
+  - Mermaid draws them in the reader's browser, so the build needs no browser. A site test checks that every diagram
+    is valid Mermaid.
+  - A diagram over 150 nodes or 300 links is shown as "too large to draw".
   - Past the link cap, each other seam's links collapse to one per direction.
 - **Dependency and cycle lists:** a seam page shows each list's top rows; the full lists have their own pages.
 - **`bun run guide all`:** about 70 minutes from an empty `generated/`, almost all of it the `history` stage walking

@@ -27,7 +27,7 @@ describe('the WordPress API section', () => {
     const p = await html(dist, '/wordpress/hooks/');
     expect(p.text('h1')).toEqual(['Hooks']);
     expect(p.raw).toContain('Hooks are how WordPress code lets other code change what it does.');
-    expect(p.count('figure.diagram picture')).toBe(1);
+    expect(p.count('figure.diagram[data-code]')).toBe(1);
     expect(p.text('.members h2')).toEqual(['Register', 'Run', 'Classes and state', 'Other']);
     expect(p.text('.members .member a')).toEqual(['add_filter', 'apply_filters', 'WP_Hook', 'wp_filter', 'the_content']);
   });

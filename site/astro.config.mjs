@@ -25,6 +25,5 @@ export default defineConfig({
     }),
     mdx(),
   ],
-  // MDX pages draw diagrams with <Diagram code={...} label="..." />, rendered in a process of its own like the
-  // generated ones; rendering inside the build process (rehype-mermaid) could stall the build.
+  // MDX pages draw diagrams with <Diagram code={`...`} label="..." />, like the generated ones: in the reader's browser.
 });
