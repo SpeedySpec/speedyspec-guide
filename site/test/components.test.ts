@@ -51,11 +51,12 @@ describe('components', () => {
     expect(p.text('.ran-passed')).toEqual(['✓ WordPress', '✓ SpeedySpec']);
   });
 
-  test('a diagram is a picture with a dark source', async () => {
+  test('a diagram carries its Mermaid text and label for the browser to draw', async () => {
     const p = await page('diagram');
-    expect(p.count('figure.diagram picture')).toBe(1);
-    expect(p.attr('picture source', 'media')).toEqual(['(prefers-color-scheme: dark)']);
-    expect(p.attr('picture img', 'src')[0]).toStartWith('data:image/svg+xml;base64,');
+    expect(p.attr('figure.diagram', 'data-code')[0]).toStartWith('flowchart LR');
+    expect(p.attr('figure.diagram .drawing', 'aria-label')).toEqual(['The Hooks seam']);
+    expect(p.text('figure.diagram .status')).toEqual(['Drawing the diagram…']);
+    expect(p.count('figure.diagram noscript')).toBe(1);
   });
 
   test('How SpeedySpec differs lists each difference with its break evidence', async () => {
